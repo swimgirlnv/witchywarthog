@@ -2,7 +2,7 @@
 
 /* ── Sky, from dusk (--night: 0) to midnight (--night: 1) ── */
 .sky, .sky > div, .sky-stars { position: absolute; inset: 0; }
-.sky-dusk { background: linear-gradient(rgba(58, 22, 92, 0.45), rgba(214, 84, 74, 0.42) 45%, rgba(244, 150, 72, 0.36) 65%, rgba(74, 28, 72, 0.5)); opacity: calc(1 - var(--night, 0)); transition: opacity 4s ease-in-out; }
+.sky-dusk { background: linear-gradient(rgba(58, 22, 92, 0.55), rgba(222, 78, 84, 0.58) 45%, rgba(250, 146, 66, 0.55) 65%, rgba(84, 28, 78, 0.6)); opacity: calc(1 - var(--night, 0)); transition: opacity 4s ease-in-out; }
 .sky-midnight { background: linear-gradient(rgba(3, 5, 26, 0.86), rgba(8, 14, 54, 0.74) 50%, rgba(3, 6, 24, 0.84)); opacity: var(--night, 0); transition: opacity 4s ease-in-out; }
 .sky-stars {
   background-image:

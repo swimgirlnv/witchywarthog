@@ -23,6 +23,8 @@
 /* In a game, the color of whoever looks at the board. */
 .backdrop::after { content: ''; position: absolute; inset: 0; transition: background-color 0.6s ease-in-out; }
 body[data-kingdom] .backdrop::after { background-color: color-mix(in srgb, var(--kingdom) 30%, transparent); }
+/* Lighter over the sky of the board, so that dusk still looks like dusk. */
+body[data-kingdom] .backdrop:has(.sky)::after { background-color: color-mix(in srgb, var(--kingdom) 14%, transparent); }
 
 /* The page itself appears faster than the scenery, and can be used right away.
    Only opacity, because a transform would move the fixed parts of the board. */
