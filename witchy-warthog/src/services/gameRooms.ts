@@ -108,6 +108,8 @@ export const joinRoom = async (
     if (!snap.exists()) return { ok: false, error: 'Game not found. Check the code and try again.' };
 
     const room = snap.data() as GameRoom;
+    // A player who opens the game's link again goes back to their game.
+    if (room.status === 'playing' && room.players.some(player => player.uid === uid)) return { ok: true };
     if (room.status !== 'lobby') return { ok: false, error: 'This game has already started.' };
     if (room.players.length >= MAX_ROOM_PLAYERS && !room.players.some(player => player.uid === uid)) {
       return { ok: false, error: 'This game is full (max 4 players).' };

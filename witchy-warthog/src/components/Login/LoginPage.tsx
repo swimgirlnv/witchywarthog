@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -7,6 +7,7 @@ import {
 } from 'firebase/auth';
 import './LoginPage.css';
 import { auth } from '../../firebaseConfig';
+import { returnPathOf } from '../../shareLinks';
 
 type Mode = 'signIn' | 'register' | 'reset';
 
@@ -18,6 +19,7 @@ const LoginPage: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const returnPath = returnPathOf(useLocation().state);
   const isRegister = mode === 'register';
 
   const switchMode = (next: Mode) => {
@@ -62,7 +64,7 @@ const LoginPage: React.FC = () => {
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      navigate('/join');
+      navigate(returnPath, { replace: true });
     } catch (err: any) {
       const msg = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err?.code)
         ? 'Invalid email or password.'
@@ -89,6 +91,9 @@ const LoginPage: React.FC = () => {
         <div className="login-divider" />
 
         <h2 className="login-heading">{mode === 'reset' ? 'Reset Password' : isRegister ? 'Create Account' : 'Welcome Back'}</h2>
+
+        {mode !== 'reset' && returnPath.startsWith('/join/') && <p className="login-reason">Sign in or create an account to join your friend's game.</p>}
+        {mode !== 'reset' && returnPath.startsWith('/friend/') && <p className="login-reason">Sign in or create an account to add your friend.</p>}
 
         <form className="login-form" onSubmit={mode === 'reset' ? handleReset : handleSubmit}>
           {mode === 'reset' && (

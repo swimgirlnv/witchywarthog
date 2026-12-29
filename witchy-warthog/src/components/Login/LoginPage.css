@@ -71,6 +71,13 @@
   letter-spacing: 0.08em;
 }
 
+.login-reason {
+  margin: 0 0 16px;
+  color: #f0c040;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 /* ── Form ── */
 .login-form {
   display: flex;

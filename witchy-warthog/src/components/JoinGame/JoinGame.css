@@ -226,6 +226,7 @@
 /* ── Room code banner ── */
 .room-code-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   background: rgba(240,192,64,0.07);
@@ -269,6 +270,13 @@
 .copy-btn:hover {
   background: rgba(240,192,64,0.25);
   border-color: #f0c040;
+}
+
+.share-link-fallback {
+  color: #fff;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 
 /* ── Lobby players ── */
