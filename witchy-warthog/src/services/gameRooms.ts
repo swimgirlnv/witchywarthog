@@ -4,6 +4,7 @@ import {
   getDoc,
   onSnapshot,
   runTransaction,
+  serverTimestamp,
 } from 'firebase/firestore';
 
 export interface RoomPlayer {
@@ -173,7 +174,8 @@ export const updateRoomGameState = async <T>(
 
     const room = snap.data() as GameRoom;
     const updated = updater(room);
-    transaction.update(ref, { ...updated.room, updatedAt: Date.now() });
+    // The server's own clock, because firestore.rules uses movedAt to tell when a bidder has run out of time.
+    transaction.update(ref, { ...updated.room, updatedAt: Date.now(), movedAt: serverTimestamp() });
     return updated.result;
   });
 };

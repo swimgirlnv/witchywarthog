@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { useAiTurns } from '../../ai/useAiTurns';
 import { useGameState } from '../../contexts/GameStateContext';
+import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
+import DuelDialog from '../Duel/DuelDialog';
+import DuelResultNotice from '../Duel/DuelResultNotice';
+import { useBidClock } from '../Duel/useBidClock';
 import DungeonModal from '../Dungeon/DungeonModal';
 import HelperSidekick from '../HelperSidekick/HelperSidekick';
 import Achievements from '../Market/Achievements';
@@ -28,7 +32,9 @@ const CHOOSING: TurnStep = { name: 'choosing' };
 const GameBoard: React.FC = () => {
   const { gameState, activeRoomCode, viewerPlayerId, isMyTurn, endTurn } = useGameState();
   const [step, setStep] = useState<TurnStep>(CHOOSING);
+  const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   useAiTurns();
+  const secondsLeft = useBidClock();
 
   if (gameState.gameEnded) return <GameOver />;
 
@@ -39,8 +45,14 @@ const GameBoard: React.FC = () => {
   // Rivals in turn order, starting with whoever plays after you.
   const rivals = [...gameState.players.slice(seatIndex + 1), ...gameState.players.slice(0, seatIndex)];
 
+  const { duel } = gameState;
+  const isMyBid = Boolean(duel) && (!viewerPlayerId || duel?.bidderId === viewerPlayerId);
+  // Closing the duel hides it only until it is your turn to bid.
+  const duelView = duel ? `${duel.wizardId} ${isMyBid ? duel.highestBid : 'watching'}` : null;
+  const turnMessage = step.name === 'done' ? step.message : wonOwnDuel(gameState) ? gameState.lastDuel?.message : null;
+
   const mustKeepSpell = isMyTurn && Boolean(gameState.pendingResearch);
-  const canAct = isMyTurn && !mustKeepSpell && step.name === 'choosing';
+  const canAct = isMyTurn && !mustKeepSpell && !duel && !turnMessage && step.name === 'choosing';
   const finishAction = (message: string) => setStep({ name: 'done', message });
 
   const handleEndTurn = async () => {
@@ -72,13 +84,25 @@ const GameBoard: React.FC = () => {
           <PlayerStats player={seated} />
         </div>
 
-        {step.name === 'done' && isMyTurn ? (
+        {duel ? (
+          <div className="ww-turn-done ww-duel-bar" role="status">
+            <p>
+              Duel for {duelWizard(gameState)?.name}: {duel.highestBid} mana is the bid to beat.
+              {isMyBid ? ' It is your turn to bid.' : ''}
+              {secondsLeft !== null ? ` ${secondsLeft} seconds left.` : ''}
+            </p>
+            <button type="button" className="ww-confirm" onClick={() => setHiddenDuel(null)}>Show the duel</button>
+          </div>
+        ) : turnMessage && isMyTurn ? (
           <div className="ww-turn-done" role="status">
-            <p>{step.message}</p>
+            <p>{turnMessage}</p>
             <button type="button" className="ww-confirm" onClick={handleEndTurn} autoFocus>End your turn</button>
           </div>
         ) : isMyTurn ? (
-          <ActionBar onChoose={type => setStep({ name: 'acting', action: { type } })} />
+          <>
+            {lostOwnDuel(gameState) && <p className="ww-waiting" role="status">{gameState.lastDuel?.message} It is still your turn, so choose another action.</p>}
+            <ActionBar onChoose={type => setStep({ name: 'acting', action: { type } })} />
+          </>
         ) : (
           <p className="ww-waiting" role="status">Waiting for {activePlayer.name}. You can look around the board in the meantime.</p>
         )}
@@ -86,7 +110,11 @@ const GameBoard: React.FC = () => {
         <Tableau player={seated} />
       </section>
 
-      {isMyTurn && step.name === 'acting' && (
+      <DuelResultNotice />
+      {duel && hiddenDuel !== duelView && (
+        <DuelDialog duel={duel} secondsLeft={secondsLeft} onClose={() => setHiddenDuel(duelView)} />
+      )}
+      {isMyTurn && !duel && step.name === 'acting' && (
         <ActionDialog
           action={step.action}
           onClose={() => setStep(CHOOSING)}
