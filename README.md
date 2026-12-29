@@ -61,7 +61,7 @@ Run these from the `witchy-warthog` folder:
 
 - `npm run test:rules` checks the Firestore rules on a local copy of Firebase (needs Java, see below).
 
-## Share links
+### Share links
 
 `/join/<game code>` and `/friend/<friend code>` open a game or a friend request. On the live site, `witchy-warthog/api/share.js` (a Vercel function) adds the title and picture that iMessage and other apps show. The links also work on localhost, but without the preview.
 
