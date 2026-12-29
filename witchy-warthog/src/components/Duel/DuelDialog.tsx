@@ -58,6 +58,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; onClose: ()
     <Dialog
       title="⚔️ Wizard's Duel"
       hint={`${starter?.name} wants ${wizard.name}. The highest bid wins.`}
+      tone="forest"
       onClose={onClose}
     >
       <div className="ww-split">

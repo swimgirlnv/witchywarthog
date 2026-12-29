@@ -1,3 +1,6 @@
+import { REAGENTS, REAGENT_LABELS } from '../../cardLists/reagents';
+import { schools } from '../../cardLists/schools';
+
 export interface Achievement {
   id: string;
   title: string;
@@ -5,26 +8,19 @@ export interface Achievement {
   points: number;
 }
 
-// A pool of 18 possible achievements. The game will pick a subset for each session.
-export const achievementsPool: Achievement[] = [
-  { id: 'achv-school-mastery', title: 'School Mastery', description: 'Own 7+ wizards, towers and spells of one school.', points: 10 },
-  { id: 'achv-wizard-collector', title: 'Wizard Collector', description: 'Acquire 6 Wizards.', points: 10 },
-  { id: 'achv-tower-collector', title: 'Tower Collector', description: 'Construct 6 Towers.', points: 10 },
-  { id: 'achv-spells-cast', title: 'Spellcaster', description: 'Successfully cast 7+ spells.', points: 10 },
-  { id: 'achv-reagent-hoarder', title: 'Reagent Hoarder', description: 'Hold 20+ reagents total.', points: 10 },
-  { id: 'achv-mana-reserve', title: 'Mana Reserve', description: 'Have 50+ mana at any time.', points: 10 },
-  { id: 'achv-gold-hoarder', title: 'Gold Hoarder', description: 'Collect 30+ gold.', points: 10 },
-  { id: 'achv-dungeon-master', title: 'Dungeon Mastery', description: 'Gain 3+ treasures from the dungeon.', points: 10 },
-  { id: 'achv-familiar-friend', title: 'Familiar Friend', description: 'Own 7 Familiars.', points: 10 },
-  { id: 'achv-diverse-collector', title: 'Diversifier', description: 'Own cards from 5 different schools.', points: 10 },
-  { id: 'achv-necromancer', title: 'Necromancer', description: 'Harness Necromancy: own 5 Necromancy cards.', points: 10 },
-  { id: 'achv-resource-manager', title: 'Resource Manager', description: 'Convert 30+ reagents into mana.', points: 10 },
-  { id: 'achv-speedy-builder', title: 'Speedy Builder', description: 'Build 4 Towers within 4 turns.', points: 10 },
-  { id: 'achv_economic_power', title: 'Economic Power', description: 'Earn 10+ gold in a single turn.', points: 10 },
-  { id: 'achv_spell_synergy', title: 'Spell Synergy', description: 'Cast 3 spells of the same school.', points: 10 },
-  { id: 'achv_family_business', title: 'Family Business', description: 'Own 3+ familiars of the same school.', points: 10 },
-  { id: 'achv_versatile_wizard', title: 'Versatile Wizard', description: 'Own wizards from 4+ different schools.', points: 10 },
-  { id: 'achv_last_stand', title: 'Last Stand', description: 'Win despite having 0 gold at end of game.', points: 10 },
-];
+const tile = (id: string, title: string, description: string): Achievement => ({ id, title, description, points: 10 });
 
-export default achievementsPool;
+// The 20 achievement tiles of the printed game (rulebook page 5). Four are drawn for each game (page 7).
+// The rulebook pictures five of them. The full list is from
+// https://github.com/keithschaub/lizard-wizard-dashboard (engine/cards/cards.json).
+// How each one is met is in ../../scoring.ts.
+export const achievementsPool: Achievement[] = [
+  ...schools.map(({ id, name }) => tile(`tile-school-${id}`, `5 ${name} cards`, `Own any 5. Uncast spells don't count.`)),
+  ...REAGENTS.map(reagent => tile(`tile-reagent-${reagent}`, `7 ${REAGENT_LABELS[reagent]}`, `Hold 7 ${REAGENT_LABELS[reagent]} at once.`)),
+  tile('tile-wizards', '5 Wizards', 'Own 5 wizards.'),
+  tile('tile-towers', '7 Towers', 'Own 7 towers.'),
+  tile('tile-familiars', '7 Familiars', 'Own 7 familiars.'),
+  tile('tile-spells', '7 Spells', 'Cast 7 spells.'),
+  tile('tile-gold', '10 Gold', 'Have 10 gold.'),
+  tile('tile-mana', '100 Mana', 'Have 100 mana.'),
+];

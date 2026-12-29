@@ -109,17 +109,17 @@ describe("Wizard's Duel", () => {
   });
 
   it('claims an achievement at once only for a winner whose turn it is', () => {
-    const collector = { id: 'achv-wizard-collector', title: 'Wizard Collector', points: 10 };
-    const withFive = (id: string) => {
+    const collector = { id: 'tile-wizards', title: '5 Wizards', points: 10 };
+    const withFour = (id: string) => {
       const state = { ...newGame('ann', 'bob', 'cat'), achievementsOnOffer: [collector as any] };
-      find(state, id).wizards = Array.from({ length: 5 }, (_, index) => ({ ...state.wizardDeck[0], id: `extra${index}` }));
+      find(state, id).wizards = Array.from({ length: 4 }, (_, index) => ({ ...state.wizardDeck[0], id: `extra${index}` }));
       return state;
     };
-    const annWins = pass(pass(start(withFive('ann'), 'ann', 1), 'bob'), 'cat');
+    const annWins = pass(pass(start(withFour('ann'), 'ann', 1), 'bob'), 'cat');
     expect(find(annWins, 'ann').achievements).toHaveLength(1);
-    expect(annWins.lastDuel?.message).toContain('Wizard Collector');
+    expect(annWins.lastDuel?.message).toContain('5 Wizards');
 
-    let bobWins = pass(pass(bid(start(withFive('bob'), 'ann', 1), 'bob', 2), 'cat'), 'ann');
+    let bobWins = pass(pass(bid(start(withFour('bob'), 'ann', 1), 'bob', 2), 'cat'), 'ann');
     expect(find(bobWins, 'bob').achievements).toHaveLength(0);
     bobWins = act(bobWins, 'ann', 'gatherResources', { cardId: find(bobWins, 'ann').resourceCards[0].id });
     bobWins = endTurnState(bobWins);
