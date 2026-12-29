@@ -1,214 +1,268 @@
+/* Colors that start with --ww- come from GameBoard.css, so this page matches the board. */
 .login-page {
-  display: flex;
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 620px) minmax(0, 420px);
   justify-content: center;
   align-items: center;
+  gap: clamp(24px, 6vw, 96px);
   min-height: 100vh;
-  width: 100%;
-  background-image: url('../../assets/art/s2LDGi5.webp');
-  background-size: cover;
-  background-position: center;
-  padding: 20px;
-  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 35% 55%, rgba(76, 38, 150, 0.35), rgba(15, 7, 38, 0.88) 75%),
+    var(--ww-night) url('../../assets/art/6kHA8Dd.webp') center / cover;
 }
 
-/* ── Card ── */
-.login-card {
-  width: 100%;
-  max-width: 400px;
-  background: rgba(12, 6, 32, 0.90);
-  border: 1px solid rgba(200,160,255,0.2);
-  border-radius: 16px;
-  padding: 32px 28px;
-  box-shadow: 0 8px 48px rgba(0,0,0,0.7), inset 0 0 40px rgba(80,40,160,0.06);
-  backdrop-filter: blur(6px);
+.login-page * { box-sizing: border-box; }
+
+/* ── Sparks drifting up through the forest ── */
+.login-sparks { position: absolute; inset: 0; pointer-events: none; }
+.login-sparks i {
+  position: absolute;
+  bottom: -12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0 10px 3px rgba(240, 192, 64, 0.55);
+  opacity: 0;
+  animation: login-spark 12s linear infinite;
+}
+.login-sparks i:nth-child(3n) { background: #d9c2ff; box-shadow: 0 0 10px 3px rgba(160, 110, 255, 0.6); }
+.login-sparks i:nth-child(1) { left: 44%; animation-duration: 11s; animation-delay: -12s; }
+.login-sparks i:nth-child(2) { left: 86%; animation-duration: 9s; animation-delay: -2s; }
+.login-sparks i:nth-child(3) { left: 71%; animation-duration: 10s; animation-delay: -11s; }
+.login-sparks i:nth-child(4) { left: 77%; animation-duration: 9s; animation-delay: -16s; }
+.login-sparks i:nth-child(5) { left: 30%; animation-duration: 9s; animation-delay: -2s; }
+.login-sparks i:nth-child(6) { left: 58%; animation-duration: 15s; animation-delay: -2s; }
+.login-sparks i:nth-child(7) { left: 33%; animation-duration: 10s; animation-delay: -17s; }
+.login-sparks i:nth-child(8) { left: 57%; animation-duration: 9s; animation-delay: -3s; }
+.login-sparks i:nth-child(9) { left: 31%; animation-duration: 18s; animation-delay: -1s; }
+.login-sparks i:nth-child(10) { left: 76%; animation-duration: 18s; animation-delay: -12s; }
+.login-sparks i:nth-child(11) { left: 9%; animation-duration: 12s; animation-delay: -1s; }
+.login-sparks i:nth-child(12) { left: 74%; animation-duration: 11s; animation-delay: -9s; }
+.login-sparks i:nth-child(13) { left: 56%; animation-duration: 11s; animation-delay: -17s; }
+.login-sparks i:nth-child(14) { left: 18%; animation-duration: 18s; animation-delay: -9s; }
+
+@keyframes login-spark {
+  15% { opacity: 0.9; }
+  70% { opacity: 0.6; }
+  100% { transform: translate(40px, -105vh); opacity: 0; }
 }
 
-/* ── Branding ── */
-.login-brand {
+/* ── Title and wizard ── */
+.login-hero {
+  position: relative;
   text-align: center;
-  margin-bottom: 6px;
-}
-
-.login-mascot {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 14px rgba(160,100,255,0.7));
-  margin-bottom: 8px;
 }
 
 .login-game-title {
-  font-size: 1.8rem;
-  font-weight: 900;
-  color: #f0c040;
-  margin: 0 0 4px;
-  letter-spacing: 0.03em;
-  text-shadow: 0 0 20px rgba(240,192,64,0.45);
+  margin: 0;
+  font-family: var(--ww-serif);
+  font-size: clamp(2.2rem, 5.2vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ww-gold);
+  text-shadow: 0 2px 0 #5a2d0c, 0 0 32px rgba(240, 192, 64, 0.5);
 }
 
 .login-tagline {
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.45);
-  font-style: italic;
-  margin: 0;
-}
-
-/* ── Divider ── */
-.login-divider {
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(200,160,255,0.3), transparent);
-  margin: 18px 0;
-}
-
-/* ── Heading ── */
-.login-heading {
+  margin: 8px 0 0;
   font-size: 1rem;
-  font-weight: 700;
-  color: rgba(255,255,255,0.8);
-  margin: 0 0 16px;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  color: var(--ww-text);
 }
 
-.login-reason {
-  margin: 0 0 16px;
-  color: #f0c040;
-  font-size: 0.9rem;
-  text-align: center;
+.login-scene {
+  position: relative;
+  width: min(100%, 68vh);
+  aspect-ratio: 1;
+  margin: 12px auto 0;
 }
 
-/* ── Form ── */
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.login-wizard {
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  width: auto;
+  height: 82%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 22px rgba(20, 6, 50, 0.9));
+  mask-image: linear-gradient(#000 88%, transparent 99%);
+  animation: login-float 6s ease-in-out infinite;
 }
 
-.login-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+@keyframes login-float {
+  50% { transform: translate(-50%, -10px); }
 }
 
-.login-field label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: rgba(255,255,255,0.5);
+/* ── Magic circle ── */
+.magic-circle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #dcc8ff;
+  transition: color 0.4s;
 }
+.magic-circle.failed { color: #ff8a7a; }
+
+.circle-glow { transition: opacity 0.5s; }
+
+.circle-ring {
+  transform-origin: 200px 200px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  animation: login-spin 90s linear infinite;
+}
+.circle-ring-inner { animation-duration: 60s; animation-direction: reverse; }
+.magic-circle.casting .circle-ring { animation-duration: 3s; }
+
+.circle-ring text {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--ww-serif);
+  font-size: 15px;
+}
+
+.circle-crystal { stroke: none; }
+.circle-crystal path { fill: #4b3b78; stroke: #dcc8ff; stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; }
+.circle-crystal .crystal-facet { fill: none; stroke-width: 1; opacity: 0.6; }
+.crystal-halo { fill: currentColor; opacity: 0; transition: opacity 0.3s; }
+.circle-crystal.lit path { fill: currentColor; stroke: #fff; }
+.circle-crystal.lit .crystal-facet { fill: none; }
+.circle-crystal.lit .crystal-halo { opacity: 0.4; }
+
+@keyframes login-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Parchment form ── */
+.login-card {
+  position: relative;
+  padding: 28px;
+  border: 3px solid var(--ww-gold);
+  border-radius: 16px;
+  background: linear-gradient(var(--ww-parchment), var(--ww-parchment-deep));
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(240, 192, 64, 0.18);
+  color: var(--ww-ink);
+}
+
+.login-card p { font-size: 0.9rem; line-height: 1.45; margin: 0; }
+.login-card button { font-family: inherit; }
+.login-card :focus-visible { outline: 3px solid #2f6fd0; outline-offset: 2px; }
+
+.login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(100, 74, 46, 0.18);
+}
+
+.login-tabs button {
+  min-height: 44px;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ww-ink-soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.login-tabs button[aria-pressed='true'] {
+  background: #fffaf0;
+  color: var(--ww-ink);
+  box-shadow: 0 1px 4px rgba(51, 33, 15, 0.3);
+}
+
+.login-heading {
+  margin: 22px 0 16px;
+  font-family: var(--ww-serif);
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.login-heading:first-child { margin-top: 0; }
+
+.login-card .login-reason {
+  margin: -6px 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(240, 192, 64, 0.35);
+  font-weight: 600;
+}
+
+.login-form { display: flex; flex-direction: column; gap: 14px; }
+.login-field { display: flex; flex-direction: column; gap: 5px; }
+.login-field label { font-size: 0.9rem; font-weight: 600; }
 
 .login-field input {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(200,160,255,0.2);
-  border-radius: 8px;
+  width: 100%;
+  min-height: 46px;
   padding: 10px 14px;
-  font-size: 0.95rem;
-  color: #fff;
-  outline: none;
-  transition: border-color 0.15s, background 0.15s;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.login-field input::placeholder {
-  color: rgba(255,255,255,0.2);
-}
-
-.login-field input:focus {
-  border-color: rgba(160,120,255,0.6);
-  background: rgba(255,255,255,0.09);
-}
-
-/* ── Error ── */
-.login-error {
-  font-size: 0.8rem;
-  color: #ff7070;
-  background: rgba(255,80,80,0.1);
-  border: 1px solid rgba(255,80,80,0.25);
-  border-radius: 6px;
-  padding: 8px 12px;
-  margin: 0;
-}
-
-/* ── Password reset ── */
-.login-hint {
-  font-size: 0.85rem;
-  line-height: 1.4;
-  color: rgba(255,255,255,0.7);
-  margin: 0;
-}
-
-.login-success {
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: #8fe0a8;
-  background: rgba(80,220,130,0.1);
-  border: 1px solid rgba(80,220,130,0.25);
-  border-radius: 6px;
-  padding: 8px 12px;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.login-forgot-btn {
-  align-self: flex-end;
-  background: transparent;
-  border: none;
-  padding: 2px 0;
-  font-size: 0.8rem;
-  color: rgba(180,150,255,0.9);
-  cursor: pointer;
-}
-
-.login-forgot-btn:hover {
-  color: #fff;
-}
-
-/* ── Submit button ── */
-.login-submit-btn {
-  margin-top: 4px;
-  padding: 12px;
+  border: 1px solid #9c7f55;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: var(--ww-ink);
+  color-scheme: light;
+  font: inherit;
   font-size: 1rem;
-  font-weight: 800;
-  border-radius: 10px;
-  border: 2px solid #f0c040;
-  background: linear-gradient(135deg, #6c3fa8, #3d1f6e);
-  color: #f0c040;
-  cursor: pointer;
-  letter-spacing: 0.04em;
-  transition: all 0.2s;
-  box-shadow: 0 0 20px rgba(240,192,64,0.15), 0 4px 14px rgba(0,0,0,0.4);
 }
+.login-field input::placeholder { color: #857256; }
 
-.login-submit-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #7a4fc0, #4a2888);
-  box-shadow: 0 0 28px rgba(240,192,64,0.3), 0 6px 18px rgba(0,0,0,0.4);
-  transform: translateY(-1px);
-}
-
-.login-submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* ── Toggle link ── */
-.login-toggle-btn {
-  display: block;
-  width: 100%;
-  margin-top: 14px;
-  background: transparent;
+.login-link-btn {
+  padding: 4px 0;
   border: none;
-  color: rgba(160,130,255,0.7);
-  font-size: 0.8rem;
-  cursor: pointer;
-  text-align: center;
-  transition: color 0.15s;
-  padding: 4px;
+  background: none;
+  color: var(--ww-action);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.login-link-btn:hover { color: var(--ww-ink); }
+.login-forgot-btn { align-self: flex-end; margin-top: -6px; }
+.login-back-btn { display: block; margin: 14px auto 0; }
+
+.login-card .login-error,
+.login-card .login-success { padding: 10px 12px; border-radius: 8px; overflow-wrap: anywhere; }
+.login-card .login-error { background: #f7cfc4; color: #7a1c12; }
+.login-card .login-success { background: #dcebcf; color: #21401a; }
+
+.login-submit-btn {
+  min-height: 52px;
+  border: none;
+  border-radius: 10px;
+  background: var(--ww-action);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.login-submit-btn:hover:not(:disabled) { background: var(--ww-action-hover); }
+.login-submit-btn:disabled { opacity: 0.75; cursor: wait; }
+
+/* ── Phones and small tablets ── */
+@media (max-width: 860px) {
+  .login-page {
+    grid-template-columns: minmax(0, 440px);
+    align-content: center;
+    gap: 0;
+    padding: 20px 16px 28px;
+  }
+  .login-tagline { font-size: 0.9rem; }
+  .login-scene { width: min(72vw, 34vh, 300px); margin-top: 6px; }
+  /* The wizard stands on the top edge of the parchment. */
+  .login-wizard { bottom: -3%; height: 90%; mask-image: none; animation: none; }
+  .login-card { padding: 20px; }
+  .login-heading { margin: 18px 0 14px; font-size: 1.4rem; }
 }
 
-.login-toggle-btn:hover {
-  color: rgba(180,150,255,1);
+@media (prefers-reduced-motion: reduce) {
+  .login-sparks { display: none; }
+  .login-wizard,
+  .circle-ring { animation: none; }
 }
