@@ -31,7 +31,9 @@
 .ww-bid { display: inline-block; transform-origin: right; animation: ww-bid 0.5s ease-out; }
 @keyframes ww-bid { 0% { transform: scale(0.6); } 50% { transform: scale(1.15); } }
 .ww-prize { position: relative; flex: 0 0 auto; animation: ww-prize 0.6s ease-out; }
-.ww-prize::before { content: ''; position: absolute; inset: -12%; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 220, 120, 0.75) 0 10deg, transparent 10deg 30deg); -webkit-mask: radial-gradient(circle, #000 40%, transparent 70%); mask: radial-gradient(circle, #000 40%, transparent 70%); animation: ww-rays 5s ease-out both; }
+.ww-prize::before { content: ''; position: absolute; inset: -18% -60%; background: repeating-conic-gradient(rgba(255, 226, 140, 0.95) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 60%, transparent); mask: radial-gradient(closest-side, #000 60%, transparent); animation: ww-rays 4s ease-out both; }
+/* Keeps the rays from adding a scroll bar. */
+.ww-duel:has(.ww-prize) { overflow: clip; overflow-clip-margin: 16px; }
 .ww-prize > * { position: relative; }
 @keyframes ww-prize { 0% { transform: scale(0.5) rotate(-8deg); } 60% { transform: scale(1.08); } }
 @keyframes ww-rays { 0% { opacity: 0; transform: scale(0.6); } 15%, 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35) rotate(80deg); } }
