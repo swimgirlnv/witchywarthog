@@ -154,8 +154,10 @@ interface InitializePlayer {
   aiDifficulty?: AiDifficulty;
 }
 
+const EMPTY_BUNDLE = noReagents();
 // Games saved before a reagent was added have no amount for it.
-const cloneResourceBundle = (bundle: ResourceOptions): ResourceOptions => reagentBundle(reagent => bundle[reagent] ?? 0);
+// The AI's look-ahead copies thousands of bundles a turn, so this has to stay a plain spread.
+const cloneResourceBundle = (bundle: ResourceOptions): ResourceOptions => ({ ...EMPTY_BUNDLE, ...bundle });
 
 const clonePlayer = (player: Player): Player => ({
   ...player,
