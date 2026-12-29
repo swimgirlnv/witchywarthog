@@ -72,6 +72,17 @@ const FamiliarActions: React.FC<FamiliarActionsProps> = ({ familiarId, paymentMe
     );
   };
 
+  // Summoning removes the familiar from the offer, so the expedition must render without it.
+  if (dungeonExpeditionActive) {
+    return (
+      <DungeonModal
+        dungeonCardsDrawn={dungeonCardsDrawn}
+        onDrawCard={handleDrawDungeonCard}
+        onEndExpedition={handleEndDungeonExpedition}
+      />
+    );
+  }
+
   if (!familiar) {
     return null;
   }
@@ -149,14 +160,6 @@ const FamiliarActions: React.FC<FamiliarActionsProps> = ({ familiarId, paymentMe
             </button>
           </div>
         </div>
-      )}
-
-      {dungeonExpeditionActive && (
-        <DungeonModal
-          dungeonCardsDrawn={dungeonCardsDrawn}
-          onDrawCard={handleDrawDungeonCard}
-          onEndExpedition={handleEndDungeonExpedition}
-        />
       )}
     </div>
   );
