@@ -83,3 +83,36 @@ it('recaps nothing for a turn without changes', () => {
   const state = newGame();
   expect(turnRecap(state, state, 'p1')).toEqual([]);
 });
+
+describe('moments', () => {
+  it('reports a card that was taken once, with where it lay on the board', () => {
+    const state = newGame();
+    const spell = state.spellsOnOffer[0];
+    const taken = noticeProgress(first(state), 'game', research(state));
+    expect(taken.progress?.moments).toMatchObject([{ kind: 'take', playerId: 'p1', deck: 'spells', slot: 0, card: { id: spell.id } }]);
+    // Turned down by the server, then done again.
+    const back = noticeProgress(taken.seen, 'game', state);
+    expect(noticeProgress(back.seen, 'game', research(state)).progress?.moments).toEqual([]);
+  });
+
+  it('reports a cast, an achievement, and who a card was taken from', () => {
+    const state = research(newGame());
+    const next = structuredClone(state);
+    const [spell] = next.players[0].spells.splice(0);
+    next.players[1].spells.push({ ...spell, isCast: true });
+    next.players[1].achievements.push(next.achievementsOnOffer[0]);
+    expect(noticeProgress(first(state), 'game', next).progress?.moments).toMatchObject([
+      { kind: 'take', playerId: 'p2', fromPlayerId: 'p1' },
+      { kind: 'cast', playerId: 'p2' },
+      { kind: 'achievement', playerId: 'p2', id: next.achievementsOnOffer[0].id },
+    ]);
+  });
+
+  it('skips the moments of turns that were missed', () => {
+    const state = newGame();
+    const later = endTurnState(research(endTurnState(research(state))));
+    const missed = noticeProgress(first(state), 'game', later);
+    expect(missed.progress?.moments).toEqual([]);
+    expect(noticeProgress(missed.seen, 'game', later).progress?.moments).toEqual([]);
+  });
+});

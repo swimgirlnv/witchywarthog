@@ -1,5 +1,6 @@
 import React from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
+import '../Progress/Magic.css';
 import type { Duel } from '../../duel';
 
 const bidStatus = (duel: Duel, id: string, isOver: boolean) => {
@@ -23,7 +24,7 @@ const DuelPlayers: React.FC<{ duel: Duel; isOver?: boolean }> = ({ duel, isOver 
           className={`${id === duel.leaderId ? 'leader' : ''} ${!isOver && id === duel.bidderId ? 'bidding' : ''} ${duel.passedIds.includes(id) ? 'passed' : ''}`}
         >
           <strong>{name}{id === viewerPlayerId ? ' (you)' : ''}</strong>
-          <span>{bidStatus(duel, id, isOver)}</span>
+          <span key={duel.bids[id] ?? 0} className={duel.bids[id] ? 'ww-bid' : ''}>{bidStatus(duel, id, isOver)}</span>
         </li>
       ))}
     </ol>

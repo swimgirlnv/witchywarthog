@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DungeonCard, useGameState } from '../../contexts/GameStateContext';
 import { hitsToDefeat } from '../../rules';
 import { ConfirmButton } from '../PlayerActions/controls';
+import '../Progress/Magic.css';
 import { art } from '../ui/art';
 import Dialog from '../ui/Dialog';
 
@@ -44,7 +45,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
     const finish = () => onDone('Defeated in the dungeon. Your expedition left with nothing.');
     return (
       <Dialog title="Defeated!" size="small" tone="dungeon" onClose={finish} footer={<ConfirmButton onClick={finish}>Leave the dungeon</ConfirmButton>}>
-        <div className="ww-notice">
+        <div className="ww-notice ww-defeat">
           <img src={art('https://i.imgur.com/1sk4dDI.png')} alt="" />
           <p>That was one hit too many, so you leave with nothing. The cards go back into the dungeon.</p>
         </div>
@@ -71,7 +72,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
       <div className="ww-dungeon-status" aria-live="polite">
         <span><strong>{gold}</strong> gold found</span>
         {items.length > 0 && <span><strong>{items.length}</strong> item{items.length === 1 ? '' : 's'}</span>}
-        <span className={player.dungeonHits > 0 ? 'hit' : ''}><strong>{player.dungeonHits} of {maxHits}</strong> hits taken</span>
+        <span key={player.dungeonHits} className={player.dungeonHits > 0 ? 'hit' : ''}><strong>{player.dungeonHits} of {maxHits}</strong> hits taken</span>
       </div>
       <div className="ww-dungeon-cards">
         {cards.map(card => (

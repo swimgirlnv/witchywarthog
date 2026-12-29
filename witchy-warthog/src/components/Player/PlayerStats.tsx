@@ -2,6 +2,7 @@ import React from 'react';
 import { Player, useGameState } from '../../contexts/GameStateContext';
 import { scorePlayer } from '../../scoring';
 import { GOLD_ICON, MANA_ICON, REAGENTS, REAGENT_INFO, reagentTotal, storageLimit } from '../ui/gameInfo';
+import Change from '../Progress/Change';
 import Tooltip from '../ui/Tooltip';
 import ScoreDetails from './ScoreDetails';
 
@@ -15,7 +16,7 @@ const PlayerStats: React.FC<{ player: Player }> = ({ player }) => {
   return (
     <div className="ww-stats">
       <Tooltip content={<ScoreDetails name={player.name} score={score} />}>
-        <div className="ww-stat ww-stat-vp" tabIndex={0}><strong>{score.total}</strong><span>VP</span></div>
+        <div className="ww-stat ww-stat-vp" tabIndex={0}><strong>{score.total}</strong><Change value={score.total} /><span>VP</span></div>
       </Tooltip>
       <Tooltip
         content={(
@@ -25,7 +26,7 @@ const PlayerStats: React.FC<{ player: Player }> = ({ player }) => {
           </div>
         )}
       >
-        <div className="ww-stat" tabIndex={0}><img src={MANA_ICON} alt="" /><strong>{resources.mana}</strong><span>Mana</span></div>
+        <div className="ww-stat" tabIndex={0}><img src={MANA_ICON} alt="" /><strong>{resources.mana}</strong><Change value={resources.mana} /><span>Mana</span></div>
       </Tooltip>
       <Tooltip
         content={(
@@ -35,7 +36,7 @@ const PlayerStats: React.FC<{ player: Player }> = ({ player }) => {
           </div>
         )}
       >
-        <div className="ww-stat" tabIndex={0}><img src={GOLD_ICON} alt="" /><strong>{resources.gold}</strong><span>Gold</span></div>
+        <div className="ww-stat" tabIndex={0}><img src={GOLD_ICON} alt="" /><strong>{resources.gold}</strong><Change value={resources.gold} /><span>Gold</span></div>
       </Tooltip>
       <div className="ww-stat-reagents">
         {REAGENTS.map(reagent => {
@@ -52,7 +53,7 @@ const PlayerStats: React.FC<{ player: Player }> = ({ player }) => {
               )}
             >
               <div className={`ww-stat ${resources[reagent] === 0 ? 'none' : ''}`} tabIndex={0}>
-                <img src={icon} alt="" /><strong>{resources[reagent]}</strong><span>{label}</span>
+                <img src={icon} alt="" /><strong>{resources[reagent]}</strong><Change value={resources[reagent]} /><span>{label}</span>
               </div>
             </Tooltip>
           );

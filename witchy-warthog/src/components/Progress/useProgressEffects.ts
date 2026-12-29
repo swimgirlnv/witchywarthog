@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } from '../../progress';
 import type { GameState } from '../../contexts/GameStateContext';
+import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
 
 export interface Banner {
   id: number;
@@ -20,43 +21,21 @@ export interface Note {
   text?: string;
 }
 
+const ACHIEVEMENT_TITLE = '🏅 Achievement!';
 const BANNER_MS = 2000;
 const FINAL_BANNER_MS = 3800;
 const NOTE_MS = 2800;
 const DECK_NOTE_MS = 5000;
-const SPARK_MS = 550;
+// A card lands before the turn moves on.
+const SPARK_WAIT_MS = 500;
 
 const DECK_CARD = { towers: 'tower', wizards: 'wizard', familiars: 'familiar', spells: 'spell' };
-
-const findAnchor = (anchor: string) => document.querySelector(`[data-progress="${CSS.escape(anchor)}"]`);
-
-const prefersLessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // On small screens the rivals don't all fit, so bring the one who is playing into view.
 const showRival = (playerId: string) => {
   const rival = findAnchor(`player-${playerId}`);
   const row = rival?.closest('.ww-rivals');
   if (rival && row) row.scrollLeft += rival.getBoundingClientRect().left - row.getBoundingClientRect().left;
-};
-
-// Passes a spark from the player who finished to the player who is next.
-const passSpark = (fromId: string, toId: string) => {
-  const from = findAnchor(`player-${fromId}`)?.getBoundingClientRect();
-  const to = findAnchor(`player-${toId}`)?.getBoundingClientRect();
-  if (!from || !to || prefersLessMotion()) return;
-  const spark = document.createElement('div');
-  spark.className = 'ww-spark';
-  spark.setAttribute('aria-hidden', 'true');
-  document.body.append(spark);
-  // The middle of the part near the top, because a player's own area can be taller than the screen.
-  const at = (rect: DOMRect, scale: number) =>
-    `translate(${rect.left + rect.width / 2}px, ${Math.min(rect.top + 30, window.innerHeight - 30)}px) scale(${scale})`;
-  const flight = spark.animate(
-    [{ transform: at(from, 0.5) }, { transform: at(to, 1.3) }],
-    { duration: SPARK_MS, easing: 'ease-in-out' },
-  );
-  flight.onfinish = () => spark.remove();
-  flight.oncancel = () => spark.remove();
 };
 
 const describeBanner = (state: GameState, progress: Progress, viewerId: string | null): Omit<Banner, 'id'> | null => {
@@ -76,6 +55,10 @@ const describeBanner = (state: GameState, progress: Progress, viewerId: string |
     };
   }
   // Everyone on one screen needs to know who to hand it to.
+  const achievement = progress.moments.find(moment => moment.kind === 'achievement' && moment.playerId === viewerId);
+  if (achievement?.kind === 'achievement') {
+    return { title: ACHIEVEMENT_TITLE, text: `${achievement.title}: ${achievement.points} VP`, tone: 'turn' };
+  }
   if (!progress.turn || (viewerId && !isViewer) || state.players.length === 1) return null;
   return {
     title: isViewer ? 'Your turn' : `${active.name}'s turn`,
@@ -113,11 +96,19 @@ export const useProgressEffects = () => {
       return;
     }
 
+    // Once the page has settled, because the button to end your turn can scroll it.
+    if (progress.moments.length > 0) after(0, () => playMoments(progress.moments, viewerPlayerId));
+
     const nextBanner = describeBanner(gameState, progress, viewerPlayerId);
     if (nextBanner) {
       const id = nextId.current++;
-      setBanner({ id, ...nextBanner });
-      after(nextBanner.tone === 'final' ? FINAL_BANNER_MS : BANNER_MS, () => setBanner(current => (current?.id === id ? null : current)));
+      const show = () => {
+        setBanner({ id, ...nextBanner });
+        after(nextBanner.tone === 'final' ? FINAL_BANNER_MS : BANNER_MS, () => setBanner(current => (current?.id === id ? null : current)));
+      };
+      // An achievement is announced once the card, the spell and the medal have been seen.
+      if (nextBanner.title === ACHIEVEMENT_TITLE) after(progress.moments.length * BETWEEN_MOMENTS_MS + 500, show);
+      else show();
     }
 
     const addNote = (note: Omit<Note, 'id'>, ms: number) => {
@@ -128,7 +119,7 @@ export const useProgressEffects = () => {
     const { turn } = progress;
     if (turn && viewerPlayerId && turn.fromId !== turn.toId) {
       showRival(turn.toId);
-      passSpark(turn.fromId, turn.toId);
+      after(progress.moments.length > 0 ? SPARK_WAIT_MS : 0, () => passSpark(turn.fromId, turn.toId));
       if (turn.recap.length > 0) {
         addNote({
           anchor: `player-${turn.fromId}`,

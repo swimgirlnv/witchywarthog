@@ -26,7 +26,7 @@ const DuelResultDialog: React.FC<{ result: DuelResult; onClose: () => void }> = 
       footer={<ConfirmButton onClick={onClose}>Continue</ConfirmButton>}
     >
       <div className="ww-duel">
-        <GameCard kind="wizard" card={result.wizard} size="large" owned />
+        <div className="ww-prize"><GameCard kind="wizard" card={result.wizard} size="large" owned /></div>
         <div className="ww-duel-outcome">
           <DuelPlayers duel={result.duel} isOver />
           <p>{whatNow(result, viewerPlayerId)}</p>
