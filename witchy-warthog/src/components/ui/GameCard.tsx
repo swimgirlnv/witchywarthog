@@ -107,7 +107,7 @@ const GameCard: React.FC<GameCardProps> = ({
         <span>{school}</span>
       </span>
       {kind === 'spell' ? (
-        <span className="ww-card-effect">{size === 'mini' ? '📜' : card.description}</span>
+        <span className="ww-card-effect">{size === 'mini' ? <img src={card.power.image} alt="" /> : card.description}</span>
       ) : (
         <img className="ww-card-art" src={card.image} alt="" />
       )}
