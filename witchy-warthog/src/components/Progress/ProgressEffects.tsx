@@ -13,7 +13,7 @@ const PinnedNote: React.FC<{ note: Note }> = ({ note }) => {
   const tint = kingdomTint(note.kingdom);
   const [style, setStyle] = useState<React.CSSProperties>({ visibility: 'hidden' });
 
-  // The page can scroll while a note is up, for one when "End your turn" appears, so the note follows its anchor.
+  // The page can scroll while a note is up, so the note follows its anchor.
   useLayoutEffect(() => {
     const place = () => {
       const box = ref.current;

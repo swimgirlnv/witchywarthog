@@ -135,7 +135,7 @@ export const useProgressEffects = () => {
       if (turn.recap.length > 0) {
         addNote({
           anchor: `player-${turn.fromId}`,
-          title: turn.fromId === viewerPlayerId ? 'Your turn is over' : 'Turn over',
+          title: turn.fromId === viewerPlayerId ? 'What your turn brought' : 'Turn over',
           pieces: turn.recap,
           kingdom: gameState.players.find(({ id }) => id === turn.fromId)?.name,
         }, NOTE_MS);
