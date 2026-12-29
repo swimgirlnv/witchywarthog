@@ -3,13 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./services/gameRooms', () => ({ subscribeToRoom: vi.fn(), updateRoomGameState: vi.fn() }));
 
 import { achievementsPool } from './components/Achievements/achievementsData';
-import { noReagents } from './cardLists/reagents';
+import { REAGENTS, noReagents, reagentBundle } from './cardLists/reagents';
 import { allSpells } from './cardLists/spells';
 import {
   applyPlayerAction,
   buildInitialGameState,
   endDungeonExpeditionState,
   endTurnState,
+  type GameState,
   type Player,
 } from './contexts/GameStateContext';
 import { calculateFinalScores, claimAchievements, scorePlayer } from './scoring';
@@ -135,50 +136,55 @@ describe('dungeon treasure', () => {
 
 describe('achievements', () => {
   const resources = { ...free, mana: 0, gold: 0 };
-  const treasure = { id: 't', type: 'treasure' as const, description: '', image: '', value: 1 };
-  const repeat = (school: string, count: number) => Array<string>(count).fill(school);
   // Tile id, a player who just misses it, and a player who just meets it.
   const cases: [string, Partial<Player>, Partial<Player>][] = [
-    ['achv-school-mastery', { wizards: cards(...repeat('Druidry', 6)), familiars: cards('Druidry') }, { wizards: cards(...repeat('Druidry', 6)), towers: cards('Druidry') }],
-    ['achv-wizard-collector', { wizards: cards(...SCHOOLS.slice(0, 5)) }, { wizards: cards(...SCHOOLS.slice(0, 6)) }],
-    ['achv-tower-collector', { towers: cards(...SCHOOLS.slice(0, 5)) }, { towers: cards(...SCHOOLS.slice(0, 6)) }],
-    ['achv-spells-cast', { spells: [...SCHOOLS.slice(1).map(s => blank(s)), blank('Druidry', false)] }, { spells: SCHOOLS.map(s => blank(s)) }],
-    ['achv-reagent-hoarder', { resources: { ...resources, horn: 19 } }, { resources: { ...resources, horn: 10, mandrake: 10 } }],
-    ['achv-mana-reserve', { resources: { ...resources, mana: 49 } }, { resources: { ...resources, mana: 50 } }],
-    ['achv-gold-hoarder', { resources: { ...resources, gold: 29 } }, { resources: { ...resources, gold: 30 } }],
-    ['achv-dungeon-master', { dungeonTreasures: [treasure, treasure] }, { dungeonTreasures: [treasure, treasure, treasure] }],
-    ['achv-familiar-friend', { familiars: cards(...repeat('Druidry', 6)) }, { familiars: cards(...repeat('Druidry', 7)) }],
-    ['achv-diverse-collector', { wizards: cards(...SCHOOLS.slice(0, 4)) }, { wizards: cards(...SCHOOLS.slice(0, 4)), familiars: cards('Necromancy') }],
-    ['achv-necromancer', { wizards: cards(...repeat('Necromancy', 4)) }, { wizards: cards(...repeat('Necromancy', 4)), towers: cards('Necromancy') }],
-    ['achv-resource-manager', { reagentsConverted: 29 }, { reagentsConverted: 30 }],
-    ['achv-speedy-builder', { towerBuiltOnTurns: [1, 3, 4, 5] }, { towerBuiltOnTurns: [1, 4, 5, 6, 7] }],
-    ['achv_economic_power', { goldEarnedThisTurn: 9 }, { goldEarnedThisTurn: 10 }],
-    ['achv_spell_synergy', { spells: [blank('Druidry'), blank('Druidry'), blank('Druidry', false)] }, { spells: repeat('Druidry', 3).map(s => blank(s)) }],
-    ['achv_family_business', { familiars: cards('Druidry', 'Druidry', 'Alchemy') }, { familiars: cards(...repeat('Druidry', 3)) }],
-    ['achv_versatile_wizard', { wizards: cards('Druidry', 'Druidry', 'Alchemy', 'Sorcery') }, { wizards: cards(...SCHOOLS.slice(0, 4)) }],
+    ...SCHOOLS.map((school): [string, Partial<Player>, Partial<Player>] => {
+      const four = { wizards: cards(school, school), towers: cards(school), familiars: cards(school) };
+      return [`tile-school-${school.toLowerCase()}`, { ...four, spells: [blank(school, false), spell('archMage')] }, { ...four, spells: [blank(school)] }];
+    }),
+    ...REAGENTS.map((reagent): [string, Partial<Player>, Partial<Player>] => [
+      `tile-reagent-${reagent}`,
+      { resources: { ...resources, ...reagentBundle(other => (other === reagent ? 6 : 9)) } },
+      { resources: { ...resources, [reagent]: 7 } },
+    ]),
+    ['tile-wizards', { wizards: cards(...SCHOOLS.slice(0, 4)) }, { wizards: cards(...SCHOOLS.slice(0, 5)) }],
+    ['tile-towers', { towers: cards(...SCHOOLS.slice(0, 6)) }, { towers: cards(...SCHOOLS) }],
+    ['tile-familiars', { familiars: cards(...SCHOOLS.slice(0, 6)) }, { familiars: cards(...SCHOOLS) }],
+    ['tile-spells', { spells: [...SCHOOLS.slice(1).map(s => blank(s)), blank('Druidry', false)] }, { spells: SCHOOLS.map(s => blank(s)) }],
+    ['tile-gold', { resources: { ...resources, gold: 9 } }, { resources: { ...resources, gold: 10 } }],
+    ['tile-mana', { resources: { ...resources, mana: 99 } }, { resources: { ...resources, mana: 100 } }],
   ];
 
-  it('covers every tile except Last Stand', () => {
-    expect([...cases.map(([id]) => id), 'achv_last_stand'].sort()).toEqual(achievementsPool.map(tile => tile.id).sort());
+  it('covers all 20 printed tiles, worth 10 VP each', () => {
+    expect(achievementsPool).toHaveLength(20);
+    expect(cases.map(([id]) => id).sort()).toEqual(achievementsPool.map(({ id }) => id).sort());
+    expect(achievementsPool.every(({ points }) => points === 10)).toBe(true);
+    expect(buildInitialGameState([]).achievementsOnOffer).toHaveLength(4);
   });
 
+  const claim = (state: GameState, changes: Partial<Player>) => {
+    Object.assign(state.players[0], changes);
+    return claimAchievements(state, state.players[0]).length;
+  };
+
   it.each(cases)('%s', (id, misses, meets) => {
-    const claim = (changes: Partial<Player>) => {
-      const state = newGame([id]);
-      Object.assign(state.players[0], changes);
-      return claimAchievements(state, state.players[0]).length;
-    };
-    expect(claim(misses)).toBe(0);
-    expect(claim(meets)).toBe(1);
+    expect(claim(newGame([id]), misses)).toBe(0);
+    expect(claim(newGame([id]), meets)).toBe(1);
+  });
+
+  it('still awards the homemade tiles of games started before the printed ones', () => {
+    const old = () => ({ ...newGame(), achievementsOnOffer: [{ id: 'achv-wizard-collector', title: 'Wizard Collector', description: '', points: 10 }] });
+    expect(claim(old(), { wizards: cards(...SCHOOLS.slice(0, 5)) })).toBe(0);
+    expect(claim(old(), { wizards: cards(...SCHOOLS.slice(0, 6)) })).toBe(1);
   });
 
   it('gives a tile to the first player who meets it, once, for 10 VP', () => {
-    const state = newGame(['achv-mana-reserve']);
+    const state = newGame(['tile-mana']);
     state.players.forEach(player => { player.resources.mana = 100; });
     const gather = (current: typeof state, id: string) =>
       applyPlayerAction(current, id, 'gatherResources', { cardId: current.players.find(player => player.id === id)!.resourceCards[0].id });
     const first = gather(state, 'p1');
-    expect(first.result.message).toContain('Achievement claimed: Mana Reserve');
+    expect(first.result.message).toContain('Achievement claimed: 100 Mana');
     const second = gather(endTurnState(first.nextState), 'p2').nextState;
     expect(second.players.map(player => scorePlayer(player, second.players).achievements)).toEqual([10, 0]);
     expect(second.achievementsOnOffer).toHaveLength(0);
@@ -198,14 +204,14 @@ describe('achievements', () => {
   });
 
   it('keeps working in a room saved before achievements were scored', () => {
-    const state = newGame(['achv-mana-reserve']);
+    const state = newGame(['tile-mana']);
     const old = state.players[0] as Partial<Player>;
     delete old.achievements;
     delete old.reagentsConverted;
     delete old.goldEarnedThisTurn;
     delete old.towerBuiltOnTurns;
     expect(scorePlayer(state.players[0], state.players).total).toBe(0);
-    state.players[0].resources.mana = 50;
+    state.players[0].resources.mana = 100;
     const { nextState } = applyPlayerAction(state, 'p1', 'gatherResources', { cardId: state.players[0].resourceCards[0].id });
     expect(nextState.players[0].achievements).toHaveLength(1);
   });
@@ -219,7 +225,8 @@ describe('final ranking', () => {
   });
 
   it('gives Last Stand only to a winner with no gold', () => {
-    const state = newGame(['achv_last_stand']);
+    const state = newGame();
+    state.achievementsOnOffer = [{ id: 'achv_last_stand', title: 'Last Stand', description: '', points: 10 }];
     state.players[0].wizards = cards('Druidry');
     expect(calculateFinalScores(state).map(({ score }) => score.total)).toEqual([11, 0]);
     state.players[1].resources.gold = 5;

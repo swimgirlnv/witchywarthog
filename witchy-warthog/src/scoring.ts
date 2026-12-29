@@ -1,6 +1,6 @@
 import type { GameState, Player, Spell } from './contexts/GameStateContext';
 import { REAGENTS } from './cardLists/reagents';
-import { WILD } from './cardLists/schools';
+import { schools, WILD } from './cardLists/schools';
 import type { Achievement } from './components/Achievements/achievementsData';
 
 // Page numbers in this file refer to the official Lizard Wizard rulebook:
@@ -181,8 +181,9 @@ export const calculateFinalScores = (state: GameState): FinalScore[] => {
 const totalReagents = ({ resources }: Player) =>
   sum(REAGENTS.map(reagent => resources[reagent]));
 
-// Every achievement except Last Stand, which calculateFinalScores awards.
-const ACHIEVEMENT_CONDITIONS: Record<string, (player: Player) => boolean> = {
+// The homemade tiles that came before the printed ones, so that games already under way can be finished.
+// calculateFinalScores awards the last one, Last Stand.
+const OLD_ACHIEVEMENT_CONDITIONS: Record<string, (player: Player) => boolean> = {
   'achv-school-mastery': player => largestSchoolCount([...player.wizards, ...player.towers, ...player.spells]) >= 7,
   'achv-wizard-collector': player => player.wizards.length >= 6,
   'achv-tower-collector': player => player.towers.length >= 6,
@@ -191,10 +192,8 @@ const ACHIEVEMENT_CONDITIONS: Record<string, (player: Player) => boolean> = {
   'achv-mana-reserve': player => player.resources.mana >= 50,
   'achv-gold-hoarder': player => player.resources.gold >= 30,
   'achv-dungeon-master': player => player.dungeonTreasures.length >= 3,
-  // Page 7 shows this tile as "7 Familiars".
   'achv-familiar-friend': player => player.familiars.length >= 7,
   'achv-diverse-collector': player => Object.keys(countBySchool(ownedCards(player))).length >= 5,
-  // The school tiles on pages 5 and 7 (Druidry, Alchemy, Sorcery) all ask for 5 cards.
   'achv-necromancer': player => countSchool(ownedCards(player), 'Necromancy') >= 5,
   'achv-resource-manager': player => player.reagentsConverted >= 30,
   'achv-speedy-builder': ({ towerBuiltOnTurns }) =>
@@ -205,11 +204,43 @@ const ACHIEVEMENT_CONDITIONS: Record<string, (player: Player) => boolean> = {
   'achv_versatile_wizard': player => Object.keys(countBySchool(player.wizards)).length >= 4,
 };
 
+// The publisher ruled that uncast spells don't count toward achievements: https://boardgamegeek.com/thread/2735192
+const castSpellsOf = (player: Player) => player.spells.filter(spell => spell.isCast);
+
+interface Goal {
+  goal: number;
+  count: (player: Player) => number;
+}
+
+// The printed tiles, by the ids in achievementsData.ts.
+const ACHIEVEMENT_GOALS: Record<string, Goal> = {
+  ...Object.fromEntries(schools.map(({ id, name }) => [`tile-school-${id}`, {
+    goal: 5,
+    count: (player: Player) => countSchool([...player.wizards, ...player.towers, ...player.familiars, ...castSpellsOf(player)], name),
+  }])),
+  ...Object.fromEntries(REAGENTS.map(reagent => [`tile-reagent-${reagent}`, {
+    goal: 7, count: ({ resources }: Player) => resources[reagent],
+  }])),
+  'tile-wizards': { goal: 5, count: player => player.wizards.length },
+  'tile-towers': { goal: 7, count: player => player.towers.length },
+  'tile-familiars': { goal: 7, count: player => player.familiars.length },
+  'tile-spells': { goal: 7, count: player => castSpellsOf(player).length },
+  'tile-gold': { goal: 10, count: ({ resources }) => resources.gold },
+  'tile-mana': { goal: 100, count: ({ resources }) => resources.mana },
+};
+
+// How far a player is toward a tile, from 0 to 1.
+export const achievementProgress = (tile: Achievement, player: Player) => {
+  const printed = ACHIEVEMENT_GOALS[tile.id];
+  if (printed) return Math.min(1, printed.count(player) / printed.goal);
+  return OLD_ACHIEVEMENT_CONDITIONS[tile.id]?.(player) ? 1 : 0;
+};
+
 // Page 14 lets a player take a tile on their turn once they meet it, so the first to qualify keeps it.
 // Claiming never costs anything, so it happens automatically. Mutates the given state.
 export const claimAchievements = (state: GameState, player: Player): Achievement[] => {
   const claimed = state.achievementsOnOffer.filter(
-    achievement => ACHIEVEMENT_CONDITIONS[achievement.id]?.(player) ?? false,
+    achievement => achievementProgress(achievement, player) >= 1,
   );
   player.achievements.push(...claimed);
   state.achievementsOnOffer = state.achievementsOnOffer.filter(achievement => !claimed.includes(achievement));

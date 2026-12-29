@@ -6,7 +6,7 @@ import { REAGENTS, TRACK_MAX, noReagents } from '../cardLists/reagents';
 import { TRAP_HITS } from '../cardLists/dungeon';
 import { variableCost } from '../cardLists/spells';
 import { castCount, hasCast, hitsToDefeat, payReagents, reagentTotal } from '../rules';
-import { largestSchoolCount, ownedCards, scorePlayer } from '../scoring';
+import { achievementProgress, largestSchoolCount, ownedCards, scorePlayer } from '../scoring';
 
 // How an AI player judges a position, in VP. The numbers are rules of thumb, not rules of the game.
 
@@ -21,6 +21,7 @@ export interface View extends GameState {
 export const ASSUMED_RIVAL_MANA = 15;
 export const UNKNOWN_SPELL_VP = 1.5;
 const ITEM_VP = 2;
+const TILE_WORTH = 3;
 const UNDEAD_VP = 3;
 
 // What an ongoing spell brings per turn that is left. Spells that score at the end are not listed, because scorePlayer counts them.
@@ -150,7 +151,10 @@ export const evaluate = (state: View, turnsLeft: number) => {
     return sum + (spell.duration === 'ongoing' || spell.effect === 'spellShield' ? ongoingWorth(spell, state.players.length, turnsLeft) : 0);
   }, 0);
 
-  return current + spellWorth + future * (manaWorth + reagentWorth + pairWorth + harvestWorth);
+  // The last steps toward a tile count for most, because someone else may get there first.
+  const tileWorth = TILE_WORTH * state.achievementsOnOffer.reduce((sum, tile) => sum + achievementProgress(tile, player) ** 3, 0);
+
+  return current + spellWorth + future * (tileWorth + manaWorth + reagentWorth + pairWorth + harvestWorth);
 };
 
 // How far a rival is, without looking at their mana.
