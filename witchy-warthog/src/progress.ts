@@ -1,4 +1,4 @@
-import type { GameState, Player } from './contexts/GameStateContext';
+import type { Familiar, GameState, Player, Spell, Tower, Wizard } from './contexts/GameStateContext';
 import { reagentTotal } from './rules';
 import { scorePlayer } from './scoring';
 
@@ -69,6 +69,39 @@ export const turnRecap = (before: GameState, after: GameState, playerId: string)
   ];
 };
 
+// Something worth an effect the moment it happens, in the middle of a turn or not.
+export type Moment =
+  | {
+    kind: 'take';
+    playerId: string;
+    deck: DeckName;
+    card: Tower | Wizard | Familiar | Spell;
+    // Where the card was on offer, or -1.
+    slot: number;
+    // Set when it came from another player.
+    fromPlayerId?: string;
+  }
+  | { kind: 'cast'; playerId: string; spell: Spell }
+  | { kind: 'achievement'; playerId: string; id: string; title: string; points: number };
+
+const OFFERS = { towers: 'towersOnOffer', wizards: 'wizardsOnOffer', familiars: 'familiarsOnOffer', spells: 'spellsOnOffer' } as const;
+
+// Everything players have so far, each under a key of its own, so that nothing is shown twice.
+const momentsSoFar = (state: GameState, before?: GameState): Map<string, Moment> => new Map(state.players.flatMap(player => [
+  ...DECK_NAMES.flatMap(deck => player[deck].map((card): [string, Moment] => [`${player.id} took ${card.id}`, {
+    kind: 'take',
+    playerId: player.id,
+    deck,
+    card,
+    slot: before ? before[OFFERS[deck]].findIndex(({ id }) => id === card.id) : -1,
+    fromPlayerId: before?.players.find(other => other.id !== player.id && other[deck].some(({ id }) => id === card.id))?.id,
+  }])),
+  ...player.spells.filter(spell => spell.isCast).map((spell): [string, Moment] =>
+    [`${player.id} cast ${spell.id}`, { kind: 'cast', playerId: player.id, spell }]),
+  ...player.achievements.map(({ id, title, points }): [string, Moment] =>
+    [`${player.id} achieved ${id}`, { kind: 'achievement', playerId: player.id, id, title, points }]),
+]));
+
 export interface Seen {
   gameKey: string;
   // The furthest turn seen. A move that the server turns down can take the board back, but never this.
@@ -77,11 +110,14 @@ export interface Seen {
   lowDecks: DeckName[];
   finalRound: boolean;
   ended: boolean;
+  latest: GameState;
+  moments: Set<string>;
 }
 
 export interface Progress {
   // Set when a turn ended.
   turn?: { fromId: string; toId: string; isNewRound: boolean; recap: string[] };
+  moments: Moment[];
   lowDecks: DeckProgress[];
   finalRound: boolean;
   ended: boolean;
@@ -96,6 +132,8 @@ const lookAt = (gameKey: string, state: GameState): Seen => ({
   lowDecks: DECK_NAMES.filter(name => deckProgress(state, name).isLow),
   finalRound: Boolean(emptyDeck(state)),
   ended: state.gameEnded,
+  latest: state,
+  moments: new Set(momentsSoFar(state).keys()),
 });
 
 // Compares the game with the last look at it. Everything is reported once, and nothing on the first look,
@@ -106,7 +144,10 @@ export const noticeProgress = (seen: Seen | null, gameKey: string, state: GameSt
 
   const turnsPassed = now.turn - seen.turn;
   const from = seen.turnStart.players[seen.turnStart.currentPlayerIndex];
+  const newMoments = [...momentsSoFar(state, seen.latest)].filter(([key]) => !seen.moments.has(key)).map(([, moment]) => moment);
   const progress: Progress = {
+    // After a gap, everything that was missed would play at once.
+    moments: turnsPassed > 1 ? [] : newMoments,
     lowDecks: now.lowDecks.filter(name => !seen.lowDecks.includes(name)).map(name => deckProgress(state, name)),
     finalRound: now.finalRound && !seen.finalRound,
     ended: now.ended && !seen.ended,
@@ -128,6 +169,8 @@ export const noticeProgress = (seen: Seen | null, gameKey: string, state: GameSt
       lowDecks: DECK_NAMES.filter(name => seen.lowDecks.includes(name) || now.lowDecks.includes(name)),
       finalRound: seen.finalRound || now.finalRound,
       ended: seen.ended || now.ended,
+      latest: state,
+      moments: new Set([...seen.moments, ...now.moments]),
     },
     progress,
   };

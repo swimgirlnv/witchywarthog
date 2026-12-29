@@ -11,20 +11,39 @@ const PinnedNote: React.FC<{ note: Note }> = ({ note }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [style, setStyle] = useState<React.CSSProperties>({ visibility: 'hidden' });
 
+  // The page can scroll while a note is up, for one when "End your turn" appears, so the note follows its anchor.
   useLayoutEffect(() => {
-    const anchor = document.querySelector(`[data-progress="${CSS.escape(note.anchor)}"]`)?.getBoundingClientRect();
-    // No wider than the rival it belongs to, so that notes for neighbors don't cover each other.
-    if (anchor && ref.current) ref.current.style.maxWidth = `${Math.max(MIN_WIDTH, Math.min(anchor.width, MAX_WIDTH))}px`;
-    const box = ref.current?.getBoundingClientRect();
-    const isInView = anchor && anchor.bottom > 0 && anchor.top < window.innerHeight && anchor.right > 0 && anchor.left < window.innerWidth;
-    if (!anchor || !box || !isInView) return;
-    const centered = anchor.left + anchor.width / 2 - box.width / 2;
-    // Under a rival or a deck's name, and on top of the player's own area at the bottom.
-    const below = anchor.bottom + 6;
-    setStyle({
-      left: Math.max(EDGE, Math.min(centered, window.innerWidth - box.width - EDGE)),
-      top: below + box.height < window.innerHeight ? below : Math.max(EDGE, anchor.top - box.height - 6),
-    });
+    const place = () => {
+      const box = ref.current;
+      const anchor = document.querySelector(`[data-progress="${CSS.escape(note.anchor)}"]`)?.getBoundingClientRect();
+      if (!anchor || !box) return;
+      const isAbove = anchor.bottom < 0;
+      const isInView = !isAbove && anchor.top < window.innerHeight && anchor.right > 0 && anchor.left < window.innerWidth;
+      // A note about a deck names the deck, so it still makes sense at the top edge once the deck is scrolled away.
+      if (!isInView && !(isAbove && note.text)) {
+        setStyle({ visibility: 'hidden' });
+        return;
+      }
+      // No wider than the rival it belongs to, so that notes for neighbors don't cover each other.
+      box.style.maxWidth = `${Math.max(MIN_WIDTH, Math.min(anchor.width, MAX_WIDTH))}px`;
+      const { offsetWidth: width, offsetHeight: height } = box;
+      const centered = anchor.left + anchor.width / 2 - width / 2;
+      // Under a rival or a deck's name, and on top of the player's own area at the bottom.
+      const below = anchor.bottom + 6;
+      const top = below + height < window.innerHeight ? below : anchor.top - height - 6;
+      setStyle({
+        left: Math.max(EDGE, Math.min(centered, window.innerWidth - width - EDGE)),
+        top: Math.max(EDGE, top),
+      });
+    };
+    place();
+    // Capturing also catches the row of rivals, which scrolls by itself on small screens.
+    window.addEventListener('scroll', place, { capture: true, passive: true });
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, { capture: true });
+      window.removeEventListener('resize', place);
+    };
   }, [note]);
 
   return (

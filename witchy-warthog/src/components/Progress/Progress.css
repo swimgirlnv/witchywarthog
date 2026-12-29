@@ -72,15 +72,10 @@
 @keyframes ww-pop { from { opacity: 0; transform: translateY(-8px) scale(0.94); } }
 
 .ww-spark {
-  position: fixed;
-  left: -14px;
-  top: -14px;
-  z-index: 950;
   width: 28px;
   height: 28px;
   border-radius: 50%;
   background: radial-gradient(circle, #fff 15%, var(--ww-gold) 40%, rgba(240, 192, 64, 0) 72%);
-  pointer-events: none;
 }
 
 /* ── Turn and round, top left ── */

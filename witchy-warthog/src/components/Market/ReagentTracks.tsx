@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { REAGENTS, REAGENT_INFO, TRACK_MAX } from '../ui/gameInfo';
+import Change from '../Progress/Change';
 import Tooltip from '../ui/Tooltip';
 
 const ReagentTracks: React.FC = () => {
@@ -27,6 +28,7 @@ const ReagentTracks: React.FC = () => {
                 <img src={icon} alt="" />
                 <span className="ww-track-name">{label}</span>
                 <strong className="ww-track-value">{value}<span className="ww-visually-hidden"> mana each</span></strong>
+                <Change value={value} />
                 <span className="ww-track-steps" aria-hidden="true">
                   {Array.from({ length: TRACK_MAX }, (_, step) => (
                     <i key={step} className={step < value ? 'on' : ''} />

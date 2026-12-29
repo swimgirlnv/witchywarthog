@@ -107,7 +107,7 @@ const GameBoard: React.FC = () => {
       <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${seated.name}'s area`}>
         <div className="ww-mat-top">
           <h2>{seated.name}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
-          <PlayerStats player={seated} />
+          <PlayerStats key={seated.id} player={seated} />
         </div>
 
         {duel ? (

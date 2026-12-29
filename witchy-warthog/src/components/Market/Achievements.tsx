@@ -46,7 +46,7 @@ const Achievements: React.FC = () => {
               </div>
             )}
           >
-            <div className={`ww-achievement ${owner ? 'claimed' : ''}`} tabIndex={0}>
+            <div data-progress={`achievement-${tile.id}`} className={`ww-achievement ${owner ? 'claimed' : ''}`} tabIndex={0}>
               {TILE_ART[tile.id] && <img src={TILE_ART[tile.id]} alt="" />}
               <strong>{tile.title}</strong>
               <span>{owner ? `Claimed by ${owner}` : tile.description}</span>
