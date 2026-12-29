@@ -320,7 +320,7 @@ export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: 
 
   if (random() < PROFILES[difficulty].slipChance) {
     // A careless bidder still keeps half of its mana.
-    return lowest <= mana / 2 && random() < 0.5 ? randomBid(lowest, Math.floor(mana / 2), random) : null;
+    return lowest <= mana / 2 && random() < 0.75 ? randomBid(lowest, Math.floor(mana / 2), random) : null;
   }
 
   const view = { ...hideDecks(state), duel: null, currentPlayerIndex: seat };
