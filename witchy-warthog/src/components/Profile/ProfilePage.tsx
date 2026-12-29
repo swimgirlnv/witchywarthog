@@ -12,7 +12,7 @@ import RecentGames from './RecentGames';
 import '../JoinGame/JoinGame.css';
 import './Profile.css';
 
-const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+export const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="join-game">
     <main className="setup-panel profile-page">
       <Link to="/join" className="profile-back">← Back to games</Link>
@@ -130,7 +130,7 @@ const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
   );
 };
 
-const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid, viewerUid }) => {
+export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid, viewerUid }) => {
   const { card, failed } = usePlayerCard(uid);
   if (failed) return <p role="alert">{LOAD_ERROR}</p>;
   if (!card) return <p>Loading profile…</p>;
