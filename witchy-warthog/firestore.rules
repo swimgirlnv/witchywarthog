@@ -66,15 +66,20 @@ service cloud.firestore {
         request.resource.data.gameState != null;
     }
 
-    function currentTurnUid(gameState) {
-      return gameState.players[gameState.currentPlayerIndex].id;
+    // During a duel for a wizard, the player to bid moves instead of the player whose turn it is.
+    function moverUid(gameState) {
+      return gameState.get('duel', null) == null
+        ? gameState.players[gameState.currentPlayerIndex].id
+        : gameState.duel.bidderId;
     }
 
-    // During a duel for a wizard, the player to bid moves instead of the player whose turn it is.
-    function isTheirMove(gameState) {
-      return request.auth.uid == (gameState.get('duel', null) == null
-        ? currentTurnUid(gameState)
-        : gameState.duel.bidderId);
+    // Every open game says so every 30 seconds. When the player to move has been silent for 90 seconds
+    // (AWAY_SECONDS in src/services/presence.ts), any player in the game can move for them.
+    // It is their move again as soon as they are back.
+    function isStandInMove(gameCollection, roomCode) {
+      let presence = /databases/$(database)/documents/$(gameCollection)/$(roomCode)/presence/$(moverUid(resource.data.gameState));
+      let lastSeen = exists(presence) ? get(presence).data.seenAt : resource.data.get('movedAt', request.time);
+      return isParticipant(resource.data) && request.time > lastSeen + duration.value(90, 's');
     }
 
     // When a bidder has been silent for 45 seconds (BID_SECONDS in src/duel.ts), any player
@@ -94,12 +99,16 @@ service cloud.firestore {
         ));
     }
 
-    function isPlayingStateUpdate() {
+    function isPlayingStateUpdate(gameCollection, roomCode) {
       return resource.data.status == 'playing' &&
         request.resource.data.status == 'playing' &&
         request.resource.data.hostUid == resource.data.hostUid &&
         request.resource.data.players == resource.data.players &&
-        (isTheirMove(resource.data.gameState) || isOverduePass());
+        (
+          request.auth.uid == moverUid(resource.data.gameState) ||
+          isOverduePass() ||
+          isStandInMove(gameCollection, roomCode)
+        );
     }
 
     function isInRoom(gameCollection, roomCode) {
@@ -129,13 +138,24 @@ service cloud.firestore {
 
       allow update: if isGameCollection(gameCollection) &&
         signedIn() &&
-        (isLobbyUpdate() || isHostStart() || isPlayingStateUpdate());
+        (isLobbyUpdate() || isHostStart() || isPlayingStateUpdate(gameCollection, roomCode));
 
       // The host can close a game that has not started.
       allow delete: if isGameCollection(gameCollection) &&
         signedIn() &&
         resource.data.status == 'lobby' &&
         resource.data.hostUid == request.auth.uid;
+
+      // When each player was last there.
+      match /presence/{uid} {
+        allow read: if isGameCollection(gameCollection) && isInRoom(gameCollection, roomCode);
+        allow create, update: if isGameCollection(gameCollection) &&
+          signedIn() &&
+          request.auth.uid == uid &&
+          isInRoom(gameCollection, roomCode) &&
+          request.resource.data.keys().hasOnly(['seenAt']) &&
+          request.resource.data.seenAt == request.time;
+      }
 
       // Chat. Any player in the room can write at any time, not only on their turn.
       match /messages/{messageId} {

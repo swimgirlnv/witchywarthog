@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useAiTurns } from '../../ai/useAiTurns';
+import { useStandIn } from '../../ai/useStandIn';
+import { useSayHere } from '../../services/useSayHere';
+import { playerToMove } from '../../ai/aiPlayer';
 import { turnIsDone, useGameState } from '../../contexts/GameStateContext';
 import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
@@ -41,6 +44,9 @@ const GameBoard: React.FC = () => {
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   useAiTurns();
   const secondsLeft = useBidClock();
+  const standIn = useStandIn();
+  const isMyMove = viewerPlayerId !== null && !gameState.gameEnded && playerToMove(gameState).id === viewerPlayerId;
+  const seemsAway = useSayHere(activeRoomCode, viewerPlayerId, isMyMove);
   const { banner, notes, justEnded } = useProgressEffects();
   useTurnTitle(isMyTurn && viewerPlayerId !== null && !gameState.gameEnded && gameState.players.length > 1);
 
@@ -69,6 +75,8 @@ const GameBoard: React.FC = () => {
   const rivals = [...gameState.players.slice(seatIndex + 1), ...gameState.players.slice(0, seatIndex)];
 
   const { duel } = gameState;
+  // What an AI player did in your place while you were away.
+  const missedTurn = activeRoomCode ? gameState.aiMoves?.find(move => move.playerId === viewerPlayerId)?.message : undefined;
   const isMyBid = Boolean(duel) && (!viewerPlayerId || duel?.bidderId === viewerPlayerId);
   // Closing the duel hides it only until it is your turn to bid.
   const duelView = duel ? `${duel.wizardId} ${isMyBid ? duel.highestBid : 'watching'}` : null;
@@ -112,6 +120,13 @@ const GameBoard: React.FC = () => {
           <PlayerStats key={seated.id} player={seated} />
         </div>
 
+        {seemsAway && isMyMove && (
+          <p className="ww-waiting" role="alert"><strong>Are you still there?</strong> Move or tap anywhere, or an AI player will soon play for you.</p>
+        )}
+        {missedTurn && (
+          <p className="ww-waiting" role="status"><strong>Welcome back!</strong> While you were away, your last turn was played for you. {missedTurn}</p>
+        )}
+
         {duel ? (
           <div className="ww-turn-done ww-duel-bar" role="status">
             <p>
@@ -138,7 +153,11 @@ const GameBoard: React.FC = () => {
             />
           </>
         ) : (
-          <p className="ww-waiting" role="status">Waiting for {activePlayer.name}. You can look around the board in the meantime.</p>
+          <p className="ww-waiting" role="status">
+            {!standIn && `Waiting for ${activePlayer.name}. You can look around the board in the meantime.`}
+            {standIn === 'away' && `${activePlayer.name} seems to be away. An AI player will soon take this turn if they don't come back.`}
+            {standIn === 'playing' && `${activePlayer.name} is away, so an AI player is taking this turn. They get their seat back when they return.`}
+          </p>
         )}
 
         <Tableau player={seated} />
