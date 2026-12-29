@@ -35,6 +35,11 @@ jobs:
       - name: Deploy Firestore rules and indexes
         run: npx firebase-tools@latest deploy --non-interactive --only firestore:rules,firestore:indexes --project witchy-warthog-d2c64
         working-directory: witchy-warthog
+      # Without this, a deploy counts as failed even when the function went live.
+      # It deletes the container images of old builds after a day.
+      - name: Clean up old function builds
+        run: npx firebase-tools@latest functions:artifacts:setpolicy --non-interactive --force --location us-central1 --days 1 --project witchy-warthog-d2c64
+        working-directory: witchy-warthog
       # Needs the "Service Account User" role on the project's App Engine service account.
       - name: Deploy functions
         run: npx firebase-tools@latest deploy --non-interactive --only functions --project witchy-warthog-d2c64
