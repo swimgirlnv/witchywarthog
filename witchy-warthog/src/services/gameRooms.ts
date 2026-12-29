@@ -8,6 +8,7 @@ import {
   onSnapshot,
   query,
   runTransaction,
+  type Transaction,
   updateDoc,
   where,
 } from 'firebase/firestore';
@@ -43,6 +44,22 @@ export const MAX_ROOM_PLAYERS = 4;
 export const LOBBY_CHECK_IN_MS = 60 * 1000;
 // A lobby that has not checked in for this long is treated as abandoned.
 const LOBBY_STALE_MS = 5 * 60 * 1000;
+
+const LOBBY_WRITE_ATTEMPTS = 5;
+
+// When two players change a lobby at the same moment, the rules see the slower
+// write as undoing the other player's change and refuse it. Firestore does not
+// retry a refused write, so try again with the latest room.
+const runLobbyTransaction = async <T>(update: (transaction: Transaction) => Promise<T>): Promise<T> => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await runTransaction(db, update);
+    } catch (error: any) {
+      if (error?.code !== 'permission-denied' || attempt === LOBBY_WRITE_ATTEMPTS) throw error;
+      await new Promise(resolve => setTimeout(resolve, Math.random() * 100 * attempt));
+    }
+  }
+};
 
 const generateCode = (): string =>
   Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -84,7 +101,7 @@ export const joinRoom = async (
   uid: string,
   displayName: string,
 ): Promise<{ ok: boolean; error?: string }> => {
-  const join = runTransaction(db, async transaction => {
+  const join = runLobbyTransaction(async transaction => {
     const ref = roomRef(code);
     const snap = await transaction.get(ref);
     if (!snap.exists()) return { ok: false, error: 'Game not found. Check the code and try again.' };
@@ -124,7 +141,7 @@ export const checkInLobby = (code: string): Promise<void> =>
 
 // Used when a player leaves, and when the host removes someone.
 export const removeFromLobby = async (code: string, uid: string): Promise<void> => {
-  await runTransaction(db, async transaction => {
+  await runLobbyTransaction(async transaction => {
     const ref = roomRef(code);
     const snap = await transaction.get(ref);
     if (!snap.exists()) return;
@@ -168,7 +185,7 @@ export const selectKingdom = async (
   kingdomId: string,
   kingdomName: string,
 ): Promise<void> => {
-  await runTransaction(db, async transaction => {
+  await runLobbyTransaction(async transaction => {
     const ref = roomRef(code);
     const snap = await transaction.get(ref);
     if (!snap.exists()) return;
