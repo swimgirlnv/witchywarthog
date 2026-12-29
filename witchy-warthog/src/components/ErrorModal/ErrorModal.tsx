@@ -1,21 +1,19 @@
 import React from 'react';
-import './ErrorModal.css';
+import { ConfirmButton } from '../PlayerActions/controls';
+import Dialog from '../ui/Dialog';
 
 interface ErrorModalProps {
   message: string;
   onClose: () => void;
 }
 
-const ErrorModal: React.FC<ErrorModalProps> = ({ message, onClose }) => {
-  return (
-    <div className="error-modal-overlay">
-      <div className="error-modal">
-        <button className="close-button" onClick={onClose}>X</button>
-        <img src="https://i.imgur.com/yLSnSMS.png" alt="Error Character" />
-        <p>{message}</p>
-      </div>
+const ErrorModal: React.FC<ErrorModalProps> = ({ message, onClose }) => (
+  <Dialog title="That didn't work" size="small" onClose={onClose} footer={<ConfirmButton onClick={onClose}>OK</ConfirmButton>}>
+    <div className="ww-notice">
+      <img src="https://i.imgur.com/yLSnSMS.png" alt="" />
+      <p>{message}</p>
     </div>
-  );
-};
+  </Dialog>
+);
 
 export default ErrorModal;

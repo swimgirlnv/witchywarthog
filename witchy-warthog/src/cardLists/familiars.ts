@@ -101,6 +101,7 @@ export const allFamiliars: Familiar[] = Array.from({ length: 25 }, (_, index) =>
     };
   });
 
-export const familiarsOnOffer: Familiar[] = allFamiliars.slice(0, 4);
-export const familiarDeck: Familiar[] = allFamiliars.slice(4);
+// The rulebook puts 2 face up at a time (pages 6 and 7).
+export const familiarsOnOffer: Familiar[] = allFamiliars.slice(0, 2);
+export const familiarDeck: Familiar[] = allFamiliars.slice(2);
   

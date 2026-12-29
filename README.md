@@ -91,11 +91,9 @@ Done:
 - [x] Solo games against 1 to 5 AI players, each set to beginner, medium, advanced or expert
 - [x] Error modal during player actions instead of the browser error
 - [x] Final scoring by the Lizard Wizard rulebook, including achievements
+- [x] Board layout with rivals along the top and your own area at the bottom, plus tooltips on everything
 
 Still to do:
 - [ ] Wizard bidding: other players can't bid yet, so any bid of 1 mana or more wins
 - [ ] Leaving a game: there is no button for it, and the browser remembers the last room
 - [ ] Lint the `.ts` and `.tsx` files too
-- [ ] Check the resource card and recruit layouts
-- [ ] Fix GameBoard so layout is closer to LW og layout
-- [ ] Fix player layout so it is more intuitive. Also consider how we want to display all the players. Think online uno?

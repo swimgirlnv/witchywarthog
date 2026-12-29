@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './HelperSidekick.css';
+import Dialog from '../ui/Dialog';
 
 const RULES_SECTIONS = [
   {
@@ -9,22 +9,31 @@ const RULES_SECTIONS = [
     ],
   },
   {
-    heading: 'On Your Turn — Choose One Action',
+    heading: 'On your turn, choose one action',
     items: [
-      '🌿 Gather — Use a resource card to collect reagents. Your carry limit is 10 + 1 per Tower you own.',
-      '⚗️ Convert — Sell reagents for mana at their current market rate. Each conversion lowers that reagent\'s value by 1 (min 1).',
-      '🧙 Recruit a Wizard — Bid at least 1 mana. The highest bidder claims the wizard. Wizards score most when paired with a Tower of the same school.',
-      '📜 Research a Spell — Pay the mana cost to add a spell to your hand. Cast it automatically when you can afford its reagent cost.',
-      '🏰 Build a Tower — Pay gold to build. Each Tower raises your carry limit by 1 and can be paired with a Wizard for VP.',
-      '🐾 Summon a Familiar — Pay the mana cost. Familiars grant a one-time special action.',
+      '🌿 Gather: play one of your 3 gather cards, take the reagents it shows and raise the values it lists. You can store 10 reagents, plus 1 for each tower you own.',
+      '✨ Convert: turn in one kind of reagent for its current value in mana each.',
+      '🧙 Recruit: bid mana for a wizard. Wizards score best next to a tower of the same school.',
+      '📜 Research: pay 5 mana for a spell. You can cast it right away if you have its reagents. A familiar can cast it later.',
+      '🏰 Build: pay gold or reagents for a tower.',
+      '🦎 Summon: pay mana or reagents for a familiar, then use one of its four powers right away.',
     ],
   },
   {
-    heading: 'Market Values',
+    heading: 'Familiar powers (choose one)',
     items: [
-      'Reagents have a market track value from 1–10 mana each.',
-      'Converting a reagent lowers its track value by 1.',
-      'Gathering a reagent raises its track value by 1.',
+      'Score a school: 1 gold for each card you own of the same school as the familiar, counting the familiar.',
+      'Gather and cast: take the reagents on the familiar, then cast any number of your spells.',
+      'New research: replace the spells on offer, then take one for free.',
+      'Enter the dungeon: draw cards one at a time. Stop when you like and keep the gold. A second monster means you leave with nothing.',
+    ],
+  },
+  {
+    heading: 'Reagent values',
+    items: [
+      'Each reagent is worth 1 to 10 mana.',
+      'Its value drops by 1 for each one converted.',
+      'Its value rises by 1 when a gather card lists it under "Value goes up".',
     ],
   },
   {
@@ -54,77 +63,29 @@ const RULES_SECTIONS = [
     heading: 'Game End',
     items: [
       'When every Wizard, Tower, Spell or Familiar card has been taken, including the face-up ones, finish the round. Then the game ends.',
-      'Final scores are tallied — most VP wins! 🏆',
+      'Everyone adds up their score, and the most VP wins.',
     ],
   },
 ];
 
 export const HelperSidekick: React.FC = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
-      <button
-        className="helper-image-button"
-        onClick={() => setIsModalOpen(true)}
-        aria-label="Open game rules"
-        title="How to play"
-      >
-        <img
-          src="/witchy-warthog-face-right.png"
-          alt="Witchy Warthog helper"
-          className="helper-image"
-        />
+      <button type="button" className="ww-help" onClick={() => setIsOpen(true)}>
+        <img src="/witchy-warthog-face-right.png" alt="" />
+        <span>How to play</span>
       </button>
-
-      {isModalOpen && (
-        <div
-          className="modal-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Game rules dialog"
-          onClick={() => setIsModalOpen(false)}
-        >
-          <div className="scroll-modal" onClick={(e) => e.stopPropagation()}>
-            {/* Top scroll rod */}
-            <div className="scroll-rod scroll-rod-top" />
-            {/* Bottom scroll rod */}
-            <div className="scroll-rod scroll-rod-bottom" />
-
-            <button
-              className="close-button"
-              onClick={() => setIsModalOpen(false)}
-              aria-label="Close rules dialog"
-            >
-              ✕
-            </button>
-
-            <div className="scroll-header">
-              <span className="scroll-ornament">✦</span>
-              <h2 className="scroll-title">Witchy Warthog</h2>
-              <p className="scroll-subtitle">Abridged Rules</p>
-              <span className="scroll-ornament">✦</span>
-            </div>
-
-            <div className="scroll-divider" />
-
-            <div className="scroll-body">
-              {RULES_SECTIONS.map((section) => (
-                <div key={section.heading} className="rules-section">
-                  <h3 className="rules-section-heading">{section.heading}</h3>
-                  <ul className="rules-list">
-                    {section.items.map((item, i) => (
-                      <li key={i}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            <div className="scroll-divider" />
-            <p className="scroll-footer">May your reagents be plentiful 🌙</p>
-          </div>
-        </div>
+      {isOpen && (
+        <Dialog title="How to play" hint="The short version of the rules." size="medium" onClose={() => setIsOpen(false)}>
+          {RULES_SECTIONS.map(section => (
+            <section key={section.heading} className="ww-rules">
+              <h3>{section.heading}</h3>
+              <ul>{section.items.map(item => <li key={item}>{item}</li>)}</ul>
+            </section>
+          ))}
+        </Dialog>
       )}
     </>
   );

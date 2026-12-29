@@ -38,5 +38,6 @@ const allWizards: Wizard[] = [
     { id: 'wizard21', name: 'Zebra Zapper', description: 'A zapping wizard', power: assignRandomPower(), image: 'https://i.imgur.com/8jQbB9X.png' },
   ];
 
-export const wizardsOnOffer: Wizard[] = allWizards.slice(0, 4);
-export const wizardDeck: Wizard[] = allWizards.slice(4);
+// The rulebook puts 2 face up at a time (pages 6 and 7).
+export const wizardsOnOffer: Wizard[] = allWizards.slice(0, 2);
+export const wizardDeck: Wizard[] = allWizards.slice(2);

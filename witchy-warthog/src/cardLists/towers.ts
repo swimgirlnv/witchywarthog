@@ -63,5 +63,6 @@ const allTowers: Tower[] = [
     { id: 'tower22', name: 'Jade Citadel', description: 'A citadel made from green jade stone', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/2rE1G5j.png' },
 ];
 
-export const towersOnOffer: Tower[] = allTowers.slice(0, 4);
-export const towerDeck: Tower[] = allTowers.slice(4);
+// The rulebook puts 1 face up at a time (pages 6 and 7).
+export const towersOnOffer: Tower[] = allTowers.slice(0, 1);
+export const towerDeck: Tower[] = allTowers.slice(1);
