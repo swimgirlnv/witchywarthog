@@ -7,6 +7,7 @@ import { resourceDeck } from '../cardLists/resources';
 import { shuffledDungeonDeck } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
 import { subscribeToRoom, updateRoomGameState } from '../services/gameRooms';
+import { claimAchievements, IMPOSTORO_ID, impostoroGold } from '../scoring';
 
 const REAGENT_KEYS = ['mandrake', 'nightshade', 'foxglove', 'toadstool', 'horn'] as const;
 const SPELL_RESEARCH_COST = 5;
@@ -87,7 +88,7 @@ export interface ResourceCard {
   increase: ResourceOptions;
 }
 
-interface Player {
+export interface Player {
   id: string;
   name: string;
   resources: Resources;
@@ -99,6 +100,10 @@ interface Player {
   dungeonHits: number;
   dungeonTreasures: DungeonCard[];
   dungeonDrawnThisExpedition: DungeonCard[];
+  achievements: Achievement[];
+  reagentsConverted: number;
+  goldEarnedThisTurn: number;
+  towerBuiltOnTurns: number[];
 }
 
 export interface DungeonCard {
@@ -175,6 +180,11 @@ const clonePlayer = (player: Player): Player => ({
   })),
   dungeonTreasures: [...player.dungeonTreasures],
   dungeonDrawnThisExpedition: [...player.dungeonDrawnThisExpedition],
+  // Rooms started before these fields existed do not have them.
+  achievements: [...(player.achievements ?? [])],
+  reagentsConverted: player.reagentsConverted ?? 0,
+  goldEarnedThisTurn: player.goldEarnedThisTurn ?? 0,
+  towerBuiltOnTurns: [...(player.towerBuiltOnTurns ?? [])],
 });
 
 const cloneState = (state: GameState): GameState => ({
@@ -208,6 +218,11 @@ const spendReagentCost = (resources: Resources, cost: ResourceOptions) => {
 const canCastSpell = (resources: Resources, spell: Spell) =>
   REAGENT_KEYS.every(reagent => resources[reagent] >= spell.cost[reagent]);
 
+const gainGold = (player: Player, amount: number) => {
+  player.resources.gold += amount;
+  player.goldEarnedThisTurn += amount;
+};
+
 const castSpell = (player: Player, spellId: string) => {
   const spell = player.spells.find(candidate => candidate.id === spellId && !candidate.isCast);
   if (!spell || !canCastSpell(player.resources, spell)) {
@@ -216,6 +231,7 @@ const castSpell = (player: Player, spellId: string) => {
 
   spendReagentCost(player.resources, spell.cost);
   spell.isCast = true;
+  if (spell.id === IMPOSTORO_ID) gainGold(player, impostoroGold(player));
   return true;
 };
 
@@ -268,20 +284,19 @@ const removeCardFromOffer = <T extends { id: string }>(offer: T[], deck: T[], se
   return { nextOffer, nextDeck };
 };
 
-const drawNewSpellOffer = (deck: Spell[]) => {
-  const nextDeck = [...deck];
+// Cards are drawn from the end of the array, so the old offer goes to the bottom of the deck.
+const drawNewSpellOffer = (offer: Spell[], deck: Spell[]) => {
+  const nextDeck = [...offer, ...deck];
   const nextOffer = nextDeck.splice(-4).reverse();
   return { nextOffer, nextDeck };
 };
 
-// A paid-for research choice is always resolved before an empty deck ends the game.
-const isGameEnded = (state: GameState) =>
-  !state.pendingResearch && (
-    state.wizardDeck.length === 0 ||
-    state.towerDeck.length === 0 ||
-    state.spellDeck.length === 0 ||
-    state.familiarDeck.length === 0
-  );
+// A deck is depleted once its face-up cards are taken too.
+const isDeckDepleted = (state: GameState) =>
+  state.wizardDeck.length + state.wizardsOnOffer.length === 0 ||
+  state.towerDeck.length + state.towersOnOffer.length === 0 ||
+  state.spellDeck.length + state.spellsOnOffer.length === 0 ||
+  state.familiarDeck.length + state.familiarsOnOffer.length === 0;
 
 const createPlayer = ({ uid, name }: InitializePlayer): Player => ({
   id: uid,
@@ -299,6 +314,10 @@ const createPlayer = ({ uid, name }: InitializePlayer): Player => ({
   dungeonHits: 0,
   dungeonTreasures: [],
   dungeonDrawnThisExpedition: [],
+  achievements: [],
+  reagentsConverted: 0,
+  goldEarnedThisTurn: 0,
+  towerBuiltOnTurns: [],
 });
 
 export const buildInitialGameState = (players: InitializePlayer[]): GameState => ({
@@ -323,7 +342,7 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
 
 const defaultState = buildInitialGameState([{ uid: 'player1', name: 'Player 1' }]);
 
-const applyPlayerAction = (state: GameState, playerId: string, action: string, payload: any = {}) => {
+export const applyPlayerAction = (state: GameState, playerId: string, action: string, payload: any = {}) => {
   const nextState = cloneState(state);
   const playerIndex = nextState.players.findIndex(player => player.id === playerId);
   if (playerIndex === -1) {
@@ -340,6 +359,15 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
 
   const player = nextState.players[playerIndex];
   let result: ActionResult = { ok: false, message: 'That action could not be completed.' };
+  let impostoroMessage = '';
+  const castAndReport = (spellId: string) => {
+    const goldBefore = player.resources.gold;
+    const wasCast = castSpell(player, spellId);
+    if (wasCast && spellId === IMPOSTORO_ID) {
+      impostoroMessage = ` Impostoro paid ${player.resources.gold - goldBefore} gold for your largest school.`;
+    }
+    return wasCast;
+  };
 
   switch (action) {
     case 'gatherResources': {
@@ -370,6 +398,7 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
       const manaGained = currentTrackValue * quantity;
       player.resources[resource] -= quantity;
       player.resources.mana += manaGained;
+      player.reagentsConverted += quantity;
       nextState.resources[resource] = Math.max(1, currentTrackValue - quantity);
       result = { ok: true, message: `Converted ${quantity} ${resource} into ${manaGained} mana.` };
       break;
@@ -400,7 +429,7 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
       player.resources.mana -= SPELL_RESEARCH_COST;
       const researchedSpell = { ...spell, isCast: false, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST };
       player.spells.push(researchedSpell);
-      if (castNow) castSpell(player, researchedSpell.id);
+      if (castNow) castAndReport(researchedSpell.id);
       const { nextOffer, nextDeck } = removeCardFromOffer(nextState.spellsOnOffer, nextState.spellDeck, spell.id);
       nextState.spellsOnOffer = nextOffer;
       nextState.spellDeck = nextDeck;
@@ -426,6 +455,7 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
         player.resources.gold -= tower.cost;
       }
       player.towers.push(tower);
+      player.towerBuiltOnTurns.push(nextState.turnNumber);
       const { nextOffer, nextDeck } = removeCardFromOffer(nextState.towersOnOffer, nextState.towerDeck, tower.id);
       nextState.towersOnOffer = nextOffer;
       nextState.towerDeck = nextDeck;
@@ -462,22 +492,22 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
       switch (familiarAction) {
         case 'scoreSchool': {
           const matchingCards = countMatchingSchoolCards(player, familiar.power.name);
-          const goldEarned = matchingCards * 2;
-          player.resources.gold += goldEarned;
+          const goldEarned = matchingCards;
+          gainGold(player, goldEarned);
           result = { ok: true, message: `${familiar.name} scored ${goldEarned} gold from ${matchingCards} ${familiar.power.name} cards.` };
           break;
         }
         case 'gatherResourcesAndCastSpells': {
           addReagentsIgnoringLimit(player, familiar.gather);
-          const castCount = selectedSpellIds.reduce((count, candidateId) => (castSpell(player, candidateId) ? count + 1 : count), 0);
+          const castCount = selectedSpellIds.reduce((count, candidateId) => (castAndReport(candidateId) ? count + 1 : count), 0);
           result = { ok: true, message: `${familiar.name} gathered ${formatBundle(familiar.gather)} and cast ${castCount} spell${castCount === 1 ? '' : 's'}.` };
           break;
         }
         case 'newResearch': {
-          if (nextState.spellDeck.length === 0) {
+          if (nextState.spellDeck.length + nextState.spellsOnOffer.length === 0) {
             return { nextState: state, result: { ok: false, message: 'There are no new spells left to research.' } };
           }
-          const refreshed = drawNewSpellOffer(nextState.spellDeck);
+          const refreshed = drawNewSpellOffer(nextState.spellsOnOffer, nextState.spellDeck);
           nextState.spellsOnOffer = refreshed.nextOffer;
           nextState.spellDeck = refreshed.nextDeck;
           nextState.pendingResearch = { familiarName: familiar.name };
@@ -511,7 +541,9 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
       return { nextState: state, result: { ok: false, message: 'Unknown action.' } };
   }
 
-  nextState.gameEnded = isGameEnded(nextState);
+  const claimed = claimAchievements(nextState, player);
+  const claimedMessage = claimed.length > 0 ? ` Achievement claimed: ${claimed.map(achievement => achievement.title).join(', ')}.` : '';
+  result = { ...result, message: `${result.message}${impostoroMessage}${claimedMessage}` };
   return { nextState, result };
 };
 
@@ -541,7 +573,7 @@ const drawDungeonCardState = (state: GameState, playerId: string) => {
   return { nextState, drawnCard: card };
 };
 
-const endDungeonExpeditionState = (state: GameState, playerId: string) => {
+export const endDungeonExpeditionState = (state: GameState, playerId: string) => {
   const nextState = cloneState(state);
   const playerIndex = nextState.players.findIndex(player => player.id === playerId);
   if (playerIndex === -1 || nextState.players[nextState.currentPlayerIndex]?.id !== playerId) return state;
@@ -551,23 +583,27 @@ const endDungeonExpeditionState = (state: GameState, playerId: string) => {
   const monsters = player.dungeonDrawnThisExpedition.filter(card => card.type === 'monster');
   const goldEarned = treasures.reduce((sum, card) => sum + (card.value ?? 0), 0);
 
-  player.resources.gold += goldEarned;
+  gainGold(player, goldEarned);
   player.dungeonTreasures.push(...treasures);
   player.dungeonHits = 0;
   player.dungeonDrawnThisExpedition = [];
   nextState.dungeonDeck = shuffleArray([...nextState.dungeonDeck, ...monsters]);
+  claimAchievements(nextState, player);
   return nextState;
 };
 
-const endTurnState = (state: GameState) => {
+export const endTurnState = (state: GameState): GameState => {
   if (state.pendingResearch) return state;
   const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
   const nextTurnNumber = nextPlayerIndex === 0 ? state.turnNumber + 1 : state.turnNumber;
+  const nextState = cloneState(state);
+  nextState.players.forEach(player => { player.goldEarnedThisTurn = 0; });
   return {
-    ...cloneState(state),
+    ...nextState,
     currentPlayerIndex: nextPlayerIndex,
     turnNumber: nextTurnNumber,
-    gameEnded: isGameEnded(state),
+    // Finish the round first, so that every player gets the same number of turns.
+    gameEnded: state.gameEnded || (nextPlayerIndex === 0 && isDeckDepleted(state)),
   };
 };
 

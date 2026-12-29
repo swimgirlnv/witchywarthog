@@ -57,6 +57,7 @@ Run these from the `witchy-warthog` folder:
 
 - `npm run lint` checks the app's `.js` and `.jsx` files. It does not cover the `.ts` and `.tsx` files yet. `functions/` has its own lint setup.
 - `npm run build` makes the production build in `dist/`.
+- `npm test` runs the scoring tests.
 
 For now don't worry about deploying the site to Firebase or Vercel. I (@swimgirlnv) have accidentally broken both SO working on it LOL.
 
@@ -88,10 +89,10 @@ Done:
 - [x] Recruited wizards show their image
 - [x] Email and password accounts, and game rooms with invite codes, instead of hardcoded players
 - [x] Error modal during player actions instead of the browser error
+- [x] Final scoring by the Lizard Wizard rulebook, including achievements
 
 Still to do:
 - [ ] Wizard bidding: other players can't bid yet, so any bid of 1 mana or more wins
-- [ ] Achievements: they are shown but never awarded or scored
 - [ ] Leaving a game: there is no button for it, and the browser remembers the last room
 - [ ] Lint the `.ts` and `.tsx` files too
 - [ ] Check the resource card and recruit layouts
