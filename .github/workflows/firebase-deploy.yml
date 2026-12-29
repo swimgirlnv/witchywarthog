@@ -37,7 +37,9 @@ jobs:
         working-directory: witchy-warthog
       # Without this, a deploy counts as failed even when the function went live.
       # It deletes the container images of old builds after a day.
+      # Needs the "Artifact Registry Administrator" role. The function still deploys without it.
       - name: Clean up old function builds
+        continue-on-error: true
         run: npx firebase-tools@latest functions:artifacts:setpolicy --non-interactive --force --location us-central1 --days 1 --project witchy-warthog-d2c64
         working-directory: witchy-warthog
       # Needs the "Service Account User" role on the project's App Engine service account.
