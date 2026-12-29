@@ -15,6 +15,9 @@ import ReagentTracks from '../Market/ReagentTracks';
 import PlayerStats from '../Player/PlayerStats';
 import Rivals from '../Player/Rivals';
 import Tableau from '../Player/Tableau';
+import ProgressEffects from '../Progress/ProgressEffects';
+import RoundTrack from '../Progress/RoundTrack';
+import { useProgressEffects, useTurnTitle } from '../Progress/useProgressEffects';
 import ActionBar from '../PlayerActions/ActionBar';
 import PromptDialog from '../PlayerActions/PromptDialog';
 import ActionDialog from '../PlayerActions/ActionDialog';
@@ -42,6 +45,8 @@ const GameBoard: React.FC = () => {
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   useAiTurns();
   const secondsLeft = useBidClock();
+  const { banner, notes, justEnded } = useProgressEffects();
+  useTurnTitle(isMyTurn && viewerPlayerId !== null && !gameState.gameEnded && gameState.players.length > 1);
 
   // Each turn starts fresh, and so does one whose last move was turned down.
   const { turnNumber, currentPlayerIndex } = gameState;
@@ -53,7 +58,7 @@ const GameBoard: React.FC = () => {
 
   // Until the room loads there is only a placeholder game.
   if (activeRoomCode && (roomStatus === 'loading' || roomStatus === 'gone')) return <RoomLoading />;
-  if (gameState.gameEnded) return <GameOver />;
+  if (gameState.gameEnded) return <GameOver isReveal={justEnded} />;
 
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
   // Your own area stays at the bottom. When everyone shares one screen, it belongs to whoever's turn it is.
@@ -87,10 +92,7 @@ const GameBoard: React.FC = () => {
   return (
     <main className="ww-board">
       <header className="ww-topbar">
-        <div className="ww-turn">
-          <strong>{isMyTurn && viewerPlayerId ? 'Your turn' : `${activePlayer.name}'s turn`}</strong>
-          <span>Round {gameState.turnNumber}{activeRoomCode ? `, room ${activeRoomCode}` : ''}</span>
-        </div>
+        <RoundTrack />
         <Rivals rivals={rivals} />
         <HelperSidekick />
       </header>
@@ -102,9 +104,9 @@ const GameBoard: React.FC = () => {
 
       <Market canAct={canAct} onPick={(type, cardId) => setStep({ name: 'acting', action: { type, cardId } })} />
 
-      <section className={`ww-mat ${isMyTurn ? 'active' : ''}`} aria-label={`${seated.name}'s area`}>
+      <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${seated.name}'s area`}>
         <div className="ww-mat-top">
-          <h2>{seated.name}</h2>
+          <h2>{seated.name}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
           <PlayerStats player={seated} />
         </div>
 
@@ -143,6 +145,7 @@ const GameBoard: React.FC = () => {
         <Tableau player={seated} />
       </section>
 
+      <ProgressEffects banner={banner} notes={notes} />
       <DuelOutcome />
       {duel && hiddenDuel !== duelView && (
         <DuelDialog duel={duel} secondsLeft={secondsLeft} onClose={() => setHiddenDuel(duelView)} />

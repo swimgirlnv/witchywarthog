@@ -1,0 +1,154 @@
+/* Effects for turns, rounds and the end of the game. Only transform and opacity move, to stay light on slow computers. */
+
+.ww-progress, .ww-progress * { box-sizing: border-box; }
+.ww-progress { pointer-events: none; }
+
+/* ── Big announcement ── */
+.ww-banner {
+  position: fixed;
+  top: 34%;
+  left: 0;
+  right: 0;
+  z-index: 1600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 20px 18px;
+  border: solid var(--ww-gold);
+  border-width: 3px 0;
+  background: linear-gradient(90deg, rgba(27, 16, 53, 0.92), #2c1a58 25%, #2c1a58 75%, rgba(27, 16, 53, 0.92));
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  animation: ww-banner 2s ease both;
+}
+.ww-banner strong { font-family: var(--ww-serif); font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; color: var(--ww-gold); }
+.ww-banner span { font-size: 1.1rem; }
+.ww-banner.final { border-color: #ff9c6b; background: linear-gradient(90deg, rgba(74, 18, 24, 0.92), #6b1a22 25%, #6b1a22 75%, rgba(74, 18, 24, 0.92)); animation-duration: 3.8s; }
+.ww-banner.final strong { color: #ffd9a0; }
+/* With a window open, it shrinks to a strip at the top. */
+.ww-dialog-open .ww-banner { top: 8px; left: 50%; right: auto; width: max-content; max-width: calc(100vw - 16px); margin-left: 0; padding: 6px 22px 8px; border-width: 2px; border-radius: 12px; animation-name: ww-banner-small; }
+.ww-dialog-open .ww-banner:not(.final) { background: #2c1a58; }
+.ww-dialog-open .ww-banner.final { background: #6b1a22; }
+.ww-dialog-open .ww-banner strong { font-size: 1.3rem; }
+.ww-dialog-open .ww-banner span { font-size: 0.95rem; }
+
+@keyframes ww-banner {
+  0% { opacity: 0; transform: translateX(-12%); }
+  12%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(12%); }
+}
+@keyframes ww-banner-small {
+  0% { opacity: 0; transform: translate(-50%, -20px); }
+  12%, 82% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -20px); }
+}
+
+/* ── Notes pinned to a player or a deck ── */
+.ww-note {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+  max-width: 250px;
+  padding: 7px 12px 9px;
+  border: 2px solid var(--ww-gold);
+  border-radius: 10px;
+  background: #1a1030;
+  color: var(--ww-text);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  animation: ww-pop 0.25s ease-out both;
+}
+.ww-note strong { color: var(--ww-gold); }
+.ww-note-pieces { display: flex; flex-wrap: wrap; gap: 4px; }
+.ww-note-pieces span { padding: 1px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.15); }
+@keyframes ww-pop { from { opacity: 0; transform: translateY(-8px) scale(0.94); } }
+
+.ww-spark {
+  position: fixed;
+  left: -14px;
+  top: -14px;
+  z-index: 950;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 15%, var(--ww-gold) 40%, rgba(240, 192, 64, 0) 72%);
+  pointer-events: none;
+}
+
+/* ── Turn and round, top left ── */
+.ww-turn.yours { border-color: var(--ww-gold); background: #4a2f86; }
+.ww-turn.final { border-color: #ff9c6b; background: #6b1a22; }
+.ww-board .ww-turn.final .ww-round { color: #ffe3cf; }
+.ww-round-name { display: inline-block; font-weight: 700; animation: ww-pop 0.4s ease-out; }
+.ww-round-track { display: flex; gap: 4px; margin: 5px 0 2px; padding: 0; list-style: none; border-radius: 99px; }
+.ww-round-track li { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; }
+.ww-round-track li > span:first-child { color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1; }
+.ww-round-track .done { border-color: transparent; background: rgba(255, 255, 255, 0.2); }
+.ww-round-track .now { border-color: var(--ww-gold); background: var(--ww-gold); }
+.ww-round-track .now > span:first-child { color: #241733; }
+
+/* ── Whose turn it is, on the players themselves ── */
+.ww-rival-move.now { color: var(--ww-gold); font-weight: 700; }
+.ww-mat { transition: border-color 0.3s; }
+.ww-mat.active { box-shadow: 0 0 22px rgba(240, 192, 64, 0.6); }
+.ww-mat.resting { background: linear-gradient(#e3dccb, #d3cab4); }
+.ww-mat-turn { display: inline-block; margin-left: 10px; padding: 2px 12px; border-radius: 99px; background: var(--ww-gold); font-family: Inter, system-ui, sans-serif; font-size: 0.85rem; font-weight: 700; vertical-align: middle; animation: ww-pop 0.3s ease-out; }
+
+/* ── How close each deck is to running out ── */
+.ww-deck-bar { height: 5px; margin: -2px 0 7px; overflow: hidden; border-radius: 99px; background: rgba(255, 255, 255, 0.16); }
+.ww-deck-bar i { display: block; height: 100%; border-radius: 99px; background: #b79be8; transform-origin: left; transition: transform 0.6s ease; }
+.ww-deck-bar.low i { background: #ff8a70; }
+.ww-station.low { border-color: #ff8a70; }
+
+/* ── The end of the game ── */
+/* The stars fall behind the scores, so that they stay readable. */
+.ww-game-over .ww-mat { position: relative; z-index: 795; }
+.ww-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  background: rgba(20, 10, 42, 0.94);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  animation: ww-curtain 1.9s ease both;
+}
+.ww-board .ww-curtain strong { font-family: var(--ww-serif); font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.1; color: var(--ww-gold); }
+.ww-board .ww-curtain span { font-size: 1.15rem; }
+@keyframes ww-curtain { 0% { opacity: 0; } 12%, 78% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+/* Last place first, the winner at the end. --wait is set on each part. */
+.ww-reveal .ww-revealed { animation: ww-reveal 0.45s ease-out both; animation-delay: var(--wait); }
+.ww-reveal .winner.ww-revealed { animation-name: ww-reveal-winner; animation-duration: 0.7s; }
+@keyframes ww-reveal { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ww-reveal-winner { 0% { opacity: 0; transform: scale(0.9); } 60% { opacity: 1; transform: scale(1.03); } }
+
+.ww-confetti { position: fixed; inset: 0; z-index: 790; overflow: hidden; pointer-events: none; }
+.ww-confetti span { position: absolute; top: -40px; line-height: 1; animation: ww-fall linear both; }
+@keyframes ww-fall { to { transform: translateY(calc(100vh + 80px)) rotate(420deg); } }
+
+@media (max-width: 760px) {
+  .ww-topbar .ww-turn { flex-grow: 1; }
+}
+
+/* The same news, without anything flying around. */
+@media (prefers-reduced-motion: reduce) {
+  .ww-banner, .ww-dialog-open .ww-banner { animation-name: ww-fade; }
+  .ww-dialog-open .ww-banner { transform: translateX(-50%); }
+  .ww-note, .ww-round-name, .ww-mat-turn { animation: none; }
+  .ww-deck-bar i, .ww-mat { transition: none; }
+  .ww-reveal .ww-revealed, .ww-reveal .winner.ww-revealed { animation: none; }
+  .ww-curtain, .ww-confetti { display: none; }
+}
+@keyframes ww-fade { 0%, 100% { opacity: 0; } 10%, 88% { opacity: 1; } }
