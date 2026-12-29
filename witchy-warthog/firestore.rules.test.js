@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
+  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where,
+  writeBatch,
 } from 'firebase/firestore';
 
 const CODES = { ann: 'ANNCODE2', bob: 'BOBCODE2', cat: 'CATCODE2' };
@@ -222,5 +223,60 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for publi
     await assertFails(deleteDoc(doc(as('ann'), 'games_test/PRV/messages/m1')));
     await assertSucceeds(getDocs(collection(as('bob'), 'games_test/PRV/messages')));
     await assertFails(getDocs(collection(as('cat'), 'games_test/PRV/messages')));
+  });
+});
+
+describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)("firestore rules for wizard's duels", () => {
+  let env;
+  const players = ['ann', 'bob', 'cat'].map(uid => ({ uid }));
+  const duel = {
+    wizardId: 'wizard1', starterId: 'ann', bidderId: 'bob', leaderId: 'ann', highestBid: 2, bids: { ann: 2 }, passedIds: [],
+  };
+  const bobPassed = { ...duel, bidderId: 'cat', passedIds: ['bob'] };
+  const game = (extra = {}) => ({
+    currentPlayerIndex: 0, players: players.map(({ uid }) => ({ id: uid })), resources: { mandrake: 1 }, ...extra,
+  });
+  const seed = (gameState, secondsSinceMove) => env.withSecurityRulesDisabled(context =>
+    setDoc(doc(context.firestore(), 'games_test/ROOM01'), {
+      code: 'ROOM01', hostUid: 'ann', status: 'playing', players, gameState,
+      ...(secondsSinceMove === undefined ? {} : { movedAt: Timestamp.fromMillis(Date.now() - secondsSinceMove * 1000) }),
+    }));
+  const move = (uid, gameState) => updateDoc(doc(env.authenticatedContext(uid).firestore(), 'games_test/ROOM01'), {
+    gameState, movedAt: serverTimestamp(),
+  });
+
+  beforeAll(async () => {
+    env = await initializeTestEnvironment({
+      projectId: 'demo-warthog-duel-rules', firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+    });
+  });
+  beforeEach(() => env.clearFirestore());
+  afterAll(() => env?.cleanup());
+
+  it('lets only the player whose turn it is move outside a duel', async () => {
+    await seed(game());
+    await assertFails(move('bob', game({ duel: null })));
+    await assertSucceeds(move('ann', game({ duel: null })));
+    await assertFails(move('bob', game({ duel: null })));
+  });
+
+  it('lets only the next bidder move during a duel', async () => {
+    await seed(game({ duel }), 1);
+    await assertFails(move('ann', game({ duel: bobPassed })));
+    await assertFails(move('cat', game({ duel: bobPassed })));
+    await assertSucceeds(move('bob', game({ duel: { ...duel, bidderId: 'cat', leaderId: 'bob', highestBid: 3 } })));
+  });
+
+  it('lets other players pass for a bidder who ran out of time, and do nothing else', async () => {
+    await seed(game({ duel }), 40);
+    await assertFails(move('cat', game({ duel: bobPassed })));
+    await seed(game({ duel }), 46);
+    await assertFails(move('zed', game({ duel: bobPassed })));
+    await assertFails(move('cat', game({ duel: { ...bobPassed, highestBid: 9 } })));
+    await assertFails(move('cat', game({ duel: bobPassed, resources: { mandrake: 9 } })));
+    await assertSucceeds(move('cat', game({ duel: bobPassed })));
+    // The last pass ends the duel.
+    await seed(game({ duel }), 46);
+    await assertSucceeds(move('ann', game({ duel: null, lastDuel: { id: 'x' }, wizardDeck: [], wizardsOnOffer: [] })));
   });
 });

@@ -14,10 +14,20 @@ const RULES_SECTIONS = [
     items: [
       '🌿 Gather: play one of your 3 gather cards, take the reagents it shows and raise the values it lists. You can store 10 reagents, plus 1 for each tower you own.',
       '✨ Convert: turn in one kind of reagent for its current value in mana each.',
-      '🧙 Recruit: bid mana for a wizard. Wizards score best next to a tower of the same school.',
+      '🧙 Recruit: start a duel for a wizard. Wizards score best next to a tower of the same school.',
       '📜 Research: pay 5 mana for a spell. You can cast it right away if you have its reagents. A familiar can cast it later.',
       '🏰 Build: pay gold or reagents for a tower.',
       '🦎 Summon: pay mana or reagents for a familiar, then use one of its four powers right away.',
+    ],
+  },
+  {
+    heading: 'Wizard\'s Duel',
+    items: [
+      'The player who starts the duel bids first. Then everyone bids more or passes, in turn order.',
+      'You can\'t bid more mana than you have. Once you pass, you are out of that duel.',
+      'The highest bid wins the wizard. Only the winner pays.',
+      'If you win a duel you started, your turn ends. If you lose it, choose another action.',
+      'With two players, the one who starts the duel may only bid once.',
     ],
   },
   {
