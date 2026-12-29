@@ -495,7 +495,7 @@ const answerPrompt = (state: GameState, question: PromptView, difficulty: AiDiff
 };
 
 // Goes through everything the last action left open, such as a spell to cast, its target or a trip into the dungeon.
-const finishAction = (state: GameState, difficulty: AiDifficulty, random: Random) => {
+export const finishAction = (state: GameState, difficulty: AiDifficulty, random: Random) => {
   const { id } = activePlayer(state);
   const messages: string[] = [];
   let current = state;

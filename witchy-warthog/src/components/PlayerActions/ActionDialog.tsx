@@ -6,12 +6,13 @@ import Dialog, { type DialogTone } from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
 import Reagents from '../ui/Reagents';
 import {
-  REAGENTS, REAGENT_INFO, RESEARCH_COST, Reagent, TRACK_MAX, missingReagents, reagentTotal, storageLimit,
+  REAGENTS, REAGENT_INFO, RESEARCH_COST, Reagent, TRACK_MAX, addReagents, missingReagents, reagentTotal, storageLimit,
 } from '../ui/gameInfo';
 import { noReagents } from '../../cardLists/reagents';
 import { variableCost } from '../../cardLists/spells';
-import { canCastSpell, castCount, gatherLimit, hasCast, towerPrice, wizardReagents } from '../../rules';
+import { castCount, gatherLimit, hasCast, towerPrice, wizardReagents } from '../../rules';
 import { ACTIONS, type ChosenAction } from './actions';
+import CastPreview, { castOutlook, missingToCast } from './CastPreview';
 import { ConfirmButton, PaymentChoice, ReagentPicker, Stepper } from './controls';
 
 interface ActionDialogProps {
@@ -27,7 +28,8 @@ const Summary: React.FC<{ title: string; children: React.ReactNode }> = ({ title
   </aside>
 );
 
-type Resolve = (action: string, payload: Record<string, unknown>) => Promise<void>;
+// The note is added to the result of the action.
+type Resolve = (action: string, payload: Record<string, unknown>, note?: string) => Promise<void>;
 
 const useTurn = () => {
   const { gameState } = useGameState();
@@ -55,6 +57,8 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const fromWizards = wizardReagents(player);
   const space = storageLimit(player) - reagentTotal(player.resources);
   const over = reagentTotal(take) + reagentTotal(fromWizards) + bonusCount - space;
+  const gathered = addReagents({ ...take }, { ...fromWizards });
+  gathered[bonus] += bonusCount;
 
   const choose = (id: string) => { setCardId(id); setPicked(noReagents()); };
 
@@ -112,7 +116,11 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
                 ? `You have room for ${Math.max(0, space)} more. After you have had the chance to cast a spell, you put the rest back.`
                 : `You have room for ${space} more reagents.`}
             </p>
-            <ConfirmButton disabled={!isReady} onClick={() => resolve('gatherResources', { cardId, take, bonus, swapHalves })}>
+            <CastPreview player={player} gathered={gathered} />
+            <ConfirmButton
+              disabled={!isReady}
+              onClick={() => resolve('gatherResources', { cardId, take, bonus, swapHalves }, castOutlook(player, gathered).note)}
+            >
               {isReady ? 'Gather' : `Pick ${limit - reagentTotal(take)} more`}
             </ConfirmButton>
           </>
@@ -263,8 +271,7 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
   const spell = gameState.spellsOnOffer.find(card => card.id === spellId);
   const { mana } = player.resources;
   const anyNumberOf = spell ? variableCost(spell) : null;
-  const missing = !spell || canCastSpell(player, spell) ? ''
-    : anyNumberOf ? `1 ${REAGENT_INFO[anyNumberOf].label}` : missingReagents({ ...player.resources }, spell.cost);
+  const missing = spell ? missingToCast(player, spell) : '';
   const castNow = wantsCast && !missing;
 
   return (
@@ -283,7 +290,7 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
               <input type="checkbox" checked={castNow} disabled={Boolean(missing)} onChange={event => setWantsCast(event.target.checked)} />
               <span>{missing ? `Can't cast now. You need ${missing} more.` : 'Cast it now'}</span>
             </label>
-            {!castNow && <p>Until it is cast it has no effect. You can cast it later, after you gather.</p>}
+            {!castNow && <p>Until it is cast it has no effect. You can cast it later, after you gather or with a familiar.</p>}
             {mana < RESEARCH_COST && <p className="ww-warning">You need {RESEARCH_COST - mana} more mana.</p>}
             <ConfirmButton disabled={mana < RESEARCH_COST} onClick={() => resolve('researchSpell', { spellId, castNow })}>
               {castNow ? 'Research and cast' : 'Research'} for {RESEARCH_COST} mana
@@ -383,11 +390,11 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone }) 
   const [error, setError] = useState<string | null>(null);
   const [title, hint] = HEADINGS[action.type];
 
-  const resolve: Resolve = async (type, payload) => {
+  const resolve: Resolve = async (type, payload, note = '') => {
     const result = await takeTurn(player.id, type, payload);
     // The board follows the duel from here, because the turn isn't over until everyone has bid.
     if (result.ok && type === 'recruitWizard') onClose();
-    else if (result.ok) onDone(result.message);
+    else if (result.ok) onDone(result.message + note);
     else setError(result.message);
   };
 

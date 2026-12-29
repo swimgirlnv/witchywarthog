@@ -57,7 +57,7 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
       tone="library"
       footer={(
         <ConfirmButton disabled={busy || !chosen} onClick={() => answer({ choiceId })}>
-          {chosen ? `Choose: ${chosen.label}` : 'Make your choice'}
+          {!chosen ? 'Make your choice' : view.prompt.kind !== 'cast' ? `Choose: ${chosen.label}` : chosen.card ? `Cast ${chosen.label}` : chosen.label}
         </ConfirmButton>
       )}
     >

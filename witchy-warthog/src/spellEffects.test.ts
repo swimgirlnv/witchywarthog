@@ -285,6 +285,14 @@ describe('gathering', () => {
     expect(next.players[0].spells.every(({ isCast }) => isCast)).toBe(true);
   });
 
+  it('asks nothing when none of the uncast spells can be paid for', () => {
+    const state = newGame({ spells: [findSpell('spellShield')] });
+    const familiar = { ...state.familiarsOnOffer[0], gather: only({ horn: 1 }) };
+    const next = act({ ...state, familiarsOnOffer: [familiar] }, 'summonFamiliar', { familiarId: familiar.id, action: 'gatherResourcesAndCastSpells' });
+    expect(promptFor(next)).toBeNull();
+    expect(endTurnState(next).currentPlayerIndex).toBe(1);
+  });
+
   it('stores 10 more with each Root Cellar and 1 more with each tower', () => {
     expect(storageLimit(newGame({ towers: [tower('Druidry')], spells: [cast('rootCellar'), cast('rootCellar')] }).players[0])).toBe(31);
   });

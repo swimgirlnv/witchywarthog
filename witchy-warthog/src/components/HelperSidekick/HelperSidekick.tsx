@@ -15,7 +15,7 @@ const RULES_SECTIONS = [
       '🌿 Gather: play one of your gather cards, take 3 of the reagents it shows and raise the values it lists. Each of your wizards brings 1 more of their school\'s reagent. Then you can cast one spell. You can store 10 reagents, plus 1 for each tower you own.',
       '✨ Convert: turn in one kind of reagent for its current value in mana each.',
       '🧙 Recruit: start a duel for a wizard. Wizards score best next to a tower of the same school.',
-      '📜 Research: pay 5 mana for a spell. You can cast it right away if you have its reagents, or later, after you gather.',
+      '📜 Research: pay 5 mana for a spell. You can cast it right away if you have its reagents, or later, after you gather or with a familiar.',
       '🏰 Build: pay gold or reagents for a tower.',
       '🦎 Summon: pay mana for a familiar, then use one of its four powers right away.',
     ],
@@ -64,6 +64,8 @@ const RULES_SECTIONS = [
   {
     heading: 'Spells',
     items: [
+      'There are three ways to cast a spell. After you gather, cast one of your spells. When you research a spell, cast that spell. With a familiar\'s Gather and cast, cast as many of your spells as you like.',
+      'You always need the reagents on the spell card.',
       'There are 65 spell cards. Some work for the rest of the game, and some do one thing when you cast them.',
       'A few are harmful. They steal or destroy cards, mana or gold. A cast Spell Shield blocks the next one aimed at you.',
       'Every cast spell can still match a pair at the end, even if its effect is used up.',
