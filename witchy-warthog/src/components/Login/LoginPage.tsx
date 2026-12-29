@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -7,6 +7,7 @@ import {
 } from 'firebase/auth';
 import './LoginPage.css';
 import { auth } from '../../firebaseConfig';
+import { useAuthUser } from '../../profile/hooks';
 import { returnPathOf } from '../../shareLinks';
 
 type Mode = 'signIn' | 'register' | 'reset';
@@ -18,7 +19,7 @@ const LoginPage: React.FC = () => {
   const [resetSentTo, setResetSentTo] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const user = useAuthUser();
   const returnPath = returnPathOf(useLocation().state);
   const isRegister = mode === 'register';
 
@@ -64,7 +65,7 @@ const LoginPage: React.FC = () => {
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      navigate(returnPath, { replace: true });
+      // The page moves on by itself once Firebase reports the signed-in player.
     } catch (err: any) {
       const msg = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err?.code)
         ? 'Invalid email or password.'
@@ -79,6 +80,8 @@ const LoginPage: React.FC = () => {
     }
   };
 
+  if (user) return <Navigate to={returnPath} replace />;
+
   return (
     <div className="login-page">
       <div className="login-card">
@@ -90,6 +93,7 @@ const LoginPage: React.FC = () => {
 
         <div className="login-divider" />
 
+        {user === undefined ? <p className="login-hint" role="status">Checking your sign-in status…</p> : <>
         <h2 className="login-heading">{mode === 'reset' ? 'Reset Password' : isRegister ? 'Create Account' : 'Welcome Back'}</h2>
 
         {mode !== 'reset' && returnPath.startsWith('/join/') && <p className="login-reason">Sign in or create an account to join your friend's game.</p>}
@@ -146,6 +150,7 @@ const LoginPage: React.FC = () => {
         <button className="login-toggle-btn" onClick={() => switchMode(mode === 'signIn' ? 'register' : 'signIn')}>
           {mode === 'reset' ? 'Back to sign in' : isRegister ? 'Already have an account? Sign in' : "New here? Create an account"}
         </button>
+        </>}
       </div>
     </div>
   );
