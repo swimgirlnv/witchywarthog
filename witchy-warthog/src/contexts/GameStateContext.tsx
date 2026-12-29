@@ -109,6 +109,11 @@ export interface DungeonCard {
   value?: number;
 }
 
+// Set once a familiar has been paid for and the spell offer refreshed, until the player keeps a spell.
+export interface PendingResearch {
+  familiarName: string;
+}
+
 export interface GameState {
   players: Player[];
   resources: Resources;
@@ -126,6 +131,7 @@ export interface GameState {
   currentPlayerIndex: number;
   turnNumber: number;
   gameEnded: boolean;
+  pendingResearch?: PendingResearch | null;
 }
 
 export interface ActionResult {
@@ -262,11 +268,20 @@ const removeCardFromOffer = <T extends { id: string }>(offer: T[], deck: T[], se
   return { nextOffer, nextDeck };
 };
 
+const drawNewSpellOffer = (deck: Spell[]) => {
+  const nextDeck = [...deck];
+  const nextOffer = nextDeck.splice(-4).reverse();
+  return { nextOffer, nextDeck };
+};
+
+// A paid-for research choice is always resolved before an empty deck ends the game.
 const isGameEnded = (state: GameState) =>
-  state.wizardDeck.length === 0 ||
-  state.towerDeck.length === 0 ||
-  state.spellDeck.length === 0 ||
-  state.familiarDeck.length === 0;
+  !state.pendingResearch && (
+    state.wizardDeck.length === 0 ||
+    state.towerDeck.length === 0 ||
+    state.spellDeck.length === 0 ||
+    state.familiarDeck.length === 0
+  );
 
 const createPlayer = ({ uid, name }: InitializePlayer): Player => ({
   id: uid,
@@ -303,6 +318,7 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
   currentPlayerIndex: 0,
   turnNumber: 1,
   gameEnded: false,
+  pendingResearch: null,
 });
 
 const defaultState = buildInitialGameState([{ uid: 'player1', name: 'Player 1' }]);
@@ -316,6 +332,10 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
 
   if (nextState.players[nextState.currentPlayerIndex]?.id !== playerId) {
     return { nextState: state, result: { ok: false, message: 'It is not your turn.' } as ActionResult };
+  }
+
+  if (nextState.pendingResearch && action !== 'keepResearchedSpell') {
+    return { nextState: state, result: { ok: false, message: 'Choose one of the new spells to keep first.' } as ActionResult };
   }
 
   const player = nextState.players[playerIndex];
@@ -421,7 +441,6 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
       const familiar = nextState.familiarsOnOffer.find(card => card.id === payload.familiarId);
       const familiarAction = payload.action as string;
       const selectedSpellIds = Array.isArray(payload.spellIds) ? payload.spellIds : [];
-      const spellId = payload.spellId as string | undefined;
       const familiarPaymentMethod = payload.paymentMethod as 'mana' | 'reagents' ?? 'mana';
       if (!familiar) return { nextState: state, result: { ok: false, message: 'Choose a familiar to summon.' } };
       if (familiarPaymentMethod === 'reagents') {
@@ -455,14 +474,14 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
           break;
         }
         case 'newResearch': {
-          if (!spellId) return { nextState: state, result: { ok: false, message: 'Select one of the refreshed spells to keep.' } };
-          const selectedSpell = nextState.spellsOnOffer.find(card => card.id === spellId);
-          if (!selectedSpell) return { nextState: state, result: { ok: false, message: 'Choose a spell from the refreshed offer.' } };
-          player.spells.push({ ...selectedSpell, isCast: false, cost: cloneResourceBundle(selectedSpell.cost), manaCost: SPELL_RESEARCH_COST });
-          const refreshed = removeCardFromOffer(nextState.spellsOnOffer, nextState.spellDeck, spellId);
+          if (nextState.spellDeck.length === 0) {
+            return { nextState: state, result: { ok: false, message: 'There are no new spells left to research.' } };
+          }
+          const refreshed = drawNewSpellOffer(nextState.spellDeck);
           nextState.spellsOnOffer = refreshed.nextOffer;
           nextState.spellDeck = refreshed.nextDeck;
-          result = { ok: true, message: `${familiar.name} discovered ${selectedSpell.name} for free.` };
+          nextState.pendingResearch = { familiarName: familiar.name };
+          result = { ok: true, message: `${familiar.name} revealed new spells. Choose one to keep.` };
           break;
         }
         case 'enterDungeon':
@@ -473,6 +492,19 @@ const applyPlayerAction = (state: GameState, playerId: string, action: string, p
         default:
           return { nextState: state, result: { ok: false, message: 'Choose a familiar action.' } };
       }
+      break;
+    }
+    case 'keepResearchedSpell': {
+      const pending = nextState.pendingResearch;
+      if (!pending) return { nextState: state, result: { ok: false, message: 'There is no research to complete.' } };
+      const spell = nextState.spellsOnOffer.find(card => card.id === payload.spellId);
+      if (!spell) return { nextState: state, result: { ok: false, message: 'Choose a spell from the refreshed offer.' } };
+      player.spells.push({ ...spell, isCast: false, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST });
+      const { nextOffer, nextDeck } = removeCardFromOffer(nextState.spellsOnOffer, nextState.spellDeck, spell.id);
+      nextState.spellsOnOffer = nextOffer;
+      nextState.spellDeck = nextDeck;
+      nextState.pendingResearch = null;
+      result = { ok: true, message: `${pending.familiarName} discovered ${spell.name} for free.` };
       break;
     }
     default:
@@ -527,22 +559,8 @@ const endDungeonExpeditionState = (state: GameState, playerId: string) => {
   return nextState;
 };
 
-const refreshSpellOfferState = (state: GameState, playerId: string) => {
-  if (state.players[state.currentPlayerIndex]?.id !== playerId || state.spellDeck.length === 0) return state;
-  const nextState = cloneState(state);
-  const nextDeck = [...nextState.spellDeck];
-  const nextOffer: Spell[] = [];
-  for (let i = 0; i < 4 && nextDeck.length > 0; i += 1) {
-    const card = nextDeck.pop();
-    if (card) nextOffer.push({ ...card, cost: cloneResourceBundle(card.cost), manaCost: SPELL_RESEARCH_COST });
-  }
-  nextState.spellsOnOffer = nextOffer;
-  nextState.spellDeck = nextDeck;
-  nextState.gameEnded = nextDeck.length === 0 || nextState.gameEnded;
-  return nextState;
-};
-
 const endTurnState = (state: GameState) => {
+  if (state.pendingResearch) return state;
   const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
   const nextTurnNumber = nextPlayerIndex === 0 ? state.turnNumber + 1 : state.turnNumber;
   return {
@@ -559,7 +577,6 @@ const GameStateContext = createContext<{
   takeTurn: (playerId: string, action: string, payload?: any) => Promise<ActionResult>;
   drawDungeonCard: (playerId: string) => Promise<DungeonCard | null>;
   endDungeonExpedition: (playerId: string) => Promise<void>;
-  refreshSpellOffer: () => Promise<void>;
   endTurn: () => Promise<void>;
   initializeGame: (players: InitializePlayer[]) => GameState;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
@@ -573,7 +590,6 @@ const GameStateContext = createContext<{
   takeTurn: async () => ({ ok: false, message: 'Action unavailable.' }),
   drawDungeonCard: async () => null,
   endDungeonExpedition: async () => {},
-  refreshSpellOffer: async () => {},
   endTurn: async () => {},
   initializeGame: () => defaultState,
   attachToRoom: () => {},
@@ -676,15 +692,6 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
-  const refreshSpellOffer = async () => {
-    const actingPlayerId = gameState.players[gameState.currentPlayerIndex]?.id;
-    if (!actingPlayerId) return;
-    await syncStateMutation(
-      state => ({ nextState: refreshSpellOfferState(state, actingPlayerId), result: undefined }),
-      state => ({ nextState: refreshSpellOfferState(state, actingPlayerId), result: undefined }),
-    );
-  };
-
   const endTurn = async () => {
     await syncStateMutation(
       state => ({ nextState: endTurnState(state), result: undefined }),
@@ -700,7 +707,6 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         takeTurn,
         drawDungeonCard,
         endDungeonExpedition,
-        refreshSpellOffer,
         endTurn,
         initializeGame,
         attachToRoom,
