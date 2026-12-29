@@ -25,7 +25,7 @@ const Dialog: React.FC<DialogProps> = ({
     contentLabel={title}
     className={`ww-dialog ww-dialog-${size} ww-dialog-${tone}`}
     overlayClassName="ww-dialog-overlay"
-    bodyOpenClassName="ww-dialog-open"
+    bodyOpenClassName={null}
   >
     <header className="ww-dialog-header">
       <div>

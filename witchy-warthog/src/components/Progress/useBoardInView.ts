@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef } from 'react';
 // One window often closes just as the next one opens, and the button to end your turn can scroll the page.
 const SETTLE_MS = 120;
 
-const isCovered = () => document.body.classList.contains('ww-dialog-open');
+// Looks for a window itself. In development, react-modal's class on the body stays behind after a window closes.
+const isCovered = () => document.querySelector('.ww-dialog-overlay') !== null;
 
 // Runs something once no window, such as the dungeon, covers the board. It is dropped if that takes longer than maxWaitMs.
 export const useBoardInView = () => {
@@ -21,8 +22,9 @@ export const useBoardInView = () => {
   }, []);
 
   useEffect(() => {
-    const observer = new MutationObserver(settle);
-    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    const observer = new MutationObserver(() => { if (waiting.current.length > 0) settle(); });
+    // Each window is added to the body, and removed from it when it closes.
+    observer.observe(document.body, { childList: true });
     return () => {
       observer.disconnect();
       clearTimeout(timer.current);
