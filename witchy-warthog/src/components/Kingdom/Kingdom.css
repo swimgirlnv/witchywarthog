@@ -19,8 +19,7 @@ body[data-kingdom], .ww-dialog[data-kingdom] {
 }
 
 /* ── The board, in the color of whoever looks at it ── */
-/* Laid over the background picture and under everything else. */
-body[data-kingdom] .ww-board { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--kingdom) 30%, transparent); }
+/* The tint over the scenery is in Backdrop.css. */
 body[data-kingdom] .ww-mat { border-color: var(--kingdom); background: linear-gradient(color-mix(in srgb, var(--kingdom) 16%, var(--ww-parchment)), color-mix(in srgb, var(--kingdom) 26%, var(--ww-parchment-deep))); }
 body[data-kingdom] .ww-mat.resting { background: linear-gradient(color-mix(in srgb, var(--kingdom) 14%, #e3dccb), color-mix(in srgb, var(--kingdom) 22%, #d3cab4)); }
 body[data-kingdom] .ww-mat.active { border-color: var(--ww-gold); box-shadow: inset 0 0 0 3px var(--kingdom), 0 0 26px var(--kingdom-glow); }

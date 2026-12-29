@@ -9,6 +9,7 @@ import './LoginPage.css';
 import { auth } from '../../firebaseConfig';
 import { useAuthUser } from '../../profile/hooks';
 import { returnPathOf } from '../../shareLinks';
+import { useScene } from '../Backdrop/Backdrop';
 import MagicCircle, { CRYSTAL_COUNT } from './MagicCircle';
 import wizardArt from '../../assets/art/warthog-wizard.webp';
 
@@ -30,6 +31,7 @@ const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const user = useAuthUser();
   const returnPath = returnPathOf(useLocation().state);
+  useScene('login');
   const isRegister = mode === 'register';
 
   const switchMode = (next: Mode) => {

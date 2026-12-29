@@ -1,5 +1,6 @@
 import React from 'react';
 import wizardArt from '../../assets/art/warthog-wizard.webp';
+import { useScene } from '../Backdrop/Backdrop';
 import './JoinGame.css';
 import './GameHall.css';
 
@@ -14,22 +15,25 @@ interface HallPageProps {
 }
 
 // The frame that the join page, the lobby and the solo setup share.
-const HallPage: React.FC<HallPageProps> = ({ title, subtitle, scene = 'village', aside, children }) => (
-  <main className={`join-game hall hall-${scene}`}>
-    <div className="hall-content">
-      <header className="hall-header">
-        <div className="hall-brand">
-          <img src={wizardArt} width="612" height="760" alt="" />
-          <div>
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
+const HallPage: React.FC<HallPageProps> = ({ title, subtitle, scene = 'village', aside, children }) => {
+  useScene(scene);
+  return (
+    <main className="join-game hall">
+      <div className="hall-content">
+        <header className="hall-header">
+          <div className="hall-brand">
+            <img src={wizardArt} width="612" height="760" alt="" />
+            <div>
+              <h1>{title}</h1>
+              <p>{subtitle}</p>
+            </div>
           </div>
-        </div>
-        {aside}
-      </header>
-      {children}
-    </div>
-  </main>
-);
+          {aside}
+        </header>
+        {children}
+      </div>
+    </main>
+  );
+};
 
 export default HallPage;

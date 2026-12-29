@@ -4,6 +4,7 @@ import GameBoard from './components/GameBoard/GameBoard';
 import GameChat from './components/Chat/GameChat';
 import JoinGame from './components/JoinGame/JoinGame';
 import SoloSetup from './components/SoloSetup/SoloSetup';
+import Backdrop from './components/Backdrop/Backdrop';
 import LiveNotices from './components/LiveNotices';
 import ProfilePage from './components/Profile/ProfilePage';
 import FriendLinkPage from './components/Profile/FriendLinkPage';
@@ -15,15 +16,17 @@ const App = () => {
     <GameStateProvider>
       <Router>
         <LiveNotices />
-        <Routes>
-          <Route path="/game" element={<><GameBoard /><GameChat /></>} />
-          <Route path="/join/:code?" element={<JoinGame />} />
-          <Route path="/solo" element={<SoloSetup />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/profile/:uid" element={<ProfilePage />} />
-          <Route path="/friend/:code" element={<FriendLinkPage />} />
-          <Route path="/" element={<LoginPage />} />
-        </Routes>
+        <Backdrop>
+          <Routes>
+            <Route path="/game" element={<><GameBoard /><GameChat /></>} />
+            <Route path="/join/:code?" element={<JoinGame />} />
+            <Route path="/solo" element={<SoloSetup />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/:uid" element={<ProfilePage />} />
+            <Route path="/friend/:code" element={<FriendLinkPage />} />
+            <Route path="/" element={<LoginPage />} />
+          </Routes>
+        </Backdrop>
       </Router>
     </GameStateProvider>
   );
