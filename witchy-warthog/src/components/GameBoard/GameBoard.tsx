@@ -4,6 +4,7 @@ import { turnIsDone, useGameState } from '../../contexts/GameStateContext';
 import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import { isInDungeon, promptFor } from '../../spellEffects';
+import { nightfall } from '../../progress';
 import { useScene } from '../Backdrop/Backdrop';
 import DuelDialog from '../Duel/DuelDialog';
 import DuelOutcome from '../Duel/DuelOutcome';
@@ -11,6 +12,7 @@ import { useBidClock } from '../Duel/useBidClock';
 import DungeonModal from '../Dungeon/DungeonModal';
 import HelperSidekick from '../HelperSidekick/HelperSidekick';
 import Achievements from '../Market/Achievements';
+import LivingBoard from '../LivingBoard/LivingBoard';
 import Market from '../Market/Market';
 import ReagentTracks from '../Market/ReagentTracks';
 import PlayerStats from '../Player/PlayerStats';
@@ -93,6 +95,7 @@ const GameBoard: React.FC = () => {
 
   return (
     <main className="ww-board">
+      <LivingBoard night={nightfall(gameState)} />
       <header className="ww-topbar">
         <RoundTrack onEndTurn={isMyTurn && hasBonusAction ? () => endTurn() : undefined} />
         <Rivals rivals={rivals} />
