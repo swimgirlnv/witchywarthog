@@ -9,12 +9,14 @@ on:
       - 'witchy-warthog/firestore.rules'
       - 'witchy-warthog/firestore.indexes.json'
       - 'witchy-warthog/firebase.json'
+      - '.github/workflows/firebase-deploy.yml'
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      GOOGLE_APPLICATION_CREDENTIALS: /tmp/sa.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,11 +27,15 @@ jobs:
       - name: Install functions dependencies
         run: npm ci
         working-directory: witchy-warthog/functions
-      - name: Deploy to Firebase
-        run: |
-          echo "$FIREBASE_SA_KEY" > /tmp/sa.json
-          npx firebase-tools@latest deploy --non-interactive --only functions,firestore:rules,firestore:indexes --project witchy-warthog-d2c64
-        working-directory: witchy-warthog
+      - name: Save the deploy credentials
+        run: echo "$FIREBASE_SA_KEY" > /tmp/sa.json
         env:
           FIREBASE_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WITCHY_WARTHOG_D2C64 }}
-          GOOGLE_APPLICATION_CREDENTIALS: /tmp/sa.json
+      # The rules go first and separately, so a functions problem cannot hold them back.
+      - name: Deploy Firestore rules and indexes
+        run: npx firebase-tools@latest deploy --non-interactive --only firestore:rules,firestore:indexes --project witchy-warthog-d2c64
+        working-directory: witchy-warthog
+      # Needs the "Service Account User" role on the project's App Engine service account.
+      - name: Deploy functions
+        run: npx firebase-tools@latest deploy --non-interactive --only functions --project witchy-warthog-d2c64
+        working-directory: witchy-warthog
