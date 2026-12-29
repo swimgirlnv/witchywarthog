@@ -14,6 +14,7 @@ import FaceDownCard from '../FaceDownCard';
 import PlayerActions from '../PlayerActions/PlayerActions';
 import './GameBoard.css';
 import HelperSidekick from '../HelperSidekick/HelperSidekick';
+import GameRewards from '../Profile/GameRewards';
 import AchievementsDeck from '../Achievements/AchievementsDeck';
 
 const GameBoard: React.FC = () => {
@@ -46,6 +47,7 @@ const GameBoard: React.FC = () => {
               </div>
             ))}
           </div>
+          <GameRewards />
           {isSoloGame(gameState) && (
             <button className="play-again-btn" onClick={() => navigate('/solo')}>New Solo Game</button>
           )}
