@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { calculateFinalScores } from '../../scoring';
+import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
 
 const GameOver: React.FC = () => {
@@ -35,6 +36,7 @@ const GameOver: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <GameRewards />
         {isSoloGame(gameState) && (
           <button type="button" className="ww-confirm" onClick={() => navigate('/solo')}>New Solo Game</button>
         )}

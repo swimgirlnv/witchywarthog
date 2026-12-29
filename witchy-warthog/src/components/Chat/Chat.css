@@ -1,0 +1,179 @@
+/* Above the board and the game over screen, below the action panels and dialogs. */
+.game-chat {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 200;
+  color: #33210f;
+}
+
+.chat-toggle {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 52px;
+  margin-left: auto;
+  padding: 0;
+  border: 2px solid #33210f;
+  border-radius: 50%;
+  background: #f0c040;
+  font-size: 1.4rem;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.chat-unread {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: #b3261e;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  height: min(420px, calc(100dvh - 100px));
+  margin-bottom: 10px;
+  overflow: hidden;
+  border: 2px solid #f0c040;
+  border-radius: 12px;
+  background: #f8eed3;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 6px 6px 14px;
+  border-bottom: 1px solid rgba(51, 33, 15, 0.25);
+}
+
+.chat-header h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+}
+
+.chat-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.chat-note {
+  margin: auto;
+  font-size: 0.9rem;
+}
+
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.chat-message.mine {
+  align-self: flex-end;
+  background: #f3d98a;
+}
+
+.chat-meta {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.chat-text {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.chat-error {
+  margin: 0;
+  padding: 6px 12px;
+  color: #8c1d18;
+  font-size: 0.85rem;
+}
+
+.chat-error button {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.chat-form {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px solid rgba(51, 33, 15, 0.25);
+}
+
+/* 16px stops phones from zooming in when the box is tapped. */
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #8a6d3b;
+  border-radius: 8px;
+  background: #fff;
+  color: #33210f;
+  font: inherit;
+  font-size: 16px;
+}
+
+.chat-form button {
+  padding: 8px 14px;
+  background: #33210f;
+  color: #f8eed3;
+}
+
+.chat-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Small screens keep the action buttons along the bottom edge. */
+@media (max-width: 760px) {
+  .game-chat {
+    bottom: 92px;
+  }
+
+  .chat-panel {
+    width: min(360px, calc(100vw - 32px));
+    height: min(420px, calc(100dvh - 180px));
+  }
+}

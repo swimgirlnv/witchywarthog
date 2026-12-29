@@ -1,0 +1,127 @@
+import type { AiDifficulty } from '../ai/difficulty';
+import type { GameState } from '../contexts/GameStateContext';
+import { calculateFinalScores } from '../scoring';
+
+export type GameMode = 'online' | 'solo';
+
+export interface ModeStats {
+  played: number;
+  wins: number;
+  bestScore: number;
+  totalScore: number;
+}
+
+export interface CardTotals {
+  spellsCast: number;
+  towers: number;
+  wizards: number;
+  familiars: number;
+  treasures: number;
+  // Achievement tiles claimed during games. Badges are the lasting rewards, see rewards.ts.
+  achievementTiles: number;
+}
+
+export interface PlayerStats {
+  online: ModeStats;
+  solo: ModeStats;
+  totals: CardTotals;
+  // Online games only.
+  winStreak: number;
+  bestWinStreak: number;
+  fullTables: number;
+  // Solo wins, keyed by the hardest AI player at the table.
+  soloWinsByDifficulty: Partial<Record<AiDifficulty, number>>;
+  // Finished games, keyed by kingdom name.
+  kingdoms: Record<string, number>;
+}
+
+export interface GameResult {
+  mode: GameMode;
+  roomCode: string | null;
+  startedAt: number;
+  kingdom: string;
+  score: number;
+  rank: number;
+  playerCount: number;
+  hardestAi: AiDifficulty | null;
+  totals: CardTotals;
+}
+
+const FULL_ONLINE_TABLE = 4;
+const DIFFICULTY_ORDER: AiDifficulty[] = ['beginner', 'medium', 'advanced', 'expert'];
+
+const emptyMode = (): ModeStats => ({ played: 0, wins: 0, bestScore: 0, totalScore: 0 });
+
+export const emptyStats = (): PlayerStats => ({
+  online: emptyMode(),
+  solo: emptyMode(),
+  totals: { spellsCast: 0, towers: 0, wizards: 0, familiars: 0, treasures: 0, achievementTiles: 0 },
+  winStreak: 0,
+  bestWinStreak: 0,
+  fullTables: 0,
+  soloWinsByDifficulty: {},
+  kingdoms: {},
+});
+
+// Null when the game should not count: it isn't over, the viewer isn't in it, or nobody played against them.
+export const resultForPlayer = (state: GameState, playerId: string | null, roomCode: string | null): GameResult | null => {
+  if (!state.gameEnded || state.players.length < 2) return null;
+  const entry = calculateFinalScores(state).find(({ player }) => player.id === playerId);
+  if (!entry || entry.player.aiDifficulty) return null;
+
+  const { player, score, rank } = entry;
+  const aiLevels = state.players.flatMap(other => (other.aiDifficulty ? [other.aiDifficulty] : []));
+  const mode: GameMode = aiLevels.length > 0 ? 'solo' : 'online';
+  if (mode === 'online' && !roomCode) return null;
+  // Solo games saved before start times existed can't be told apart, so counting one could count it twice.
+  if (mode === 'solo' && !state.startedAt) return null;
+
+  return {
+    mode,
+    roomCode: mode === 'online' ? roomCode : null,
+    startedAt: state.startedAt ?? 0,
+    kingdom: player.name,
+    score: score.total,
+    rank,
+    playerCount: state.players.length,
+    hardestAi: [...DIFFICULTY_ORDER].reverse().find(level => aiLevels.includes(level)) ?? null,
+    totals: {
+      spellsCast: player.spells.filter(spell => spell.isCast).length,
+      towers: player.towers.length,
+      wizards: player.wizards.length,
+      familiars: player.familiars.length,
+      treasures: player.dungeonTreasures.length,
+      achievementTiles: player.achievements?.length ?? 0,
+    },
+  };
+};
+
+// The same game always gets the same id, so reopening the game over screen can't count it twice.
+// firestore.rules builds the online id the same way.
+export const gameIdFor = (result: GameResult) => `${result.roomCode ?? 'solo'}-${result.startedAt}`;
+
+export const applyResult = (stats: PlayerStats, result: GameResult): PlayerStats => {
+  const won = result.rank === 1;
+  const mode = stats[result.mode];
+  const winStreak = result.mode === 'solo' ? stats.winStreak : won ? stats.winStreak + 1 : 0;
+  const totals = { ...stats.totals };
+  (Object.keys(totals) as (keyof CardTotals)[]).forEach(key => { totals[key] += result.totals[key]; });
+
+  return {
+    ...stats,
+    [result.mode]: {
+      played: mode.played + 1,
+      wins: mode.wins + (won ? 1 : 0),
+      bestScore: Math.max(mode.bestScore, result.score),
+      totalScore: mode.totalScore + result.score,
+    },
+    totals,
+    winStreak,
+    bestWinStreak: Math.max(stats.bestWinStreak, winStreak),
+    fullTables: stats.fullTables + (result.mode === 'online' && result.playerCount === FULL_ONLINE_TABLE ? 1 : 0),
+    soloWinsByDifficulty: won && result.hardestAi
+      ? { ...stats.soloWinsByDifficulty, [result.hardestAi]: (stats.soloWinsByDifficulty[result.hardestAi] ?? 0) + 1 }
+      : stats.soloWinsByDifficulty,
+    kingdoms: { ...stats.kingdoms, [result.kingdom]: (stats.kingdoms[result.kingdom] ?? 0) + 1 },
+  };
+};

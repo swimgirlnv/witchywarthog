@@ -1,0 +1,108 @@
+import React, { useState } from 'react';
+import { useRequest } from '../../profile/hooks';
+import { AVATARS, isAvatarUnlocked, rankOf, unlockedTitles } from '../../profile/rewards';
+import type { PlayerStats } from '../../profile/stats';
+import { MAX_BIO_LENGTH, MAX_NAME_LENGTH, saveProfile, type Profile, type ProfileEdits } from '../../services/profiles';
+import { KINGDOMS } from '../JoinGame/JoinGame';
+
+interface Props {
+  uid: string;
+  profile: Profile;
+  stats: PlayerStats;
+}
+
+const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
+  // Null while the form is closed.
+  const [draft, setDraft] = useState<ProfileEdits | null>(null);
+  const { busy, error, run } = useRequest();
+
+  if (!draft) {
+    const { displayName, avatar, title, bio, favoriteKingdom } = profile;
+    return (
+      <button type="button" className="profile-btn" onClick={() => setDraft({ displayName, avatar, title, bio, favoriteKingdom })}>
+        Edit profile
+      </button>
+    );
+  }
+
+  const change = (edits: Partial<ProfileEdits>) => setDraft({ ...draft, ...edits });
+
+  const handleSave = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (await run(() => saveProfile(uid, draft), 'Could not save your profile. Please try again.')) setDraft(null);
+  };
+
+  return (
+    <form className="profile-section profile-form" onSubmit={handleSave}>
+      <label>
+        Name other players see
+        <input
+          value={draft.displayName}
+          onChange={event => change({ displayName: event.target.value })}
+          maxLength={MAX_NAME_LENGTH}
+          pattern=".*\S.*"
+          title="Enter a name"
+          required
+        />
+      </label>
+
+      <fieldset>
+        <legend>Avatar</legend>
+        <div className="avatar-options">
+          {AVATARS.map(avatar => {
+            const isUnlocked = isAvatarUnlocked(avatar, stats);
+            return (
+              <button
+                key={avatar.id}
+                type="button"
+                className={`avatar-option ${draft.avatar === avatar.id ? 'selected' : ''}`}
+                aria-label={`${avatar.id}${isUnlocked ? '' : `, locked. Unlocked by ${avatar.unlockedBy}`}`}
+                aria-pressed={draft.avatar === avatar.id}
+                title={isUnlocked ? avatar.id : `Unlocked by ${avatar.unlockedBy}`}
+                disabled={!isUnlocked}
+                onClick={() => change({ avatar: avatar.id })}
+              >
+                {avatar.icon}
+              </button>
+            );
+          })}
+        </div>
+        <p className="profile-note">New ranks and some badges unlock the rest.</p>
+      </fieldset>
+
+      <label>
+        Title
+        <select value={draft.title} onChange={event => change({ title: event.target.value })}>
+          <option value="">My current rank ({rankOf(stats).name})</option>
+          {unlockedTitles(stats).map(title => <option key={title} value={title}>{title}</option>)}
+        </select>
+      </label>
+
+      <label>
+        Favorite kingdom
+        <select value={draft.favoriteKingdom ?? ''} onChange={event => change({ favoriteKingdom: event.target.value || null })}>
+          <option value="">None</option>
+          {KINGDOMS.map(kingdom => <option key={kingdom.id} value={kingdom.id}>{kingdom.name}</option>)}
+        </select>
+      </label>
+
+      <label>
+        About you
+        <textarea
+          value={draft.bio}
+          onChange={event => change({ bio: event.target.value })}
+          maxLength={MAX_BIO_LENGTH}
+          rows={3}
+        />
+      </label>
+
+      {error && <p className="join-error" role="alert">{error}</p>}
+      <div className="profile-actions">
+        <button type="submit" className="profile-btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+        <button type="button" className="profile-btn plain" onClick={() => setDraft(null)} disabled={busy}>Cancel</button>
+      </div>
+    </form>
+  );
+};
+
+export default ProfileEditor;
