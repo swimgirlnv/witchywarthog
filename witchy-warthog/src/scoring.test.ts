@@ -9,7 +9,6 @@ import {
   buildInitialGameState,
   endDungeonExpeditionState,
   endTurnState,
-  refreshSpellOfferState,
   type Player,
 } from './contexts/GameStateContext';
 import { calculateFinalScores, claimAchievements, scorePlayer } from './scoring';
@@ -257,12 +256,30 @@ describe('game end', () => {
     expect(endTurnState(state).gameEnded).toBe(false);
   });
 
+  const research = (state: ReturnType<typeof newGame>) => {
+    state.familiarsOnOffer = cards('Druidry');
+    return applyPlayerAction(state, 'p1', 'summonFamiliar', { familiarId: state.familiarsOnOffer[0].id, action: 'newResearch' });
+  };
+
   it('puts the old spell offer on the bottom of the deck for new research', () => {
     const state = newGame();
     const oldOffer = state.spellsOnOffer.map(({ id }) => id);
-    const next = refreshSpellOfferState(state, 'p1');
-    expect(next.spellDeck.slice(0, 4).map(({ id }) => id)).toEqual(oldOffer);
-    expect(next.spellDeck.length + next.spellsOnOffer.length).toBe(15);
-    expect(next.spellsOnOffer.some(({ id }) => oldOffer.includes(id))).toBe(false);
+    const { nextState } = research(state);
+    expect(nextState.spellDeck.slice(0, 4).map(({ id }) => id)).toEqual(oldOffer);
+    expect(nextState.spellDeck.length + nextState.spellsOnOffer.length).toBe(15);
+    expect(nextState.spellsOnOffer.some(({ id }) => oldOffer.includes(id))).toBe(false);
+  });
+
+  it('lets new research take the very last spell, then finishes the round', () => {
+    const state = newGame([], 1);
+    state.spellDeck = [];
+    state.spellsOnOffer = [spell('spell1', 'Druidry', false)];
+    const chosen = research(state);
+    expect(chosen.result.ok).toBe(true);
+    expect(endTurnState(chosen.nextState)).toBe(chosen.nextState);
+    const kept = applyPlayerAction(chosen.nextState, 'p1', 'keepResearchedSpell', { spellId: 'spell1' }).nextState;
+    expect(kept.players[0].spells).toHaveLength(1);
+    expect(endTurnState(kept).gameEnded).toBe(true);
+    expect(research(kept).result.ok).toBe(false);
   });
 });

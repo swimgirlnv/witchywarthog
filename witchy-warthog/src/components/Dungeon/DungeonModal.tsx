@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { DungeonCard } from '../../contexts/GameStateContext';
 import './Dungeon.css';
 
@@ -9,7 +10,8 @@ interface DungeonModalProps {
 }
 
 const DungeonModal: React.FC<DungeonModalProps> = ({ dungeonCardsDrawn, onDrawCard, onEndExpedition }) => {
-  return (
+  // Rendered on the body because the action panel clips and offsets fixed-position children.
+  return createPortal(
     <div className="dungeon-container">
       <div className="dungeon-modal">
         <div className="dungeon-content">
@@ -27,7 +29,8 @@ const DungeonModal: React.FC<DungeonModalProps> = ({ dungeonCardsDrawn, onDrawCa
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

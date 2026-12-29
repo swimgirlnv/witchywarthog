@@ -39,6 +39,7 @@ const PlayerActions: React.FC = () => {
   const [currentBid, setCurrentBid] = useState(1);
   const [towerPayment, setTowerPayment] = useState<'gold' | 'reagents'>('gold');
   const [familiarPayment, setFamiliarPayment] = useState<'mana' | 'reagents'>('mana');
+  const [keptSpellId, setKeptSpellId] = useState<string | null>(null);
   const [castResearchedSpell, setCastResearchedSpell] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -76,6 +77,7 @@ const PlayerActions: React.FC = () => {
     setCurrentBid(1);
     setTowerPayment('gold');
     setFamiliarPayment('mana');
+    setKeptSpellId(null);
     setCastResearchedSpell(false);
     setStatusMessage(null);
   };
@@ -170,6 +172,42 @@ const PlayerActions: React.FC = () => {
             The arcane board shifts as {currentPlayer.name} weaves their fate. Your realm updates in real time.
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (gameState.pendingResearch) {
+    return (
+      <div className="player-actions">
+        <div className="action-panel">
+          <div className="action-panel-header">
+            <div>
+              <h3>📜 New Research</h3>
+              <p className="action-hint">
+                {gameState.pendingResearch.familiarName} is summoned and the spells on offer are new. Keep one for free.
+              </p>
+            </div>
+          </div>
+          <div className="spells-on-offer">
+            {gameState.spellsOnOffer.map(spell => (
+              <SpellCard
+                key={spell.id}
+                spell={spell}
+                onSelect={() => setKeptSpellId(spell.id)}
+                selected={keptSpellId === spell.id}
+              />
+            ))}
+          </div>
+          {keptSpellId && (
+            <button
+              className="confirm-btn"
+              onClick={() => resolveAction('keepResearchedSpell', { spellId: keptSpellId })}
+            >
+              Keep This Spell
+            </button>
+          )}
+        </div>
+        {localError && <ErrorModal message={localError} onClose={() => setLocalError(null)} />}
       </div>
     );
   }
