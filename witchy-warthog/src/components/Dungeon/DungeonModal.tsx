@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DungeonCard, useGameState } from '../../contexts/GameStateContext';
 import { hitsToDefeat } from '../../rules';
 import { ConfirmButton } from '../PlayerActions/controls';
+import { art } from '../ui/art';
 import Dialog from '../ui/Dialog';
 
 const outcome = ({ type, value, hits = 0, monsterKind }: DungeonCard, keepsUndead: boolean) => {
@@ -44,7 +45,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
     return (
       <Dialog title="Defeated!" size="small" tone="dungeon" onClose={finish} footer={<ConfirmButton onClick={finish}>Leave the dungeon</ConfirmButton>}>
         <div className="ww-notice">
-          <img src="https://i.imgur.com/1sk4dDI.png" alt="" />
+          <img src={art('https://i.imgur.com/1sk4dDI.png')} alt="" />
           <p>That was one hit too many, so you leave with nothing. The cards go back into the dungeon.</p>
         </div>
       </Dialog>
@@ -75,7 +76,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
       <div className="ww-dungeon-cards">
         {cards.map(card => (
           <div key={card.id} className={`ww-dungeon-card ${(card.hits ?? 0) > 0 ? 'monster' : ''}`}>
-            <img src={card.image} alt="" />
+            <img src={art(card.image)} alt="" />
             <strong>{outcome(card, keepsUndead)}</strong>
             <span>{card.description}</span>
             {card.monsterKind && <span>{card.monsterKind}</span>}

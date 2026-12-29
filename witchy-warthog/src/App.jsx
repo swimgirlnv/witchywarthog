@@ -4,6 +4,7 @@ import GameBoard from './components/GameBoard/GameBoard';
 import GameChat from './components/Chat/GameChat';
 import JoinGame from './components/JoinGame/JoinGame';
 import SoloSetup from './components/SoloSetup/SoloSetup';
+import LiveNotices from './components/LiveNotices';
 import ProfilePage from './components/Profile/ProfilePage';
 import FriendLinkPage from './components/Profile/FriendLinkPage';
 import { GameStateProvider } from './contexts/GameStateContext';
@@ -13,6 +14,7 @@ const App = () => {
   return (
     <GameStateProvider>
       <Router>
+        <LiveNotices />
         <Routes>
           <Route path="/game" element={<><GameBoard /><GameChat /></>} />
           <Route path="/join/:code?" element={<JoinGame />} />

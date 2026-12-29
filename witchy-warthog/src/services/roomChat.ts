@@ -1,8 +1,9 @@
 import {
-  addDoc, collection, limitToLast, onSnapshot, orderBy, query, serverTimestamp,
+  addDoc, collection, limitToLast, orderBy, query, serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
 import { roomRef } from './gameRooms';
+import { listenToQuery } from './live';
 
 // firestore.rules enforces the same limit.
 export const MAX_MESSAGE_LENGTH = 300;
@@ -22,7 +23,7 @@ export const subscribeToChat = (
   onMessages: (messages: ChatMessage[]) => void,
   onError: () => void,
 ): (() => void) =>
-  onSnapshot(
+  listenToQuery(
     query(messagesRef(code), orderBy('createdAt'), limitToLast(MESSAGES_SHOWN)),
     snap => onMessages(snap.docs.map(message => {
       // A message you just sent has no server time yet, so use an estimate until it does.

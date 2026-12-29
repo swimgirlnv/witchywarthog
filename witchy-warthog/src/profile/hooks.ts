@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
 import { subscribeToFriendships, type Friendship } from '../services/friends';
-import { ensureProfile, getProfile, getStats, subscribeToProfile, type Profile } from '../services/profiles';
+import { ensureProfile, subscribeToProfile, subscribeToStats, type Profile } from '../services/profiles';
 import type { PlayerStats } from './stats';
 
 // Undefined until Firebase has checked the saved sign-in.
@@ -22,7 +22,10 @@ export const useMyProfile = (uid: string | null) => {
     if (!uid) return;
     const onError = () => setFailed(true);
     ensureProfile(uid).catch(onError);
-    return subscribeToProfile(uid, setProfile, onError);
+    return subscribeToProfile(uid, nextProfile => {
+      setProfile(nextProfile);
+      if (nextProfile) setFailed(false);
+    }, onError);
   }, [uid]);
   return { profile, failed };
 };
@@ -33,17 +36,23 @@ export interface PlayerCard {
 }
 
 export const usePlayerCard = (uid: string) => {
-  const [card, setCard] = useState<PlayerCard | null>(null);
+  // Undefined until each one has loaded.
+  const [profile, setProfile] = useState<Profile | null | undefined>();
+  const [stats, setStats] = useState<PlayerStats | undefined>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    let current = true;
-    setCard(null);
+    setProfile(undefined);
+    setStats(undefined);
     setFailed(false);
-    Promise.all([getProfile(uid), getStats(uid)])
-      .then(([profile, stats]) => { if (current) setCard({ profile, stats }); })
-      .catch(() => { if (current) setFailed(true); });
-    return () => { current = false; };
+    const onError = () => setFailed(true);
+    const stopProfile = subscribeToProfile(uid, nextProfile => { setProfile(nextProfile); setFailed(false); }, onError);
+    const stopStats = subscribeToStats(uid, nextStats => { setStats(nextStats); setFailed(false); }, onError);
+    return () => { stopProfile(); stopStats(); };
   }, [uid]);
+  const card = useMemo<PlayerCard | null>(
+    () => (profile === undefined || stats === undefined ? null : { profile, stats }),
+    [profile, stats],
+  );
   return { card, failed };
 };
 
@@ -54,7 +63,10 @@ export const useFriendships = (uid: string | null) => {
     setFriendships(null);
     setFailed(false);
     if (!uid) return;
-    return subscribeToFriendships(uid, setFriendships, () => setFailed(true));
+    return subscribeToFriendships(uid, nextFriendships => {
+      setFriendships(nextFriendships);
+      setFailed(false);
+    }, () => setFailed(true));
   }, [uid]);
   return { friendships, failed };
 };

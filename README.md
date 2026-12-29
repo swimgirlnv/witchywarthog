@@ -25,6 +25,10 @@ You need [Node.js](https://nodejs.org/) with npm, and a Firebase project for acc
 
 Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Open http://localhost:5173/solo to play against AI players. Signing in and online games need real values.
 
+### Card art
+
+Cards keep the Imgur address of their art, but the game shows the small copy in `witchy-warthog/src/assets/art` when there is one, named after the Imgur id. For new art, add a WebP copy about 512 pixels wide, such as `src/assets/art/w1wEqgi.webp`. The originals are 1 to 4 MB each, which makes the board slow to load.
+
 ### Firebase settings
 
 Copy these from the [Firebase console](https://console.firebase.google.com/): Project settings > General > Your apps > SDK setup and configuration. If no web app is listed there, add one first.

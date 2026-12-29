@@ -4,6 +4,7 @@ import { SCHOOL_REAGENTS } from '../../cardLists/schools';
 import { variableCost } from '../../cardLists/spells';
 import { Familiar, Spell, Tower, Wizard } from '../../contexts/GameStateContext';
 import { GOLD_ICON, MANA_ICON, RESEARCH_COST, SCHOOLS, reagentEntries, schoolColor } from './gameInfo';
+import { art } from './art';
 import Reagents from './Reagents';
 import Tooltip from './Tooltip';
 
@@ -117,13 +118,13 @@ const GameCard: React.FC<GameCardProps> = ({
   const face = (
     <>
       <span className="ww-card-school">
-        <img src={card.power.image} alt="" />
+        <img src={art(card.power.image)} alt="" />
         <span>{school}</span>
       </span>
       {kind === 'spell' ? (
-        <span className="ww-card-effect">{size === 'mini' ? <img src={card.power.image} alt="" /> : card.description}</span>
+        <span className="ww-card-effect">{size === 'mini' ? <img src={art(card.power.image)} alt="" /> : card.description}</span>
       ) : (
-        <img className="ww-card-art" src={card.image} alt="" />
+        <img className="ww-card-art" src={art(card.image)} alt="" />
       )}
       <span className="ww-card-name">{card.name}</span>
       {!owned && <span className="ww-card-price"><Price {...item} /></span>}

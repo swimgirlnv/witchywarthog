@@ -1,5 +1,6 @@
-import { collection, deleteDoc, doc, getDoc, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
+import { listenToQuery } from './live';
 
 export interface Friendship {
   // Both uids, sorted.
@@ -21,7 +22,7 @@ export const subscribeToFriendships = (
   callback: (friendships: Friendship[]) => void,
   onError: () => void,
 ) =>
-  onSnapshot(
+  listenToQuery(
     query(collection(db, 'friendships'), where('members', 'array-contains', uid)),
     snap => callback(snap.docs.map(entry => entry.data() as Friendship)),
     onError,

@@ -1,4 +1,5 @@
 import type { ResourceOptions } from '../../contexts/GameStateContext';
+import { art } from './art';
 import eyeOfNewtIcon from '../../assets/reagents/eye-of-newt.svg';
 import sulphurIcon from '../../assets/reagents/sulphur.svg';
 import { REAGENTS, REAGENT_LABELS, TRACK_MAX, type Reagent } from '../../cardLists/reagents';
@@ -9,21 +10,21 @@ export { REAGENTS, TRACK_MAX, type Reagent };
 export { reagentTotal, storageLimit } from '../../rules';
 
 const REAGENT_ICONS: Record<Reagent, string> = {
-  mandrake: 'https://i.imgur.com/OBRVBHq.png',
+  mandrake: art('https://i.imgur.com/OBRVBHq.png'),
   eyeOfNewt: eyeOfNewtIcon,
-  nightshade: 'https://i.imgur.com/IE7UC04.png',
+  nightshade: art('https://i.imgur.com/IE7UC04.png'),
   sulphur: sulphurIcon,
-  foxglove: 'https://i.imgur.com/Wm2Qha4.png',
-  toadstool: 'https://i.imgur.com/eQyoGQP.png',
-  horn: 'https://i.imgur.com/1zn1W9K.png',
+  foxglove: art('https://i.imgur.com/Wm2Qha4.png'),
+  toadstool: art('https://i.imgur.com/eQyoGQP.png'),
+  horn: art('https://i.imgur.com/1zn1W9K.png'),
 };
 
 export const REAGENT_INFO = Object.fromEntries(
   REAGENTS.map(reagent => [reagent, { label: REAGENT_LABELS[reagent], icon: REAGENT_ICONS[reagent] }]),
 ) as Record<Reagent, { label: string; icon: string }>;
 
-export const MANA_ICON = 'https://i.imgur.com/z9Gxixc.png';
-export const GOLD_ICON = 'https://i.imgur.com/plvPmY5.png';
+export const MANA_ICON = art('https://i.imgur.com/z9Gxixc.png');
+export const GOLD_ICON = art('https://i.imgur.com/plvPmY5.png');
 export const RESEARCH_COST = 5;
 
 // What each school focuses on is from page 5. Colors are only for telling schools apart.

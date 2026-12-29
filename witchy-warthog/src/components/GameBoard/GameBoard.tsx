@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAiTurns } from '../../ai/useAiTurns';
 import { useGameState } from '../../contexts/GameStateContext';
 import { dungeonIsOpen, hasCast } from '../../rules';
@@ -21,6 +21,7 @@ import ActionDialog from '../PlayerActions/ActionDialog';
 import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
 import GameOver from './GameOver';
+import RoomLoading from './RoomLoading';
 import './GameBoard.css';
 
 // Where the active player is in their turn. The six actions are open only while choosing.
@@ -32,7 +33,7 @@ type TurnStep =
 const CHOOSING: TurnStep = { name: 'choosing' };
 
 const GameBoard: React.FC = () => {
-  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn, takeTurn, endTurn } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn, takeTurn, endTurn, roomStatus, refusedMoves } = useGameState();
   const [step, setStep] = useState<TurnStep>(CHOOSING);
   // Everything that happened this turn, in order.
   const [report, setReport] = useState<string[]>([]);
@@ -42,6 +43,16 @@ const GameBoard: React.FC = () => {
   useAiTurns();
   const secondsLeft = useBidClock();
 
+  // Each turn starts fresh, and so does one whose last move was turned down.
+  const { turnNumber, currentPlayerIndex } = gameState;
+  useEffect(() => {
+    setStep(CHOOSING);
+    setReport([]);
+    setDungeonOpen(false);
+  }, [turnNumber, currentPlayerIndex, refusedMoves]);
+
+  // Until the room loads there is only a placeholder game.
+  if (activeRoomCode && (roomStatus === 'loading' || roomStatus === 'gone')) return <RoomLoading />;
   if (gameState.gameEnded) return <GameOver />;
 
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
@@ -72,12 +83,6 @@ const GameBoard: React.FC = () => {
 
   // Only with the spell Divination.
   const enterDungeon = async () => finishAction((await takeTurn(activePlayer.id, 'enterDungeon')).message);
-
-  const handleEndTurn = async () => {
-    await endTurn();
-    setStep(CHOOSING);
-    setReport([]);
-  };
 
   return (
     <main className="ww-board">
@@ -115,7 +120,7 @@ const GameBoard: React.FC = () => {
         ) : turnMessage && isMyTurn && !hasBonusAction ? (
           <div className="ww-turn-done" role="status">
             <p>{turnMessage}</p>
-            {!isBusy && <button type="button" className="ww-confirm" onClick={handleEndTurn} autoFocus>End your turn</button>}
+            {!isBusy && <button type="button" className="ww-confirm" onClick={endTurn} autoFocus>End your turn</button>}
           </div>
         ) : isMyTurn ? (
           <>
@@ -123,7 +128,7 @@ const GameBoard: React.FC = () => {
             {hasBonusAction && (
               <div className="ww-turn-done" role="status">
                 <p>{report.join(' ')} Choose another action, or end your turn.</p>
-                <button type="button" className="ww-confirm" onClick={handleEndTurn}>End your turn</button>
+                <button type="button" className="ww-confirm" onClick={endTurn}>End your turn</button>
               </div>
             )}
             <ActionBar

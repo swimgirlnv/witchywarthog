@@ -2,7 +2,10 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
+import { watchConnection } from './services/connection';
 import { startSignInTimer } from './services/signIn';
+
+watchConnection();
 
 const render = () => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
