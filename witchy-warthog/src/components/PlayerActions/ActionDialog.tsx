@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useGameState, type ResourceOptions } from '../../contexts/GameStateContext';
 import ErrorModal from '../ErrorModal/ErrorModal';
 import FamiliarPower from '../Familiar/FamiliarPower';
-import Dialog from '../ui/Dialog';
+import Dialog, { type DialogTone } from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
 import Reagents from '../ui/Reagents';
 import {
@@ -368,6 +368,15 @@ const HEADINGS = {
   summonFamiliar: ['Summon a familiar', 'Pay for a familiar and use one of its four powers right away.'],
 } as const;
 
+const TONES: Record<ChosenAction['type'], DialogTone> = {
+  gatherResources: 'garden',
+  convertResourcesToMana: 'laboratory',
+  recruitWizard: 'forest',
+  researchSpell: 'library',
+  createTower: 'valley',
+  summonFamiliar: 'circle',
+};
+
 const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone }) => {
   const { takeTurn } = useGameState();
   const { player } = useTurn();
@@ -383,7 +392,7 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone }) 
   };
 
   return (
-    <Dialog title={title} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} hint={hint} onClose={onClose}>
+    <Dialog title={title} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} hint={hint} tone={TONES[action.type]} onClose={onClose}>
       {action.type === 'gatherResources' && <GatherBody resolve={resolve} />}
       {action.type === 'convertResourcesToMana' && <ConvertBody resolve={resolve} />}
       {action.type === 'recruitWizard' && <RecruitBody resolve={resolve} startId={action.cardId} />}

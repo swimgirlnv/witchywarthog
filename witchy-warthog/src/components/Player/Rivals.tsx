@@ -12,6 +12,9 @@ import Tooltip from '../ui/Tooltip';
 import ScoreDetails from './ScoreDetails';
 import Tableau from './Tableau';
 
+// Every kingdom starts with "The", and space is short.
+const shortName = (name: string) => name.replace(/^The /, '');
+
 const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
   const { gameState } = useGameState();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -60,8 +63,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
             >
               <span className="ww-rival-top">
                 {kingdomOf(rival.name) && <img className="ww-rival-emblem" src={kingdomOf(rival.name)!.emblem} alt="" />}
-                <strong>{rival.name}</strong>
-                {rival.aiDifficulty && <span className="ww-badge">AI</span>}
+                <strong>{kingdomOf(rival.name) ? shortName(rival.name) : rival.name}</strong>
                 <span className="ww-vp">{score.total} VP</span>
               </span>
               <span className="ww-rival-stats">
@@ -70,8 +72,11 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
                 <span><img src={icon('gather')} alt="" /> {reagentTotal({ ...rival.resources })}<span className="ww-visually-hidden"> reagents</span></span>
                 <span><img src={CARD_BACKS.spell} alt="" /> {cards}<span className="ww-visually-hidden"> cards</span></span>
               </span>
-              <span className={`ww-rival-move ${status ? 'now' : ''}`} aria-live="polite">
-                {status ?? lastMove ?? waitingText(rival.id)}
+              <span className="ww-rival-bottom">
+                <span className={`ww-rival-move ${status ? 'now' : ''}`} aria-live="polite">
+                  {status ?? lastMove ?? waitingText(rival.id)}
+                </span>
+                {rival.aiDifficulty && <span className="ww-badge">AI</span>}
               </span>
             </button>
           </Tooltip>

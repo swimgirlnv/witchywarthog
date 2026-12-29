@@ -37,7 +37,9 @@ body[data-kingdom] .ww-deck-bar:not(.low) i { background: var(--kingdom-glow); }
 .ww-board .ww-rival[data-kingdom].active { border-color: var(--ww-gold); box-shadow: 0 0 18px var(--kingdom-glow); }
 .ww-board .ww-rival[data-kingdom] .ww-rival-move:not(.now) { color: #f2ecff; }
 .ww-board .ww-rival[data-kingdom] :is(.ww-vp, .ww-rival-move.now) { color: #ffe08a; }
-.ww-rival-emblem { flex: 0 0 auto; width: 22px; height: 22px; object-fit: contain; }
+.ww-rival-bottom { display: flex; align-items: center; gap: 6px; }
+.ww-rival-bottom .ww-rival-move { flex: 1; min-width: 0; }
+.ww-rival-emblem { flex: 0 0 auto; width: 20px; height: 20px; object-fit: contain; }
 
 .ww-round-track li[data-kingdom] { border-color: var(--kingdom-glow); background: var(--kingdom-action); }
 .ww-round-track li[data-kingdom].done { opacity: 0.6; }

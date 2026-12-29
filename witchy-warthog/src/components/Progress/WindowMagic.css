@@ -8,7 +8,13 @@
 /* The magic stays behind everything there is to read or press. */
 .ww-dialog-header, .ww-dialog-body, .ww-dialog-footer { position: relative; z-index: 1; }
 .ww-window-magic { position: absolute; inset: 0; z-index: 0; overflow: hidden; color: var(--kingdom, #b8903a); pointer-events: none; }
-.ww-dialog:is(.ww-dialog-scene, .ww-dialog-dungeon, .ww-dialog-forest) .ww-window-magic { color: var(--kingdom-glow, #ffe9a8); }
+.ww-dialog-scene .ww-window-magic { color: var(--kingdom-glow, #ffe9a8); }
+.ww-dialog-scene .ww-window-circle { opacity: 0.6; }
+/* In the dungeon the text has no panel of its own. */
+.ww-dialog-dungeon .ww-window-circle { opacity: 0.22; }
+.ww-dialog-small .ww-window-circle { right: -60px; bottom: -70px; width: 240px; height: 240px; }
+.ww-dialog-scene .ww-window-circle svg { stroke-width: 2.5; }
+.ww-dialog-scene .ww-window-magic i { font-size: 1.6em; -webkit-text-stroke: 1px #fff; text-shadow: 0 0 10px currentColor, 0 0 18px currentColor; }
 
 .ww-window-circle { position: absolute; right: -90px; bottom: -110px; width: 420px; height: 420px; opacity: 0.22; animation: ww-circle-in 0.9s ease-out both; }
 .ww-window-circle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; animation: ww-circle-turn 60s linear infinite; will-change: transform; }
@@ -17,12 +23,12 @@
 @keyframes ww-circle-turn { to { transform: rotate(360deg); } }
 
 .ww-window-magic i { position: absolute; bottom: -30px; font-style: normal; line-height: 1; opacity: 0; animation: ww-mote linear infinite; will-change: transform, opacity; }
-.ww-window-magic i:nth-child(3n) { color: var(--ww-gold); }
+.ww-mote:nth-child(3n) i { color: var(--ww-gold); }
 @keyframes ww-mote {
   0% { opacity: 0; transform: translateY(0) rotate(0); }
-  15% { opacity: 0.8; }
-  50% { opacity: 0.35; }
-  70% { opacity: 0.8; }
+  15% { opacity: 1; }
+  50% { opacity: 0.5; }
+  75% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-560px) rotate(300deg); }
 }
 

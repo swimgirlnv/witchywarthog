@@ -500,17 +500,27 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-duel-players .passed { background: transparent; color: #6f5d45; }
 .ww-duel-buttons { display: flex; gap: 8px; }
 .ww-duel-buttons > button { flex: 1 1 0; padding: 11px 8px; }
-/* The forest clearing shows around the bids. Everything to read or press sits on a solid or dark panel. */
-.ww-dialog-forest { background: #14202e url('../../assets/art/s2LDGi5.webp') center / cover; }
-.ww-dialog-forest .ww-dialog-header, .ww-dialog-forest .ww-dialog-footer { border-color: rgba(255, 255, 255, 0.25); background: rgba(14, 16, 38, 0.84); color: #fff8e6; }
-.ww-dialog-forest .ww-dialog-header p { color: #eadfc6; }
-.ww-dialog-forest .ww-dialog-close { background: rgba(255, 255, 255, 0.18); }
-.ww-dialog-forest .ww-dialog-close:hover { background: rgba(255, 255, 255, 0.32); }
-.ww-dialog-forest .ww-duel-players li { box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45); }
-.ww-dialog-forest .ww-duel-players .bidding { box-shadow: 0 0 0 2px var(--ww-action), 0 3px 12px rgba(0, 0, 0, 0.45); }
-.ww-dialog-forest .ww-duel-players .passed { background: #ddd2bb; color: #54432e; }
-.ww-dialog-forest .ww-summary { box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); }
-.ww-dialog-forest .ww-duel-outcome > p { padding: 9px 14px; border-radius: 10px; background: rgba(14, 16, 38, 0.84); color: #fff8e6; font-weight: 600; }
+/* Windows with a place behind them. Everything to read or press sits on a solid or dark panel. */
+.ww-dialog-scene { background: #14202e var(--scene) center / cover; }
+.ww-dialog-forest { --scene: url('../../assets/art/s2LDGi5.webp'); }
+.ww-dialog-garden, .ww-dialog-study { --scene: url('../../assets/art/zkfbdv8.webp'); }
+.ww-dialog-valley { --scene: url('../../assets/art/Db4bw2e.webp'); }
+.ww-dialog-laboratory, .ww-dialog-library, .ww-dialog-circle { --scene: url('../../assets/art/6kHA8Dd.webp'); }
+.ww-dialog-scene .ww-dialog-header, .ww-dialog-scene .ww-dialog-footer { border-color: rgba(255, 255, 255, 0.25); background: rgba(14, 16, 38, 0.84); color: #fff8e6; }
+.ww-dialog-scene .ww-dialog-header p { color: #eadfc6; }
+.ww-dialog-scene .ww-dialog-close { background: rgba(255, 255, 255, 0.18); }
+.ww-dialog-scene .ww-dialog-close:hover { background: rgba(255, 255, 255, 0.32); }
+.ww-dialog-scene .ww-duel-players li { box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45); }
+.ww-dialog-scene .ww-duel-players .bidding { box-shadow: 0 0 0 2px var(--ww-action), 0 3px 12px rgba(0, 0, 0, 0.45); }
+.ww-dialog-scene .ww-duel-players .passed { background: #ddd2bb; color: #54432e; }
+.ww-dialog-scene .ww-summary { box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); }
+.ww-dialog-scene .ww-duel-outcome > p { padding: 9px 14px; border-radius: 10px; background: rgba(14, 16, 38, 0.84); color: #fff8e6; font-weight: 600; }
+.ww-dialog-scene .ww-transform, .ww-dialog-scene .ww-rules { padding: 12px 16px; border-radius: 12px; background: #fffaf0; }
+.ww-dialog-scene .ww-prompt-card > span { padding: 3px 10px; border-radius: 99px; background: rgba(14, 16, 38, 0.84); color: #fff8e6; }
+.ww-dialog-scene .ww-choice:disabled, .ww-dialog-scene .ww-convert-row:disabled { background: #e9dfca; color: #5f4e38; }
+.ww-dialog-scene .ww-offer .ww-card, .ww-dialog-scene .ww-gather-card { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); }
+.ww-dialog-scene .ww-card.selected { box-shadow: 0 0 0 3px var(--ww-parchment), 0 0 0 7px var(--ww-gold), 0 0 26px 8px rgba(240, 192, 64, 0.6); }
+.ww-dialog-scene .ww-gather-card.selected, .ww-dialog-scene .ww-convert-row.selected, .ww-dialog-scene .ww-choice.selected { box-shadow: 0 0 0 2px var(--ww-action), 0 0 0 5px var(--ww-gold); }
 .ww-duel-bar { background: #ffe3a3; color: #4a2c08; }
 .ww-duel-notice {
   position: fixed;

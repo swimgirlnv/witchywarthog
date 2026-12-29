@@ -1,13 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { STAR_POINTS, sparkleAt } from './magic';
+import { STAR_POINTS, sparkleAround } from './magic';
 import './WindowMagic.css';
 
-const MOTES = Array.from({ length: 12 }, (_, index) => ({
+const MOTES = Array.from({ length: 22 }, (_, index) => ({
   left: `${(index * 37 + 6) % 97}%`,
-  fontSize: `${10 + (index % 4) * 4}px`,
   animationDuration: `${7 + (index % 5) * 1.4}s`,
   // Already under way when the window opens.
-  animationDelay: `${-index * 0.9}s`,
+  animationDelay: `${-index * 0.8}s`,
 }));
 
 const PICKS = '.ww-card, .ww-choice, .ww-gather-card, .ww-convert-row';
@@ -22,8 +21,8 @@ const WindowMagic: React.FC = () => {
     const sparkle = (event: Event) => {
       const button = event.target instanceof Element ? event.target.closest('button') : null;
       if (!button || button.disabled) return;
-      if (button.matches('.ww-confirm')) sparkleAt(button, 12);
-      else if (button.matches(PICKS)) sparkleAt(button, 6);
+      if (button.matches('.ww-confirm')) sparkleAround(button, 16);
+      else if (button.matches(PICKS)) sparkleAround(button, 14);
     };
     // While capturing, because the click may close the window.
     dialog.addEventListener('click', sparkle, true);
@@ -39,7 +38,7 @@ const WindowMagic: React.FC = () => {
         </svg>
         <span />
       </div>
-      {MOTES.map(style => <i key={style.left} style={style}>✦</i>)}
+      {MOTES.map((style, index) => <span key={style.left} className="ww-mote" style={{ fontSize: `${10 + (index % 4) * 4}px` }}><i style={style}>✦</i></span>)}
     </div>
   );
 };
