@@ -1,27 +1,26 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { towerDeck, towersOnOffer } from '../cardLists/towers';
 import { wizardDeck, wizardsOnOffer } from '../cardLists/wizards';
 import { familiarDeck, familiarsOnOffer } from '../cardLists/familiars';
 import { spellDeck, spellsOnOffer, allSpells } from '../cardLists/spells';
+import { REAGENTS, REAGENT_LABELS, TRACK_MAX, noReagents, reagentBundle, type Reagent, type ReagentBundle } from '../cardLists/reagents';
 import { resourceDeck } from '../cardLists/resources';
+import { shuffleArray } from '../cardLists/shuffle';
 import { shuffledDungeonDeck } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
+import type { AiDifficulty } from '../ai/difficulty';
 import { subscribeToRoom, updateRoomGameState } from '../services/gameRooms';
 import { claimAchievements, IMPOSTORO_ID, impostoroGold } from '../scoring';
 
-const REAGENT_KEYS = ['mandrake', 'nightshade', 'foxglove', 'toadstool', 'horn'] as const;
 const SPELL_RESEARCH_COST = 5;
+// Rulebook page 9.
+const HAND_SIZE = 3;
 const ACTIVE_ROOM_KEY = 'witchyWarthog.activeRoomCode';
 const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
+const SOLO_GAME_KEY = 'witchyWarthog.soloGame';
+const SOLO_PLAYER_ID = 'solo-player';
 
-type ReagentKey = typeof REAGENT_KEYS[number];
-
-interface Resources {
-  mandrake: number;
-  nightshade: number;
-  foxglove: number;
-  toadstool: number;
-  horn: number;
+interface Resources extends ReagentBundle {
   gold: number;
   mana: number;
 }
@@ -66,14 +65,7 @@ export interface Tower {
   image: string;
 }
 
-export interface ResourceOptions {
-  [key: string]: number;
-  mandrake: number;
-  nightshade: number;
-  foxglove: number;
-  toadstool: number;
-  horn: number;
-}
+export type ResourceOptions = ReagentBundle;
 
 export interface Power {
   id: string;
@@ -104,6 +96,8 @@ export interface Player {
   reagentsConverted: number;
   goldEarnedThisTurn: number;
   towerBuiltOnTurns: number[];
+  // Only set on computer players.
+  aiDifficulty?: AiDifficulty;
 }
 
 export interface DungeonCard {
@@ -119,9 +113,17 @@ export interface PendingResearch {
   familiarName: string;
 }
 
+export interface AiMove {
+  playerId: string;
+  playerName: string;
+  message: string;
+}
+
 export interface GameState {
   players: Player[];
   resources: Resources;
+  resourceDeck: ResourceCard[];
+  resourceDiscard: ResourceCard[];
   towerDeck: Tower[];
   towersOnOffer: Tower[];
   wizardDeck: Wizard[];
@@ -136,7 +138,11 @@ export interface GameState {
   currentPlayerIndex: number;
   turnNumber: number;
   gameEnded: boolean;
+  // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
+  startedAt?: number;
   pendingResearch?: PendingResearch | null;
+  // What the computer players did since the human's last turn, oldest first. Solo games only.
+  aiMoves?: AiMove[];
 }
 
 export interface ActionResult {
@@ -147,24 +153,13 @@ export interface ActionResult {
 interface InitializePlayer {
   uid: string;
   name: string;
+  aiDifficulty?: AiDifficulty;
 }
 
-const shuffleArray = <T,>(cards: T[]): T[] => {
-  const copy = [...cards];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-};
-
-const cloneResourceBundle = (bundle: ResourceOptions): ResourceOptions => ({
-  mandrake: bundle.mandrake,
-  nightshade: bundle.nightshade,
-  foxglove: bundle.foxglove,
-  toadstool: bundle.toadstool,
-  horn: bundle.horn,
-});
+const EMPTY_BUNDLE = noReagents();
+// Games saved before a reagent was added have no amount for it.
+// The AI's look-ahead copies thousands of bundles a turn, so this has to stay a plain spread.
+const cloneResourceBundle = (bundle: ResourceOptions): ResourceOptions => ({ ...EMPTY_BUNDLE, ...bundle });
 
 const clonePlayer = (player: Player): Player => ({
   ...player,
@@ -191,6 +186,8 @@ const cloneState = (state: GameState): GameState => ({
   ...state,
   players: state.players.map(clonePlayer),
   resources: { ...state.resources },
+  resourceDeck: [...state.resourceDeck],
+  resourceDiscard: [...state.resourceDiscard],
   towerDeck: state.towerDeck.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) })),
   towersOnOffer: state.towersOnOffer.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) })),
   wizardDeck: state.wizardDeck.map(wizard => ({ ...wizard })),
@@ -204,19 +201,28 @@ const cloneState = (state: GameState): GameState => ({
   achievementsOnOffer: [...state.achievementsOnOffer],
 });
 
+// Fills in what games saved by an older version lack, so that they can be finished.
+export const upgradeGameState = (saved: GameState): GameState => cloneState({
+  ...saved,
+  resources: { ...lowestValues(), ...saved.resources },
+  players: saved.players.map(player => ({ ...player, resources: { ...noReagents(), ...player.resources } })),
+  resourceDeck: saved.resourceDeck ?? shuffleArray(resourceDeck),
+  resourceDiscard: saved.resourceDiscard ?? [],
+});
+
 const getCarryLimit = (player: Player) => 10 + player.towers.length;
 
 const canAffordReagentCost = (resources: Resources, cost: ResourceOptions) =>
-  REAGENT_KEYS.every(reagent => resources[reagent] >= cost[reagent]);
+  REAGENTS.every(reagent => resources[reagent] >= cost[reagent]);
 
 const spendReagentCost = (resources: Resources, cost: ResourceOptions) => {
-  REAGENT_KEYS.forEach(reagent => {
+  REAGENTS.forEach(reagent => {
     resources[reagent] -= cost[reagent];
   });
 };
 
 const canCastSpell = (resources: Resources, spell: Spell) =>
-  REAGENT_KEYS.every(reagent => resources[reagent] >= spell.cost[reagent]);
+  REAGENTS.every(reagent => resources[reagent] >= spell.cost[reagent]);
 
 const gainGold = (player: Player, amount: number) => {
   player.resources.gold += amount;
@@ -236,11 +242,11 @@ const castSpell = (player: Player, spellId: string) => {
 };
 
 const addReagentsWithLimit = (player: Player, bundle: ResourceOptions) => {
-  let remainingSpace = getCarryLimit(player) - REAGENT_KEYS.reduce((sum, reagent) => sum + player.resources[reagent], 0);
+  let remainingSpace = getCarryLimit(player) - REAGENTS.reduce((sum, reagent) => sum + player.resources[reagent], 0);
   let gained = 0;
   let overflow = 0;
 
-  REAGENT_KEYS.forEach(reagent => {
+  REAGENTS.forEach(reagent => {
     const requested = bundle[reagent];
     if (requested <= 0) return;
 
@@ -255,21 +261,32 @@ const addReagentsWithLimit = (player: Player, bundle: ResourceOptions) => {
 };
 
 const addReagentsIgnoringLimit = (player: Player, bundle: ResourceOptions) => {
-  REAGENT_KEYS.forEach(reagent => {
+  REAGENTS.forEach(reagent => {
     player.resources[reagent] += bundle[reagent];
   });
 };
 
 const formatBundle = (bundle: ResourceOptions) => {
-  const parts = REAGENT_KEYS
+  const parts = REAGENTS
     .filter(reagent => bundle[reagent] > 0)
-    .map(reagent => `${bundle[reagent]} ${reagent}`);
+    .map(reagent => `${bundle[reagent]} ${REAGENT_LABELS[reagent]}`);
   return parts.length > 0 ? parts.join(', ') : 'nothing';
 };
 
 const countMatchingSchoolCards = (player: Player, schoolName: string) => {
   const allCards = [...player.wizards, ...player.towers, ...player.spells, ...player.familiars];
   return allCards.filter(card => card.power.name === schoolName).length;
+};
+
+// The played card goes to the discard pile and a new one is drawn (page 9). An empty deck is made from the discards.
+const replaceGatherCard = (state: GameState, player: Player, played: ResourceCard) => {
+  state.resourceDiscard.push(played);
+  if (state.resourceDeck.length === 0) {
+    state.resourceDeck = shuffleArray(state.resourceDiscard);
+    state.resourceDiscard = [];
+  }
+  const drawn = state.resourceDeck.pop();
+  player.resourceCards = player.resourceCards.flatMap(card => (card.id !== played.id ? [card] : drawn ? [drawn] : []));
 };
 
 const removeCardFromOffer = <T extends { id: string }>(offer: T[], deck: T[], selectedId: string) => {
@@ -292,25 +309,23 @@ const drawNewSpellOffer = (offer: Spell[], deck: Spell[]) => {
 };
 
 // A deck is depleted once its face-up cards are taken too.
-const isDeckDepleted = (state: GameState) =>
+export const isDeckDepleted = (state: GameState) =>
   state.wizardDeck.length + state.wizardsOnOffer.length === 0 ||
   state.towerDeck.length + state.towersOnOffer.length === 0 ||
   state.spellDeck.length + state.spellsOnOffer.length === 0 ||
   state.familiarDeck.length + state.familiarsOnOffer.length === 0;
 
-const createPlayer = ({ uid, name }: InitializePlayer): Player => ({
+const createPlayer = ({ uid, name, aiDifficulty }: InitializePlayer, resourceCards: ResourceCard[]): Player => ({
   id: uid,
   name,
-  resources: { mandrake: 0, nightshade: 0, foxglove: 0, toadstool: 0, horn: 0, gold: 0, mana: 20 },
+  // Firestore rejects undefined values, so leave the field out for humans.
+  ...(aiDifficulty ? { aiDifficulty } : {}),
+  resources: { ...noReagents(), gold: 0, mana: 20 },
   spells: [],
   wizards: [],
   familiars: [],
   towers: [],
-  resourceCards: resourceDeck.slice(0, 3).map(card => ({
-    ...card,
-    gather: cloneResourceBundle(card.gather),
-    increase: cloneResourceBundle(card.increase),
-  })),
+  resourceCards,
   dungeonHits: 0,
   dungeonTreasures: [],
   dungeonDrawnThisExpedition: [],
@@ -320,27 +335,59 @@ const createPlayer = ({ uid, name }: InitializePlayer): Player => ({
   towerBuiltOnTurns: [],
 });
 
-export const buildInitialGameState = (players: InitializePlayer[]): GameState => ({
-  players: players.length > 0 ? players.map(createPlayer) : [createPlayer({ uid: 'player1', name: 'Player 1' })],
-  resources: { mandrake: 1, nightshade: 1, foxglove: 1, toadstool: 1, horn: 1, gold: 0, mana: 0 },
-  towerDeck: shuffleArray(towerDeck.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) }))),
-  towersOnOffer: shuffleArray(towersOnOffer.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) }))),
-  wizardDeck: shuffleArray(wizardDeck.map(wizard => ({ ...wizard }))),
-  wizardsOnOffer: shuffleArray(wizardsOnOffer.map(wizard => ({ ...wizard }))),
-  familiarDeck: shuffleArray(familiarDeck.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) }))),
-  familiarsOnOffer: shuffleArray(familiarsOnOffer.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) }))),
-  spellDeck: shuffleArray(allSpells.slice(4).map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST }))),
-  spellsOnOffer: shuffleArray(allSpells.slice(0, 4).map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST }))),
-  dungeonDeck: shuffleArray(shuffledDungeonDeck as DungeonCard[]),
-  achievementsPool: [...achievementsPool],
-  achievementsOnOffer: shuffleArray(achievementsPool).slice(0, 4),
-  currentPlayerIndex: 0,
-  turnNumber: 1,
-  gameEnded: false,
-  pendingResearch: null,
+// Every reagent starts at the lowest value on its track (page 6).
+const lowestValues = () => reagentBundle(() => 1);
+
+const DEFAULT_PLAYERS: InitializePlayer[] = [{ uid: 'player1', name: 'Player 1' }];
+
+export const buildInitialGameState = (players: InitializePlayer[]): GameState => {
+  const seats = players.length > 0 ? players : DEFAULT_PLAYERS;
+  const gatherCards = shuffleArray(resourceDeck);
+  return {
+    players: seats.map((seat, index) => createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE))),
+    resourceDeck: gatherCards.slice(seats.length * HAND_SIZE),
+    resourceDiscard: [],
+    resources: { ...lowestValues(), gold: 0, mana: 0 },
+    towerDeck: shuffleArray(towerDeck.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) }))),
+    towersOnOffer: shuffleArray(towersOnOffer.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) }))),
+    wizardDeck: shuffleArray(wizardDeck.map(wizard => ({ ...wizard }))),
+    wizardsOnOffer: shuffleArray(wizardsOnOffer.map(wizard => ({ ...wizard }))),
+    familiarDeck: shuffleArray(familiarDeck.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) }))),
+    familiarsOnOffer: shuffleArray(familiarsOnOffer.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) }))),
+    spellDeck: shuffleArray(allSpells.slice(4).map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST }))),
+    spellsOnOffer: shuffleArray(allSpells.slice(0, 4).map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST }))),
+    dungeonDeck: shuffleArray(shuffledDungeonDeck as DungeonCard[]),
+    achievementsPool: [...achievementsPool],
+    achievementsOnOffer: shuffleArray(achievementsPool).slice(0, 4),
+    currentPlayerIndex: 0,
+    turnNumber: 1,
+    gameEnded: false,
+    startedAt: Date.now(),
+    pendingResearch: null,
+  };
+};
+
+// The human takes a random seat, because the rulebook picks the start player at random (page 8).
+export const buildSoloGameState = (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]): GameState => ({
+  ...buildInitialGameState(shuffleArray([
+    { uid: SOLO_PLAYER_ID, name: humanName },
+    ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
+  ])),
+  aiMoves: [],
 });
 
-const defaultState = buildInitialGameState([{ uid: 'player1', name: 'Player 1' }]);
+export const isSoloGame = (state: GameState) => state.players.some(player => player.aiDifficulty);
+
+const loadSoloGame = (): GameState | null => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SOLO_GAME_KEY) ?? 'null');
+    return saved && upgradeGameState(saved);
+  } catch {
+    return null;
+  }
+};
+
+const defaultState = buildInitialGameState(DEFAULT_PLAYERS);
 
 export const applyPlayerAction = (state: GameState, playerId: string, action: string, payload: any = {}) => {
   const nextState = cloneState(state);
@@ -374,9 +421,10 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       const card = player.resourceCards.find(resourceCard => resourceCard.id === payload.cardId);
       if (!card) return { nextState: state, result: { ok: false, message: 'Choose a valid reagent card.' } };
       const { gained, overflow } = addReagentsWithLimit(player, card.gather);
-      REAGENT_KEYS.forEach(reagent => {
-        nextState.resources[reagent] = Math.min(10, nextState.resources[reagent] + card.increase[reagent]);
+      REAGENTS.forEach(reagent => {
+        nextState.resources[reagent] = Math.min(TRACK_MAX, nextState.resources[reagent] + card.increase[reagent]);
       });
+      replaceGatherCard(nextState, player, card);
       result = {
         ok: true,
         message: overflow > 0
@@ -386,13 +434,13 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       break;
     }
     case 'convertResourcesToMana': {
-      const resource = payload.resource as ReagentKey;
+      const resource = payload.resource as Reagent;
       const quantity = Number(payload.quantity ?? 0);
-      if (!REAGENT_KEYS.includes(resource) || quantity < 1) {
+      if (!REAGENTS.includes(resource) || quantity < 1) {
         return { nextState: state, result: { ok: false, message: 'Select a reagent and a valid quantity.' } };
       }
       if (player.resources[resource] < quantity) {
-        return { nextState: state, result: { ok: false, message: `You only have ${player.resources[resource]} ${resource}.` } };
+        return { nextState: state, result: { ok: false, message: `You only have ${player.resources[resource]} ${REAGENT_LABELS[resource]}.` } };
       }
       const currentTrackValue = nextState.resources[resource];
       const manaGained = currentTrackValue * quantity;
@@ -400,7 +448,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       player.resources.mana += manaGained;
       player.reagentsConverted += quantity;
       nextState.resources[resource] = Math.max(1, currentTrackValue - quantity);
-      result = { ok: true, message: `Converted ${quantity} ${resource} into ${manaGained} mana.` };
+      result = { ok: true, message: `Converted ${quantity} ${REAGENT_LABELS[resource]} into ${manaGained} mana.` };
       break;
     }
     case 'recruitWizard': {
@@ -547,7 +595,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
   return { nextState, result };
 };
 
-const drawDungeonCardState = (state: GameState, playerId: string) => {
+export const drawDungeonCardState = (state: GameState, playerId: string) => {
   const nextState = cloneState(state);
   const playerIndex = nextState.players.findIndex(player => player.id === playerId);
   if (playerIndex === -1 || nextState.players[nextState.currentPlayerIndex]?.id !== playerId || nextState.dungeonDeck.length === 0) {
@@ -615,6 +663,7 @@ const GameStateContext = createContext<{
   endDungeonExpedition: (playerId: string) => Promise<void>;
   endTurn: () => Promise<void>;
   initializeGame: (players: InitializePlayer[]) => GameState;
+  startSoloGame: (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
   leaveRoom: () => void;
   activeRoomCode: string | null;
@@ -628,6 +677,7 @@ const GameStateContext = createContext<{
   endDungeonExpedition: async () => {},
   endTurn: async () => {},
   initializeGame: () => defaultState,
+  startSoloGame: () => {},
   attachToRoom: () => {},
   leaveRoom: () => {},
   activeRoomCode: null,
@@ -638,25 +688,39 @@ const GameStateContext = createContext<{
 export const useGameState = () => useContext(GameStateContext);
 
 export const GameStateProvider = ({ children }: { children: ReactNode }) => {
-  const [gameState, setGameState] = useState<GameState>(defaultState);
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(() => localStorage.getItem(ACTIVE_ROOM_KEY));
+  const [gameState, setRenderedState] = useState<GameState>(() => (activeRoomCode ? null : loadSoloGame()) ?? defaultState);
+  // Always the newest state, so a local move can return its result without waiting for a render.
+  const latestState = useRef(gameState);
   const [viewerUid, setViewerUid] = useState<string | null>(() => localStorage.getItem(ACTIVE_UID_KEY));
+
+  const setGameState = useCallback((update: React.SetStateAction<GameState>) => {
+    latestState.current = typeof update === 'function' ? update(latestState.current) : update;
+    setRenderedState(latestState.current);
+  }, []);
+
+  // Saved between turns only, so reloading the page mid-turn restarts that turn.
+  useEffect(() => {
+    if (activeRoomCode || !isSoloGame(latestState.current)) return;
+    localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(latestState.current));
+  }, [activeRoomCode, gameState.currentPlayerIndex, gameState.turnNumber, gameState.gameEnded]);
 
   useEffect(() => {
     if (!activeRoomCode) return;
     const unsubscribe = subscribeToRoom(activeRoomCode, room => {
       if (room.gameState) {
-        setGameState(room.gameState as GameState);
+        setGameState(upgradeGameState(room.gameState as GameState));
       }
     });
     return unsubscribe;
-  }, [activeRoomCode]);
+  }, [activeRoomCode, setGameState]);
 
   const attachToRoom = (roomCode: string, nextViewerUid: string) => {
     setActiveRoomCode(roomCode);
     setViewerUid(nextViewerUid);
     localStorage.setItem(ACTIVE_ROOM_KEY, roomCode);
     localStorage.setItem(ACTIVE_UID_KEY, nextViewerUid);
+    localStorage.removeItem(SOLO_GAME_KEY);
   };
 
   const leaveRoom = () => {
@@ -672,6 +736,15 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     return state;
   };
 
+  const startSoloGame = (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => {
+    leaveRoom();
+    setViewerUid(SOLO_PLAYER_ID);
+    localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
+    const state = buildSoloGameState(humanName, opponents);
+    setGameState(state);
+    localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(state));
+  };
+
   const viewerPlayerId = useMemo(
     () => gameState.players.find(player => player.id === viewerUid)?.id ?? null,
     [gameState.players, viewerUid],
@@ -683,17 +756,13 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     remoteUpdater: (state: GameState) => { nextState: GameState; result: T },
   ) => {
     if (!activeRoomCode) {
-      let output: T | null = null;
-      setGameState(prevState => {
-        const updated = localUpdater(prevState);
-        output = updated.result;
-        return updated.nextState;
-      });
-      return output as T;
+      const updated = localUpdater(latestState.current);
+      setGameState(updated.nextState);
+      return updated.result;
     }
 
     const remoteResult = await updateRoomGameState(activeRoomCode, room => {
-      const currentState = (room.gameState as GameState) ?? defaultState;
+      const currentState = room.gameState ? upgradeGameState(room.gameState as GameState) : defaultState;
       const updated = remoteUpdater(currentState);
       return { room: { ...room, gameState: updated.nextState }, result: updated };
     });
@@ -745,6 +814,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         endDungeonExpedition,
         endTurn,
         initializeGame,
+        startSoloGame,
         attachToRoom,
         leaveRoom,
         activeRoomCode,

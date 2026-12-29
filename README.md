@@ -23,7 +23,7 @@ You need [Node.js](https://nodejs.org/) with npm, and a Firebase project for acc
     npm run dev
     ```
 
-Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Signing in and online games need real values.
+Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Open http://localhost:5173/solo to play against AI players. Signing in and online games need real values.
 
 ### Firebase settings
 
@@ -59,6 +59,19 @@ Run these from the `witchy-warthog` folder:
 - `npm run build` makes the production build in `dist/`.
 - `npm test` runs the scoring tests.
 
+- `npm run test:rules` checks the Firestore rules on a local copy of Firebase (needs Java, see below).
+
+### Trying things without touching live data
+
+The local app normally shares its data with the live site. To use a throwaway copy of Firebase on your own computer instead, install [Java](https://adoptium.net/) 11 or newer, then run these from the `witchy-warthog` folder, each in its own terminal:
+
+```sh
+npm run emulators
+npm run dev:emulators
+```
+
+Open the address that the second one prints. You don't need `.env.local`, and accounts can use made-up emails. Everything is erased when the emulators stop. To play against yourself, sign in to a second account in a private window.
+
 For now don't worry about deploying the site to Firebase or Vercel. I (@swimgirlnv) have accidentally broken both SO working on it LOL.
 
 ## Important Links
@@ -88,13 +101,12 @@ Done:
 - [x] Gathering takes one card choice, then a confirm
 - [x] Recruited wizards show their image
 - [x] Email and password accounts, and game rooms with invite codes, instead of hardcoded players
+- [x] Solo games against 1 to 5 AI players, each set to beginner, medium, advanced or expert
 - [x] Error modal during player actions instead of the browser error
 - [x] Final scoring by the Lizard Wizard rulebook, including achievements
+- [x] Board layout with rivals along the top and your own area at the bottom, plus tooltips on everything
 
 Still to do:
 - [ ] Wizard bidding: other players can't bid yet, so any bid of 1 mana or more wins
 - [ ] Leaving a game: there is no button for it, and the browser remembers the last room
 - [ ] Lint the `.ts` and `.tsx` files too
-- [ ] Check the resource card and recruit layouts
-- [ ] Fix GameBoard so layout is closer to LW og layout
-- [ ] Fix player layout so it is more intuitive. Also consider how we want to display all the players. Think online uno?

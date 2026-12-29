@@ -1,28 +1,10 @@
-import { Spell, Power } from "../contexts/GameStateContext";
+import { Spell } from "../contexts/GameStateContext";
 import { ResourceOptions } from "../contexts/GameStateContext";
-
-const powers: Power[] = [
-    { id: 'conjuring', name: 'Conjuring', description: 'Summoning creatures and objects', image: 'https://i.imgur.com/a4RpdV0.png' },
-    { id: 'sorcery', name: 'Sorcery', description: 'Casting powerful spells', image: 'https://i.imgur.com/wIuKR49.png' },
-    { id: 'alchemy', name: 'Alchemy', description: 'Transmuting substances', image: 'https://i.imgur.com/oKHPi2G.png' },
-    { id: 'enchantment', name: 'Enchantment', description: 'Imbuing objects with magic', image: 'https://i.imgur.com/0TCztl1.png' },
-    { id: 'druidry', name: 'Druidry', description: 'Harnessing nature\'s power', image: 'https://i.imgur.com/L1kniUc.png' },
-    { id: 'thaumaturgy', name: 'Thaumaturgy', description: 'Performing miracles and wonders', image: 'https://i.imgur.com/eotB4wd.png' },
-    { id: 'necromancy', name: 'Necromancy', description: 'Communicating with the dead', image: 'https://i.imgur.com/n4UFpM6.png' },
-];
-
-const assignRandomPower = (): Power => {
-    return powers[Math.floor(Math.random() * powers.length)];
-};
+import { noReagents } from './reagents';
+import { dealSchools } from './schools';
 
 const generateRandomResources = (): ResourceOptions => {
-    const resources: ResourceOptions = {
-        mandrake: 0,
-        nightshade: 0,
-        foxglove: 0,
-        toadstool: 0,
-        horn: 0,
-    };
+    const resources: ResourceOptions = noReagents();
     const resourceKeys = Object.keys(resources) as (keyof ResourceOptions)[];
     const numberOfResources = Math.floor(Math.random() * 3) + 1; // 1 to 3 resources
 
@@ -35,6 +17,9 @@ const generateRandomResources = (): ResourceOptions => {
 };
 
 const SPELL_RESEARCH_COST = 5;
+
+const schools = dealSchools(15);
+const assignRandomPower = () => schools.pop()!;
 
 export const allSpells: Spell[] = [
     { id: 'spell1', name: 'Valorem Incremento', description: 'Tower Cards = +1 VP', isCast: false, manaCost: SPELL_RESEARCH_COST, cost: generateRandomResources(), power: assignRandomPower(), image: 'https://i.imgur.com/XifSj3R.png' },

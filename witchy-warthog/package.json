@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:emulators": "vite --mode emulators",
     "build": "vite build",
     "lint": "eslint . --ignore-pattern functions --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "emulators": "npx firebase-tools@13 emulators:start --only auth,firestore --project demo-witchy-warthog",
+    "test:rules": "npx firebase-tools@13 emulators:exec --only firestore --project demo-witchy-warthog \"vitest run firestore.rules.test.js\""
   },
   "dependencies": {
     "firebase": "^10.14.1",
@@ -19,6 +22,7 @@
     "vite-plugin-env-compatible": "^2.0.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",

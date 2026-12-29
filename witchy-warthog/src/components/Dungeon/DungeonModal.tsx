@@ -1,36 +1,74 @@
-import React from 'react';
-import { createPortal } from 'react-dom';
-import { DungeonCard } from '../../contexts/GameStateContext';
-import './Dungeon.css';
+import React, { useState } from 'react';
+import { useGameState } from '../../contexts/GameStateContext';
+import { ConfirmButton } from '../PlayerActions/controls';
+import Dialog from '../ui/Dialog';
 
-interface DungeonModalProps {
-  dungeonCardsDrawn: DungeonCard[];
-  onDrawCard: () => void;
-  onEndExpedition: () => void;
-}
+const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone }) => {
+  const { gameState, drawDungeonCard, endDungeonExpedition } = useGameState();
+  const player = gameState.players[gameState.currentPlayerIndex];
+  const [defeated, setDefeated] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-const DungeonModal: React.FC<DungeonModalProps> = ({ dungeonCardsDrawn, onDrawCard, onEndExpedition }) => {
-  // Rendered on the body because the action panel clips and offsets fixed-position children.
-  return createPortal(
-    <div className="dungeon-container">
-      <div className="dungeon-modal">
-        <div className="dungeon-content">
-          <h3>Dungeon Expedition</h3>
-          <button onClick={onDrawCard}>Draw Dungeon Card</button>
-          <button onClick={onEndExpedition}>End Expedition</button>
-          <div className="dungeon-cards">
-            {dungeonCardsDrawn.map(card => (
-              <div key={card.id} className={`dungeon-card ${card.type}`}>
-                <img src={card.image} alt={card.description} />
-                <p>{card.description}</p>
-                {card.type === 'treasure' && <p>Value: {card.value}</p>}
-              </div>
-            ))}
-          </div>
+  const cards = player.dungeonDrawnThisExpedition;
+  const gold = cards.reduce((total, card) => total + (card.type === 'treasure' ? card.value ?? 0 : 0), 0);
+  const isEmpty = gameState.dungeonDeck.length === 0;
+
+  const draw = async () => {
+    setBusy(true);
+    const card = await drawDungeonCard(player.id);
+    setBusy(false);
+    if (!card) setDefeated(true);
+  };
+
+  const leave = async () => {
+    setBusy(true);
+    await endDungeonExpedition(player.id);
+    onDone(gold > 0 ? `Your familiar left the dungeon with ${gold} gold.` : 'Your familiar left the dungeon with no gold.');
+  };
+
+  if (defeated) {
+    const finish = () => onDone('A second monster defeated your familiar. It left the dungeon with nothing.');
+    return (
+      <Dialog title="Defeated!" size="small" tone="dungeon" onClose={finish} footer={<ConfirmButton onClick={finish}>Leave the dungeon</ConfirmButton>}>
+        <div className="ww-notice">
+          <img src="https://i.imgur.com/1sk4dDI.png" alt="" />
+          <p>A second monster hit your familiar, so it leaves with nothing. The cards go back into the dungeon.</p>
         </div>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Dialog
+      title="🗝️ Into the dungeon"
+      hint="Draw a card, then decide: go deeper, or leave with your treasure. A second hit means you leave with nothing."
+      tone="dungeon"
+      footer={(
+        <>
+          <button type="button" className="ww-secondary" onClick={leave} disabled={busy}>
+            {gold > 0 ? `Leave with ${gold} gold` : 'Leave with nothing'}
+          </button>
+          <ConfirmButton onClick={draw} disabled={busy || isEmpty}>
+            {isEmpty ? 'No cards left' : cards.length === 0 ? 'Draw a card' : 'Go deeper'}
+          </ConfirmButton>
+        </>
+      )}
+    >
+      <div className="ww-dungeon-status" aria-live="polite">
+        <span><strong>{gold}</strong> gold found</span>
+        <span className={player.dungeonHits > 0 ? 'hit' : ''}><strong>{player.dungeonHits} of 2</strong> hits taken</span>
       </div>
-    </div>,
-    document.body,
+      <div className="ww-dungeon-cards">
+        {cards.map(card => (
+          <div key={card.id} className={`ww-dungeon-card ${card.type}`}>
+            <img src={card.image} alt="" />
+            <strong>{card.type === 'treasure' ? `+${card.value ?? 0} gold` : '1 hit'}</strong>
+            <span>{card.description}</span>
+          </div>
+        ))}
+        {cards.length === 0 && <p className="ww-empty">No cards drawn yet.</p>}
+      </div>
+    </Dialog>
   );
 };
 

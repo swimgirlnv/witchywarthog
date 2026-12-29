@@ -1,18 +1,6 @@
-import { Tower, Power, ResourceOptions } from "../contexts/GameStateContext";
-
-const powers: Power[] = [
-    { id: 'conjuring', name: 'Conjuring', description: 'Summoning creatures and objects', image: 'https://i.imgur.com/a4RpdV0.png' },
-    { id: 'sorcery', name: 'Sorcery', description: 'Casting powerful spells', image: 'https://i.imgur.com/wIuKR49.png' },
-    { id: 'alchemy', name: 'Alchemy', description: 'Transmuting substances', image: 'https://i.imgur.com/oKHPi2G.png' },
-    { id: 'enchantment', name: 'Enchantment', description: 'Imbuing objects with magic', image: 'https://i.imgur.com/0TCztl1.png' },
-    { id: 'druidry', name: 'Druidry', description: 'Harnessing nature\'s power', image: 'https://i.imgur.com/L1kniUc.png' },
-    { id: 'thaumaturgy', name: 'Thaumaturgy', description: 'Performing miracles and wonders', image: 'https://i.imgur.com/eotB4wd.png' },
-    { id: 'necromancy', name: 'Necromancy', description: 'Communicating with the dead', image: 'https://i.imgur.com/n4UFpM6.png' },
-];
-
-const assignRandomPower = (): Power => {
-    return powers[Math.floor(Math.random() * powers.length)];
-};
+import { Tower, ResourceOptions } from "../contexts/GameStateContext";
+import { noReagents } from './reagents';
+import { dealSchools } from './schools';
 
 const assignRandomCost = (): number => {
     const cost = Math.floor(Math.random() * 3) + 1;
@@ -20,13 +8,7 @@ const assignRandomCost = (): number => {
 }
 
 const generateReagentCost = (): ResourceOptions => {
-    const cost: ResourceOptions = {
-      mandrake: 0,
-      nightshade: 0,
-      foxglove: 0,
-      toadstool: 0,
-      horn: 0,
-    };
+    const cost: ResourceOptions = noReagents();
     const resourceKeys = Object.keys(cost) as (keyof ResourceOptions)[];
     const numberOfPips = Math.floor(Math.random() * 3) + 1;
 
@@ -37,6 +19,9 @@ const generateReagentCost = (): ResourceOptions => {
 
     return cost;
 };
+
+const schools = dealSchools(22);
+const assignRandomPower = () => schools.pop()!;
 
 const allTowers: Tower[] = [
     { id: 'tower1', name: 'Crimson Bastion', description: 'A crimson fortress imbued with fire magic', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/jwUmGqI.png' },
@@ -63,5 +48,6 @@ const allTowers: Tower[] = [
     { id: 'tower22', name: 'Jade Citadel', description: 'A citadel made from green jade stone', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/2rE1G5j.png' },
 ];
 
-export const towersOnOffer: Tower[] = allTowers.slice(0, 4);
-export const towerDeck: Tower[] = allTowers.slice(4);
+// The rulebook puts 1 face up at a time (pages 6 and 7).
+export const towersOnOffer: Tower[] = allTowers.slice(0, 1);
+export const towerDeck: Tower[] = allTowers.slice(1);

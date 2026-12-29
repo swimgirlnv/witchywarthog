@@ -1,0 +1,142 @@
+import React from 'react';
+import { Familiar, Spell, Tower, Wizard } from '../../contexts/GameStateContext';
+import { GOLD_ICON, MANA_ICON, RESEARCH_COST, SCHOOLS, reagentEntries, schoolColor } from './gameInfo';
+import Reagents from './Reagents';
+import Tooltip from './Tooltip';
+
+export type AnyCard =
+  | { kind: 'wizard'; card: Wizard }
+  | { kind: 'tower'; card: Tower }
+  | { kind: 'familiar'; card: Familiar }
+  | { kind: 'spell'; card: Spell };
+
+const KIND_LABEL = { wizard: 'wizard', tower: 'tower', familiar: 'familiar', spell: 'spell' };
+
+const PAIR_VP = 'worth 10 VP if the schools match, 5 VP if they don\'t. With no partner it is worth 1 VP.';
+
+const Mana: React.FC<{ amount: React.ReactNode }> = ({ amount }) => (
+  <span className="ww-cost"><img src={MANA_ICON} alt="mana" />{amount}</span>
+);
+
+const Gold: React.FC<{ amount: React.ReactNode }> = ({ amount }) => (
+  <span className="ww-cost"><img src={GOLD_ICON} alt="gold" />{amount}</span>
+);
+
+const Price: React.FC<AnyCard> = item => {
+  switch (item.kind) {
+    case 'wizard':
+      return <Mana amount="Bid" />;
+    case 'spell':
+      return <Mana amount={item.card.manaCost ?? RESEARCH_COST} />;
+    default:
+      return (
+        <>
+          {item.kind === 'tower' ? <Gold amount={item.card.cost} /> : <Mana amount={item.card.cost} />}
+          <span className="ww-or">or</span>
+          <Reagents bundle={item.card.reagentCost} />
+        </>
+      );
+  }
+};
+
+export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = false, ...item }) => {
+  const school = item.card.power.name;
+  return (
+    <div className="ww-details">
+      <strong className="ww-details-name">{item.card.name}</strong>
+      <span className="ww-details-kind" style={{ '--school': schoolColor(school) } as React.CSSProperties}>
+        {school} {KIND_LABEL[item.kind]}
+      </span>
+      {item.kind === 'spell' && <p className="ww-details-effect">{item.card.description}</p>}
+      <dl>
+        {!owned && item.kind === 'wizard' && <><dt>Recruit</dt><dd>Bid mana</dd></>}
+        {!owned && item.kind === 'tower' && (
+          <><dt>Build</dt><dd>{item.card.cost} gold, or <Reagents bundle={item.card.reagentCost} named /></dd></>
+        )}
+        {!owned && item.kind === 'familiar' && (
+          <><dt>Summon</dt><dd>{item.card.cost} mana, or <Reagents bundle={item.card.reagentCost} named /></dd></>
+        )}
+        {!owned && item.kind === 'spell' && <><dt>Research</dt><dd>{item.card.manaCost ?? RESEARCH_COST} mana</dd></>}
+        {item.kind === 'spell' && !item.card.isCast && (
+          <><dt>Cast</dt><dd><Reagents bundle={item.card.cost} named /></dd></>
+        )}
+        {!owned && item.kind === 'familiar' && (
+          <><dt>Gathers</dt><dd><Reagents bundle={item.card.gather} named /></dd></>
+        )}
+      </dl>
+      {item.kind === 'wizard' && <p>Pair it with a tower: {PAIR_VP}</p>}
+      {item.kind === 'tower' && (
+        <p>Lets you store 1 more reagent. Pair it with a wizard: {PAIR_VP}</p>
+      )}
+      {item.kind === 'familiar' && (
+        <p>
+          {owned ? 'Its power has been used. ' : 'Use one of its four powers as soon as you summon it. '}
+          It still counts as one of your {school} cards.
+        </p>
+      )}
+      {item.kind === 'spell' && (
+        <p>
+          {item.card.isCast ? '' : 'It has no effect until you cast it. '}
+          Once cast, it is worth 5 VP more if you have a {school} wizard and a {school} tower.
+        </p>
+      )}
+      {SCHOOLS[school] && <p className="ww-details-school">{school}: {SCHOOLS[school].focus}.</p>}
+    </div>
+  );
+};
+
+type GameCardProps = AnyCard & {
+  size?: 'market' | 'large' | 'mini';
+  owned?: boolean;
+  selected?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+};
+
+const GameCard: React.FC<GameCardProps> = ({
+  size = 'market', owned = false, selected, disabled = false, onClick, ...item
+}) => {
+  const { card, kind } = item;
+  const school = card.power.name;
+  const className = `ww-card ww-card-${kind} ww-card-${size} ${selected ? 'selected' : ''}`;
+  const style = { '--school': schoolColor(school) } as React.CSSProperties;
+  const face = (
+    <>
+      <span className="ww-card-school">
+        <img src={card.power.image} alt="" />
+        <span>{school}</span>
+      </span>
+      {kind === 'spell' ? (
+        <span className="ww-card-effect">{size === 'mini' ? <img src={card.power.image} alt="" /> : card.description}</span>
+      ) : (
+        <img className="ww-card-art" src={card.image} alt="" />
+      )}
+      <span className="ww-card-name">{card.name}</span>
+      {!owned && <span className="ww-card-price"><Price {...item} /></span>}
+      {owned && size === 'mini' && kind === 'spell' && !item.card.isCast && reagentEntries(item.card.cost).length > 0 && (
+        <span className="ww-card-price"><Reagents bundle={item.card.cost} /></span>
+      )}
+    </>
+  );
+
+  return (
+    <Tooltip content={<CardDetails {...item} owned={owned} />}>
+      {onClick ? (
+        <button
+          type="button"
+          className={className}
+          style={style}
+          onClick={disabled ? undefined : onClick}
+          aria-disabled={disabled || undefined}
+          aria-pressed={selected}
+        >
+          {face}
+        </button>
+      ) : (
+        <div className={className} style={style} tabIndex={0}>{face}</div>
+      )}
+    </Tooltip>
+  );
+};
+
+export default GameCard;

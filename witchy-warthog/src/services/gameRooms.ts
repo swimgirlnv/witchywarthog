@@ -1,9 +1,16 @@
 import { db } from '../firebaseConfig';
 import {
+  collection,
+  deleteDoc,
   doc,
   getDoc,
+  limit,
   onSnapshot,
+  query,
   runTransaction,
+  type Transaction,
+  updateDoc,
+  where,
 } from 'firebase/firestore';
 
 export interface RoomPlayer {
@@ -13,10 +20,14 @@ export interface RoomPlayer {
   kingdomName: string | null;
 }
 
+export type RoomVisibility = 'public' | 'private';
+
 export interface GameRoom {
   code: string;
   hostUid: string;
   status: 'lobby' | 'playing';
+  // Rooms created before this field existed count as private.
+  visibility?: RoomVisibility;
   createdAt: number;
   updatedAt?: number;
   startedAt?: number;
@@ -25,8 +36,30 @@ export interface GameRoom {
 }
 
 const roomNamespace = import.meta.env.VITE_GAME_NAMESPACE || 'default';
-const gamesCollection = `games_${roomNamespace}`;
-const roomRef = (code: string) => doc(db, gamesCollection, code);
+export const gamesCollection = `games_${roomNamespace}`;
+export const roomRef = (code: string) => doc(db, gamesCollection, code);
+
+export const MAX_ROOM_PLAYERS = 4;
+// An open lobby checks in this often while its host is on the page.
+export const LOBBY_CHECK_IN_MS = 60 * 1000;
+// A lobby that has not checked in for this long is treated as abandoned.
+const LOBBY_STALE_MS = 5 * 60 * 1000;
+
+const LOBBY_WRITE_ATTEMPTS = 5;
+
+// When two players change a lobby at the same moment, the rules see the slower
+// write as undoing the other player's change and refuse it. Firestore does not
+// retry a refused write, so try again with the latest room.
+const runLobbyTransaction = async <T>(update: (transaction: Transaction) => Promise<T>): Promise<T> => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await runTransaction(db, update);
+    } catch (error: any) {
+      if (error?.code !== 'permission-denied' || attempt === LOBBY_WRITE_ATTEMPTS) throw error;
+      await new Promise(resolve => setTimeout(resolve, Math.random() * 100 * attempt));
+    }
+  }
+};
 
 const generateCode = (): string =>
   Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -34,6 +67,7 @@ const generateCode = (): string =>
 export const createRoom = async (
   hostUid: string,
   displayName: string,
+  visibility: RoomVisibility = 'private',
 ): Promise<string> => {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const code = generateCode();
@@ -46,6 +80,7 @@ export const createRoom = async (
         code,
         hostUid,
         status: 'lobby',
+        visibility,
         createdAt: Date.now(),
         updatedAt: Date.now(),
         players: [{ uid: hostUid, displayName, kingdomId: null, kingdomName: null }],
@@ -66,14 +101,14 @@ export const joinRoom = async (
   uid: string,
   displayName: string,
 ): Promise<{ ok: boolean; error?: string }> => {
-  return runTransaction(db, async transaction => {
+  const join = runLobbyTransaction(async transaction => {
     const ref = roomRef(code);
     const snap = await transaction.get(ref);
     if (!snap.exists()) return { ok: false, error: 'Game not found. Check the code and try again.' };
 
     const room = snap.data() as GameRoom;
     if (room.status !== 'lobby') return { ok: false, error: 'This game has already started.' };
-    if (room.players.length >= 4 && !room.players.some(player => player.uid === uid)) {
+    if (room.players.length >= MAX_ROOM_PLAYERS && !room.players.some(player => player.uid === uid)) {
       return { ok: false, error: 'This game is full (max 4 players).' };
     }
 
@@ -88,7 +123,61 @@ export const joinRoom = async (
 
     return { ok: true };
   });
+
+  return join.catch(error => {
+    // Once a game starts, only its players can read it.
+    if (error?.code === 'permission-denied') {
+      return { ok: false, error: 'This game has already started.' };
+    }
+    throw error;
+  });
 };
+
+export const setRoomVisibility = (code: string, visibility: RoomVisibility): Promise<void> =>
+  updateDoc(roomRef(code), { visibility, updatedAt: Date.now() });
+
+export const checkInLobby = (code: string): Promise<void> =>
+  updateDoc(roomRef(code), { updatedAt: Date.now() });
+
+// Used when a player leaves, and when the host removes someone.
+export const removeFromLobby = async (code: string, uid: string): Promise<void> => {
+  await runLobbyTransaction(async transaction => {
+    const ref = roomRef(code);
+    const snap = await transaction.get(ref);
+    if (!snap.exists()) return;
+
+    const room = snap.data() as GameRoom;
+    if (room.status !== 'lobby') throw new Error('This game has already started.');
+    const players = room.players.filter(player => player.uid !== uid);
+    if (players.length === room.players.length) return;
+    transaction.update(ref, { players, updatedAt: Date.now() });
+  });
+};
+
+export const closeRoom = (code: string): Promise<void> => deleteDoc(roomRef(code));
+
+// Lobbies a player can join now, newest first.
+export const joinablePublicRooms = (rooms: GameRoom[], uid: string, now: number): GameRoom[] =>
+  rooms
+    .filter(room =>
+      now - (room.updatedAt ?? room.createdAt) < LOBBY_STALE_MS &&
+      (room.players.length < MAX_ROOM_PLAYERS || room.players.some(player => player.uid === uid)))
+    .sort((a, b) => b.createdAt - a.createdAt);
+
+export const subscribeToPublicRooms = (
+  callback: (rooms: GameRoom[]) => void,
+  onError: (error: Error) => void,
+): (() => void) =>
+  onSnapshot(
+    query(
+      collection(db, gamesCollection),
+      where('visibility', '==', 'public'),
+      where('status', '==', 'lobby'),
+      limit(200),
+    ),
+    snap => callback(snap.docs.map(docSnap => docSnap.data() as GameRoom)),
+    onError,
+  );
 
 export const selectKingdom = async (
   code: string,
@@ -96,7 +185,7 @@ export const selectKingdom = async (
   kingdomId: string,
   kingdomName: string,
 ): Promise<void> => {
-  await runTransaction(db, async transaction => {
+  await runLobbyTransaction(async transaction => {
     const ref = roomRef(code);
     const snap = await transaction.get(ref);
     if (!snap.exists()) return;
@@ -150,9 +239,12 @@ export const startGame = async (code: string, starterUid: string, initialGameSta
 export const subscribeToRoom = (
   code: string,
   callback: (room: GameRoom) => void,
+  onClosed?: () => void,
 ): (() => void) =>
   onSnapshot(roomRef(code), snap => {
     if (snap.exists()) callback(snap.data() as GameRoom);
+    // A cached miss only means the room has not loaded yet.
+    else if (!snap.metadata.fromCache) onClosed?.();
   });
 
 export const getRoom = async (code: string): Promise<GameRoom | null> => {

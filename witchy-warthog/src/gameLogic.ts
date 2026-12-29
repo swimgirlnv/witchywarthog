@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { REAGENTS as reagentKeys, TRACK_MAX } from './cardLists/reagents';
 import { useGameState } from './contexts/GameStateContext';
 
 // Helper to treat Resources as a plain number map for dynamic key access
@@ -17,7 +18,6 @@ export const useGameLogic = () => {
     const resourceCard = player.resourceCards.find(card => card.id === cardId);
     if (!resourceCard) return;
 
-    const reagentKeys = ['mandrake', 'nightshade', 'foxglove', 'toadstool', 'horn'] as const;
     const carryLimit = 10 + player.towers.length;
     const currentTotal = reagentKeys.reduce((sum, r) => sum + player.resources[r], 0);
     let spaceLeft = carryLimit - currentTotal;
@@ -31,10 +31,10 @@ export const useGameLogic = () => {
       }
     });
 
-    // Increase board track values (capped at 10)
+    // Increase board track values (capped at the top of the track)
     Object.keys(resourceCard.increase).forEach(resource => {
       if (resourceCard.increase[resource] > 0) {
-        res(gameState.resources)[resource] = Math.min(10, res(gameState.resources)[resource] + resourceCard.increase[resource]);
+        res(gameState.resources)[resource] = Math.min(TRACK_MAX, res(gameState.resources)[resource] + resourceCard.increase[resource]);
       }
     });
 
@@ -204,8 +204,7 @@ export const useGameLogic = () => {
       }
       case 'gatherResourcesAndCastSpells': {
         // Familiar's school gives 4 of the matching reagent (if it is a reagent)
-        const reagentKeys = ['mandrake', 'nightshade', 'foxglove', 'toadstool', 'horn'];
-        if (reagentKeys.includes(familiar.power.id)) {
+        if (reagentKeys.some(key => key === familiar.power.id)) {
           res(player.resources)[familiar.power.id] = (res(player.resources)[familiar.power.id] || 0) + 4;
         }
         player.spells.forEach(spell => {
