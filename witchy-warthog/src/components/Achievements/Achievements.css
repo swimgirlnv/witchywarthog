@@ -26,3 +26,10 @@
   font-size: x-small;
   margin-bottom: 0.5rem;
 }
+
+.ach-claimed {
+  color: #f3e6c0;
+  font-size: x-small;
+  margin: 0.5rem 0 0;
+  max-width: 120px;
+}

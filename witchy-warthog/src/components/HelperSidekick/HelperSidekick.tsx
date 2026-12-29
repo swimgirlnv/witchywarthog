@@ -13,10 +13,10 @@ const RULES_SECTIONS = [
     items: [
       '🌿 Gather — Use a resource card to collect reagents. Your carry limit is 10 + 1 per Tower you own.',
       '⚗️ Convert — Sell reagents for mana at their current market rate. Each conversion lowers that reagent\'s value by 1 (min 1).',
-      '🧙 Recruit a Wizard — Bid at least 1 mana. The highest bidder claims the wizard. Wizards are worth 2 VP each.',
+      '🧙 Recruit a Wizard — Bid at least 1 mana. The highest bidder claims the wizard. Wizards score most when paired with a Tower of the same school.',
       '📜 Research a Spell — Pay the mana cost to add a spell to your hand. Cast it automatically when you can afford its reagent cost.',
-      '🏰 Build a Tower — Pay gold to build. Each Tower raises your carry limit by 1 and is worth 2 VP.',
-      '🐾 Summon a Familiar — Pay the mana cost. Familiars grant a one-time special action and are worth 1 VP.',
+      '🏰 Build a Tower — Pay gold to build. Each Tower raises your carry limit by 1 and can be paired with a Wizard for VP.',
+      '🐾 Summon a Familiar — Pay the mana cost. Familiars grant a one-time special action.',
     ],
   },
   {
@@ -31,10 +31,13 @@ const RULES_SECTIONS = [
     heading: 'Scoring (VP)',
     items: [
       '1 VP per Gold coin',
-      '2 VP per Tower',
-      '2 VP per Wizard',
-      '1 VP per Familiar',
-      '3 VP per Cast Spell (base) + the spell\'s bonus effect',
+      '10 VP per Wizard and Tower pair of the same school',
+      '5 VP per Wizard and Tower pair of different schools',
+      '1 VP per Wizard or Tower left without a pair',
+      '5 VP per Cast Spell that shares a school with one of your same-school pairs',
+      'Any bonus effect on your Cast Spells',
+      '10 VP per Achievement. The first player to meet one on their turn claims it.',
+      'Ties go to the player with the most Mana.',
     ],
   },
   {

@@ -6,6 +6,8 @@
 2) npm install
 3) npm run dev
 
+To run the tests: npm test
+
 For now don't worry about Firebase and Vercel deployments. I (@swimgirlnv) have accidentally broken both SO working on it LOL.
 
 ## Important Links
