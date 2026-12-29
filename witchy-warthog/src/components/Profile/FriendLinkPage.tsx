@@ -21,11 +21,11 @@ const FriendLink: React.FC<{ uid: string; code: string }> = ({ uid, code }) => {
     return () => { current = false; };
   }, [code, uid]);
 
-  if (result.status === 'loading') return <p>Finding your friend…</p>;
-  if (result.status === 'failed') return <p role="alert">This friend link could not be opened. Please try again.</p>;
-  if (result.status === 'missing') return <p role="alert">No player has this friend code. Ask your friend for a new link.</p>;
+  if (result.status === 'loading') return <p className="hall-panel">Finding your friend…</p>;
+  if (result.status === 'failed') return <p className="hall-panel" role="alert">This friend link could not be opened. Please try again.</p>;
+  if (result.status === 'missing') return <p className="hall-panel" role="alert">No player has this friend code. Ask your friend for a new link.</p>;
   if (result.friendUid === uid) {
-    return <p>This is your own friend link. Send it to a friend so they can add you, or <Link to="/profile">go to your profile</Link>.</p>;
+    return <p className="hall-panel">This is your own friend link. Send it to a friend so they can add you, or <Link to="/profile">go to your profile</Link>.</p>;
   }
   return <OtherProfile uid={result.friendUid} viewerUid={uid} />;
 };
@@ -33,7 +33,7 @@ const FriendLink: React.FC<{ uid: string; code: string }> = ({ uid, code }) => {
 const FriendLinkPage: React.FC = () => {
   const user = useAuthUser();
   const { code = '' } = useParams();
-  if (user === undefined) return <Page><p>Checking your sign-in status…</p></Page>;
+  if (user === undefined) return <Page><p className="hall-panel">Checking your sign-in status…</p></Page>;
   if (!user) return <Navigate to="/" replace state={returnState(friendLinkPath(code))} />;
   return <Page><FriendLink uid={user.uid} code={code} /></Page>;
 };
