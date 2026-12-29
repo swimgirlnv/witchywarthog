@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Banner, Note } from './useProgressEffects';
+import Quote from '../Rival/Quote';
 import { kingdomTint } from '../Kingdom/kingdom';
 import './Progress.css';
 
@@ -21,8 +22,9 @@ const PinnedNote: React.FC<{ note: Note }> = ({ note }) => {
       if (!anchor || !box) return;
       const isAbove = anchor.bottom < 0;
       const isInView = !isAbove && anchor.top < window.innerHeight && anchor.right > 0 && anchor.left < window.innerWidth;
-      // A note about a deck names the deck, so it still makes sense at the top edge once the deck is scrolled away.
-      if (!isInView && !(isAbove && note.text)) {
+      // A note about a deck names the deck, and a remark has a face, so they still make sense at the top edge
+      // once their anchor is scrolled away.
+      if (!isInView && !(isAbove && (note.text || note.quote))) {
         setStyle({ visibility: 'hidden' });
         return;
       }
@@ -49,8 +51,9 @@ const PinnedNote: React.FC<{ note: Note }> = ({ note }) => {
   }, [note]);
 
   return (
-    <div ref={ref} className="ww-note" data-kingdom={tint['data-kingdom']} style={{ ...tint.style, ...style }}>
-      <strong>{note.title}</strong>
+    <div ref={ref} className={`ww-note ${note.quote ? 'ww-note-quote' : ''}`} data-kingdom={tint['data-kingdom']} style={{ ...tint.style, ...style }}>
+      {note.quote && <Quote player={note.quote.player} line={note.quote.line} />}
+      {note.title && <strong>{note.title}</strong>}
       {note.text && <span>{note.text}</span>}
       {note.pieces && <span className="ww-note-pieces">{note.pieces.map(piece => <span key={piece}>{piece}</span>)}</span>}
     </div>

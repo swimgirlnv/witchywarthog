@@ -9,8 +9,10 @@ import { GOLD_ICON, MANA_ICON, reagentTotal, storageLimit } from '../ui/gameInfo
 import Dialog from '../ui/Dialog';
 import Reagents from '../ui/Reagents';
 import { CARD_BACKS, icon } from '../ui/art';
+import { characterOf } from '../../ai/characters';
 import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
 import TossButton from '../Reactions/TossButton';
+import { playerPicture } from '../Kingdom/portrait';
 import Tooltip from '../ui/Tooltip';
 import ScoreDetails from './ScoreDetails';
 import Tableau from './Tableau';
@@ -60,6 +62,8 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
       {rivals.map(rival => {
         const score = scorePlayer(rival, gameState.players);
         const lastMove = gameState.aiMoves?.find(move => move.playerId === rival.id)?.message;
+        const character = characterOf(rival);
+        const picture = playerPicture(rival);
         const status = statusOf(rival.id);
         const cards = rival.wizards.length + rival.towers.length + rival.familiars.length + rival.spells.length;
         const card = (
@@ -68,6 +72,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
             content={(
               <>
                 <ScoreDetails name={rival.name} score={score} />
+                {character && <p className="ww-details-more"><strong>{character.title}</strong> of {character.kingdom}. {character.style}.</p>}
                 {rival.aiDifficulty && <p className="ww-details-more">AI player, {AI_DIFFICULTY_LABELS[rival.aiDifficulty]} level.</p>}
                 {lastMove && <p className="ww-details-more"><strong>Last move:</strong> {lastMove}</p>}
                 <p className="ww-details-more">
@@ -85,8 +90,8 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
               {...kingdomTint(rival.name)}
             >
               <span className="ww-rival-top">
-                {kingdomOf(rival.name) && <img className="ww-rival-emblem" src={kingdomOf(rival.name)!.emblem} alt="" />}
-                <strong>{kingdomOf(rival.name) ? shortName(rival.name) : rival.name}</strong>
+                {picture && <img className={`ww-rival-emblem ${picture.className}`} src={picture.src} alt="" />}
+                <strong>{character?.shortName ?? (kingdomOf(rival.name) ? shortName(rival.name) : rival.name)}</strong>
                 <span className="ww-vp">{score.total} VP</span>
               </span>
               <span className="ww-rival-stats">

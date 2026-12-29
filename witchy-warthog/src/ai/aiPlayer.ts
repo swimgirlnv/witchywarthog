@@ -16,6 +16,7 @@ import {
 } from '../rules';
 import { claimAchievements } from '../scoring';
 import { FAMILIAR_POWERS, familiarPowerIsOpen, isInDungeon, promptFor, type PromptView } from '../spellEffects';
+import { characterOf } from './characters';
 import type { AiDifficulty } from './difficulty';
 import {
   ASSUMED_RIVAL_MANA, UNKNOWN_SPELL_VP, evaluate, expectedDungeonVp, isWorthDrawing, pickReagents, planCast, rivalStanding, type View,
@@ -368,6 +369,15 @@ const lookAhead = (after: View, worthNow: number, turnsAhead: number, turnsLeft:
   return best ? 0.8 * best.worth + 0.2 * worthNow : worthNow;
 };
 
+// A character has a taste for one kind of move and picks it when it is about as good as the best one.
+// In VP, and small on purpose: the difficulty decides how strong an AI player is, not the character.
+const TASTE_VP = 0.75;
+// A duelist bids a little more than a wizard is worth to them. Starting more duels would make them clearly weaker.
+const BIDDING_TASTE_VP = 1.5;
+const tasteFor = (player: Player, move: AiAction) => (characterOf(player)?.likes(move) ? TASTE_VP : 0);
+// A careless player often follows their taste instead of looking for a good move.
+const WHIM_CHANCE = 0.2;
+
 const randomBid = (lowest: number, mana: number, random: Random) =>
   Math.min(mana, lowest + Math.floor(random() * 3));
 
@@ -375,9 +385,11 @@ export const chooseAiAction = (state: GameState, difficulty: AiDifficulty, rando
   const profile = PROFILES[difficulty];
   const legalActions = listLegalActions(state);
   if (random() < profile.slipChance) {
+    const favorites = legalActions.filter(move => tasteFor(activePlayer(state), move) > 0);
+    const options = favorites.length > 0 && random() < WHIM_CHANCE ? favorites : legalActions;
     // Pick the kind of action first, so that familiars with their many options don't crowd out the rest.
-    const kind = pickRandom([...new Set(legalActions.map(move => move.action))], random);
-    const move = pickRandom(legalActions.filter(candidate => candidate.action === kind), random);
+    const kind = pickRandom([...new Set(options.map(move => move.action))], random);
+    const move = pickRandom(options.filter(candidate => candidate.action === kind), random);
     if (kind !== 'recruitWizard') return move;
     return { ...move, payload: { ...move.payload, bidAmount: randomBid(1, activePlayer(state).resources.mana, random) } };
   }
@@ -386,9 +398,10 @@ export const chooseAiAction = (state: GameState, difficulty: AiDifficulty, rando
   const turnsLeft = estimateTurnsLeft(state);
   const wizardPrices = expectedPrices(view, turnsLeft);
   const outlook = { dungeonVp: expectedDungeonVp(activePlayer(state), state.dungeonDeck), wizardPrices };
+  const player = activePlayer(state);
   const [bestOther] = rankMoves(
     view, legalActions.filter(move => move.action !== 'recruitWizard'), profile.turnsAhead, turnsLeft, outlook,
-  );
+  ).map(plan => ({ ...plan, worth: plan.worth + tasteFor(player, plan.move) })).sort((a, b) => b.worth - a.worth);
   const judge = (after: View) =>
     lookAhead(after, evaluate(after, turnsLeft - 1), profile.turnsAhead - 1, turnsLeft - 1, outlook);
 
@@ -441,7 +454,8 @@ export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: 
   const alternative = isStarter
     ? rankMoves(view, listLegalActions(view).filter(move => move.action !== 'recruitWizard'), turnsAhead, turnsLeft, outlook)[0].worth
     : judge(view);
-  const limit = highestWorthwhileBid(view, wizard, alternative, judge);
+  const taste = characterOf(state.players[seat])?.likes({ action: 'recruitWizard', payload: {} }) ? BIDDING_TASTE_VP : 0;
+  const limit = highestWorthwhileBid(view, wizard, alternative - taste, judge);
   if (limit < lowest) return null;
   // The starter of a two-player duel can't answer, so there is no need to go higher.
   if (state.players.length === 2) return lowest;

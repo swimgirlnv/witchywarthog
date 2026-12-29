@@ -22,6 +22,7 @@ import { applyPlayerAction, buildInitialGameState, buildSoloGameState, type Game
 import { wonOwnDuel } from '../duel';
 import { calculateFinalScores } from '../scoring';
 import { chooseAiAction, chooseAiBid, finishAction, listLegalActions, playAiStep } from './aiPlayer';
+import { CHARACTERS } from './characters';
 import { AI_DIFFICULTIES, type AiDifficulty } from './difficulty';
 
 const aiGame = (levels: AiDifficulty[]) =>
@@ -204,5 +205,17 @@ describe('difficulty levels', () => {
       if (winner.player.name === 'expert') wins += 1;
     }
     expect(wins).toBeGreaterThan(6);
+  }, 90000);
+
+  it.each([['medium', 'beginner'], ['advanced', 'medium'], ['expert', 'advanced']] as const)('%s still beats %s when they have characters', (stronger, weaker) => {
+    let wins = 0;
+    const games = 18;
+    for (let game = 0; game < games; game += 1) {
+      const strong = { uid: 'strong', name: CHARACTERS[game % 6].name, aiDifficulty: stronger };
+      const weak = { uid: 'weak', name: CHARACTERS[(game + 1 + Math.floor(game / 6)) % 6].name, aiDifficulty: weaker };
+      const winner = calculateFinalScores(playToEnd(buildInitialGameState(game % 2 === 0 ? [strong, weak] : [weak, strong])))[0];
+      if (winner.player.id === 'strong') wins += 1;
+    }
+    expect(wins).toBeGreaterThan(games / 2);
   }, 90000);
 });

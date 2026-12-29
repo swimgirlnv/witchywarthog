@@ -6,9 +6,12 @@ import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
 import GameRecap from '../Recap/GameRecap';
 import Confetti from '../Progress/Confetti';
+import { lastWord } from '../../ai/remarks';
 import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
 import SoundButtons from '../../sound/SoundButtons';
 import { useOpeningSound } from '../../sound/sound';
+import { playerPicture } from '../Kingdom/portrait';
+import Quote from '../Rival/Quote';
 import '../Progress/Progress.css';
 
 // The reveal starts as the curtain lifts, and goes from last place to first.
@@ -22,6 +25,8 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
   const navigate = useNavigate();
   const scores = calculateFinalScores(gameState);
   const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => player.name);
+  const remark = lastWord(gameState);
+  const speaker = gameState.players.find(player => player.id === remark?.playerId);
   const winnerWait = CURTAIN_MS + scores.length * ROW_MS;
   useOpeningSound('gameOver', 0, isReveal);
   useOpeningSound('victory', winnerWait, isReveal);
@@ -39,6 +44,11 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
         <SoundButtons />
         <h1 className="ww-revealed" style={wait(winnerWait)}>{winners.join(' and ')} {winners.length > 1 ? 'win' : 'wins'}!</h1>
         <p>A deck ran out and the round is finished. Ties go to whoever has the most mana.</p>
+        {remark && speaker && (
+          <div className="ww-last-word ww-revealed" style={wait(winnerWait + ROW_MS)}>
+            <Quote player={speaker} line={remark.line} named />
+          </div>
+        )}
         <div className="ww-score-scroll">
           <table className="ww-scores">
             <thead>
@@ -51,7 +61,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
             <tbody>
               {scores.map(({ player, score, rank }, index) => (
                 <tr key={player.id} className={`ww-revealed ${rank === 1 ? 'winner' : ''}`} data-kingdom={kingdomOf(player.name)?.id} style={{ ...kingdomTint(player.name).style, ...wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS) }}>
-                  <th scope="row">{rank === 1 ? '🏆' : `${rank}.`} {kingdomOf(player.name) && <img src={kingdomOf(player.name)!.emblem} alt="" />}{player.name}</th>
+                  <th scope="row">{rank === 1 ? '🏆' : `${rank}.`} {playerPicture(player) && <img className={playerPicture(player)!.className} src={playerPicture(player)!.src} alt="" />}{player.name}</th>
                   {SCORE_LABELS.map(([key]) => <td key={key}>{score[key]}</td>)}
                   <td><strong>{score.total} VP</strong></td>
                 </tr>
