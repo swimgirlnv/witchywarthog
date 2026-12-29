@@ -26,7 +26,7 @@ export interface GameRoom {
 
 const roomNamespace = import.meta.env.VITE_GAME_NAMESPACE || 'default';
 const gamesCollection = `games_${roomNamespace}`;
-const roomRef = (code: string) => doc(db, gamesCollection, code);
+export const roomRef = (code: string) => doc(db, gamesCollection, code);
 
 const generateCode = (): string =>
   Math.random().toString(36).substring(2, 8).toUpperCase();

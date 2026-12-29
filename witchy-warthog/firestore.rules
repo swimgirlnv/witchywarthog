@@ -58,6 +58,12 @@ service cloud.firestore {
         request.auth.uid == currentTurnUid(resource.data.gameState);
     }
 
+    function isInRoom(gameCollection, roomCode) {
+      return signedIn() && isParticipant(
+        get(/databases/$(database)/documents/$(gameCollection)/$(roomCode)).data
+      );
+    }
+
     match /{gameCollection}/{roomCode} {
       allow read: if isGameCollection(gameCollection) && canReadRoom();
 
@@ -75,6 +81,22 @@ service cloud.firestore {
         (isLobbyUpdate() || isHostStart() || isPlayingStateUpdate());
 
       allow delete: if false;
+
+      // Chat. Any player in the room can write at any time, not only on their turn.
+      match /messages/{messageId} {
+        allow read: if isGameCollection(gameCollection) && isInRoom(gameCollection, roomCode);
+
+        allow create: if isGameCollection(gameCollection) &&
+          isInRoom(gameCollection, roomCode) &&
+          request.resource.data.keys().hasOnly(['uid', 'text', 'createdAt']) &&
+          request.resource.data.uid == request.auth.uid &&
+          request.resource.data.text is string &&
+          request.resource.data.text.trim().size() > 0 &&
+          request.resource.data.text.size() <= 300 &&
+          request.resource.data.createdAt == request.time;
+
+        allow update, delete: if false;
+      }
     }
   }
 }
