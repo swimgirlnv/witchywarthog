@@ -3,6 +3,7 @@ import { Familiar, useGameState } from '../../contexts/GameStateContext';
 import { familiarPrice } from '../../rules';
 import { familiarGold } from '../../scoring';
 import { familiarPowerIsOpen, type FamiliarPowerId } from '../../spellEffects';
+import CastPreview, { castOutlook } from '../PlayerActions/CastPreview';
 import { ConfirmButton } from '../PlayerActions/controls';
 import Reagents from '../ui/Reagents';
 
@@ -52,7 +53,8 @@ const FamiliarPower: React.FC<FamiliarPowerProps> = ({ familiar, onDone, onError
 
   const confirm = async () => {
     const result = await takeTurn(player.id, 'summonFamiliar', { familiarId: familiar.id, action: power });
-    if (result.ok) onDone(result.message);
+    const note = power === 'gatherResourcesAndCastSpells' ? castOutlook(player, familiar.gather).note : '';
+    if (result.ok) onDone(result.message + note);
     else onError(result.message);
   };
 
@@ -79,6 +81,7 @@ const FamiliarPower: React.FC<FamiliarPowerProps> = ({ familiar, onDone, onError
           );
         })}
       </div>
+      {power === 'gatherResourcesAndCastSpells' && <CastPreview player={player} gathered={familiar.gather} many />}
       <ConfirmButton disabled={missingMana > 0 || !power} onClick={confirm}>
         {missingMana > 0 ? 'You can\'t pay for this yet' : power ? `Summon ${familiar.name}` : 'Choose a power first'}
       </ConfirmButton>

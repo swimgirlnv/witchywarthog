@@ -16,10 +16,12 @@ const seeded = vi.hoisted(() => {
   return { reseed, restore: () => { Math.random = realRandom; } };
 });
 
+import { REAGENTS } from '../cardLists/reagents';
+import { allSpells } from '../cardLists/spells';
 import { applyPlayerAction, buildInitialGameState, buildSoloGameState, type GameState } from '../contexts/GameStateContext';
 import { wonOwnDuel } from '../duel';
 import { calculateFinalScores } from '../scoring';
-import { chooseAiAction, chooseAiBid, playAiStep } from './aiPlayer';
+import { chooseAiAction, chooseAiBid, finishAction, listLegalActions, playAiStep } from './aiPlayer';
 import { AI_DIFFICULTIES, type AiDifficulty } from './difficulty';
 
 const aiGame = (levels: AiDifficulty[]) =>
@@ -89,6 +91,44 @@ describe('AI turns', () => {
       expect(choose(reversed, difficulty)).toEqual(choose(state, difficulty));
       state = playAiStep(state);
     }
+  });
+});
+
+describe('AI casting', () => {
+  // Both help on every later gather, so they are worth casting early in the game.
+  const uncast = () => allSpells.filter(spell => ['bloom', 'manaGarden'].includes(spell.effect)).map(spell => ({ ...spell, isCast: false }));
+  const ready = (difficulty: AiDifficulty) => {
+    const state = aiGame([difficulty, difficulty]);
+    const [player] = state.players;
+    player.spells = uncast();
+    player.spells.forEach(spell => REAGENTS.forEach(reagent => { player.resources[reagent] += spell.cost[reagent]; }));
+    return state;
+  };
+  const castAfter = (state: GameState, action: string, payload: object) => {
+    const acted = applyPlayerAction(state, 'ai0', action, payload);
+    expect(acted.result.ok).toBe(true);
+    const { state: done } = finishAction(acted.nextState, state.players[0].aiDifficulty!, Math.random);
+    return done.players[0].spells.filter(spell => spell.isCast).length;
+  };
+
+  it.each(['advanced', 'expert'] as const)('has %s cast one spell after gathering', difficulty => {
+    const state = ready(difficulty);
+    expect(castAfter(state, 'gatherResources', { cardId: state.players[0].resourceCards[0].id })).toBe(1);
+  });
+
+  it.each(['advanced', 'expert'] as const)('has %s cast several spells with a familiar', difficulty => {
+    const state = ready(difficulty);
+    const payload = { familiarId: state.familiarsOnOffer[0].id, action: 'gatherResourcesAndCastSpells' };
+    expect(castAfter(state, 'summonFamiliar', payload)).toBe(2);
+  });
+
+  it('can cast a spell as it researches it', () => {
+    const state = ready('expert');
+    const [spell] = state.players[0].spells;
+    state.players[0].spells = [];
+    state.spellsOnOffer = [spell];
+    expect(listLegalActions(state)).toContainEqual({ action: 'researchSpell', payload: { spellId: spell.id, castNow: true } });
+    expect(castAfter(state, 'researchSpell', { spellId: spell.id, castNow: true })).toBe(1);
   });
 });
 

@@ -424,6 +424,8 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-summary h3 { font-family: var(--ww-serif); font-size: 1.15rem; }
 .ww-summary h4 { font-size: 0.95rem; }
 .ww-summary ul { margin: 0; padding-left: 18px; }
+.ww-cast-preview { display: flex; flex-direction: column; gap: 4px; }
+.ww-cast-preview .ready { color: #2c6a34; }
 .ww-dialog .ww-warning { color: var(--ww-warning); font-weight: 600; }
 .ww-effect { font-weight: 700; }
 .ww-dialog .ww-big { font-size: 1.6rem; font-weight: 700; font-family: var(--ww-serif); }
