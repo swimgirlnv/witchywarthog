@@ -24,7 +24,7 @@ const KingdomPicker: React.FC<KingdomPickerProps> = ({ selectedId, takenIds = []
             disabled={isTaken}
             onClick={() => onSelect(kingdom.id)}
           >
-            <span className="kingdom-emblem" aria-hidden="true">{kingdom.emblem}</span>
+            <span className="kingdom-emblem" aria-hidden="true"><img src={kingdom.emblem} alt="" /></span>
             <span className="kingdom-name">{kingdom.name}</span>
             <span className="kingdom-desc">{isTaken ? 'Taken by another player' : kingdom.description}</span>
           </button>

@@ -38,7 +38,7 @@ const Header: React.FC<{ profile: Profile; stats: PlayerStats; children: React.R
         <div className="profile-about">
           <h2>{profile.displayName}</h2>
           <p className="profile-title">{title}</p>
-          {kingdom && <p>Loyal to {kingdom.name} {kingdom.emblem}</p>}
+          {kingdom && <p>Loyal to {kingdom.name} <img className="kingdom-mark" src={kingdom.emblem} alt="" /></p>}
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
         </div>
         <div className="profile-rank">

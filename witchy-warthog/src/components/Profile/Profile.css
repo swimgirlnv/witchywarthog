@@ -264,3 +264,5 @@
   .stats-table th,
   .stats-table td { padding: 8px 5px; }
 }
+
+.kingdom-mark { width: 26px; height: 26px; object-fit: contain; vertical-align: -7px; }

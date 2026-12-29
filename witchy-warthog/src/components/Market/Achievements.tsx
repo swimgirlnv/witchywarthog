@@ -1,6 +1,21 @@
 import React from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
+import { schools } from '../../cardLists/schools';
+import { art, icon } from '../ui/art';
+import { GOLD_ICON, MANA_ICON, REAGENT_INFO, REAGENTS } from '../ui/gameInfo';
 import Tooltip from '../ui/Tooltip';
+
+// Tiles from games that started before the printed ones came in have no picture.
+const TILE_ART: Record<string, string> = {
+  ...Object.fromEntries(schools.map(school => [`tile-school-${school.id}`, art(school.image)])),
+  ...Object.fromEntries(REAGENTS.map(reagent => [`tile-reagent-${reagent}`, REAGENT_INFO[reagent].icon])),
+  'tile-wizards': icon('recruit'),
+  'tile-towers': icon('build'),
+  'tile-familiars': icon('summon'),
+  'tile-spells': icon('research'),
+  'tile-gold': GOLD_ICON,
+  'tile-mana': MANA_ICON,
+};
 
 const Achievements: React.FC = () => {
   const { gameState } = useGameState();
@@ -32,6 +47,7 @@ const Achievements: React.FC = () => {
             )}
           >
             <div data-progress={`achievement-${tile.id}`} className={`ww-achievement ${owner ? 'claimed' : ''}`} tabIndex={0}>
+              {TILE_ART[tile.id] && <img src={TILE_ART[tile.id]} alt="" />}
               <strong>{tile.title}</strong>
               <span>{owner ? `Claimed by ${owner}` : tile.description}</span>
             </div>

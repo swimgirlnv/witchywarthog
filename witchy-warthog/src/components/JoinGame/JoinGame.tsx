@@ -315,7 +315,7 @@ const JoinGame: React.FC = () => {
               return (
                 <li key={player.uid} className="lobby-player-row">
                   <span className="lobby-emblem" style={kingdom ? { borderColor: kingdom.color } : {}} aria-hidden="true">
-                    {kingdom?.emblem ?? '?'}
+                    {kingdom ? <img src={kingdom.emblem} alt="" /> : '?'}
                   </span>
                   <span className="lobby-player-name">
                     <span>
