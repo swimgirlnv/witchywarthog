@@ -37,7 +37,7 @@ export interface GameRoom {
 
 const roomNamespace = import.meta.env.VITE_GAME_NAMESPACE || 'default';
 export const gamesCollection = `games_${roomNamespace}`;
-const roomRef = (code: string) => doc(db, gamesCollection, code);
+export const roomRef = (code: string) => doc(db, gamesCollection, code);
 
 export const MAX_ROOM_PLAYERS = 4;
 // An open lobby checks in this often while its host is on the page.

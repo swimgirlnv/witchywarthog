@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
           cache: npm
           cache-dependency-path: witchy-warthog/functions/package-lock.json
       - name: Install functions dependencies
@@ -28,7 +28,7 @@ jobs:
       - name: Deploy to Firebase
         run: |
           echo "$FIREBASE_SA_KEY" > /tmp/sa.json
-          npx firebase-tools@latest deploy --only functions,firestore:rules,firestore:indexes --project witchy-warthog-d2c64
+          npx firebase-tools@latest deploy --non-interactive --only functions,firestore:rules,firestore:indexes --project witchy-warthog-d2c64
         working-directory: witchy-warthog
         env:
           FIREBASE_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WITCHY_WARTHOG_D2C64 }}
