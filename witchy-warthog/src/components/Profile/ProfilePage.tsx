@@ -1,6 +1,9 @@
 import React from 'react';
+import { signOut } from 'firebase/auth';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { useAuthUser, useMyProfile, usePlayerCard } from '../../profile/hooks';
+import { useGameState } from '../../contexts/GameStateContext';
+import { auth } from '../../firebaseConfig';
+import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../profile/hooks';
 import { BADGES, earnedBadges, rankOf, shownAvatar, shownTitle } from '../../profile/rewards';
 import type { ModeStats, PlayerStats } from '../../profile/stats';
 import type { Profile } from '../../services/profiles';
@@ -145,6 +148,22 @@ export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid
   );
 };
 
+const SignOutButton: React.FC = () => {
+  const { activeRoomCode, leaveRoom } = useGameState();
+  const { busy, error, run } = useRequest();
+  const handleSignOut = () => run(async () => {
+    await signOut(auth);
+    // The next player on this device must not open this player's online game.
+    if (activeRoomCode) leaveRoom();
+  }, 'Could not sign you out. Please try again.');
+  return (
+    <>
+      {error && <p role="alert">{error}</p>}
+      <button type="button" className="lobby-leave-btn" onClick={handleSignOut} disabled={busy}>Sign out</button>
+    </>
+  );
+};
+
 const ProfilePage: React.FC = () => {
   const user = useAuthUser();
   const { uid } = useParams();
@@ -152,7 +171,7 @@ const ProfilePage: React.FC = () => {
   if (!user) return <Navigate to="/" replace />;
   return (
     <Page>
-      {!uid || uid === user.uid ? <MyProfile uid={user.uid} /> : <OtherProfile uid={uid} viewerUid={user.uid} />}
+      {!uid || uid === user.uid ? <><MyProfile uid={user.uid} /><SignOutButton /></> : <OtherProfile uid={uid} viewerUid={user.uid} />}
     </Page>
   );
 };
