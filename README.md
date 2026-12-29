@@ -59,6 +59,19 @@ Run these from the `witchy-warthog` folder:
 - `npm run build` makes the production build in `dist/`.
 - `npm test` runs the scoring tests.
 
+- `npm run test:rules` checks the Firestore rules on a local copy of Firebase (needs Java, see below).
+
+### Trying things without touching live data
+
+The local app normally shares its data with the live site. To use a throwaway copy of Firebase on your own computer instead, install [Java](https://adoptium.net/) 11 or newer, then run these from the `witchy-warthog` folder, each in its own terminal:
+
+```sh
+npm run emulators
+npm run dev:emulators
+```
+
+Open the address that the second one prints. You don't need `.env.local`, and accounts can use made-up emails. Everything is erased when the emulators stop. To play against yourself, sign in to a second account in a private window.
+
 For now don't worry about deploying the site to Firebase or Vercel. I (@swimgirlnv) have accidentally broken both SO working on it LOL.
 
 ## Important Links

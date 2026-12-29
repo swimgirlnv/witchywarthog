@@ -225,7 +225,8 @@
   font-size: 1rem;
 }
 
-.friend-list {
+.profile-page .friend-list,
+.profile-section .join-code-row {
   margin-top: 12px;
 }
 

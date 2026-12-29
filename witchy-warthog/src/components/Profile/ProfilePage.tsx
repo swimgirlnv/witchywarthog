@@ -23,6 +23,7 @@ const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 
 const Header: React.FC<{ profile: Profile; stats: PlayerStats }> = ({ profile, stats }) => {
   const rank = rankOf(stats);
+  const title = shownTitle(profile.title, stats);
   const kingdom = KINGDOMS.find(entry => entry.id === profile.favoriteKingdom);
   return (
     <header className="profile-header">
@@ -31,12 +32,12 @@ const Header: React.FC<{ profile: Profile; stats: PlayerStats }> = ({ profile, s
       </span>
       <div>
         <h1 className="setup-title">{profile.displayName}</h1>
-        <p className="profile-title">{shownTitle(profile.title, stats)}</p>
+        <p className="profile-title">{title}</p>
         {kingdom && <p className="profile-note">Loyal to {kingdom.name} {kingdom.emblem}</p>}
         {profile.bio && <p className="profile-bio">{profile.bio}</p>}
         <p className="profile-note">
-          {rank.name}, {rank.renown} Renown
-          {rank.next && `. ${rank.next.renown - rank.renown} more to reach ${rank.next.name}.`}
+          {title !== rank.name && `${rank.name}, `}{rank.renown} Renown.
+          {rank.next && ` ${rank.next.renown - rank.renown} more to reach ${rank.next.name}.`}
         </p>
       </div>
     </header>
