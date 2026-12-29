@@ -11,11 +11,10 @@ interface FamiliarActionsProps {
 }
 
 const FamiliarActions: React.FC<FamiliarActionsProps> = ({ familiarId, paymentMethod, onComplete, onError }) => {
-  const { gameState, takeTurn, drawDungeonCard, endDungeonExpedition, refreshSpellOffer } = useGameState();
+  const { gameState, takeTurn, drawDungeonCard, endDungeonExpedition } = useGameState();
   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-  const [mode, setMode] = useState<'menu' | 'cast' | 'research'>('menu');
+  const [mode, setMode] = useState<'menu' | 'cast'>('menu');
   const [selectedSpellIds, setSelectedSpellIds] = useState<string[]>([]);
-  const [selectedResearchSpellId, setSelectedResearchSpellId] = useState<string | null>(null);
   const [dungeonExpeditionActive, setDungeonExpeditionActive] = useState(false);
   const [dungeonCardsDrawn, setDungeonCardsDrawn] = useState(currentPlayer.dungeonDrawnThisExpedition);
 
@@ -39,13 +38,10 @@ const FamiliarActions: React.FC<FamiliarActionsProps> = ({ familiarId, paymentMe
       return;
     }
 
-    onComplete(result.message);
-  };
+    // The refreshed spells are now paid for; PlayerActions shows the choice until one is kept.
+    if (action === 'newResearch') return;
 
-  const handleRefreshResearch = async () => {
-    await refreshSpellOffer();
-    setSelectedResearchSpellId(null);
-    setMode('research');
+    onComplete(result.message);
   };
 
   const handleDrawDungeonCard = async () => {
@@ -87,7 +83,7 @@ const FamiliarActions: React.FC<FamiliarActionsProps> = ({ familiarId, paymentMe
           <button className="familiar-action-button" onClick={() => setMode('cast')}>
             Gather and Cast
           </button>
-          <button className="familiar-action-button" onClick={handleRefreshResearch}>
+          <button className="familiar-action-button" onClick={() => handleResolve('newResearch')}>
             New Research
           </button>
           <button className="familiar-action-button" onClick={() => handleResolve('enterDungeon')}>
@@ -117,34 +113,6 @@ const FamiliarActions: React.FC<FamiliarActionsProps> = ({ familiarId, paymentMe
           <div className="familiar-subpanel-actions">
             <button onClick={() => setMode('menu')}>Back</button>
             <button onClick={() => handleResolve('gatherResourcesAndCastSpells', { spellIds: selectedSpellIds })}>
-              Confirm Familiar
-            </button>
-          </div>
-        </div>
-      )}
-
-      {mode === 'research' && (
-        <div className="familiar-subpanel">
-          <p>Pick one of the refreshed spells to gain without paying research mana.</p>
-          <div className="familiar-spell-list">
-            {gameState.spellsOnOffer.map(spell => (
-              <label key={spell.id} className="familiar-spell-option">
-                <input
-                  type="radio"
-                  name={`research-${familiarId}`}
-                  checked={selectedResearchSpellId === spell.id}
-                  onChange={() => setSelectedResearchSpellId(spell.id)}
-                />
-                <span>{spell.name}</span>
-              </label>
-            ))}
-          </div>
-          <div className="familiar-subpanel-actions">
-            <button onClick={() => setMode('menu')}>Back</button>
-            <button
-              onClick={() => handleResolve('newResearch', { spellId: selectedResearchSpellId })}
-              disabled={!selectedResearchSpellId}
-            >
               Confirm Familiar
             </button>
           </div>
