@@ -8,6 +8,8 @@ import {
   checkInLobby, closeRoom, createRoom, joinRoom, removeFromLobby, selectKingdom,
   setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
 } from '../../services/gameRooms';
+import GameInvites from './GameInvites';
+import InviteFriends from './InviteFriends';
 import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
 
@@ -259,6 +261,7 @@ const JoinGame: React.FC = () => {
 
           <div className="choice-buttons">
             {joinError && <p className="join-error choice-error" role="alert">{joinError}</p>}
+            {uid && <GameInvites uid={uid} busy={busy} onJoin={joinByCode} />}
             <VisibilityPicker value={newVisibility} onChange={setNewVisibility} disabled={busy} />
             <button className="choice-btn primary" onClick={handleCreate} disabled={busy || !uid}>
               <span className="choice-icon">⚔️</span>
@@ -366,6 +369,8 @@ const JoinGame: React.FC = () => {
             )}
           </div>
         </div>
+
+        {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
 
         {/* Kingdom picker for current player */}
         <div className="kingdom-section">

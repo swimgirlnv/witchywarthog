@@ -107,5 +107,33 @@ service cloud.firestore {
         resource.data.status == 'lobby' &&
         resource.data.hostUid == request.auth.uid;
     }
+
+    // An invitation to a lobby, sent to a friend by someone already in it.
+    match /gameInvites/{inviteId} {
+      function isFriendship(friendship, a, b) {
+        return friendship.status == 'accepted' && friendship.members.hasAll([a, b]);
+      }
+
+      function isValidInvite(invite) {
+        let room = get(/databases/$(database)/documents/$(invite.collection)/$(invite.code)).data;
+        return invite.keys().hasOnly(['collection', 'code', 'from', 'to', 'friendshipId', 'createdAt']) &&
+          inviteId == invite.code + '_' + invite.to &&
+          invite.from == request.auth.uid &&
+          invite.to != invite.from &&
+          invite.createdAt is number &&
+          isGameCollection(invite.collection) &&
+          room.status == 'lobby' &&
+          isParticipant(room) &&
+          isFriendship(
+            get(/databases/$(database)/documents/friendships/$(invite.friendshipId)).data,
+            invite.from, invite.to);
+      }
+
+      allow read: if signedIn() &&
+        (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow create, update: if signedIn() && isValidInvite(request.resource.data);
+      allow delete: if signedIn() &&
+        (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+    }
   }
 }
