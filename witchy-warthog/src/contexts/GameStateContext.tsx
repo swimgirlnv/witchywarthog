@@ -278,11 +278,12 @@ const removeCardFromOffer = <T extends { id: string }>(offer: T[], deck: T[], se
   return { nextOffer, nextDeck };
 };
 
-const isGameEnded = (state: GameState) =>
-  state.wizardDeck.length === 0 ||
-  state.towerDeck.length === 0 ||
-  state.spellDeck.length === 0 ||
-  state.familiarDeck.length === 0;
+// A deck is depleted once its face-up cards are taken too.
+const isDeckDepleted = (state: GameState) =>
+  state.wizardDeck.length + state.wizardsOnOffer.length === 0 ||
+  state.towerDeck.length + state.towersOnOffer.length === 0 ||
+  state.spellDeck.length + state.spellsOnOffer.length === 0 ||
+  state.familiarDeck.length + state.familiarsOnOffer.length === 0;
 
 const createPlayer = ({ uid, name }: InitializePlayer): Player => ({
   id: uid,
@@ -474,7 +475,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       switch (familiarAction) {
         case 'scoreSchool': {
           const matchingCards = countMatchingSchoolCards(player, familiar.power.name);
-          const goldEarned = matchingCards * 2;
+          const goldEarned = matchingCards;
           gainGold(player, goldEarned);
           result = { ok: true, message: `${familiar.name} scored ${goldEarned} gold from ${matchingCards} ${familiar.power.name} cards.` };
           break;
@@ -513,8 +514,6 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
   const claimed = claimAchievements(nextState, player);
   const claimedMessage = claimed.length > 0 ? ` Achievement claimed: ${claimed.map(achievement => achievement.title).join(', ')}.` : '';
   result = { ...result, message: `${result.message}${impostoroMessage}${claimedMessage}` };
-
-  nextState.gameEnded = isGameEnded(nextState);
   return { nextState, result };
 };
 
@@ -563,10 +562,11 @@ export const endDungeonExpeditionState = (state: GameState, playerId: string) =>
   return nextState;
 };
 
-const refreshSpellOfferState = (state: GameState, playerId: string) => {
+export const refreshSpellOfferState = (state: GameState, playerId: string) => {
   if (state.players[state.currentPlayerIndex]?.id !== playerId || state.spellDeck.length === 0) return state;
   const nextState = cloneState(state);
-  const nextDeck = [...nextState.spellDeck];
+  // Cards are drawn from the end of the array, so the old offer goes to the bottom of the deck.
+  const nextDeck = [...nextState.spellsOnOffer, ...nextState.spellDeck];
   const nextOffer: Spell[] = [];
   for (let i = 0; i < 4 && nextDeck.length > 0; i += 1) {
     const card = nextDeck.pop();
@@ -574,7 +574,6 @@ const refreshSpellOfferState = (state: GameState, playerId: string) => {
   }
   nextState.spellsOnOffer = nextOffer;
   nextState.spellDeck = nextDeck;
-  nextState.gameEnded = nextDeck.length === 0 || nextState.gameEnded;
   return nextState;
 };
 
@@ -587,7 +586,8 @@ export const endTurnState = (state: GameState): GameState => {
     ...nextState,
     currentPlayerIndex: nextPlayerIndex,
     turnNumber: nextTurnNumber,
-    gameEnded: isGameEnded(state),
+    // Finish the round first, so that every player gets the same number of turns.
+    gameEnded: state.gameEnded || (nextPlayerIndex === 0 && isDeckDepleted(state)),
   };
 };
 

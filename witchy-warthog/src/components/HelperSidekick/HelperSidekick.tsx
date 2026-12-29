@@ -5,7 +5,7 @@ const RULES_SECTIONS = [
   {
     heading: 'Goal',
     items: [
-      'Earn the most Victory Points (VP) when the Wizard deck and market are exhausted.',
+      'Earn the most Victory Points (VP) when the game ends.',
     ],
   },
   {
@@ -53,7 +53,7 @@ const RULES_SECTIONS = [
   {
     heading: 'Game End',
     items: [
-      'The game ends when the Wizard market and deck are both empty.',
+      'When every Wizard, Tower, Spell or Familiar card has been taken, including the face-up ones, finish the round. Then the game ends.',
       'Final scores are tallied — most VP wins! 🏆',
     ],
   },

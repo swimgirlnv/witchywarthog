@@ -1,8 +1,9 @@
 import type { GameState, Player } from './contexts/GameStateContext';
 import type { Achievement } from './components/Achievements/achievementsData';
 
-// VP values from the official Lizard Wizard rulebook:
-// https://c.tabletopia.com/games/lizard-wizard/rules/lizardwizard-rulebook-tt/en
+// Page numbers in this file refer to the official Lizard Wizard rulebook:
+// https://gamers-hq.de/media/pdf/85/81/62/LizardWizard-Rulebook-na.pdf
+// VP values are from page 15.
 const MATCHED_PAIR_VP = 10;
 const MIXED_PAIR_VP = 5;
 const UNPAIRED_CARD_VP = 1;
@@ -62,7 +63,7 @@ type SpellEffect = (player: Player, allPlayers: Player[]) => number;
 
 const perSchoolCard = (school: string): SpellEffect => player => countSchool(ownedCards(player), school);
 
-// GUESS: players tied for the most each get the bonus, as the rulebook does for dungeon items.
+// Page 15 scores "the most items (or tied for the most items)", so a tie counts as having the most.
 const mostOf = (key: 'towers' | 'wizards'): SpellEffect => (player, allPlayers) =>
   player[key].length === Math.max(...allPlayers.map(other => other[key].length)) ? 3 : 0;
 
@@ -87,10 +88,10 @@ const SPELL_EFFECTS: Record<string, SpellEffect> = {
 
 export const IMPOSTORO_ID = 'spell3';
 
-// "Gain 1 Gold / Card of a School of Magic of your choice." Gold is the only effect,
-// so the school with the most cards is always the best choice and is picked for the player.
-// GUESS: every owned card counts, including Impostoro itself and uncast spells.
-export const impostoroGold = (player: Player) => largestSchoolCount(ownedCards(player));
+// The card is shown on page 14: "Gain 2 Gold / Card of any School of Magic of your choice."
+// Gold is the only effect, so the school with the most cards is always the best choice and is picked for the player.
+// Page 12 lists what counts as a card of a school: wizards, towers, familiars and spells, whether cast or not.
+export const impostoroGold = (player: Player) => 2 * largestSchoolCount(ownedCards(player));
 
 export const scorePlayer = (player: Player, allPlayers: Player[]): ScoreBreakdown => {
   const castSpells = player.spells.filter(spell => spell.isCast);
@@ -143,7 +144,7 @@ const totalReagents = ({ resources }: Player) =>
   resources.mandrake + resources.nightshade + resources.foxglove + resources.toadstool + resources.horn;
 
 // Every achievement except Last Stand, which calculateFinalScores awards.
-const ACHIEVEMENT_CONDITIONS: Record<string, (player: Player, state: GameState) => boolean> = {
+const ACHIEVEMENT_CONDITIONS: Record<string, (player: Player) => boolean> = {
   'achv-school-mastery': player => largestSchoolCount([...player.wizards, ...player.towers, ...player.spells]) >= 7,
   'achv-wizard-collector': player => player.wizards.length >= 6,
   'achv-tower-collector': player => player.towers.length >= 6,
@@ -152,16 +153,12 @@ const ACHIEVEMENT_CONDITIONS: Record<string, (player: Player, state: GameState) 
   'achv-mana-reserve': player => player.resources.mana >= 50,
   'achv-gold-hoarder': player => player.resources.gold >= 30,
   'achv-dungeon-master': player => player.dungeonTreasures.length >= 3,
-  'achv-familiar-friend': player => player.familiars.length >= 5,
+  // Page 7 shows this tile as "7 Familiars".
+  'achv-familiar-friend': player => player.familiars.length >= 7,
   'achv-diverse-collector': player => Object.keys(countBySchool(ownedCards(player))).length >= 5,
-  // GUESS: the tile gives no number. "Cards" is plural, so this asks for two.
-  'achv-necromancer': player => countSchool(ownedCards(player), 'Necromancy') >= 2,
+  // The school tiles on pages 5 and 7 (Druidry, Alchemy, Sorcery) all ask for 5 cards.
+  'achv-necromancer': player => countSchool(ownedCards(player), 'Necromancy') >= 5,
   'achv-resource-manager': player => player.reagentsConverted >= 30,
-  // GUESS: "in hand" means spells that have not been cast yet.
-  'achv-arcane-scholar': player => player.spells.filter(spell => !spell.isCast).length >= 8,
-  // GUESS: "protecting you" means owning at least one tower, counting the turn it was built.
-  'achv-defensive-lines': (player, state) =>
-    player.towerBuiltOnTurns.length > 0 && state.turnNumber - player.towerBuiltOnTurns[0] + 1 >= 4,
   'achv-speedy-builder': ({ towerBuiltOnTurns }) =>
     towerBuiltOnTurns.some((turn, index) => index >= 3 && turn - towerBuiltOnTurns[index - 3] < 4),
   'achv_economic_power': player => player.goldEarnedThisTurn >= 10,
@@ -170,11 +167,11 @@ const ACHIEVEMENT_CONDITIONS: Record<string, (player: Player, state: GameState) 
   'achv_versatile_wizard': player => Object.keys(countBySchool(player.wizards)).length >= 4,
 };
 
-// The rulebook lets a player take a tile on their turn once they meet it, so the first to qualify keeps it.
+// Page 14 lets a player take a tile on their turn once they meet it, so the first to qualify keeps it.
 // Claiming never costs anything, so it happens automatically. Mutates the given state.
 export const claimAchievements = (state: GameState, player: Player): Achievement[] => {
   const claimed = state.achievementsOnOffer.filter(
-    achievement => ACHIEVEMENT_CONDITIONS[achievement.id]?.(player, state) ?? false,
+    achievement => ACHIEVEMENT_CONDITIONS[achievement.id]?.(player) ?? false,
   );
   player.achievements.push(...claimed);
   state.achievementsOnOffer = state.achievementsOnOffer.filter(achievement => !claimed.includes(achievement));

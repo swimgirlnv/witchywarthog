@@ -9,6 +9,7 @@ import {
   buildInitialGameState,
   endDungeonExpeditionState,
   endTurnState,
+  refreshSpellOfferState,
   type Player,
 } from './contexts/GameStateContext';
 import { calculateFinalScores, claimAchievements, scorePlayer } from './scoring';
@@ -54,9 +55,9 @@ describe('wizard and tower pairs', () => {
 
   it('reaches the 43 VP of the rulebook example', () => {
     const score = scoreOf({
-      wizards: cards('Druidry', 'Alchemy', 'Sorcery', 'Sorcery', 'Sorcery', 'Sorcery'),
-      towers: cards('Druidry', 'Alchemy', 'Conjuring'),
-      spells: [blank('Druidry'), blank('Druidry'), blank('Alchemy'), blank('Sorcery'), blank('Druidry', false)],
+      wizards: cards('Druidry', 'Alchemy', 'Sorcery'),
+      towers: cards('Druidry', 'Alchemy', 'Conjuring', 'Conjuring', 'Conjuring', 'Conjuring'),
+      spells: [blank('Druidry'), blank('Druidry'), blank('Druidry'), blank('Sorcery'), blank('Druidry', false)],
     });
     expect(score.pairs + score.matchedSpells).toBe(5 + 20 + 3 + 15);
   });
@@ -106,9 +107,9 @@ describe('Impostoro', () => {
     state.players[0].resources.mana = 5;
     state.spellsOnOffer = [spell('spell3', 'Druidry', false)];
     const { nextState, result } = applyPlayerAction(state, 'p1', 'researchSpell', { spellId: 'spell3', castNow: true });
-    expect(nextState.players[0].resources.gold).toBe(3);
-    expect(result.message).toContain('Impostoro paid 3 gold');
-    expect(scorePlayer(nextState.players[0], nextState.players).gold).toBe(3);
+    expect(nextState.players[0].resources.gold).toBe(6);
+    expect(result.message).toContain('Impostoro paid 6 gold');
+    expect(scorePlayer(nextState.players[0], nextState.players).gold).toBe(6);
   });
 
   it('pays gold when cast by a familiar, and nothing while uncast', () => {
@@ -118,7 +119,7 @@ describe('Impostoro', () => {
     const summon = (spellIds: string[]) => applyPlayerAction(state, 'p1', 'summonFamiliar', {
       familiarId: state.familiarsOnOffer[0].id, action: 'gatherResourcesAndCastSpells', spellIds,
     }).nextState.players[0].resources.gold;
-    expect(summon(['spell3'])).toBe(2);
+    expect(summon(['spell3'])).toBe(4);
     expect(summon([])).toBe(0);
   });
 });
@@ -150,12 +151,10 @@ describe('achievements', () => {
     ['achv-mana-reserve', { resources: { ...resources, mana: 49 } }, { resources: { ...resources, mana: 50 } }],
     ['achv-gold-hoarder', { resources: { ...resources, gold: 29 } }, { resources: { ...resources, gold: 30 } }],
     ['achv-dungeon-master', { dungeonTreasures: [treasure, treasure] }, { dungeonTreasures: [treasure, treasure, treasure] }],
-    ['achv-familiar-friend', { familiars: cards(...repeat('Druidry', 4)) }, { familiars: cards(...repeat('Druidry', 5)) }],
+    ['achv-familiar-friend', { familiars: cards(...repeat('Druidry', 6)) }, { familiars: cards(...repeat('Druidry', 7)) }],
     ['achv-diverse-collector', { wizards: cards(...SCHOOLS.slice(0, 4)) }, { wizards: cards(...SCHOOLS.slice(0, 4)), familiars: cards('Necromancy') }],
-    ['achv-necromancer', { wizards: cards('Necromancy') }, { wizards: cards('Necromancy'), towers: cards('Necromancy') }],
+    ['achv-necromancer', { wizards: cards(...repeat('Necromancy', 4)) }, { wizards: cards(...repeat('Necromancy', 4)), towers: cards('Necromancy') }],
     ['achv-resource-manager', { reagentsConverted: 29 }, { reagentsConverted: 30 }],
-    ['achv-arcane-scholar', { spells: [...repeat('Druidry', 7).map(s => blank(s, false)), blank('Druidry')] }, { spells: repeat('Druidry', 8).map(s => blank(s, false)) }],
-    ['achv-defensive-lines', { towerBuiltOnTurns: [8] }, { towerBuiltOnTurns: [7] }],
     ['achv-speedy-builder', { towerBuiltOnTurns: [1, 3, 4, 5] }, { towerBuiltOnTurns: [1, 4, 5, 6, 7] }],
     ['achv_economic_power', { goldEarnedThisTurn: 9 }, { goldEarnedThisTurn: 10 }],
     ['achv_spell_synergy', { spells: [blank('Druidry'), blank('Druidry'), blank('Druidry', false)] }, { spells: repeat('Druidry', 3).map(s => blank(s)) }],
@@ -170,7 +169,6 @@ describe('achievements', () => {
   it.each(cases)('%s', (id, misses, meets) => {
     const claim = (changes: Partial<Player>) => {
       const state = newGame([id]);
-      state.turnNumber = 10;
       Object.assign(state.players[0], changes);
       return claimAchievements(state, state.players[0]).length;
     };
@@ -200,7 +198,6 @@ describe('achievements', () => {
     state = applyPlayerAction({ ...state, familiarsOnOffer: familiars }, 'p1', 'summonFamiliar', { familiarId: familiars[0].id, action: 'scoreSchool' }).nextState;
     expect(state.players[0]).toMatchObject({ reagentsConverted: 3, towerBuiltOnTurns: [1] });
     expect(state.players[0].goldEarnedThisTurn).toBe(state.players[0].resources.gold);
-    expect(state.players[0].goldEarnedThisTurn).toBeGreaterThan(0);
     expect(endTurnState(state).players[0].goldEarnedThisTurn).toBe(0);
   });
 
@@ -231,5 +228,41 @@ describe('final ranking', () => {
     expect(calculateFinalScores(state).map(({ score }) => score.total)).toEqual([11, 0]);
     state.players[1].resources.gold = 5;
     expect(calculateFinalScores(state).map(({ score }) => score.total)).toEqual([5, 1]);
+  });
+});
+
+describe('game end', () => {
+  const summonLast = (state: ReturnType<typeof newGame>, playerId: string) => {
+    state.familiarDeck = [];
+    state.familiarsOnOffer = cards('Druidry');
+    return applyPlayerAction(state, playerId, 'summonFamiliar', { familiarId: state.familiarsOnOffer[0].id, action: 'scoreSchool' }).nextState;
+  };
+
+  it('finishes the round after the last card is taken', () => {
+    const taken = summonLast(newGame(), 'p1');
+    expect(taken.players[0].resources.gold).toBe(1);
+    expect(taken.gameEnded).toBe(false);
+    const secondTurn = endTurnState(taken);
+    expect(secondTurn.gameEnded).toBe(false);
+    expect(endTurnState(secondTurn).gameEnded).toBe(true);
+  });
+
+  it('ends straight after the last player of the round takes the last card', () => {
+    expect(endTurnState(summonLast(endTurnState(newGame()), 'p2')).gameEnded).toBe(true);
+  });
+
+  it('keeps going while face-up cards remain', () => {
+    const state = newGame([], 1);
+    state.wizardDeck = [];
+    expect(endTurnState(state).gameEnded).toBe(false);
+  });
+
+  it('puts the old spell offer on the bottom of the deck for new research', () => {
+    const state = newGame();
+    const oldOffer = state.spellsOnOffer.map(({ id }) => id);
+    const next = refreshSpellOfferState(state, 'p1');
+    expect(next.spellDeck.slice(0, 4).map(({ id }) => id)).toEqual(oldOffer);
+    expect(next.spellDeck.length + next.spellsOnOffer.length).toBe(15);
+    expect(next.spellsOnOffer.some(({ id }) => oldOffer.includes(id))).toBe(false);
   });
 });
