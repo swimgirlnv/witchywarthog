@@ -12,6 +12,9 @@ import GameInvites from './GameInvites';
 import InviteFriends from './InviteFriends';
 import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
+import { ensureProfile } from '../../services/profiles';
+import AddFriendButton from '../Profile/AddFriendButton';
+import ProfileChip from '../Profile/ProfileChip';
 
 export const KINGDOMS = [
   { id: 'emerald-enclave', name: 'The Emerald Enclave', emblem: '🌿', color: '#2d7a3a', description: 'Masters of Druidry, keepers of ancient forests' },
@@ -41,7 +44,15 @@ const JoinGame: React.FC = () => {
   const navigate = useNavigate();
 
   const uid = user?.uid ?? null;
-  const name = user?.email?.split('@')[0] ?? 'Wizard';
+
+  // Playing must still work if the profile can't be loaded.
+  const getPlayerName = async (playerUid: string) => {
+    try {
+      return (await ensureProfile(playerUid)).displayName;
+    } catch {
+      return user?.email?.split('@')[0] ?? 'Wizard';
+    }
+  };
 
   useEffect(() => {
     return onAuthStateChanged(auth, nextUser => {
@@ -111,7 +122,7 @@ const JoinGame: React.FC = () => {
     try {
       setJoinError('');
       setBusy(true);
-      const code = await createRoom(uid, name, newVisibility);
+      const code = await createRoom(uid, await getPlayerName(uid), newVisibility);
       setRoomCode(code);
       setMode('lobby');
     } catch (error: any) {
@@ -130,7 +141,7 @@ const JoinGame: React.FC = () => {
     setJoinError('');
     try {
       setBusy(true);
-      const result = await joinRoom(code, uid, name);
+      const result = await joinRoom(code, uid, await getPlayerName(uid));
       if (result.ok) {
         setRoomCode(code);
         setMode('lobby');
@@ -259,6 +270,8 @@ const JoinGame: React.FC = () => {
             </div>
           </div>
 
+          {uid && <ProfileChip uid={uid} />}
+
           <div className="choice-buttons">
             {joinError && <p className="join-error choice-error" role="alert">{joinError}</p>}
             {uid && <GameInvites uid={uid} busy={busy} onJoin={joinByCode} />}
@@ -344,6 +357,7 @@ const JoinGame: React.FC = () => {
                   <span className="lobby-player-name">
                     {player.displayName}
                     {player.uid === room.hostUid && <span className="host-badge">Host</span>}
+                    {uid && player.uid !== uid && <AddFriendButton uid={uid} otherUid={player.uid} />}
                   </span>
                   {k
                     ? <span className="lobby-kingdom-chip" style={{ borderColor: k.color, color: k.color }}>

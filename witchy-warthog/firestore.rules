@@ -135,5 +135,116 @@ service cloud.firestore {
       allow delete: if signedIn() &&
         (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
     }
+
+    // Player profiles, stats and friends.
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isValidProfile(profile) {
+      return profile.keys().hasOnly([
+          'displayName', 'avatar', 'title', 'bio', 'favoriteKingdom', 'friendCode', 'createdAt', 'updatedAt'
+        ]) &&
+        profile.displayName is string &&
+        profile.displayName.size() >= 1 &&
+        profile.displayName.size() <= 24 &&
+        profile.avatar is string && profile.avatar.size() <= 40 &&
+        profile.title is string && profile.title.size() <= 40 &&
+        profile.bio is string && profile.bio.size() <= 160 &&
+        (profile.favoriteKingdom == null ||
+          (profile.favoriteKingdom is string && profile.favoriteKingdom.size() <= 40)) &&
+        profile.createdAt is int &&
+        profile.updatedAt is int;
+    }
+
+    // An online game counts only if its room says it has ended and this player was in it.
+    function isFinishedRoom(gameId, game) {
+      let room = get(/databases/$(database)/documents/$(game.roomCollection)/$(game.roomCode)).data;
+      return isParticipant(room) &&
+        room.players.size() >= 2 &&
+        room.gameState.gameEnded == true &&
+        gameId == game.roomCode + '-' + string(room.gameState.get('startedAt', 0));
+    }
+
+    function gamesPlayed(stats) {
+      return stats.online.played + stats.solo.played;
+    }
+
+    function isValidStats(uid, data) {
+      let game = /databases/$(database)/documents/players/$(uid)/games/$(data.lastGameId);
+      let mode = getAfter(game).data.mode;
+      let previous = resource == null ? 0 : resource.data.stats[mode].played;
+      let previousTotal = resource == null ? 0 : gamesPlayed(resource.data.stats);
+      return data.keys().hasOnly(['stats', 'lastGameId', 'updatedAt']) &&
+        !exists(game) &&
+        data.stats[mode].played == previous + 1 &&
+        gamesPlayed(data.stats) == previousTotal + 1 &&
+        data.stats.online.wins <= data.stats.online.played &&
+        data.stats.solo.wins <= data.stats.solo.played;
+    }
+
+    match /players/{uid} {
+      // No list: profiles can be opened by id, but nobody can page through every player.
+      allow get: if signedIn();
+      allow create: if isOwner(uid) &&
+        isValidProfile(request.resource.data) &&
+        getAfter(/databases/$(database)/documents/friendCodes/$(request.resource.data.friendCode)).data.uid == uid;
+      allow update: if isOwner(uid) &&
+        isValidProfile(request.resource.data) &&
+        request.resource.data.friendCode == resource.data.friendCode &&
+        request.resource.data.createdAt == resource.data.createdAt;
+
+      match /games/{gameId} {
+        allow read: if isOwner(uid);
+        // Saved in the same write as the new stats, and never changed afterwards.
+        allow create: if isOwner(uid) &&
+          getAfter(/databases/$(database)/documents/playerStats/$(uid)).data.lastGameId == gameId &&
+          (
+            (request.resource.data.mode == 'solo' && gameId.matches('solo-.*')) ||
+            (request.resource.data.mode == 'online' &&
+              isGameCollection(request.resource.data.roomCollection) &&
+              isFinishedRoom(gameId, request.resource.data))
+          );
+      }
+    }
+
+    match /playerStats/{uid} {
+      allow get: if signedIn();
+      allow create, update: if isOwner(uid) && isValidStats(uid, request.resource.data);
+    }
+
+    match /friendCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() &&
+        code.matches('[A-Z0-9]{8}') &&
+        request.resource.data.keys().hasOnly(['uid']) &&
+        request.resource.data.uid == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/players/$(request.auth.uid)).data.friendCode == code;
+    }
+
+    match /friendships/{friendshipId} {
+      function isMember(friendship) {
+        return signedIn() && request.auth.uid in friendship.members;
+      }
+
+      allow read: if isMember(resource.data);
+      allow create: if isMember(request.resource.data) &&
+        request.resource.data.keys().hasOnly(['members', 'requestedBy', 'status', 'createdAt']) &&
+        request.resource.data.members.size() == 2 &&
+        request.resource.data.members[0] < request.resource.data.members[1] &&
+        friendshipId == request.resource.data.members[0] + '_' + request.resource.data.members[1] &&
+        exists(/databases/$(database)/documents/players/$(request.resource.data.members[0])) &&
+        exists(/databases/$(database)/documents/players/$(request.resource.data.members[1])) &&
+        request.resource.data.requestedBy == request.auth.uid &&
+        request.resource.data.status == 'pending';
+      // Only the player who was asked can accept.
+      allow update: if isMember(resource.data) &&
+        request.auth.uid != resource.data.requestedBy &&
+        resource.data.status == 'pending' &&
+        request.resource.data.status == 'accepted' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if isMember(resource.data);
+    }
   }
 }

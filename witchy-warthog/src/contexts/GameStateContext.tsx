@@ -147,6 +147,8 @@ export interface GameState {
   currentPlayerIndex: number;
   turnNumber: number;
   gameEnded: boolean;
+  // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
+  startedAt?: number;
   pendingResearch?: PendingResearch | null;
   // What the computer players did since the human's last turn, oldest first. Solo games only.
   aiMoves?: AiMove[];
@@ -353,6 +355,7 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
   currentPlayerIndex: 0,
   turnNumber: 1,
   gameEnded: false,
+  startedAt: Date.now(),
   pendingResearch: null,
 });
 
