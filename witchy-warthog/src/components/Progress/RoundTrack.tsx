@@ -8,7 +8,8 @@ import Tooltip from '../ui/Tooltip';
 const initialOf = (name: string) => name.trim().replace(/^the\s+/i, '').charAt(0).toUpperCase();
 
 // Whose turn it is, and who has played or is still to play this round.
-const RoundTrack: React.FC = () => {
+// onEndTurn is set while the player has an extra action, which they may also leave unused.
+const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
   const { gameState, activeRoomCode, viewerPlayerId, isMyTurn } = useGameState();
   const { players, currentPlayerIndex, turnNumber } = gameState;
   const active = players[currentPlayerIndex];
@@ -27,6 +28,12 @@ const RoundTrack: React.FC = () => {
         {isFinal && `, ${turnsLeft === 0 ? 'last turn' : `${turnsLeft} more after this`}`}
         {activeRoomCode ? `, room ${activeRoomCode}` : ''}
       </span>
+      {onEndTurn && (
+        <span className="ww-extra-action">
+          <b>⚡ Extra action</b>
+          <button type="button" className="ww-confirm" onClick={onEndTurn}>End your turn</button>
+        </span>
+      )}
       {players.length > 1 && (
         <Tooltip
           content={(
