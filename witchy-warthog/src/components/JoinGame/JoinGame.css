@@ -226,6 +226,7 @@
 /* ── Room code banner ── */
 .room-code-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   background: rgba(240,192,64,0.07);

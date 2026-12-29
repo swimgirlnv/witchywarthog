@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import './LoginPage.css';
 import { auth } from '../../firebaseConfig';
+import { returnPathOf } from '../../shareLinks';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -11,6 +12,7 @@ const LoginPage: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const returnPath = returnPathOf(useLocation().state);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +24,7 @@ const LoginPage: React.FC = () => {
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      navigate('/join');
+      navigate(returnPath, { replace: true });
     } catch (err: any) {
       const msg = err?.code === 'auth/invalid-credential' || err?.code === 'auth/user-not-found'
         ? 'Invalid email or password.'
@@ -49,6 +51,9 @@ const LoginPage: React.FC = () => {
         <div className="login-divider" />
 
         <h2 className="login-heading">{isRegister ? 'Create Account' : 'Welcome Back'}</h2>
+
+        {returnPath.startsWith('/join/') && <p className="login-reason">Sign in or create an account to join your friend's game.</p>}
+        {returnPath.startsWith('/friend/') && <p className="login-reason">Sign in or create an account to add your friend.</p>}
 
         <form className="login-form" onSubmit={handleSubmit}>
           <div className="login-field">

@@ -61,6 +61,10 @@ Run these from the `witchy-warthog` folder:
 
 - `npm run test:rules` checks the Firestore rules on a local copy of Firebase (needs Java, see below).
 
+## Share links
+
+`/join/<game code>` and `/friend/<friend code>` open a game or a friend request. On the live site, `witchy-warthog/api/share.js` (a Vercel function) adds the title and picture that iMessage and other apps show. The links also work on localhost, but without the preview.
+
 ### Trying things without touching live data
 
 The local app normally shares its data with the live site. To use a throwaway copy of Firebase on your own computer instead, install [Java](https://adoptium.net/) 11 or newer, then run these from the `witchy-warthog` folder, each in its own terminal:
