@@ -5,6 +5,7 @@ import { calculateFinalScores } from '../../scoring';
 import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
 import Confetti from '../Progress/Confetti';
+import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
 import '../Progress/Progress.css';
 
 // The reveal starts as the curtain lifts, and goes from last place to first.
@@ -43,8 +44,8 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
             </thead>
             <tbody>
               {scores.map(({ player, score, rank }, index) => (
-                <tr key={player.id} className={`ww-revealed ${rank === 1 ? 'winner' : ''}`} style={wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS)}>
-                  <th scope="row">{rank === 1 ? '🏆' : `${rank}.`} {player.name}</th>
+                <tr key={player.id} className={`ww-revealed ${rank === 1 ? 'winner' : ''}`} data-kingdom={kingdomOf(player.name)?.id} style={{ ...kingdomTint(player.name).style, ...wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS) }}>
+                  <th scope="row">{rank === 1 ? '🏆' : `${rank}.`} {kingdomOf(player.name) && <img src={kingdomOf(player.name)!.emblem} alt="" />}{player.name}</th>
                   {SCORE_LABELS.map(([key]) => <td key={key}>{score[key]}</td>)}
                   <td><strong>{score.total} VP</strong></td>
                 </tr>

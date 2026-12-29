@@ -3,6 +3,7 @@
 /* Moved by magic.ts. Under the dialogs, and clicks go through. */
 .ww-magic { position: fixed; left: 0; top: 0; z-index: 950; pointer-events: none; will-change: transform, opacity; }
 .ww-star { font-size: 22px; line-height: 1; -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.7); }
+.ww-star-front { z-index: 1700; font-size: 28px; text-shadow: 0 0 6px #fff, 0 0 14px currentColor; }
 .ww-medal { font-size: 34px; line-height: 1; }
 
 .ww-flying-card { display: flex; flex-direction: column; overflow: hidden; border: 3px solid; border-radius: 10px; background: var(--ww-parchment); color: var(--ww-ink); box-shadow: 0 0 24px rgba(240, 192, 64, 0.8); }
@@ -26,8 +27,6 @@
 }
 
 /* ── Wizard's Duel ── */
-.ww-dialog-forest { animation: ww-duel-open 0.35s ease-out; }
-@keyframes ww-duel-open { from { opacity: 0; transform: scale(0.92); } }
 .ww-bid { display: inline-block; transform-origin: right; animation: ww-bid 0.5s ease-out; }
 @keyframes ww-bid { 0% { transform: scale(0.6); } 50% { transform: scale(1.15); } }
 .ww-prize { position: relative; flex: 0 0 auto; animation: ww-prize 0.6s ease-out; }
@@ -50,7 +49,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ww-change { animation-name: ww-fade; }
-  .ww-dialog-forest, .ww-bid, .ww-prize, .ww-dungeon-card:last-child, .ww-dungeon-card.monster:last-child,
+  .ww-bid, .ww-prize, .ww-dungeon-card:last-child, .ww-dungeon-card.monster:last-child,
   .ww-dungeon-status .hit, .ww-defeat, .ww-defeat img { animation: none; }
   .ww-prize::before { display: none; }
 }

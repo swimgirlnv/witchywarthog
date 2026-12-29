@@ -1,0 +1,71 @@
+/* Kingdom colors. An element with data-kingdom has one color in --kingdom, and every shade is mixed from it here.
+   Gold still means "playing now", so a kingdom never replaces it. */
+
+[data-kingdom] {
+  /* Behind white text. */
+  --kingdom-action: color-mix(in srgb, var(--kingdom) 72%, #1a0c10);
+  --kingdom-action-hover: color-mix(in srgb, var(--kingdom) 84%, #1a0c10);
+  --kingdom-deep: color-mix(in srgb, var(--kingdom) 50%, #150b28);
+  /* For lines and glows on something dark. */
+  --kingdom-glow: color-mix(in srgb, var(--kingdom) 55%, #fff);
+}
+
+body[data-kingdom], .ww-dialog[data-kingdom] {
+  --ww-night: color-mix(in srgb, var(--kingdom) 22%, #150b28);
+  --ww-panel: color-mix(in srgb, color-mix(in srgb, var(--kingdom) 24%, #1c1138) 92%, transparent);
+  --ww-line: color-mix(in srgb, var(--kingdom-glow) 45%, transparent);
+  --ww-action: var(--kingdom-action);
+  --ww-action-hover: var(--kingdom-action-hover);
+}
+
+/* ── The board, in the color of whoever looks at it ── */
+/* Laid over the background picture and under everything else. */
+body[data-kingdom] .ww-board { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--kingdom) 30%, transparent); }
+body[data-kingdom] .ww-mat { border-color: var(--kingdom); background: linear-gradient(color-mix(in srgb, var(--kingdom) 16%, var(--ww-parchment)), color-mix(in srgb, var(--kingdom) 26%, var(--ww-parchment-deep))); }
+body[data-kingdom] .ww-mat.resting { background: linear-gradient(color-mix(in srgb, var(--kingdom) 14%, #e3dccb), color-mix(in srgb, var(--kingdom) 22%, #d3cab4)); }
+body[data-kingdom] .ww-mat.active { border-color: var(--ww-gold); box-shadow: inset 0 0 0 3px var(--kingdom), 0 0 26px var(--kingdom-glow); }
+body[data-kingdom] .ww-action-cost { color: #fff; }
+body[data-kingdom] .ww-turn.yours { background: var(--kingdom-action); }
+body[data-kingdom] .ww-turn.final { background: #6b1a22; }
+body[data-kingdom] .ww-turn.yours span { color: #fff; }
+body[data-kingdom] .ww-deck-bar:not(.low) i { background: var(--kingdom-glow); }
+.ww-mat-emblem { width: 34px; height: 34px; margin: -6px 8px -6px 0; vertical-align: middle; object-fit: contain; }
+
+/* ── Every player in their own color ── */
+.ww-rival[data-kingdom] { border-color: var(--kingdom); background: linear-gradient(100deg, var(--kingdom-action), var(--kingdom-deep) 70%); color: #fff; }
+.ww-board .ww-rival[data-kingdom]:hover { border-color: var(--kingdom-glow); }
+.ww-board .ww-rival[data-kingdom].active { border-color: var(--ww-gold); box-shadow: 0 0 18px var(--kingdom-glow); }
+.ww-board .ww-rival[data-kingdom] .ww-rival-move:not(.now) { color: #f2ecff; }
+.ww-board .ww-rival[data-kingdom] :is(.ww-vp, .ww-rival-move.now) { color: #ffe08a; }
+.ww-rival-bottom { display: flex; align-items: center; gap: 6px; }
+.ww-rival-bottom .ww-rival-move { flex: 1; min-width: 0; }
+.ww-rival-emblem { flex: 0 0 auto; width: 20px; height: 20px; object-fit: contain; }
+
+.ww-round-track li[data-kingdom] { border-color: var(--kingdom-glow); background: var(--kingdom-action); }
+.ww-round-track li[data-kingdom].done { opacity: 0.6; }
+.ww-round-track li[data-kingdom].now { border-color: var(--ww-gold); box-shadow: 0 0 0 2px var(--ww-gold); }
+.ww-round-track li[data-kingdom].now > span:first-child { color: #fff; }
+
+.ww-banner[data-kingdom]:not(.final), body:has(.ww-dialog-overlay) .ww-banner[data-kingdom]:not(.final) { background: linear-gradient(90deg, var(--kingdom-deep), var(--kingdom-action) 25%, var(--kingdom-action) 75%, var(--kingdom-deep)); }
+.ww-banner[data-kingdom]:not(.final) strong { color: #ffe9a8; }
+.ww-note[data-kingdom] { border-color: var(--kingdom-glow); background: var(--kingdom-deep); color: #fff; }
+.ww-note[data-kingdom] strong { color: #ffe9a8; }
+
+.ww-duel-players li[data-kingdom] { border-left: 10px solid var(--kingdom); }
+.ww-duel-players li[data-kingdom]:not(.passed) { background: color-mix(in srgb, var(--kingdom) 14%, #fffaf0); }
+
+.ww-scores tr[data-kingdom] > th { border-left: 8px solid var(--kingdom); }
+.ww-scores tr[data-kingdom]:not(.winner) { background: color-mix(in srgb, var(--kingdom) 16%, transparent); }
+.ww-scores tr[data-kingdom] img { width: 26px; height: 26px; margin: -6px 4px; vertical-align: middle; object-fit: contain; }
+
+.hall .lobby-player-list .lobby-player-row[data-kingdom] { border-color: var(--kingdom-glow); background: linear-gradient(100deg, var(--kingdom-action), var(--kingdom-deep) 70%); }
+.lobby-player-row[data-kingdom] .lobby-player-kingdom { color: #f2ecff; }
+
+/* ── Windows ── */
+body[data-kingdom] .ww-dialog-overlay { background: color-mix(in srgb, color-mix(in srgb, var(--kingdom) 28%, #0c061a) 80%, transparent); }
+body[data-kingdom] .ww-dialog { border-color: var(--kingdom); box-shadow: 0 0 0 2px var(--ww-gold), 0 0 60px color-mix(in srgb, var(--kingdom-glow) 55%, transparent), 0 24px 70px rgba(0, 0, 0, 0.6); }
+body[data-kingdom] .ww-dialog .ww-dialog-header { border-bottom: 2px solid var(--ww-gold); background: linear-gradient(100deg, var(--kingdom-action), var(--kingdom-deep)); color: #fff; }
+body[data-kingdom] .ww-dialog .ww-dialog-header p { color: #f4eefc; }
+body[data-kingdom] .ww-dialog .ww-dialog-close { background: rgba(0, 0, 0, 0.28); color: #fff; }
+body[data-kingdom] .ww-dialog .ww-dialog-close:hover { background: rgba(0, 0, 0, 0.5); }
+body[data-kingdom] .ww-dialog :is(.ww-choice, .ww-gather-card, .ww-convert-row, .ww-picker-row):is(.selected, .picked) { background: color-mix(in srgb, var(--kingdom) 14%, #fff); }

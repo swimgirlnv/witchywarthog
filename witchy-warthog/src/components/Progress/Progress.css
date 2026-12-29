@@ -75,7 +75,7 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 15%, var(--ww-gold) 40%, rgba(240, 192, 64, 0) 72%);
+  background: radial-gradient(circle, #fff 15%, var(--spark, var(--ww-gold)) 40%, transparent 72%);
 }
 
 /* ── Turn and round, top left ── */

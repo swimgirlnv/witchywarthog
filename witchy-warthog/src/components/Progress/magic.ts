@@ -12,6 +12,7 @@ const CIRCLE_MS = 1500;
 const BURST_MS = 750;
 const BETWEEN_MOMENTS_MS = 450;
 const STARS = 10;
+const GOLD = '#f0c040';
 const CARD = { width: 92, height: 128 };
 
 export const findAnchor = (anchor: string) => document.querySelector(`[data-progress="${CSS.escape(anchor)}"]`);
@@ -61,7 +62,11 @@ export const passSpark = (fromId: string, toId: string) => {
   const from = middleOfPlayer(fromId);
   const to = middleOfPlayer(toId);
   if (!from || !to || prefersLessMotion()) return;
-  play(make('ww-spark'), [
+  const spark = make('ww-spark');
+  // In the color of the kingdom that passes it on. The player's own area takes its color from the page.
+  const glow = getComputedStyle(findAnchor(`player-${fromId}`)!).getPropertyValue('--kingdom-glow');
+  if (glow) spark.style.setProperty('--spark', glow);
+  play(spark, [
     { transform: move(keepOnScreen(from), 'scale(0.5)') },
     { transform: move(keepOnScreen(to), 'scale(1.3)') },
   ], { duration: SPARK_MS, easing: 'ease-in-out' });
@@ -78,6 +83,25 @@ const burst = (center: Point, color: string, delay = 0) => {
       { transform: move(center, 'scale(1)'), opacity: 1, offset: 0.15 },
       { transform: move({ x: center.x + Math.cos(angle) * reach, y: center.y + Math.sin(angle) * reach }, 'scale(0.4) rotate(160deg)'), opacity: 0 },
     ], { duration: BURST_MS, delay, easing: 'ease-out' });
+  }
+};
+
+// Stars fly off the edges of something the player just pressed, in front of any window.
+export const sparkleAround = (element: Element, stars: number) => {
+  if (prefersLessMotion()) return;
+  const { width, height } = element.getBoundingClientRect();
+  const { x, y } = middleOf(element);
+  const glow = getComputedStyle(element).getPropertyValue('--kingdom-glow') || GOLD;
+  for (let index = 0; index < stars; index += 1) {
+    const angle = ((index + Math.random() * 0.6) / stars) * 2 * Math.PI;
+    const at = (out: number) => ({ x: x + Math.cos(angle) * (width / 2 + out), y: y + Math.sin(angle) * (height / 2 + out) });
+    const star = make('ww-star ww-star-front', '✦');
+    star.style.color = index % 2 ? GOLD : glow;
+    play(star, [
+      { transform: move(at(-12), 'scale(0.2)'), opacity: 0 },
+      { transform: move(at(8), 'scale(1.3)'), opacity: 1, offset: 0.25 },
+      { transform: move(at(50 + Math.random() * 35), 'scale(0.4) rotate(160deg)'), opacity: 0 },
+    ], { duration: BURST_MS, easing: 'ease-out' });
   }
 };
 
@@ -116,7 +140,7 @@ const flyCard = (moment: Extract<Moment, { kind: 'take' }>, isOwn: boolean, dela
 };
 
 // A seven-pointed star in a circle, one point for each school.
-const STAR_POINTS = Array.from({ length: 7 }, (_, step) => {
+export const STAR_POINTS = Array.from({ length: 7 }, (_, step) => {
   const angle = ((step * 3) % 7) / 7 * 2 * Math.PI - Math.PI / 2;
   return `${(100 + 78 * Math.cos(angle)).toFixed(1)},${(100 + 78 * Math.sin(angle)).toFixed(1)}`;
 }).join(' ');
@@ -156,7 +180,7 @@ const claimAchievement = ({ id, playerId }: Extract<Moment, { kind: 'achievement
   const to = middleOfPlayer(playerId);
   if (!tile || !to) return;
   const from = keepOnScreen(middleOf(tile));
-  burst(from, '#f0c040', delay);
+  burst(from, GOLD, delay);
   play(make('ww-medal', '🏅'), [
     { transform: move(from, 'scale(0.4)'), opacity: 0 },
     { transform: move(from, 'scale(1.8)'), opacity: 1, offset: 0.3 },

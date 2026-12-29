@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, turnsAfterThis } from '../../progress';
+import { kingdomTint } from '../Kingdom/kingdom';
 import Tooltip from '../ui/Tooltip';
 
 // Kingdoms are called "The Emerald Enclave" and so on, so the first word says nothing.
@@ -44,7 +45,7 @@ const RoundTrack: React.FC = () => {
         >
           <ol className="ww-round-track" tabIndex={0} aria-label="Turns this round">
             {players.map((player, index) => (
-              <li key={player.id} className={stateOf(index)}>
+              <li key={player.id} className={stateOf(index)} {...kingdomTint(player.name)}>
                 <span aria-hidden="true">{stateOf(index) === 'done' ? '✓' : initialOf(player.name)}</span>
                 <span className="ww-visually-hidden">{nameOf(player.id, player.name)}, {STATE_LABELS[stateOf(index)]}</span>
               </li>

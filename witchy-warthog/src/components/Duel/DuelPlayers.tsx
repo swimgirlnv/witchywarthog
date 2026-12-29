@@ -1,5 +1,6 @@
 import React from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
+import { kingdomTint } from '../Kingdom/kingdom';
 import '../Progress/Magic.css';
 import type { Duel } from '../../duel';
 
@@ -21,6 +22,7 @@ const DuelPlayers: React.FC<{ duel: Duel; isOver?: boolean }> = ({ duel, isOver 
       {[...players.slice(starterSeat), ...players.slice(0, starterSeat)].map(({ id, name }) => (
         <li
           key={id}
+          {...kingdomTint(name)}
           className={`${id === duel.leaderId ? 'leader' : ''} ${!isOver && id === duel.bidderId ? 'bidding' : ''} ${duel.passedIds.includes(id) ? 'passed' : ''}`}
         >
           <strong>{name}{id === viewerPlayerId ? ' (you)' : ''}</strong>
