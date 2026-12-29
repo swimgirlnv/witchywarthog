@@ -70,27 +70,34 @@ const FriendsPanel: React.FC<{ uid: string; friendCode: string }> = ({ uid, frie
   const sorted = [...(friendships ?? [])].sort((a, b) => order(a) - order(b) || a.createdAt - b.createdAt);
 
   return (
-    <section className="profile-section">
-      <h2 className="lobby-section-heading">Friends</h2>
-      <p className="profile-note">Your friend code is <strong className="friend-code">{friendCode}</strong>. Share it so others can add you.</p>
-      <ShareLinkButton path={friendLinkPath(friendCode)} title="Add me on Witchy Warthog" />
-      <form className="join-code-row" onSubmit={handleAdd}>
-        <input
-          className="join-code-input friend-code-input"
-          aria-label="A friend's code"
-          placeholder="Friend's code"
-          value={codeInput}
-          onChange={event => setCodeInput(event.target.value.toUpperCase())}
-          maxLength={12}
-          required
-        />
-        <button className="choice-btn secondary" type="submit" disabled={busy || !friendships}>Add</button>
+    <section className="hall-panel friends-panel">
+      <h2>Friends</h2>
+      <div className="friend-code-row">
+        <p>Your friend code <strong className="friend-code">{friendCode}</strong></p>
+        <ShareLinkButton path={friendLinkPath(friendCode)} title="Add me on Witchy Warthog" />
+      </div>
+      <form className="hall-code" onSubmit={handleAdd}>
+        <label htmlFor="friend-code">Add a friend by their code</label>
+        <div className="hall-code-row">
+          <input
+            id="friend-code"
+            type="text"
+            placeholder="Friend's code"
+            value={codeInput}
+            onChange={event => setCodeInput(event.target.value.toUpperCase())}
+            maxLength={12}
+            autoComplete="off"
+            spellCheck={false}
+            required
+          />
+          <button className="hall-btn" type="submit" disabled={busy || !friendships}>Add</button>
+        </div>
       </form>
       {error && <p className="join-error" role="alert">{error}</p>}
       {notice && <p className="profile-note" role="status">{notice}</p>}
       {failed && <p className="join-error" role="alert">Your friends could not be loaded.</p>}
       {friendships?.length === 0 && <p className="lobby-waiting-slot">No friends here yet. You can also add people from a game lobby.</p>}
-      <ul className="lobby-player-list friend-list">
+      <ul className="lobby-player-list">
         {sorted.map(entry => <FriendRow key={entry.members.join()} uid={uid} friendship={entry} />)}
       </ul>
     </section>

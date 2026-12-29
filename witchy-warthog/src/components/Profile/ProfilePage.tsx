@@ -7,43 +7,52 @@ import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../prof
 import { BADGES, earnedBadges, rankOf, shownAvatar, shownTitle } from '../../profile/rewards';
 import type { ModeStats, PlayerStats } from '../../profile/stats';
 import type { Profile } from '../../services/profiles';
+import HallPage from '../JoinGame/HallPage';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 import AddFriendButton from './AddFriendButton';
 import FriendsPanel from './FriendsPanel';
 import ProfileEditor from './ProfileEditor';
 import RecentGames from './RecentGames';
-import '../JoinGame/JoinGame.css';
 import './Profile.css';
 
-export const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="join-game">
-    <main className="setup-panel profile-page">
-      <Link to="/join" className="profile-back">← Back to games</Link>
-      {children}
-    </main>
-  </div>
+export const Page: React.FC<{ title?: string; children: React.ReactNode }> = ({ title = 'Player profile', children }) => (
+  <HallPage
+    title={title}
+    subtitle="Badges, stats and arcane glory"
+    aside={<Link to="/join" className="hall-back">← Back to games</Link>}
+  >
+    <div className="profile-page">{children}</div>
+  </HallPage>
 );
 
-const Header: React.FC<{ profile: Profile; stats: PlayerStats }> = ({ profile, stats }) => {
+const Header: React.FC<{ profile: Profile; stats: PlayerStats; children: React.ReactNode }> = ({ profile, stats, children }) => {
   const rank = rankOf(stats);
   const title = shownTitle(profile.title, stats);
   const kingdom = KINGDOMS.find(entry => entry.id === profile.favoriteKingdom);
   return (
-    <header className="profile-header">
-      <span className="profile-avatar" style={kingdom ? { borderColor: kingdom.color } : {}} aria-hidden="true">
-        {shownAvatar(profile.avatar, stats)}
-      </span>
-      <div>
-        <h1 className="setup-title">{profile.displayName}</h1>
-        <p className="profile-title">{title}</p>
-        {kingdom && <p className="profile-note">Loyal to {kingdom.name} {kingdom.emblem}</p>}
-        {profile.bio && <p className="profile-bio">{profile.bio}</p>}
-        <p className="profile-note">
-          {title !== rank.name && `${rank.name}, `}{rank.renown} Renown.
-          {rank.next && ` ${rank.next.renown - rank.renown} more to reach ${rank.next.name}.`}
-        </p>
+    <section className="hall-panel hall-parchment" aria-label="About this player">
+      <div className="profile-header">
+        <span className="profile-avatar" style={kingdom ? { borderColor: kingdom.color } : {}} aria-hidden="true">
+          {shownAvatar(profile.avatar, stats)}
+        </span>
+        <div className="profile-about">
+          <h2>{profile.displayName}</h2>
+          <p className="profile-title">{title}</p>
+          {kingdom && <p>Loyal to {kingdom.name} {kingdom.emblem}</p>}
+          {profile.bio && <p className="profile-bio">{profile.bio}</p>}
+        </div>
+        <div className="profile-rank">
+          <p><strong>{rank.renown} Renown</strong>{title !== rank.name && ` (${rank.name})`}</p>
+          {rank.next && (
+            <>
+              <progress value={rank.renown} max={rank.next.renown} aria-label={`Renown toward ${rank.next.name}`} />
+              <p>{rank.next.renown - rank.renown} more to reach {rank.next.name}</p>
+            </>
+          )}
+        </div>
       </div>
-    </header>
+      {children}
+    </section>
   );
 };
 
@@ -70,8 +79,8 @@ const StatsPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
     ['Best streak (online)', stats.bestWinStreak],
   ];
   return (
-    <section className="profile-section">
-      <h2 className="lobby-section-heading">Stats</h2>
+    <section className="hall-panel">
+      <h2>Stats</h2>
       <div className="stats-table-wrap">
         <table className="stats-table">
           <thead>
@@ -93,8 +102,8 @@ const StatsPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
 const BadgesPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
   const earned = earnedBadges(stats);
   return (
-    <section className="profile-section">
-      <h2 className="lobby-section-heading">Badges ({earned.length} of {BADGES.length})</h2>
+    <section className="hall-panel">
+      <h2>Badges <span className="hall-count">{earned.length} of {BADGES.length}</span></h2>
       <ul className="badge-grid">
         {BADGES.map(badge => {
           const isEarned = earned.includes(badge);
@@ -119,29 +128,35 @@ const LOAD_ERROR = 'Profiles are not available right now. You can still play, an
 const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
   const { profile, failed } = useMyProfile(uid);
   const { card, failed: cardFailed } = usePlayerCard(uid);
-  if (failed || cardFailed) return <p role="alert">{LOAD_ERROR}</p>;
-  if (!profile || !card) return <p>Loading your profile…</p>;
+  if (failed || cardFailed) return <p className="hall-panel" role="alert">{LOAD_ERROR}</p>;
+  if (!profile || !card) return <p className="hall-panel">Loading your profile…</p>;
   return (
     <>
-      <Header profile={profile} stats={card.stats} />
-      <ProfileEditor uid={uid} profile={profile} stats={card.stats} />
-      <FriendsPanel uid={uid} friendCode={profile.friendCode} />
-      <BadgesPanel stats={card.stats} />
-      <StatsPanel stats={card.stats} />
-      <RecentGames uid={uid} />
+      <Header profile={profile} stats={card.stats}>
+        <ProfileEditor uid={uid} profile={profile} stats={card.stats} />
+      </Header>
+      <div className="profile-columns">
+        <FriendsPanel uid={uid} friendCode={profile.friendCode} />
+        <div className="profile-main">
+          <BadgesPanel stats={card.stats} />
+          <StatsPanel stats={card.stats} />
+          <RecentGames uid={uid} />
+        </div>
+      </div>
     </>
   );
 };
 
 export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid, viewerUid }) => {
   const { card, failed } = usePlayerCard(uid);
-  if (failed) return <p role="alert">{LOAD_ERROR}</p>;
-  if (!card) return <p>Loading profile…</p>;
-  if (!card.profile) return <p>This player doesn't have a profile yet.</p>;
+  if (failed) return <p className="hall-panel" role="alert">{LOAD_ERROR}</p>;
+  if (!card) return <p className="hall-panel">Loading profile…</p>;
+  if (!card.profile) return <p className="hall-panel">This player doesn't have a profile yet.</p>;
   return (
     <>
-      <Header profile={card.profile} stats={card.stats} />
-      <AddFriendButton uid={viewerUid} otherUid={uid} />
+      <Header profile={card.profile} stats={card.stats}>
+        <AddFriendButton uid={viewerUid} otherUid={uid} />
+      </Header>
       <BadgesPanel stats={card.stats} />
       <StatsPanel stats={card.stats} />
     </>
@@ -157,20 +172,20 @@ const SignOutButton: React.FC = () => {
     if (activeRoomCode) leaveRoom();
   }, 'Could not sign you out. Please try again.');
   return (
-    <>
+    <footer className="hall-footer">
+      <button type="button" className="hall-quiet-btn" onClick={handleSignOut} disabled={busy}>Sign out</button>
       {error && <p role="alert">{error}</p>}
-      <button type="button" className="lobby-leave-btn" onClick={handleSignOut} disabled={busy}>Sign out</button>
-    </>
+    </footer>
   );
 };
 
 const ProfilePage: React.FC = () => {
   const user = useAuthUser();
   const { uid } = useParams();
-  if (user === undefined) return <Page><p>Checking your sign-in status…</p></Page>;
+  if (user === undefined) return <Page><p className="hall-panel">Checking your sign-in status…</p></Page>;
   if (!user) return <Navigate to="/" replace />;
   return (
-    <Page>
+    <Page title={!uid || uid === user.uid ? 'Your profile' : undefined}>
       {!uid || uid === user.uid ? <><MyProfile uid={user.uid} /><SignOutButton /></> : <OtherProfile uid={uid} viewerUid={user.uid} />}
     </Page>
   );

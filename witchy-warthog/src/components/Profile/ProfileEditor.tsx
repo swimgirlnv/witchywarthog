@@ -33,7 +33,7 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
   };
 
   return (
-    <form className="profile-section profile-form" onSubmit={handleSave}>
+    <form className="profile-form" onSubmit={handleSave}>
       <label>
         Name other players see
         <input

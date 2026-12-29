@@ -1,41 +1,37 @@
-.profile-page {
-  color: #fff;
-  font-size: 0.95rem;
-}
-
-.profile-page p,
-.profile-page li {
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
+/* The page frame and panels are in GameHall.css. Buttons, avatars and badges are also used on other pages. */
+.profile-page { display: grid; gap: 24px; }
+.profile-page a:not(.friend-link) { color: #d9c2ff; }
+.game-rewards a { color: #d9c2ff; }
 .profile-page ul,
-.game-rewards ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+.game-rewards ul { margin: 0; padding: 0; list-style: none; }
 
-.profile-page a,
-.game-rewards a {
-  color: #d9c2ff;
-}
+.profile-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: start; gap: 24px; }
+.profile-main { display: grid; gap: 24px; min-width: 0; }
+/* Friends come first on phones, because requests wait there. On wide screens they sit on the right. */
+.friends-panel { grid-column: 2; grid-row: 1; }
 
-.profile-back {
-  display: inline-block;
-  margin-bottom: 16px;
+/* ── About the player ── */
+.profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; }
+.profile-about { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.profile-about h2 { font-size: 1.8rem; }
+.profile-about .profile-title { font-size: 1rem; font-weight: 700; }
+.profile-about .profile-bio { margin-top: 6px; }
+.profile-rank { flex: 0 0 260px; }
+.profile-rank strong { font-size: 1.1rem; }
+.profile-rank progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 6px 0;
+  overflow: hidden;
+  appearance: none;
+  border: none;
+  border-radius: 99px;
+  background: rgba(100, 74, 46, 0.25);
 }
-
-.profile-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 16px;
-}
-
-.profile-header .setup-title {
-  overflow-wrap: anywhere;
-}
+.profile-rank progress::-webkit-progress-bar { background: rgba(100, 74, 46, 0.25); }
+.profile-rank progress::-webkit-progress-value { background: var(--ww-action); }
+.profile-rank progress::-moz-progress-bar { background: var(--ww-action); }
 
 .profile-avatar {
   display: flex;
@@ -49,37 +45,11 @@
   background: #2a1552;
   font-size: 3rem;
 }
+.profile-avatar.small { width: 40px; height: 40px; border-width: 2px; font-size: 1.3rem; }
 
-.profile-avatar.small {
-  width: 40px;
-  height: 40px;
-  border-width: 2px;
-  font-size: 1.3rem;
-}
-
-.profile-page .profile-title {
-  color: #d9c2ff;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.profile-note {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.profile-bio {
-  overflow-wrap: anywhere;
-}
-
-.profile-section {
-  margin-top: 28px;
-}
-
-.profile-section .lobby-section-heading,
-.profile-form label,
-.profile-form legend {
-  color: rgba(255, 255, 255, 0.75);
-}
+.profile-note { color: var(--ww-text-soft); }
+.hall-parchment .profile-note,
+.hall-parchment .friend-state { color: var(--ww-ink-soft); }
 
 /* ── Buttons ── */
 .profile-btn {
@@ -117,6 +87,12 @@
   align-items: center;
   gap: 8px;
 }
+
+.profile-page .profile-btn { min-height: 44px; border-color: transparent; border-radius: 10px; background: var(--ww-action); color: #fff; }
+.profile-page .profile-btn:hover:not(:disabled) { background: var(--ww-action-hover); }
+.profile-page .profile-btn.plain { border-color: var(--ww-line); background: none; color: var(--ww-text-soft); }
+.profile-page .profile-btn.plain:hover:not(:disabled) { border-color: #fff; color: #fff; }
+.profile-page .hall-parchment .profile-btn.plain { border-color: var(--ww-ink-soft); color: var(--ww-ink); }
 
 /* ── Profile chip on the join screen ── */
 .profile-chip {
@@ -156,96 +132,44 @@
 }
 
 /* ── Edit form ── */
-.profile-form,
-.profile-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.profile-form {
-  gap: 16px;
-}
-
-.profile-form fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.profile-form legend {
-  margin-bottom: 6px;
-  padding: 0;
-}
-
+.profile-form { display: flex; flex-direction: column; gap: 16px; max-width: 620px; padding-top: 18px; border-top: 1px solid rgba(100, 74, 46, 0.3); }
+.profile-form label { display: flex; flex-direction: column; gap: 6px; }
+.profile-form label,
+.profile-form legend { font-size: 0.95rem; font-weight: 600; }
+.profile-form fieldset { margin: 0; padding: 0; border: 0; }
+.profile-form legend { margin-bottom: 6px; padding: 0; }
 .profile-form input,
 .profile-form select,
 .profile-form textarea {
+  min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid rgba(200, 160, 255, 0.4);
+  border: 1px solid #9c7f55;
   border-radius: 8px;
-  background: #1a0a3a;
-  color: #fff;
+  background: #fffaf0;
+  color: var(--ww-ink);
+  color-scheme: light;
   font: inherit;
-}
-
-.avatar-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.avatar-option {
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border: 2px solid rgba(200, 160, 255, 0.35);
-  background: #2a1552;
-  font-size: 1.6rem;
-}
-
-.avatar-option.selected {
-  border-color: #f0c040;
-}
-
-.avatar-option:disabled {
-  filter: grayscale(1);
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-/* ── Friends ── */
-.friend-code {
-  color: #f0c040;
-  letter-spacing: 0.12em;
-}
-
-.friend-code-input {
-  min-width: 0;
+  font-weight: 400;
   font-size: 1rem;
 }
 
-.profile-page .friend-list,
-.profile-section .join-code-row {
-  margin-top: 12px;
-}
+.avatar-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.avatar-option { width: 52px; height: 52px; padding: 0; border: 2px solid transparent; background: #2a1552; font-size: 1.6rem; }
+.avatar-option.selected { border-color: #fff; box-shadow: 0 0 0 3px var(--ww-action); }
+.avatar-option:disabled { filter: grayscale(1); opacity: 0.4; cursor: not-allowed; }
 
-.friend-row {
-  flex-wrap: wrap;
-}
+/* ── Friends ── */
+.friend-code-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; }
+.friend-code-row p { color: var(--ww-text-soft); }
+.friend-code { display: block; font-size: 1.25rem; line-height: 1.3; letter-spacing: 0.1em; color: var(--ww-gold); }
+.friends-panel .hall-code { margin-bottom: 14px; }
+.friends-panel .hall-code input { font-size: 1rem; letter-spacing: 0.08em; }
+.friend-row { flex-wrap: wrap; }
+.friend-link { display: flex; align-items: center; gap: 12px; min-width: 0; color: #fff; }
+.friend-link:hover { color: var(--ww-gold); }
+.friend-state { color: var(--ww-text-soft); font-size: 0.85rem; font-weight: 400; }
 
-.friend-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.friend-state {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
+.recent-games .lobby-player-row { flex-wrap: wrap; gap: 2px 16px; }
 
 /* ── Badges ── */
 .badge-grid {
@@ -288,43 +212,22 @@
   font-weight: 700;
 }
 
+.profile-page .badge-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-top: 16px; }
+.profile-page .badge { border-color: transparent; background: rgba(255, 255, 255, 0.07); color: var(--ww-text-soft); font-size: 0.85rem; line-height: 1.4; }
+.profile-page .badge.earned { background: var(--ww-parchment); color: var(--ww-ink); }
+.profile-page .badge strong { font-family: var(--ww-serif); font-size: 1rem; }
+
 /* ── Stats ── */
-.stats-table-wrap {
-  overflow-x: auto;
-}
-
-.stats-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: right;
-}
-
+.stats-table-wrap { margin-top: 10px; overflow-x: auto; }
+.stats-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: right; }
+.stats-table thead th { color: var(--ww-text-soft); font-weight: 500; }
 .stats-table th,
-.stats-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.stats-table th:first-child {
-  text-align: left;
-}
-
-.stat-totals {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 6px 24px;
-  margin: 14px 0 0;
-}
-
-.stat-totals div {
-  display: flex;
-  justify-content: space-between;
-}
-
-.stat-totals dd {
-  margin: 0;
-  font-weight: 700;
-}
+.stats-table td { padding: 8px 10px; border-bottom: 1px solid var(--ww-line); }
+.stats-table th:first-child { padding-left: 0; text-align: left; }
+.stat-totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 32px; margin: 16px 0 0; font-size: 0.9rem; }
+.stat-totals div { display: flex; justify-content: space-between; }
+.stat-totals dt { color: var(--ww-text-soft); }
+.stat-totals dd { margin: 0; font-weight: 700; }
 
 /* ── Game over screen ── */
 /* Has its own background, so it stays readable on any game over screen. */
@@ -344,13 +247,20 @@
   margin: 12px 0;
 }
 
-@media (max-width: 600px) {
-  .profile-page {
-    padding: 20px 16px;
-  }
+@media (max-width: 860px) {
+  .profile-page,
+  .profile-columns,
+  .profile-main { gap: 16px; }
+  .profile-columns { grid-template-columns: minmax(0, 1fr); }
+  .friends-panel { grid-column: 1; grid-row: auto; }
+  .profile-header { flex-wrap: wrap; }
+  .profile-about { flex-basis: 180px; }
+  .profile-rank { flex: 1 1 100%; }
+}
 
-  .profile-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+@media (max-width: 560px) {
+  .profile-page .badge-grid { grid-template-columns: 1fr 1fr; }
+  .stats-table { font-size: 0.8rem; }
+  .stats-table th,
+  .stats-table td { padding: 8px 5px; }
 }
