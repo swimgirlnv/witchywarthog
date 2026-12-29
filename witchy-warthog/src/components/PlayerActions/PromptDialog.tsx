@@ -33,6 +33,7 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
       <Dialog
         title={title}
         hint={hint}
+        tone="library"
         size="medium"
         footer={<ConfirmButton disabled={busy || !isReady} onClick={() => answer({ reagents: picked })}>{label}</ConfirmButton>}
       >
@@ -49,6 +50,7 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
     <Dialog
       title={title}
       hint={hint}
+      tone="library"
       footer={(
         <ConfirmButton disabled={busy || !chosen} onClick={() => answer({ choiceId })}>
           {chosen ? `Choose: ${chosen.label}` : 'Make your choice'}
