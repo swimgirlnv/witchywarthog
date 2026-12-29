@@ -16,9 +16,10 @@ const seeded = vi.hoisted(() => {
   return { reseed, restore: () => { Math.random = realRandom; } };
 });
 
-import { buildInitialGameState, buildSoloGameState, type GameState } from '../contexts/GameStateContext';
+import { applyPlayerAction, buildInitialGameState, buildSoloGameState, type GameState } from '../contexts/GameStateContext';
+import { wonOwnDuel } from '../duel';
 import { calculateFinalScores } from '../scoring';
-import { chooseAiAction, playAiTurn } from './aiPlayer';
+import { chooseAiAction, chooseAiBid, playAiStep } from './aiPlayer';
 import { AI_DIFFICULTIES, type AiDifficulty } from './difficulty';
 
 const aiGame = (levels: AiDifficulty[]) =>
@@ -26,9 +27,10 @@ const aiGame = (levels: AiDifficulty[]) =>
 
 const playToEnd = (start: GameState) => {
   let state = start;
-  for (let turn = 0; turn < 2000 && !state.gameEnded; turn += 1) {
-    const next = playAiTurn(state);
-    expect(next.currentPlayerIndex).toBe((state.currentPlayerIndex + 1) % state.players.length);
+  for (let step = 0; step < 6000 && !state.gameEnded; step += 1) {
+    const next = playAiStep(state);
+    expect(next).not.toBe(state);
+    if (state.duel || next.duel) expect(next.currentPlayerIndex).toBe(state.currentPlayerIndex);
     next.players.forEach(player => {
       Object.values(player.resources).forEach(amount => expect(amount).toBeGreaterThanOrEqual(0));
     });
@@ -60,18 +62,20 @@ describe('AI turns', () => {
 
   it('leaves a human turn alone', () => {
     const state = buildInitialGameState([{ uid: 'me', name: 'Me' }, { uid: 'ai', name: 'AI', aiDifficulty: 'expert' }]);
-    expect(playAiTurn(state)).toBe(state);
+    expect(playAiStep(state)).toBe(state);
   });
 
   it('lists each rival once in the latest moves', () => {
     let state = aiGame(['medium', 'medium', 'medium']);
-    for (let turn = 0; turn < 7; turn += 1) state = playAiTurn(state);
-    expect(state.aiMoves?.map(move => move.playerId)).toEqual(['ai2', 'ai0']);
+    while (state.turnNumber < 3 || state.currentPlayerIndex !== 1) state = playAiStep(state);
+    expect(state.aiMoves?.map(move => move.playerId)).toEqual(['ai1', 'ai2', 'ai0']);
   });
 
   it.each(['advanced', 'expert'] as const)('does not let %s peek at the order of face-down cards', difficulty => {
     let state = aiGame([difficulty, difficulty]);
     for (let turn = 0; turn < 20; turn += 1) {
+      // Only the end of the turn is left, so there is nothing to choose.
+      if (wonOwnDuel(state)) state = playAiStep(state);
       const reversed = {
         ...state,
         resourceDeck: [...state.resourceDeck].reverse(),
@@ -81,21 +85,75 @@ describe('AI turns', () => {
         spellDeck: [...state.spellDeck].reverse(),
         dungeonDeck: [...state.dungeonDeck].reverse(),
       };
-      expect(chooseAiAction(reversed, difficulty)).toEqual(chooseAiAction(state, difficulty));
-      state = playAiTurn(state);
+      const choose = state.duel ? chooseAiBid : chooseAiAction;
+      expect(choose(reversed, difficulty)).toEqual(choose(state, difficulty));
+      state = playAiStep(state);
     }
   });
 });
 
+describe('AI bidding', () => {
+  const duelAgainst = (difficulty: AiDifficulty, bidAmount: number, mana = 20) => {
+    const state = buildInitialGameState([
+      { uid: 'me', name: 'Me' }, { uid: 'ai', name: 'AI', aiDifficulty: difficulty }, { uid: 'ai2', name: 'AI 2', aiDifficulty: difficulty },
+    ]);
+    state.players[1].resources.mana = mana;
+    return applyPlayerAction(state, 'me', 'recruitWizard', { wizardId: state.wizardsOnOffer[0].id, bidAmount }).nextState;
+  };
+
+  it.each(AI_DIFFICULTIES)('has %s contest a cheap wizard and never bid more than its mana', difficulty => {
+    let bids = 0;
+    for (let round = 0; round < 40; round += 1) {
+      const bid = chooseAiBid(duelAgainst(difficulty, 1, 8), difficulty);
+      if (bid === null) continue;
+      bids += 1;
+      expect(bid).toBeGreaterThan(1);
+      expect(bid).toBeLessThanOrEqual(8);
+    }
+    expect(bids).toBeGreaterThan(5);
+  });
+
+  it.each(AI_DIFFICULTIES)('has %s pass when the price is far too high', difficulty => {
+    for (let round = 0; round < 20; round += 1) {
+      expect(chooseAiBid(duelAgainst(difficulty, 19), difficulty)).toBeNull();
+    }
+  });
+
+  it('waits for a human bidder and carries on once they pass', () => {
+    let state = buildInitialGameState([{ uid: 'ai', name: 'AI', aiDifficulty: 'advanced' }, { uid: 'me', name: 'Me' }]);
+    state = applyPlayerAction(state, 'ai', 'recruitWizard', { wizardId: state.wizardsOnOffer[0].id, bidAmount: 3 }).nextState;
+    expect(playAiStep(state)).toBe(state);
+    state = applyPlayerAction(state, 'me', 'passDuel').nextState;
+    state = playAiStep(state);
+    expect(state.players[0].wizards).toHaveLength(1);
+    expect(state.currentPlayerIndex).toBe(1);
+  });
+
+  it('takes a different action after losing the duel it started', () => {
+    let state = buildInitialGameState([{ uid: 'ai', name: 'AI', aiDifficulty: 'expert' }, { uid: 'me', name: 'Me' }]);
+    state = applyPlayerAction(state, 'ai', 'recruitWizard', { wizardId: state.wizardsOnOffer[0].id, bidAmount: 3 }).nextState;
+    state = applyPlayerAction(state, 'me', 'bidInDuel', { bidAmount: 4 }).nextState;
+    expect(chooseAiAction(state, 'expert').action).not.toBe('recruitWizard');
+    expect(playAiStep(state).currentPlayerIndex).toBe(1);
+  });
+
+  it.each(['advanced', 'expert'] as const)('does not let %s use the secret mana of its rivals', difficulty => {
+    const state = duelAgainst(difficulty, 2);
+    const richer = {
+      ...state, players: state.players.map(player => (player.id === 'ai' ? player : { ...player, resources: { ...player.resources, mana: 90 } })),
+    };
+    expect(chooseAiBid(richer, difficulty)).toBe(chooseAiBid(state, difficulty));
+  });
+});
+
 describe('difficulty levels', () => {
-  it.each([['medium', 'beginner'], ['advanced', 'medium'], ['expert', 'advanced']] as const)('%s beats %s most of the time', (stronger, weaker) => {
+  it.each([['medium', 'beginner', 12], ['advanced', 'medium', 12], ['expert', 'advanced', 20]] as const)('%s beats %s most of the time', (stronger, weaker, games) => {
     let wins = 0;
-    const games = 12;
     for (let game = 0; game < games; game += 1) {
       const levels = game % 2 === 0 ? [stronger, weaker] : [weaker, stronger];
       const winner = calculateFinalScores(playToEnd(aiGame(levels)))[0];
       if (winner.player.name === stronger) wins += 1;
     }
     expect(wins).toBeGreaterThan(games / 2);
-  }, 30000);
+  }, 90000);
 });

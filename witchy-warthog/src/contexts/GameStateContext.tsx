@@ -10,6 +10,7 @@ import { shuffledDungeonDeck } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
 import type { AiDifficulty } from '../ai/difficulty';
 import { subscribeToRoom, updateRoomGameState } from '../services/gameRooms';
+import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements, IMPOSTORO_ID, impostoroGold } from '../scoring';
 
 const SPELL_RESEARCH_COST = 5;
@@ -141,6 +142,9 @@ export interface GameState {
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   pendingResearch?: PendingResearch | null;
+  // Set while players bid for a wizard.
+  duel?: Duel | null;
+  lastDuel?: DuelResult | null;
   // What the computer players did since the human's last turn, oldest first. Solo games only.
   aiMoves?: AiMove[];
 }
@@ -364,6 +368,8 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
     gameEnded: false,
     startedAt: Date.now(),
     pendingResearch: null,
+    duel: null,
+    lastDuel: null,
   };
 };
 
@@ -389,6 +395,53 @@ const loadSoloGame = (): GameState | null => {
 
 const defaultState = buildInitialGameState(DEFAULT_PLAYERS);
 
+// Passes the bidding on. When nobody is left to outbid the leader, they pay and take the wizard. Mutates the given state.
+const continueDuel = (state: GameState, duel: Duel) => {
+  state.duel = nextBidder(duel, state.players);
+  if (state.duel) return;
+
+  const winner = state.players.find(player => player.id === duel.leaderId);
+  const wizard = state.wizardsOnOffer.find(card => card.id === duel.wizardId);
+  if (!winner || !wizard) return;
+  winner.resources.mana -= duel.highestBid;
+  winner.wizards.push(wizard);
+  const { nextOffer, nextDeck } = removeCardFromOffer(state.wizardsOnOffer, state.wizardDeck, wizard.id);
+  state.wizardsOnOffer = nextOffer;
+  state.wizardDeck = nextDeck;
+
+  // Achievements are claimed on your own turn (page 14), so a winner whose turn it isn't has to wait for theirs.
+  const claimed = duel.leaderId === duel.starterId ? claimAchievements(state, winner) : [];
+  const claimedMessage = claimed.length > 0 ? ` Achievement claimed: ${claimed.map(achievement => achievement.title).join(', ')}.` : '';
+  state.lastDuel = {
+    id: `${state.turnNumber}-${duel.starterId}-${wizard.id}`,
+    starterId: duel.starterId,
+    winnerId: winner.id,
+    amount: duel.highestBid,
+    turnNumber: state.turnNumber,
+    message: `${winner.name} won ${wizard.name} for ${duel.highestBid} mana.${claimedMessage}`,
+  };
+};
+
+// Bids and passes come from whoever's turn it is to bid, not from the player whose turn it is.
+const applyDuelAction = (nextState: GameState, player: Player, action: string, payload: any): ActionResult => {
+  const { duel } = nextState;
+  if (!duel) return { ok: false, message: 'That duel is already over.' };
+  if (duel.bidderId !== player.id) return { ok: false, message: 'It is not your turn to bid.' };
+
+  if (action === 'passDuel') {
+    // Set when someone else reports that this player ran out of time, so that a late report can't undo a newer bid.
+    if (payload.atBid !== undefined && payload.atBid !== duel.highestBid) return { ok: false, message: 'The bidding has moved on.' };
+    continueDuel(nextState, passBid(duel));
+    return { ok: true, message: nextState.duel ? 'You passed.' : nextState.lastDuel?.message ?? '' };
+  }
+
+  const amount = Number(payload.bidAmount);
+  const problem = checkBid(nextState, player, amount);
+  if (problem) return { ok: false, message: problem };
+  continueDuel(nextState, placeBid(duel, amount));
+  return { ok: true, message: nextState.duel ? `You bid ${amount} mana.` : nextState.lastDuel?.message ?? '' };
+};
+
 export const applyPlayerAction = (state: GameState, playerId: string, action: string, payload: any = {}) => {
   const nextState = cloneState(state);
   const playerIndex = nextState.players.findIndex(player => player.id === playerId);
@@ -396,8 +449,21 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
     return { nextState: state, result: { ok: false, message: 'Player not found.' } as ActionResult };
   }
 
+  if (action === 'bidInDuel' || action === 'passDuel') {
+    const duelResult = applyDuelAction(nextState, nextState.players[playerIndex], action, payload);
+    return { nextState: duelResult.ok ? nextState : state, result: duelResult };
+  }
+
   if (nextState.players[nextState.currentPlayerIndex]?.id !== playerId) {
     return { nextState: state, result: { ok: false, message: 'It is not your turn.' } as ActionResult };
+  }
+
+  if (nextState.duel) {
+    return { nextState: state, result: { ok: false, message: 'Finish the duel first.' } as ActionResult };
+  }
+
+  if (wonOwnDuel(nextState)) {
+    return { nextState: state, result: { ok: false, message: 'You won the duel, so your turn is over.' } as ActionResult };
   }
 
   if (nextState.pendingResearch && action !== 'keepResearchedSpell') {
@@ -455,17 +521,11 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       const wizard = nextState.wizardsOnOffer.find(card => card.id === payload.wizardId);
       const bidAmount = Number(payload.bidAmount ?? 0);
       if (!wizard) return { nextState: state, result: { ok: false, message: 'Choose a wizard to recruit.' } };
-      if (bidAmount < 1) return { nextState: state, result: { ok: false, message: 'A wizard bid must be at least 1 mana.' } };
-      if (player.resources.mana < bidAmount) {
-        return { nextState: state, result: { ok: false, message: `You need ${bidAmount} mana to make that bid.` } };
-      }
-      player.resources.mana -= bidAmount;
-      player.wizards.push(wizard);
-      const { nextOffer, nextDeck } = removeCardFromOffer(nextState.wizardsOnOffer, nextState.wizardDeck, wizard.id);
-      nextState.wizardsOnOffer = nextOffer;
-      nextState.wizardDeck = nextDeck;
-      result = { ok: true, message: `Recruited ${wizard.name} for ${bidAmount} mana.` };
-      break;
+      const problem = checkBid(nextState, player, bidAmount);
+      if (problem) return { nextState: state, result: { ok: false, message: problem } };
+      continueDuel(nextState, openDuel(player.id, wizard.id, bidAmount));
+      const message = nextState.duel ? `Started a duel for ${wizard.name} with ${bidAmount} mana.` : nextState.lastDuel?.message ?? '';
+      return { nextState, result: { ok: true, message } };
     }
     case 'researchSpell': {
       const spell = nextState.spellsOnOffer.find(card => card.id === payload.spellId);
@@ -641,7 +701,7 @@ export const endDungeonExpeditionState = (state: GameState, playerId: string) =>
 };
 
 export const endTurnState = (state: GameState): GameState => {
-  if (state.pendingResearch) return state;
+  if (state.pendingResearch || state.duel) return state;
   const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
   const nextTurnNumber = nextPlayerIndex === 0 ? state.turnNumber + 1 : state.turnNumber;
   const nextState = cloneState(state);

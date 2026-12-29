@@ -134,6 +134,7 @@ const RecruitBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve
   const [wizardId, setWizardId] = useState(firstChoice(gameState.wizardsOnOffer, startId));
   const [bid, setBid] = useState(1);
   const wizard = gameState.wizardsOnOffer.find(card => card.id === wizardId);
+  const rivalCount = gameState.players.length - 1;
   const { mana } = player.resources;
 
   return (
@@ -150,9 +151,11 @@ const RecruitBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve
           <>
             <Stepper label="Bid" value={bid} max={mana} onChange={setBid} />
             <p>You keep {mana - bid} of your {mana} mana.</p>
-            <p>Other players can't bid yet, so 1 mana is enough to win.</p>
+            {rivalCount === 1 && <p>With two players you only get this one bid. Your rival can then bid more or pass.</p>}
+            {rivalCount > 1 && <p>Everyone else can then bid more or pass, and you can raise your bid.</p>}
+            {rivalCount > 0 && <p>If you win, your turn is over. If you lose, you pay nothing and choose another action.</p>}
             <ConfirmButton onClick={() => resolve('recruitWizard', { wizardId, bidAmount: bid })}>
-              Recruit for {bid} mana
+              {rivalCount > 0 ? 'Start the duel with' : 'Recruit for'} {bid} mana
             </ConfirmButton>
           </>
         )}
@@ -264,7 +267,7 @@ const SummonBody: React.FC<{ startId?: string } & Omit<React.ComponentProps<type
 const HEADINGS = {
   gatherResources: ['🌿 Gather reagents', 'Play one of your cards. Take its reagents and raise the values it lists.'],
   convertResourcesToMana: ['✨ Convert to mana', 'Turn in one kind of reagent. Its value drops by 1 for each one you convert.'],
-  recruitWizard: ['🧙 Recruit a wizard', 'Choose a wizard and bid mana for it.'],
+  recruitWizard: ['🧙 Recruit a wizard', 'Choose a wizard and start a duel for it. The highest bid wins.'],
   researchSpell: ['📜 Research a spell', `Take one spell for ${RESEARCH_COST} mana. Cast it now if you have the reagents.`],
   createTower: ['🏰 Build a tower', 'Pay with gold or with reagents.'],
   summonFamiliar: ['🦎 Summon a familiar', 'Pay for a familiar and use one of its four powers right away.'],
@@ -278,7 +281,9 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone, on
 
   const resolve: Resolve = async (type, payload) => {
     const result = await takeTurn(player.id, type, payload);
-    if (result.ok) onDone(result.message);
+    // The board follows the duel from here, because the turn isn't over until everyone has bid.
+    if (result.ok && type === 'recruitWizard') onClose();
+    else if (result.ok) onDone(result.message);
     else setError(result.message);
   };
 

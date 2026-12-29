@@ -70,12 +70,36 @@ service cloud.firestore {
       return gameState.players[gameState.currentPlayerIndex].id;
     }
 
+    // During a duel for a wizard, the player to bid moves instead of the player whose turn it is.
+    function isTheirMove(gameState) {
+      return request.auth.uid == (gameState.get('duel', null) == null
+        ? currentTurnUid(gameState)
+        : gameState.duel.bidderId);
+    }
+
+    // When a bidder has been silent for 45 seconds (BID_SECONDS in src/duel.ts), any player
+    // in the game can pass for them, so that nobody holds up the duel by leaving.
+    function isOverduePass() {
+      let before = resource.data.gameState;
+      let after = request.resource.data.gameState;
+      return isParticipant(resource.data) &&
+        before.get('duel', null) != null &&
+        resource.data.get('movedAt', null) is timestamp &&
+        request.time > resource.data.movedAt + duration.value(45, 's') &&
+        after.diff(before).affectedKeys().hasOnly(
+          ['duel', 'lastDuel', 'players', 'wizardsOnOffer', 'wizardDeck', 'achievementsOnOffer']) &&
+        (after.duel == null || (
+          after.duel.highestBid == before.duel.highestBid &&
+          before.duel.bidderId in after.duel.passedIds
+        ));
+    }
+
     function isPlayingStateUpdate() {
       return resource.data.status == 'playing' &&
         request.resource.data.status == 'playing' &&
         request.resource.data.hostUid == resource.data.hostUid &&
         request.resource.data.players == resource.data.players &&
-        request.auth.uid == currentTurnUid(resource.data.gameState);
+        (isTheirMove(resource.data.gameState) || isOverduePass());
     }
 
     function isInRoom(gameCollection, roomCode) {
