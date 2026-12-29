@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } from '../../progress';
 import type { GameState } from '../../contexts/GameStateContext';
-import { findAnchor, passSpark, playMoments } from './magic';
+import { playMomentSounds, playTurnSound } from '../../sound/progressSounds';
+import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
 import { useBoardInView } from './useBoardInView';
 
 export interface Banner {
@@ -96,7 +97,9 @@ export const useProgressEffects = () => {
     const noticed = noticeProgress(seen.current, `${activeRoomCode ?? 'here'} ${gameState.startedAt ?? ''}`, gameState);
     seen.current = noticed.seen;
     const { progress } = noticed;
-    if (!progress || document.hidden) return;
+    if (!progress) return;
+    if (!progress.ended) playTurnSound(progress, viewerPlayerId);
+    if (document.hidden) return;
 
     if (progress.ended) {
       setJustEnded(true);
@@ -118,6 +121,7 @@ export const useProgressEffects = () => {
       // Your own are worth waiting for, such as a medal from the dungeon. Old news about others is not.
       const isOwn = progress.moments.some(({ playerId }) => playerId === viewerPlayerId);
       whenBoardInView(() => {
+        playMomentSounds(progress.moments, viewerPlayerId, BETWEEN_MOMENTS_MS);
         // An achievement is announced once the card, the spell and the medal have been seen.
         after(playMoments(progress.moments, viewerPlayerId), () => announceAchievement?.());
       }, isOwn ? Infinity : RIVAL_NEWS_MS);
