@@ -37,7 +37,7 @@ describe('the seven reagents', () => {
       const gathered = applyPlayerAction(state, 'p1', 'gatherResources', { cardId: 'test' }).nextState;
       expect(gathered.players[0].resources[reagent]).toBe(3);
       expect(gathered.resources[reagent]).toBe(2);
-      const converted = applyPlayerAction(gathered, 'p1', 'convertResourcesToMana', { resource: reagent, quantity: 3 }).nextState;
+      const converted = applyPlayerAction({ ...gathered, hasActed: false }, 'p1', 'convertResourcesToMana', { resource: reagent, quantity: 3 }).nextState;
       expect(converted.players[0].resources.mana).toBe(26);
       expect(converted.resources[reagent]).toBe(1);
     });

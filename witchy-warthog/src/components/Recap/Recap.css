@@ -1,0 +1,15 @@
+/* The best moments of a game, under the final scores. The colors come from Kingdom.css. */
+.ww-recap { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 980px; }
+.ww-recap h2 { font-family: var(--ww-serif); font-size: 1.5rem; }
+.ww-recap ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.ww-recap li { display: flex; gap: 12px; padding: 12px; border: 2px solid var(--kingdom-glow, var(--ww-gold)); border-radius: 12px; background: linear-gradient(100deg, var(--kingdom-action, #4a2f86), var(--kingdom-deep, #2c1a58) 70%); color: #fff; }
+.ww-recap li img { flex: 0 0 auto; width: 60px; height: 60px; object-fit: contain; }
+.ww-recap li div { min-width: 0; }
+.ww-recap h3 { color: #ffe08a; font-size: 0.875rem; }
+.ww-recap li strong { display: block; font-family: var(--ww-serif); font-size: 1.3rem; line-height: 1.25; }
+.ww-recap li span { display: block; margin-top: 3px; color: #ffe9a8; font-weight: 700; }
+
+.ww-recap-picture { display: block; width: auto; max-width: 100%; max-height: 62vh; margin: 0 auto; border-radius: 8px; }
+.ww-recap-note { flex: 1 1 100%; text-align: center; }
+.ww-recap-note:empty { display: none; }
+.ww-dialog .ww-recap-save { text-align: center; text-decoration: none; }

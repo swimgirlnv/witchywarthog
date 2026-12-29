@@ -13,6 +13,7 @@ import { subscribeToRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements } from '../scoring';
+import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
   bestTake, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, onFamiliarSummoned,
   onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, towerPrice, wizardReagents,
@@ -48,6 +49,8 @@ export interface Spell {
   effect: string;
   // Page 14: an ongoing spell works for the rest of the game, the others do one thing when they are cast.
   duration: 'ongoing' | 'once';
+  // The gold it brought in when it was cast.
+  goldGained?: number;
 }
 
 export interface Wizard {
@@ -113,6 +116,8 @@ export interface Player {
   undead?: DungeonCard[];
   // Set by Obscure until this player next tries to enter the dungeon.
   obscured?: boolean;
+  // Records for the recap at the end. Games started before these existed fill them in from then on.
+  feats?: Feats;
   // Only set on computer players.
   aiDifficulty?: AiDifficulty;
 }
@@ -166,6 +171,8 @@ export interface GameState {
   pendingResearch?: PendingResearch | null;
   // Choices that the active player still has to make. The last one comes first.
   prompts?: Prompt[];
+  // Set once the active player has used their one action, so that a reload doesn't give them another.
+  hasActed?: boolean;
   // Extra actions this turn, from Haste.
   bonusActions?: number;
   // Set while players bid for a wizard.
@@ -339,6 +346,7 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
     startedAt: Date.now(),
     pendingResearch: null,
     prompts: [],
+    hasActed: false,
     bonusActions: 0,
     duel: null,
     lastDuel: null,
@@ -378,6 +386,7 @@ const continueDuel = (state: GameState, current: Duel) => {
   if (!winner || !wizard) return;
   winner.resources.mana -= duel.highestBid;
   winner.wizards.push(wizard);
+  noteBid(winner, wizard, duel.highestBid, Object.keys(duel.bids).length - 1);
   onWizardRecruited(state);
   const { nextOffer, nextDeck } = removeCardFromOffer(state.wizardsOnOffer, state.wizardDeck, wizard.id);
   state.wizardsOnOffer = nextOffer;
@@ -454,8 +463,12 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
   const refuse = (message: string) => ({ nextState: state, result: { ok: false, message } as ActionResult });
   let result: ActionResult = { ok: false, message: 'That action could not be completed.' };
   // A duel ends the turn by itself, and losing one costs nothing.
-  const isMainAction = !['choose', 'keepResearchedSpell', 'recruitWizard'].includes(action);
-  if (isMainAction && nextState.bonusActions) nextState.bonusActions -= 1;
+  const isAnswer = ['choose', 'keepResearchedSpell'].includes(action);
+  if (!isAnswer && nextState.hasActed && !nextState.bonusActions) return refuse('You have already used your action this turn.');
+  if (!isAnswer && action !== 'recruitWizard') {
+    if (nextState.hasActed && nextState.bonusActions) nextState.bonusActions -= 1;
+    nextState.hasActed = true;
+  }
 
   switch (action) {
     // Payload: cardId, take (which of the shown reagents), bonus (for Bloom) and swapHalves (for Miracle).
@@ -521,6 +534,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
         return sum + value * quantity;
       }, 0);
       player.resources.mana += manaGained;
+      noteTrade(player, manaGained, sales);
       const sold = sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_LABELS[resource]}`).join(' and ');
       result = { ok: true, message: `Converted ${sold} into ${manaGained} mana.` };
       break;
@@ -662,6 +676,7 @@ export const drawDungeonCardState = (state: GameState, playerId: string) => {
   if (card.type === 'monster' && drawnCard.hits === 0 && !controlsUndead(player, card)) gainGold(player, 1);
 
   if (player.dungeonHits >= hitsToDefeat(player)) {
+    noteDefeat(player, player.dungeonDrawnThisExpedition, card);
     nextState.dungeonDeck = shuffleArray([...nextState.dungeonDeck, ...player.dungeonDrawnThisExpedition]);
     player.dungeonHits = 0;
     player.dungeonDrawnThisExpedition = [];
@@ -679,6 +694,7 @@ export const endDungeonExpeditionState = (state: GameState, playerId: string) =>
   if (player?.id !== playerId || !isInDungeon(state)) return state;
 
   const drawn = player.dungeonDrawnThisExpedition;
+  noteRun(player, drawn);
   const undead = drawn.filter(card => controlsUndead(player, card));
   keepTreasures(player, drawn.filter(card => card.type === 'treasure' || card.type === 'item'));
   player.undead = [...(player.undead ?? []), ...undead];
@@ -691,14 +707,23 @@ export const endDungeonExpeditionState = (state: GameState, playerId: string) =>
   return nextState;
 };
 
+// Whether the active player has nothing left to do this turn. The rulebook gives one action a turn (page 8) and nothing
+// after it, apart from what the action itself brings, such as casting a spell. Those choices are in the prompts.
+export const turnIsDone = (state: GameState) => {
+  if (state.gameEnded || state.pendingResearch || state.duel || state.prompts?.length) return false;
+  return wonOwnDuel(state) || (Boolean(state.hasActed) && !state.bonusActions);
+};
+
 export const endTurnState = (state: GameState): GameState => {
   if (state.pendingResearch || state.duel || state.prompts?.length) return state;
   const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
   const nextTurnNumber = nextPlayerIndex === 0 ? state.turnNumber + 1 : state.turnNumber;
   const nextState = cloneState(state);
+  noteTurnEnd(nextState, nextPlayerIndex);
   nextState.players.forEach(player => { player.goldEarnedThisTurn = 0; });
   return {
     ...nextState,
+    hasActed: false,
     bonusActions: 0,
     currentPlayerIndex: nextPlayerIndex,
     turnNumber: nextTurnNumber,
@@ -762,11 +787,11 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     setRenderedState(latestState.current);
   }, []);
 
-  // Saved between turns only, so reloading the page mid-turn restarts that turn.
+  // Saved after every move, so that reloading the page doesn't take one back.
   useEffect(() => {
     if (activeRoomCode || !isSoloGame(latestState.current)) return;
     localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(latestState.current));
-  }, [activeRoomCode, gameState.currentPlayerIndex, gameState.turnNumber, gameState.gameEnded]);
+  }, [activeRoomCode, gameState]);
 
   const onlineGame = useRef<OnlineGame | null>(null);
   const [roomStatus, setRoomStatus] = useState<RoomStatus>('loading');
@@ -874,8 +899,8 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
   const endTurn = () => {
     const endingPlayerId = latestState.current.players[latestState.current.currentPlayerIndex]?.id;
     return change(state => ({
-      // If this is worked out again on a newer state, it must not end someone else's turn.
-      nextState: state.players[state.currentPlayerIndex]?.id === endingPlayerId ? endTurnState(state) : state,
+      // If this is worked out again on a newer state, or runs twice, it must not end someone else's turn.
+      nextState: state.players[state.currentPlayerIndex]?.id === endingPlayerId && (state.hasActed || wonOwnDuel(state)) ? endTurnState(state) : state,
       result: undefined,
     }));
   };

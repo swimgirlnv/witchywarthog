@@ -401,7 +401,7 @@ describe('the dungeon', () => {
     const state = newGame({ obscured: true, spells: [cast('divination')] });
     const failed = act(state, 'enterDungeon');
     expect(failed.prompts).toEqual([]);
-    expect(act(failed, 'enterDungeon').prompts).toEqual([{ kind: 'dungeon' }]);
+    expect(act({ ...failed, hasActed: false }, 'enterDungeon').prompts).toEqual([{ kind: 'dungeon' }]);
   });
 });
 

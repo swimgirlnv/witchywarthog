@@ -1,0 +1,24 @@
+.ww-rival-seat { position: relative; flex: 1 1 0; display: flex; min-width: 0; max-width: 270px; }
+.ww-rival-seat .ww-rival-bottom { padding-right: 34px; }
+
+.ww-board .ww-toss { position: absolute; right: 2px; bottom: 2px; width: 36px; height: 36px; padding: 0; border: 0; background: transparent; font-size: 1.1rem; line-height: 1; }
+.ww-board .ww-toss:hover { transform: scale(1.2); }
+.ww-board .ww-toss[aria-disabled='true'] { opacity: 0.4; }
+
+.ww-toss-choices { position: absolute; inset: 0; z-index: 5; display: flex; gap: 4px; padding: 4px; border: 2px solid var(--ww-gold); border-radius: 12px; background: var(--ww-night); }
+.ww-board .ww-toss-choices button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1); font-size: 0.75rem; }
+.ww-board .ww-toss-choices button:hover:enabled { background: rgba(255, 255, 255, 0.24); }
+.ww-board .ww-toss-choices button:disabled { opacity: 0.4; }
+.ww-toss-choices span { font-size: 1.4rem; line-height: 1.2; }
+
+/* Moved by playReaction in magic.ts. In front of the details that show while the mouse is on a rival. */
+.ww-tossed, .ww-tossed-bit, .ww-reaction { z-index: 2100; }
+.ww-tossed { font-size: 44px; line-height: 1; }
+.ww-tossed-bit { font-size: 22px; line-height: 1; }
+.ww-reaction { width: max-content; max-width: 230px; padding: 6px 14px; border: 2px solid var(--kingdom-glow, var(--ww-gold)); border-radius: 14px; background: var(--ww-parchment); color: var(--ww-ink); font-size: 0.85rem; line-height: 1.25; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); }
+.ww-reaction strong { display: block; font-family: var(--ww-serif); font-size: 1.1rem; }
+
+@media (max-width: 1180px) {
+  .ww-rival-seat { flex: 1 0 200px; }
+}
+.ww-toss-error { position: fixed; top: 12px; left: 50%; z-index: 960; margin: 0; padding: 8px 16px; transform: translateX(-50%); border-radius: 10px; background: #8c1d18; color: #fff; }

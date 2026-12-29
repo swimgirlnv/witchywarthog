@@ -195,9 +195,9 @@ describe('achievements', () => {
     let state = newGame();
     state.players[0].resources.horn = 3;
     state = applyPlayerAction(state, 'p1', 'convertResourcesToMana', { resource: 'horn', quantity: 3 }).nextState;
-    state = applyPlayerAction({ ...state, towersOnOffer: cards('Druidry') }, 'p1', 'createTower', { towerId: `card${nextId}`, paymentMethod: 'gold' }).nextState;
+    state = applyPlayerAction({ ...state, hasActed: false, towersOnOffer: cards('Druidry') }, 'p1', 'createTower', { towerId: `card${nextId}`, paymentMethod: 'gold' }).nextState;
     const familiars = cards('Druidry');
-    state = applyPlayerAction({ ...state, familiarsOnOffer: familiars }, 'p1', 'summonFamiliar', { familiarId: familiars[0].id, action: 'scoreSchool' }).nextState;
+    state = applyPlayerAction({ ...state, hasActed: false, familiarsOnOffer: familiars }, 'p1', 'summonFamiliar', { familiarId: familiars[0].id, action: 'scoreSchool' }).nextState;
     expect(state.players[0]).toMatchObject({ reagentsConverted: 3, towerBuiltOnTurns: [1] });
     expect(state.players[0].goldEarnedThisTurn).toBe(state.players[0].resources.gold);
     expect(endTurnState(state).players[0].goldEarnedThisTurn).toBe(0);
