@@ -55,7 +55,7 @@ const InviteFriends: React.FC<InviteFriendsProps> = ({ uid, code, players }) => 
 
   return (
     <section className="lobby-players" aria-label="Invite friends">
-      <h3 className="lobby-section-heading">Invite Friends</h3>
+      <h3 className="lobby-section-heading">Invite friends</h3>
       {failed && <p className="join-error">Could not load your friends. You can still share the code.</p>}
       {!failed && friendUids?.length === 0 && (
         <p className="public-games-empty">Friends you add will show up here, ready to invite.</p>

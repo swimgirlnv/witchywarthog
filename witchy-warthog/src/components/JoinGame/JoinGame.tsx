@@ -1,29 +1,22 @@
 import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import './JoinGame.css';
 import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
 import {
   checkInLobby, closeRoom, createRoom, joinRoom, removeFromLobby, selectKingdom,
-  setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
+  setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, MAX_ROOM_PLAYERS, RoomVisibility,
 } from '../../services/gameRooms';
 import GameHall from './GameHall';
 import InviteFriends from './InviteFriends';
+import HallPage from './HallPage';
+import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
+import { KINGDOMS } from './kingdoms';
 import { ensureProfile } from '../../services/profiles';
 import AddFriendButton from '../Profile/AddFriendButton';
 import ShareLinkButton from '../ShareLinkButton';
 import { cleanCode, gameLinkPath, returnState } from '../../shareLinks';
-
-export const KINGDOMS = [
-  { id: 'emerald-enclave', name: 'The Emerald Enclave', emblem: '🌿', color: '#2d7a3a', description: 'Masters of Druidry, keepers of ancient forests' },
-  { id: 'crimson-citadel', name: 'The Crimson Citadel', emblem: '🔥', color: '#c0392b', description: 'Fearsome sorcerers, wielders of flame and fury' },
-  { id: 'azure-arcanum',   name: 'The Azure Arcanum',   emblem: '💧', color: '#1a6fa8', description: 'Scholars of conjuring, collectors of forbidden wisdom' },
-  { id: 'golden-griffin',  name: 'The Golden Griffin',  emblem: '⚡', color: '#b8860b', description: 'Alchemists of fortune, turners of lead to gold' },
-  { id: 'shadow-sanctum',  name: 'The Shadow Sanctum',  emblem: '🌙', color: '#5b2d8e', description: 'Necromancers who walk the veil between worlds' },
-  { id: 'ivory-spire',     name: 'The Ivory Spire',     emblem: '✨', color: '#5a7a8a', description: 'Enchanters of sublime grace, weavers of fate' },
-];
 
 // Remembers the lobby, so that reloading the page or a phone closing it doesn't lose your place.
 const LOBBY_KEY = 'witchyWarthog.lobbyCode';
@@ -266,11 +259,7 @@ const JoinGame: React.FC = () => {
 
   if (!authReady) {
     return (
-      <div className="join-game">
-        <div className="setup-panel choice-panel">
-          <p className="setup-subtitle">Checking your sign-in status…</p>
-        </div>
-      </div>
+      <HallPage title="Witchy Warthog" subtitle="Checking your sign-in status…" />
     );
   }
 
@@ -291,54 +280,51 @@ const JoinGame: React.FC = () => {
   }
 
   // ── Lobby screen ──────────────────────────────────────────
+  const isFull = room !== null && room.players.length >= MAX_ROOM_PLAYERS;
   return (
-    <div className="join-game">
-      <div className="setup-panel">
-        <div className="setup-header">
-          <img src="/witchy-warthog-face-right.png" alt="Witchy Warthog" className="setup-mascot" />
-          <div>
-            <h1 className="setup-title">Game Lobby</h1>
-            <p className="setup-subtitle">Choose your kingdom while you wait for others to join</p>
+    <HallPage
+      title="Game lobby"
+      subtitle="Pick a kingdom while your rivals gather"
+      aside={(
+        <section className="hall-panel lobby-code" aria-label="Invite code">
+          <p>
+            Invite code
+            <strong className="room-code">{roomCode}</strong>
+          </p>
+          <div className="lobby-code-actions">
+            <button type="button" className="copy-btn" onClick={handleCopy}>
+              {copied ? '✓ Copied!' : 'Copy code'}
+            </button>
+            <ShareLinkButton path={gameLinkPath(roomCode)} title="Join my Witchy Warthog game" />
           </div>
-        </div>
+        </section>
+      )}
+    >
+      {joinError && <p className="hall-error" role="alert">{joinError}</p>}
 
-        {/* Share code */}
-        <div className="room-code-banner">
-          <span className="room-code-label">Invite Code</span>
-          <span className="room-code">{roomCode}</span>
-          <button className="copy-btn" onClick={handleCopy}>
-            {copied ? '✓ Copied!' : 'Copy code'}
-          </button>
-          <ShareLinkButton path={gameLinkPath(roomCode)} title="Join my Witchy Warthog game" />
-        </div>
+      <div className="hall-columns">
+        <KingdomPicker selectedId={myKingdom} takenIds={takenIds} onSelect={handleKingdomSelect} />
 
-        {isHost && (
-          <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
-        )}
-        {!isHost && room?.visibility === 'public' && (
-          <p className="public-games-empty">This is a public game, so anyone can join.</p>
-        )}
-        {joinError && <p className="join-error lobby-error" role="alert">{joinError}</p>}
-
-        {/* Connected players */}
-        <div className="lobby-players">
-          <h3 className="lobby-section-heading">Players in Lobby</h3>
-          <div className="lobby-player-list">
+        <section className="hall-panel" aria-labelledby="lobby-players-heading">
+          <h2 id="lobby-players-heading">
+            Players <span className="hall-count">{room?.players.length ?? 0} of {MAX_ROOM_PLAYERS}</span>
+          </h2>
+          <ul className="lobby-player-list">
             {room?.players.map(player => {
-              const k = KINGDOMS.find(k => k.id === player.kingdomId);
+              const kingdom = KINGDOMS.find(k => k.id === player.kingdomId);
               return (
-                <div key={player.uid} className="lobby-player-row">
+                <li key={player.uid} className="lobby-player-row">
+                  <span className="lobby-emblem" style={kingdom ? { borderColor: kingdom.color } : {}} aria-hidden="true">
+                    {kingdom?.emblem ?? '?'}
+                  </span>
                   <span className="lobby-player-name">
-                    {player.displayName}
-                    {player.uid === room.hostUid && <span className="host-badge">Host</span>}
+                    <span>
+                      {player.displayName}
+                      {player.uid === room.hostUid && <span className="host-badge">Host</span>}
+                    </span>
+                    <span className="lobby-player-kingdom">{kingdom?.name ?? 'Choosing a kingdom…'}</span>
                     {uid && player.uid !== uid && <AddFriendButton uid={uid} otherUid={player.uid} />}
                   </span>
-                  {k
-                    ? <span className="lobby-kingdom-chip" style={{ borderColor: k.color, color: k.color }}>
-                        {k.emblem} {k.name}
-                      </span>
-                    : <span className="lobby-kingdom-pending">choosing…</span>
-                  }
                   {isHost && player.uid !== uid && (
                     <button
                       type="button"
@@ -349,65 +335,42 @@ const JoinGame: React.FC = () => {
                       Remove
                     </button>
                   )}
-                </div>
+                </li>
               );
             })}
-            {(!room || room.players.length < 4) && (
-              <div className="lobby-waiting-slot">{room?.visibility === 'public' ? 'Waiting for players to join from the public list…' : 'Waiting for players… share the link or code above'}</div>
+            {!isFull && (
+              <li className="lobby-waiting-slot">
+                {room?.visibility === 'public' ? 'Waiting for players to join from the public list…' : 'Waiting for players. Share the link or code above.'}
+              </li>
             )}
-          </div>
-        </div>
+          </ul>
 
-        {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
+          {isHost && (
+            <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
+          )}
+          {!isHost && room?.visibility === 'public' && (
+            <p className="public-games-empty">This is a public game, so anyone can join.</p>
+          )}
 
-        {/* Kingdom picker for current player */}
-        <div className="kingdom-section">
-          <h3 className="lobby-section-heading">Your Kingdom</h3>
-          <div className="kingdom-grid">
-            {KINGDOMS.map(kingdom => {
-              const isSelected = myKingdom === kingdom.id;
-              const isTaken    = takenIds.includes(kingdom.id);
-              return (
-                <button
-                  key={kingdom.id}
-                  className={`kingdom-tile ${isSelected ? 'selected' : ''} ${isTaken ? 'taken' : ''}`}
-                  style={isSelected ? { borderColor: kingdom.color, background: `${kingdom.color}22` } : {}}
-                  onClick={() => !isTaken && handleKingdomSelect(kingdom.id)}
-                  disabled={isTaken}
-                >
-                  <span className="kingdom-emblem">{kingdom.emblem}</span>
-                  <span className="kingdom-name" style={isSelected ? { color: kingdom.color } : {}}>
-                    {kingdom.name}
-                  </span>
-                  <span className="kingdom-desc">{kingdom.description}</span>
-                  {isTaken && <span className="kingdom-taken-badge">Taken</span>}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+          {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
+        </section>
+      </div>
 
-        {isHost && (
-          <button
-            className={`start-btn ${hostReady ? 'ready' : ''}`}
-            onClick={handleStart}
-            disabled={!hostReady}
-          >
-            {hostReady
-              ? '⚔️ Begin the Journey!'
-              : 'All players must pick kingdoms before the host can start'}
-          </button>
-        )}
-        {!isHost && (
-          <p className="waiting-for-host">
-            {allPicked ? 'All kingdoms chosen! Waiting for the host to start…' : 'Pick your kingdom above, then wait for the host to begin.'}
-          </p>
-        )}
-        <button type="button" className="lobby-leave-btn" onClick={handleLeave} disabled={busy}>
+      <footer className="hall-footer">
+        <button type="button" className="hall-quiet-btn" onClick={handleLeave} disabled={busy}>
           {isHost ? 'Close this game' : 'Leave this game'}
         </button>
-      </div>
-    </div>
+        {isHost ? (
+          <button type="button" className="hall-btn hall-start-btn" onClick={handleStart} disabled={!hostReady}>
+            {hostReady ? 'Begin the journey!' : 'Waiting for everyone to pick a kingdom'}
+          </button>
+        ) : (
+          <p role="status">
+            {allPicked ? 'All kingdoms chosen! Waiting for the host to start…' : myKingdom ? 'Waiting for the others to pick a kingdom…' : 'Pick your kingdom, then wait for the host to begin.'}
+          </p>
+        )}
+      </footer>
+    </HallPage>
   );
 };
 

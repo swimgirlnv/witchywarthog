@@ -7,7 +7,7 @@ import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../prof
 import { BADGES, earnedBadges, rankOf, shownAvatar, shownTitle } from '../../profile/rewards';
 import type { ModeStats, PlayerStats } from '../../profile/stats';
 import type { Profile } from '../../services/profiles';
-import { KINGDOMS } from '../JoinGame/JoinGame';
+import { KINGDOMS } from '../JoinGame/kingdoms';
 import AddFriendButton from './AddFriendButton';
 import FriendsPanel from './FriendsPanel';
 import ProfileEditor from './ProfileEditor';
