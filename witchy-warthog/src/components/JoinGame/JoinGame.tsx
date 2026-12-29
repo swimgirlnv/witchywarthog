@@ -188,6 +188,12 @@ const JoinGame: React.FC = () => {
               <span className="choice-hint">Get a code to share with friends</span>
             </button>
 
+            <button className="choice-btn primary choice-solo" onClick={() => navigate('/solo')}>
+              <span className="choice-icon">🔮</span>
+              <span className="choice-label">Play Solo</span>
+              <span className="choice-hint">Face 1 to 5 AI players</span>
+            </button>
+
             <div className="choice-divider"><span>or</span></div>
 
             <form className="join-code-form" onSubmit={handleJoin}>

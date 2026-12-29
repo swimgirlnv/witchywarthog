@@ -1,5 +1,8 @@
 import React from 'react';
-import { useGameState } from '../../contexts/GameStateContext';
+import { useNavigate } from 'react-router-dom';
+import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
+import { useAiTurns } from '../../ai/useAiTurns';
+import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { calculateFinalScores, scorePlayer } from '../../scoring';
 import ResourceTrack from '../Resource/ResourceTrack';
 import CardArea from '../CardArea';
@@ -15,6 +18,8 @@ import AchievementsDeck from '../Achievements/AchievementsDeck';
 
 const GameBoard: React.FC = () => {
   const { gameState, activeRoomCode, viewerPlayerId } = useGameState();
+  const navigate = useNavigate();
+  useAiTurns();
   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
   const inactivePlayers = gameState.players.filter(player => player.id !== currentPlayer.id);
 
@@ -41,6 +46,9 @@ const GameBoard: React.FC = () => {
               </div>
             ))}
           </div>
+          {isSoloGame(gameState) && (
+            <button className="play-again-btn" onClick={() => navigate('/solo')}>New Solo Game</button>
+          )}
         </div>
       </div>
     );
@@ -130,6 +138,7 @@ const GameBoard: React.FC = () => {
             {inactivePlayers.map(player => {
               const vp = scorePlayer(player, gameState.players).total;
               const isViewer = player.id === viewerPlayerId;
+              const lastMove = gameState.aiMoves?.find(move => move.playerId === player.id);
               const reagentCount =
                 player.resources.mandrake +
                 player.resources.nightshade +
@@ -142,6 +151,9 @@ const GameBoard: React.FC = () => {
                   <div className="player-chip-header">
                     <strong>{player.name}</strong>
                     {isViewer && <span className="player-chip-badge">You</span>}
+                    {player.aiDifficulty && (
+                      <span className="player-chip-badge">AI, {AI_DIFFICULTY_LABELS[player.aiDifficulty]}</span>
+                    )}
                   </div>
                   <div className="player-chip-stats">
                     <span>{vp} VP</span>
@@ -149,6 +161,7 @@ const GameBoard: React.FC = () => {
                     <span>{player.resources.gold} Gold</span>
                     <span>{reagentCount} Reagents</span>
                   </div>
+                  {lastMove && <p className="player-chip-move" aria-live="polite">{lastMove.message}</p>}
                 </div>
               );
             })}

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { towerDeck, towersOnOffer } from '../cardLists/towers';
 import { wizardDeck, wizardsOnOffer } from '../cardLists/wizards';
 import { familiarDeck, familiarsOnOffer } from '../cardLists/familiars';
@@ -6,6 +6,7 @@ import { spellDeck, spellsOnOffer, allSpells } from '../cardLists/spells';
 import { resourceDeck } from '../cardLists/resources';
 import { shuffledDungeonDeck } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
+import type { AiDifficulty } from '../ai/difficulty';
 import { subscribeToRoom, updateRoomGameState } from '../services/gameRooms';
 import { claimAchievements, IMPOSTORO_ID, impostoroGold } from '../scoring';
 
@@ -13,6 +14,8 @@ const REAGENT_KEYS = ['mandrake', 'nightshade', 'foxglove', 'toadstool', 'horn']
 const SPELL_RESEARCH_COST = 5;
 const ACTIVE_ROOM_KEY = 'witchyWarthog.activeRoomCode';
 const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
+const SOLO_GAME_KEY = 'witchyWarthog.soloGame';
+const SOLO_PLAYER_ID = 'solo-player';
 
 type ReagentKey = typeof REAGENT_KEYS[number];
 
@@ -104,6 +107,8 @@ export interface Player {
   reagentsConverted: number;
   goldEarnedThisTurn: number;
   towerBuiltOnTurns: number[];
+  // Only set on computer players.
+  aiDifficulty?: AiDifficulty;
 }
 
 export interface DungeonCard {
@@ -117,6 +122,12 @@ export interface DungeonCard {
 // Set once a familiar has been paid for and the spell offer refreshed, until the player keeps a spell.
 export interface PendingResearch {
   familiarName: string;
+}
+
+export interface AiMove {
+  playerId: string;
+  playerName: string;
+  message: string;
 }
 
 export interface GameState {
@@ -137,6 +148,8 @@ export interface GameState {
   turnNumber: number;
   gameEnded: boolean;
   pendingResearch?: PendingResearch | null;
+  // What the computer players did since the human's last turn, oldest first. Solo games only.
+  aiMoves?: AiMove[];
 }
 
 export interface ActionResult {
@@ -147,6 +160,7 @@ export interface ActionResult {
 interface InitializePlayer {
   uid: string;
   name: string;
+  aiDifficulty?: AiDifficulty;
 }
 
 const shuffleArray = <T,>(cards: T[]): T[] => {
@@ -292,15 +306,17 @@ const drawNewSpellOffer = (offer: Spell[], deck: Spell[]) => {
 };
 
 // A deck is depleted once its face-up cards are taken too.
-const isDeckDepleted = (state: GameState) =>
+export const isDeckDepleted = (state: GameState) =>
   state.wizardDeck.length + state.wizardsOnOffer.length === 0 ||
   state.towerDeck.length + state.towersOnOffer.length === 0 ||
   state.spellDeck.length + state.spellsOnOffer.length === 0 ||
   state.familiarDeck.length + state.familiarsOnOffer.length === 0;
 
-const createPlayer = ({ uid, name }: InitializePlayer): Player => ({
+const createPlayer = ({ uid, name, aiDifficulty }: InitializePlayer): Player => ({
   id: uid,
   name,
+  // Firestore rejects undefined values, so leave the field out for humans.
+  ...(aiDifficulty ? { aiDifficulty } : {}),
   resources: { mandrake: 0, nightshade: 0, foxglove: 0, toadstool: 0, horn: 0, gold: 0, mana: 20 },
   spells: [],
   wizards: [],
@@ -339,6 +355,25 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
   gameEnded: false,
   pendingResearch: null,
 });
+
+// The human takes a random seat, because the rulebook picks the start player at random (page 8).
+export const buildSoloGameState = (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]): GameState => ({
+  ...buildInitialGameState(shuffleArray([
+    { uid: SOLO_PLAYER_ID, name: humanName },
+    ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
+  ])),
+  aiMoves: [],
+});
+
+export const isSoloGame = (state: GameState) => state.players.some(player => player.aiDifficulty);
+
+const loadSoloGame = (): GameState | null => {
+  try {
+    return JSON.parse(localStorage.getItem(SOLO_GAME_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+};
 
 const defaultState = buildInitialGameState([{ uid: 'player1', name: 'Player 1' }]);
 
@@ -547,7 +582,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
   return { nextState, result };
 };
 
-const drawDungeonCardState = (state: GameState, playerId: string) => {
+export const drawDungeonCardState = (state: GameState, playerId: string) => {
   const nextState = cloneState(state);
   const playerIndex = nextState.players.findIndex(player => player.id === playerId);
   if (playerIndex === -1 || nextState.players[nextState.currentPlayerIndex]?.id !== playerId || nextState.dungeonDeck.length === 0) {
@@ -615,6 +650,7 @@ const GameStateContext = createContext<{
   endDungeonExpedition: (playerId: string) => Promise<void>;
   endTurn: () => Promise<void>;
   initializeGame: (players: InitializePlayer[]) => GameState;
+  startSoloGame: (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
   leaveRoom: () => void;
   activeRoomCode: string | null;
@@ -628,6 +664,7 @@ const GameStateContext = createContext<{
   endDungeonExpedition: async () => {},
   endTurn: async () => {},
   initializeGame: () => defaultState,
+  startSoloGame: () => {},
   attachToRoom: () => {},
   leaveRoom: () => {},
   activeRoomCode: null,
@@ -638,9 +675,22 @@ const GameStateContext = createContext<{
 export const useGameState = () => useContext(GameStateContext);
 
 export const GameStateProvider = ({ children }: { children: ReactNode }) => {
-  const [gameState, setGameState] = useState<GameState>(defaultState);
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(() => localStorage.getItem(ACTIVE_ROOM_KEY));
+  const [gameState, setRenderedState] = useState<GameState>(() => (activeRoomCode ? null : loadSoloGame()) ?? defaultState);
+  // Always the newest state, so a local move can return its result without waiting for a render.
+  const latestState = useRef(gameState);
   const [viewerUid, setViewerUid] = useState<string | null>(() => localStorage.getItem(ACTIVE_UID_KEY));
+
+  const setGameState = useCallback((update: React.SetStateAction<GameState>) => {
+    latestState.current = typeof update === 'function' ? update(latestState.current) : update;
+    setRenderedState(latestState.current);
+  }, []);
+
+  // Saved between turns only, so reloading the page mid-turn restarts that turn.
+  useEffect(() => {
+    if (activeRoomCode || !isSoloGame(latestState.current)) return;
+    localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(latestState.current));
+  }, [activeRoomCode, gameState.currentPlayerIndex, gameState.turnNumber, gameState.gameEnded]);
 
   useEffect(() => {
     if (!activeRoomCode) return;
@@ -650,13 +700,14 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
       }
     });
     return unsubscribe;
-  }, [activeRoomCode]);
+  }, [activeRoomCode, setGameState]);
 
   const attachToRoom = (roomCode: string, nextViewerUid: string) => {
     setActiveRoomCode(roomCode);
     setViewerUid(nextViewerUid);
     localStorage.setItem(ACTIVE_ROOM_KEY, roomCode);
     localStorage.setItem(ACTIVE_UID_KEY, nextViewerUid);
+    localStorage.removeItem(SOLO_GAME_KEY);
   };
 
   const leaveRoom = () => {
@@ -672,6 +723,15 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     return state;
   };
 
+  const startSoloGame = (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => {
+    leaveRoom();
+    setViewerUid(SOLO_PLAYER_ID);
+    localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
+    const state = buildSoloGameState(humanName, opponents);
+    setGameState(state);
+    localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(state));
+  };
+
   const viewerPlayerId = useMemo(
     () => gameState.players.find(player => player.id === viewerUid)?.id ?? null,
     [gameState.players, viewerUid],
@@ -683,13 +743,9 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     remoteUpdater: (state: GameState) => { nextState: GameState; result: T },
   ) => {
     if (!activeRoomCode) {
-      let output: T | null = null;
-      setGameState(prevState => {
-        const updated = localUpdater(prevState);
-        output = updated.result;
-        return updated.nextState;
-      });
-      return output as T;
+      const updated = localUpdater(latestState.current);
+      setGameState(updated.nextState);
+      return updated.result;
     }
 
     const remoteResult = await updateRoomGameState(activeRoomCode, room => {
@@ -745,6 +801,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         endDungeonExpedition,
         endTurn,
         initializeGame,
+        startSoloGame,
         attachToRoom,
         leaveRoom,
         activeRoomCode,

@@ -87,6 +87,10 @@
   color: #fff;
 }
 
+.choice-solo {
+  margin-top: 12px;
+}
+
 .choice-btn.primary:hover:not(:disabled) {
   border-color: #a07aff;
   background: linear-gradient(135deg, #4a2888, #22104a);

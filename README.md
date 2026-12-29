@@ -23,7 +23,7 @@ You need [Node.js](https://nodejs.org/) with npm, and a Firebase project for acc
     npm run dev
     ```
 
-Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Signing in and online games need real values.
+Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Open http://localhost:5173/solo to play against AI players. Signing in and online games need real values.
 
 ### Firebase settings
 
@@ -88,6 +88,7 @@ Done:
 - [x] Gathering takes one card choice, then a confirm
 - [x] Recruited wizards show their image
 - [x] Email and password accounts, and game rooms with invite codes, instead of hardcoded players
+- [x] Solo games against 1 to 5 AI players, each set to beginner, medium, advanced or expert
 - [x] Error modal during player actions instead of the browser error
 - [x] Final scoring by the Lizard Wizard rulebook, including achievements
 

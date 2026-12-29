@@ -1290,3 +1290,23 @@
     flex-wrap: wrap;
   }
 }
+
+/* ── Solo games ── */
+.player-chip-move {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.play-again-btn {
+  margin-top: 20px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 999px;
+  background: #f0c040;
+  color: #222;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
