@@ -3,6 +3,7 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { deckProgress, type DeckName } from '../../progress';
 import GameCard, { AnyCard } from '../ui/GameCard';
 import Tooltip from '../ui/Tooltip';
+import { CARD_BACKS } from '../ui/art';
 import type { ActionType } from '../PlayerActions/actions';
 
 interface MarketProps {
@@ -12,16 +13,16 @@ interface MarketProps {
 
 const Market: React.FC<MarketProps> = ({ canAct, onPick }) => {
   const { gameState: state } = useGameState();
-  const stations: { title: string; name: DeckName; action: ActionType; items: AnyCard[] }[] = [
-    { title: 'Towers', name: 'towers', action: 'createTower', items: state.towersOnOffer.map(card => ({ kind: 'tower', card })) },
-    { title: 'Wizards', name: 'wizards', action: 'recruitWizard', items: state.wizardsOnOffer.map(card => ({ kind: 'wizard', card })) },
-    { title: 'Familiars', name: 'familiars', action: 'summonFamiliar', items: state.familiarsOnOffer.map(card => ({ kind: 'familiar', card })) },
-    { title: 'Spells', name: 'spells', action: 'researchSpell', items: state.spellsOnOffer.map(card => ({ kind: 'spell', card })) },
+  const stations: { title: string; name: DeckName; back: string; action: ActionType; items: AnyCard[] }[] = [
+    { title: 'Towers', name: 'towers', back: CARD_BACKS.tower, action: 'createTower', items: state.towersOnOffer.map(card => ({ kind: 'tower', card })) },
+    { title: 'Wizards', name: 'wizards', back: CARD_BACKS.wizard, action: 'recruitWizard', items: state.wizardsOnOffer.map(card => ({ kind: 'wizard', card })) },
+    { title: 'Familiars', name: 'familiars', back: CARD_BACKS.familiar, action: 'summonFamiliar', items: state.familiarsOnOffer.map(card => ({ kind: 'familiar', card })) },
+    { title: 'Spells', name: 'spells', back: CARD_BACKS.spell, action: 'researchSpell', items: state.spellsOnOffer.map(card => ({ kind: 'spell', card })) },
   ];
 
   return (
     <div className="ww-market">
-      {stations.map(({ title, name, action, items }) => {
+      {stations.map(({ title, name, back, action, items }) => {
         const { left, total, isLow } = deckProgress(state, name);
         return (
         <section key={title} className={`ww-panel ww-station ${isLow ? 'low' : ''}`} style={{ '--cards': Math.max(1, items.length) } as React.CSSProperties} aria-label={`${title} on offer`}>
@@ -40,6 +41,7 @@ const Market: React.FC<MarketProps> = ({ canAct, onPick }) => {
           </h2>
           <div className={`ww-deck-bar ${isLow ? 'low' : ''}`} aria-hidden="true"><i style={{ transform: `scaleX(${left / Math.max(1, total)})` }} /></div>
           <div className="ww-station-cards">
+            {left > items.length && <img className="ww-deck-pile" src={back} alt="" />}
             {items.map(item => (
               <GameCard
                 key={item.card.id}

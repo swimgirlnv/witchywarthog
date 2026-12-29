@@ -6,6 +6,7 @@ import { scorePlayer } from '../../scoring';
 import { GOLD_ICON, MANA_ICON, reagentTotal, storageLimit } from '../ui/gameInfo';
 import Dialog from '../ui/Dialog';
 import Reagents from '../ui/Reagents';
+import { CARD_BACKS, icon } from '../ui/art';
 import Tooltip from '../ui/Tooltip';
 import ScoreDetails from './ScoreDetails';
 import Tableau from './Tableau';
@@ -63,8 +64,8 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
               <span className="ww-rival-stats">
                 <span><img src={MANA_ICON} alt="mana" />{rival.resources.mana}</span>
                 <span><img src={GOLD_ICON} alt="gold" />{rival.resources.gold}</span>
-                <span>🌿 {reagentTotal({ ...rival.resources })}<span className="ww-visually-hidden"> reagents</span></span>
-                <span>🃏 {cards}<span className="ww-visually-hidden"> cards</span></span>
+                <span><img src={icon('gather')} alt="" /> {reagentTotal({ ...rival.resources })}<span className="ww-visually-hidden"> reagents</span></span>
+                <span><img src={CARD_BACKS.spell} alt="" /> {cards}<span className="ww-visually-hidden"> cards</span></span>
               </span>
               <span className={`ww-rival-move ${status ? 'now' : ''}`} aria-live="polite">
                 {status ?? lastMove ?? waitingText(rival.id)}

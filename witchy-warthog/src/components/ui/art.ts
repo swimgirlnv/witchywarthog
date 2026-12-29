@@ -11,3 +11,15 @@ export const art = (image: string): string => {
   const id = image.match(/^https:\/\/i\.imgur\.com\/(\w+)\./)?.[1];
   return (id && byImgurId[id]) || image;
 };
+
+// Small pictures for buttons, tiles and emblems, cut from the card art.
+const icons = import.meta.glob('../../assets/icons/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+export const icon = (name: string): string => icons[`../../assets/icons/${name}.webp`];
+
+// The backs of the four decks on the board.
+export const CARD_BACKS = {
+  tower: art('https://i.imgur.com/CpSDZCN.png'),
+  wizard: art('https://i.imgur.com/178eULE.png'),
+  familiar: art('https://i.imgur.com/VxxrBB8.png'),
+  spell: art('https://i.imgur.com/cqW5vls.png'),
+};

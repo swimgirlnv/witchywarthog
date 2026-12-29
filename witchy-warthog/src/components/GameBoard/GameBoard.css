@@ -55,7 +55,8 @@
 /* ── Board ── */
 .ww-board {
   --ww-gap: 10px;
-  --card-w: clamp(104px, min(8.7vw, 17.5vh), 168px);
+  --card-w: clamp(104px, min(8.1vw, 17.5vh), 168px);
+  --pile-peek: calc(var(--card-w) * 0.33);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -154,8 +155,10 @@
 
 .ww-achievements-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .ww-achievement {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 8px;
   padding: 5px 8px;
   border-radius: 8px;
   background: var(--ww-parchment);
@@ -163,6 +166,9 @@
   font-size: 0.75rem;
   line-height: 1.25;
 }
+.ww-achievement img { grid-row: 1 / 3; align-self: center; width: 30px; height: 30px; object-fit: contain; }
+.ww-achievement.claimed img { opacity: 0.5; }
+.ww-achievement strong, .ww-achievement span { grid-column: 2; }
 .ww-achievement strong { font-family: var(--ww-serif); font-size: 0.85rem; }
 .ww-achievement span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .ww-achievement.claimed { background: rgba(255, 255, 255, 0.12); color: var(--ww-text-soft); }
@@ -171,6 +177,17 @@
 .ww-market { display: flex; gap: var(--ww-gap); }
 .ww-station { flex: var(--cards) 1 auto; }
 .ww-station-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+/* The rest of the deck, tucked behind the first card on offer. */
+.ww-deck-pile {
+  width: var(--card-w);
+  height: calc(var(--card-w) * 1.52);
+  margin-right: calc(var(--pile-peek) - var(--card-w) - 10px);
+  border: 2px solid #120a26;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 2px 2px 0 #b9a7dd, 4px 4px 0 #120a26, 5px 5px 0 #b9a7dd;
+}
+.ww-deck-pile + .ww-card { position: relative; box-shadow: -3px 0 10px rgba(0, 0, 0, 0.55); }
 .ww-panel > h2 .ww-deck-count.low { color: #ffb4a6; font-weight: 700; }
 
 .ww-card {
@@ -214,7 +231,10 @@ button.ww-card { cursor: pointer; }
 }
 .ww-card-school img { width: 18px; height: 18px; padding: 1px; border-radius: 50%; background: #fff; object-fit: contain; }
 .ww-card-art { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; object-position: top; }
-.ww-card-effect { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 7px; overflow: hidden; }
+.ww-card-effect { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 7px; overflow: hidden; position: relative; }
+/* The emblem of the school shows faintly behind what the spell does. */
+.ww-card-effect img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; opacity: 0.16; }
+.ww-card-effect > span { position: relative; }
 .ww-card-spell { background: linear-gradient(#fbf6ff, #e6daf4); }
 .ww-card-name { flex: 0 0 auto; padding: 4px 4px 2px; font-family: var(--ww-serif); font-weight: 700; overflow-wrap: anywhere; }
 .ww-card-spell .ww-card-name { order: -1; padding-top: 6px; }
@@ -245,7 +265,7 @@ button.ww-card { cursor: pointer; }
 .ww-card-mini .ww-card-school span { display: none; }
 .ww-card-mini .ww-card-name { padding: 2px; }
 .ww-card-mini .ww-card-effect { padding: 2px; }
-.ww-card-mini .ww-card-effect img { width: 100%; height: 100%; object-fit: contain; }
+.ww-card-mini .ww-card-effect img { position: static; padding: 0; opacity: 1; }
 .ww-card-mini.ww-card-spell .ww-card-school img { visibility: hidden; }
 .ww-card-mini .ww-card-price { min-height: 0; padding: 0 2px 2px; }
 .ww-card-mini .ww-card-price img { width: 14px; height: 14px; }
@@ -302,7 +322,7 @@ button.ww-card { cursor: pointer; }
 }
 .ww-board .ww-action { color: #fff; }
 .ww-board .ww-action:hover { background: var(--ww-action-hover); }
-.ww-action-icon { grid-row: 1 / 3; font-size: 1.5rem; line-height: 1; }
+.ww-action-icon { grid-row: 1 / 3; width: 40px; height: 40px; padding: 3px; border-radius: 50%; background: radial-gradient(#fffaf0, var(--ww-parchment-deep)); object-fit: contain; box-shadow: 0 0 0 2px rgba(240, 192, 64, 0.75); }
 .ww-action strong { font-family: var(--ww-serif); font-size: 1.05rem; line-height: 1.2; }
 .ww-action-cost { font-size: 0.8rem; font-weight: 400; color: #ffe9cf; }
 
@@ -328,7 +348,8 @@ button.ww-card { cursor: pointer; }
 .ww-group h3 { margin-bottom: 6px; font-size: 0.875rem; }
 .ww-group h3 span { color: var(--ww-ink-soft); font-weight: 500; }
 .ww-group-cards { display: flex; flex-wrap: wrap; gap: 6px; }
-.ww-slot { display: grid; place-items: center; width: 100%; min-height: 48px; border: 2px dashed rgba(100, 74, 46, 0.4); border-radius: 8px; color: var(--ww-ink-soft); font-size: 0.8rem; }
+.ww-slot { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px; width: 100%; min-height: 48px; border: 2px dashed rgba(100, 74, 46, 0.4); border-radius: 8px; color: var(--ww-ink-soft); font-size: 0.8rem; }
+.ww-slot img { width: 56px; border-radius: 5px; opacity: 0.6; }
 
 /* ── Tooltips ── */
 .ww-tooltip {
@@ -386,6 +407,8 @@ button.ww-card { cursor: pointer; }
 .ww-dialog-large { max-width: 1020px; }
 .ww-dialog-header { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px 12px; border-bottom: 1px solid rgba(100, 74, 46, 0.3); }
 .ww-dialog-header h2 { font-family: var(--ww-serif); font-size: 1.5rem; }
+.ww-dialog-header > div { flex: 1; min-width: 0; }
+.ww-dialog-icon { flex: 0 0 auto; align-self: center; width: 54px; height: 54px; object-fit: contain; }
 .ww-dialog-header p { margin-top: 3px; font-size: 0.95rem; color: var(--ww-ink-soft); }
 .ww-dialog-close { flex: 0 0 auto; width: 40px; height: 40px; padding: 0; border: none; border-radius: 50%; background: rgba(100, 74, 46, 0.14); font-size: 1rem; cursor: pointer; }
 .ww-dialog-close:hover { background: rgba(100, 74, 46, 0.28); }
@@ -523,7 +546,7 @@ button.ww-card { cursor: pointer; }
 .ww-dungeon-card.monster strong { color: #ff9c8d; }
 
 /* ── Final scores ── */
-.ww-game-over { align-items: center; justify-content: center; }
+.ww-game-over { align-items: center; justify-content: center; background-image: url('../../assets/art/Db4bw2e.webp'); }
 .ww-game-over .ww-mat { flex: 0 1 auto; align-items: center; max-width: 100%; padding: 28px; }
 .ww-game-over h1 { font-family: var(--ww-serif); font-size: 2.2rem; }
 .ww-score-scroll { max-width: 100%; overflow-x: auto; }
@@ -567,6 +590,9 @@ button.ww-card { cursor: pointer; }
   .ww-achievements-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .ww-station-cards { justify-content: flex-start; }
+  .ww-board { --pile-peek: 26px; }
+  .ww-slot img { width: 34px; }
+  .ww-action-icon { width: 36px; height: 36px; }
 
   .ww-card-market .ww-card-school img { display: none; }
   .ww-track { padding: 6px 1px; }

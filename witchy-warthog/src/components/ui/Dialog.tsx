@@ -5,6 +5,8 @@ ReactModal.setAppElement('#root');
 
 interface DialogProps {
   title: string;
+  // A small picture beside the title.
+  icon?: string;
   hint?: React.ReactNode;
   size?: 'small' | 'medium' | 'large';
   tone?: 'parchment' | 'dungeon' | 'forest';
@@ -15,7 +17,7 @@ interface DialogProps {
 }
 
 const Dialog: React.FC<DialogProps> = ({
-  title, hint, size = 'large', tone = 'parchment', onClose, footer, children,
+  title, icon, hint, size = 'large', tone = 'parchment', onClose, footer, children,
 }) => (
   <ReactModal
     isOpen
@@ -28,6 +30,7 @@ const Dialog: React.FC<DialogProps> = ({
     bodyOpenClassName="ww-dialog-open"
   >
     <header className="ww-dialog-header">
+      {icon && <img className="ww-dialog-icon" src={icon} alt="" />}
       <div>
         <h2>{title}</h2>
         {hint && <p>{hint}</p>}

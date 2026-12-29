@@ -11,7 +11,7 @@ import {
 import { noReagents } from '../../cardLists/reagents';
 import { variableCost } from '../../cardLists/spells';
 import { canCastSpell, castCount, gatherLimit, hasCast, towerPrice, wizardReagents } from '../../rules';
-import type { ChosenAction } from './actions';
+import { ACTIONS, type ChosenAction } from './actions';
 import { ConfirmButton, PaymentChoice, ReagentPicker, Stepper } from './controls';
 
 interface ActionDialogProps {
@@ -360,12 +360,12 @@ const SummonBody: React.FC<{ startId?: string } & Omit<React.ComponentProps<type
 };
 
 const HEADINGS = {
-  gatherResources: ['🌿 Gather reagents', 'Play one of your cards. Take its reagents, raise the values it lists, then cast a spell if you like.'],
-  convertResourcesToMana: ['✨ Convert to mana', 'Turn in one kind of reagent. Its value then drops by 1 for each one you convert.'],
-  recruitWizard: ['🧙 Recruit a wizard', 'Choose a wizard and start a duel for it. The highest bid wins.'],
-  researchSpell: ['📜 Research a spell', `Take one spell for ${RESEARCH_COST} mana. Cast it now if you have the reagents.`],
-  createTower: ['🏰 Build a tower', 'Pay with gold or with reagents.'],
-  summonFamiliar: ['🦎 Summon a familiar', 'Pay for a familiar and use one of its four powers right away.'],
+  gatherResources: ['Gather reagents', 'Play one of your cards. Take its reagents, raise the values it lists, then cast a spell if you like.'],
+  convertResourcesToMana: ['Convert to mana', 'Turn in one kind of reagent. Its value then drops by 1 for each one you convert.'],
+  recruitWizard: ['Recruit a wizard', 'Choose a wizard and start a duel for it. The highest bid wins.'],
+  researchSpell: ['Research a spell', `Take one spell for ${RESEARCH_COST} mana. Cast it now if you have the reagents.`],
+  createTower: ['Build a tower', 'Pay with gold or with reagents.'],
+  summonFamiliar: ['Summon a familiar', 'Pay for a familiar and use one of its four powers right away.'],
 } as const;
 
 const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone }) => {
@@ -383,7 +383,7 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone }) 
   };
 
   return (
-    <Dialog title={title} hint={hint} onClose={onClose}>
+    <Dialog title={title} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} hint={hint} onClose={onClose}>
       {action.type === 'gatherResources' && <GatherBody resolve={resolve} />}
       {action.type === 'convertResourcesToMana' && <ConvertBody resolve={resolve} />}
       {action.type === 'recruitWizard' && <RecruitBody resolve={resolve} startId={action.cardId} />}

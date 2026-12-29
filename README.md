@@ -29,6 +29,8 @@ Just want to look around? Leave the placeholder values in `.env.local` and open 
 
 Cards keep the Imgur address of their art, but the game shows the small copy in `witchy-warthog/src/assets/art` when there is one, named after the Imgur id. For new art, add a WebP copy about 512 pixels wide, such as `src/assets/art/w1wEqgi.webp`. The originals are 1 to 4 MB each, which makes the board slow to load.
 
+Small pictures for buttons, achievement tiles and kingdom emblems are in `src/assets/icons`, 112 pixels wide and cut from the card art. The backs of the decks are listed in `src/components/ui/art.ts`.
+
 ### Firebase settings
 
 Copy these from the [Firebase console](https://console.firebase.google.com/): Project settings > General > Your apps > SDK setup and configuration. If no web app is listed there, add one first.

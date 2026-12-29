@@ -1,6 +1,6 @@
 import React from 'react';
 import { DungeonCard, Player } from '../../contexts/GameStateContext';
-import { art } from '../ui/art';
+import { art, CARD_BACKS } from '../ui/art';
 import GameCard, { AnyCard } from '../ui/GameCard';
 import Tooltip from '../ui/Tooltip';
 
@@ -31,22 +31,22 @@ const Treasure: React.FC<{ treasure: DungeonCard }> = ({ treasure }) => (
 
 const Tableau: React.FC<{ player: Player }> = ({ player }) => {
   const treasures = [...player.dungeonTreasures, ...(player.undead ?? [])];
-  const groups: { title: string; items: AnyCard[] }[] = [
-    { title: 'Wizards', items: player.wizards.map(card => ({ kind: 'wizard', card })) },
-    { title: 'Towers', items: player.towers.map(card => ({ kind: 'tower', card })) },
-    { title: 'Familiars', items: player.familiars.map(card => ({ kind: 'familiar', card })) },
-    { title: 'Spells to cast', items: player.spells.filter(spell => !spell.isCast).map(card => ({ kind: 'spell', card })) },
-    { title: 'Cast spells', items: player.spells.filter(spell => spell.isCast).map(card => ({ kind: 'spell', card })) },
+  const groups: { title: string; back: string; items: AnyCard[] }[] = [
+    { title: 'Wizards', back: CARD_BACKS.wizard, items: player.wizards.map(card => ({ kind: 'wizard', card })) },
+    { title: 'Towers', back: CARD_BACKS.tower, items: player.towers.map(card => ({ kind: 'tower', card })) },
+    { title: 'Familiars', back: CARD_BACKS.familiar, items: player.familiars.map(card => ({ kind: 'familiar', card })) },
+    { title: 'Spells to cast', back: CARD_BACKS.spell, items: player.spells.filter(spell => !spell.isCast).map(card => ({ kind: 'spell', card })) },
+    { title: 'Cast spells', back: CARD_BACKS.spell, items: player.spells.filter(spell => spell.isCast).map(card => ({ kind: 'spell', card })) },
   ];
 
   return (
     <div className="ww-tableau">
-      {groups.map(({ title, items }) => (
+      {groups.map(({ title, back, items }) => (
         <section key={title} className={`ww-group ${items.length === 0 ? 'empty' : ''}`}>
           <h3>{title} <span>{items.length}</span></h3>
           <div className="ww-group-cards">
             {items.map(item => <GameCard key={item.card.id} {...item} size="mini" owned />)}
-            {items.length === 0 && <span className="ww-slot">None yet</span>}
+            {items.length === 0 && <span className="ww-slot"><img src={back} alt="" />None yet</span>}
           </div>
         </section>
       ))}

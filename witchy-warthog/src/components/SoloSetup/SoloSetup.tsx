@@ -36,6 +36,7 @@ const SoloSetup: React.FC = () => {
   return (
     <HallPage
       title="Solo game"
+      scene="valley"
       subtitle="Friends busy? Take on the computer instead"
       aside={<Link to="/join" className="hall-back">← Back to games</Link>}
     >
@@ -82,7 +83,7 @@ const SoloSetup: React.FC = () => {
               <div className="lobby-player-list">
                 {rivals.map((kingdom, index) => (
                   <label key={kingdom.id} className="lobby-player-row">
-                    <span className="lobby-emblem" style={{ borderColor: kingdom.color }} aria-hidden="true">{kingdom.emblem}</span>
+                    <span className="lobby-emblem" style={{ borderColor: kingdom.color }} aria-hidden="true"><img src={kingdom.emblem} alt="" /></span>
                     <span className="lobby-player-name">{kingdom.name}</span>
                     <select
                       className="solo-select"

@@ -11,7 +11,7 @@ const CHARACTERS = [
   { name: 'Elephant Enchanter', description: 'A magical wizard', image: 'https://i.imgur.com/Y45fnl6.png' },
   { name: 'Kangaroo Kinetist', description: 'A kinetic wizard', image: 'https://i.imgur.com/8WEfZnN.png' },
   { name: 'Lion Luminator', description: 'A radiant wizard', image: 'https://i.imgur.com/CIYwdPF.png' },
-  { name: 'Monkey Mesmerist', description: 'A mesmerizing wizard', image: 'https://i.imgur.com/1zn1W9K.png' },
+  { name: 'Monkey Mesmerist', description: 'A mesmerizing wizard', image: 'https://i.imgur.com/yzFPIxu.png' },
   { name: 'Narwhal Necromancer', description: 'A spooky wizard', image: 'https://i.imgur.com/1zn1W9K.png' },
   { name: 'Owl Oracle', description: 'A wise wizard', image: 'https://i.imgur.com/1zn1W9K.png' },
   { name: 'Penguin Pyrotechnician', description: 'An explosive wizard', image: 'https://i.imgur.com/1zn1W9K.png' },
