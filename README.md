@@ -83,14 +83,13 @@ game: http://localhost:5173/game
 
 Done:
 - [x] All six actions: gather reagents, convert to mana, recruit a wizard, research a spell, create a tower, summon a familiar
-- [x] Three familiar actions: score a school, research new spells, gather and cast
+- [x] All four familiar actions: enter the dungeon, score a school, research new spells, gather and cast
 - [x] Gathering takes one card choice, then a confirm
 - [x] Recruited wizards show their image
 - [x] Email and password accounts, and game rooms with invite codes, instead of hardcoded players
 - [x] Error modal during player actions instead of the browser error
 
 Still to do:
-- [ ] Enter the dungeon: the familiar is paid for, but the dungeon window never opens
 - [ ] Wizard bidding: other players can't bid yet, so any bid of 1 mana or more wins
 - [ ] Achievements: they are shown but never awarded or scored
 - [ ] Leaving a game: there is no button for it, and the browser remembers the last room
