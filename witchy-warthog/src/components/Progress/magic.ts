@@ -1,5 +1,8 @@
 import type { Moment } from '../../progress';
-import { art } from '../ui/art';
+import { PLAIN_FLAIR, type Flair } from '../../profile/flair';
+import type { Flairs } from '../Flair/FlairContext';
+import { circleSvg } from '../Flair/circle';
+import { art, CARD_BACKS } from '../ui/art';
 import { schoolColor } from '../ui/gameInfo';
 import './Magic.css';
 
@@ -108,7 +111,9 @@ export const sparkleAround = (element: Element, stars: number) => {
 // In the order that Tableau shows them.
 const GROUPS = ['wizards', 'towers', 'familiars', 'spells'];
 
-const flyCard = (moment: Extract<Moment, { kind: 'take' }>, isOwn: boolean, delay: number) => {
+const DECK_BACKS = { wizards: CARD_BACKS.wizard, towers: CARD_BACKS.tower, familiars: CARD_BACKS.familiar, spells: CARD_BACKS.spell };
+
+const flyCard = (moment: Extract<Moment, { kind: 'take' }>, isOwn: boolean, { cardBack }: Flair, delay: number) => {
   const { deck, card, slot, playerId, fromPlayerId } = moment;
   const heading = findAnchor(`deck-${deck}`);
   const offered = heading?.closest('.ww-station')?.querySelectorAll('.ww-card')[slot];
@@ -131,22 +136,30 @@ const flyCard = (moment: Extract<Moment, { kind: 'take' }>, isOwn: boolean, dela
   const start = keepOnScreen(from);
   const end = keepOnScreen(to);
   const top = { x: (start.x + end.x) / 2, y: Math.max(CARD.height / 2, Math.min(start.y, end.y) - 50) };
+  const timing: KeyframeAnimationOptions = { duration: FLIGHT_MS, delay, easing: 'ease-in-out', fill: delay ? 'forwards' : 'both' };
+  // A card back that the player has earned turns up as the card lands.
+  const showsBack = Boolean(cardBack.filter);
+  const turn = (degrees: number) => (showsBack ? ` perspective(700px) rotateY(${degrees}deg)` : '');
+  if (showsBack) {
+    const back = document.createElement('img');
+    back.className = 'ww-flying-back';
+    back.src = DECK_BACKS[deck];
+    back.alt = '';
+    back.style.filter = cardBack.filter!;
+    face.append(back);
+    // Swaps when the card is edge on, halfway through the turn.
+    back.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1, offset: 0.61 }, { opacity: 1 }], { ...timing, fill: 'both' });
+  }
   play(face, [
-    { transform: move(start, 'scale(1)'), opacity: 1 },
-    { transform: move(top, 'scale(1.25) rotate(-6deg)'), opacity: 1, offset: 0.45 },
-    { transform: move(end, 'scale(0.45) rotate(4deg)'), opacity: 0.2 },
-  ], { duration: FLIGHT_MS, delay, easing: 'ease-in-out', fill: delay ? 'forwards' : 'both' });
+    { transform: move(start, `scale(1)${turn(0)}`), opacity: 1 },
+    { transform: move(top, `scale(1.25) rotate(-6deg)${turn(0)}`), opacity: 1, offset: 0.45 },
+    ...(showsBack ? [{ transform: move({ x: (top.x + end.x) / 2, y: (top.y + end.y) / 2 }, `scale(0.95)${turn(180)}`), opacity: 1, offset: 0.76 }] : []),
+    { transform: move(end, `scale(0.45) rotate(4deg)${turn(180)}`), opacity: 0.2 },
+  ], timing);
   burst(end, color, delay + FLIGHT_MS - 80);
 };
 
-// A seven-pointed star in a circle, one point for each school.
-export const STAR_POINTS = Array.from({ length: 7 }, (_, step) => {
-  const angle = ((step * 3) % 7) / 7 * 2 * Math.PI - Math.PI / 2;
-  return `${(100 + 78 * Math.cos(angle)).toFixed(1)},${(100 + 78 * Math.sin(angle)).toFixed(1)}`;
-}).join(' ');
-const CIRCLE = `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="34"/><polygon points="${STAR_POINTS}"/></svg>`;
-
-const castCircle = ({ playerId, spell }: Extract<Moment, { kind: 'cast' }>, isOwn: boolean, delay: number) => {
+const castCircle = ({ playerId, spell }: Extract<Moment, { kind: 'cast' }>, isOwn: boolean, { circle: { colors } }: Flair, delay: number) => {
   const at = middleOfPlayer(playerId);
   if (!at) return;
   // Your own appears over your area, with room for the whole circle.
@@ -154,7 +167,8 @@ const castCircle = ({ playerId, spell }: Extract<Moment, { kind: 'cast' }>, isOw
   const color = schoolColor(spell.power.name);
   const size = isOwn ? 300 : 190;
   const circle = make('ww-cast-circle');
-  circle.innerHTML = CIRCLE;
+  circle.innerHTML = circleSvg(colors);
+  if (colors.length > 0) circle.style.boxShadow = `0 0 34px 6px ${colors[0]}`;
   circle.style.setProperty('--school', color);
   circle.style.width = `${size}px`;
   circle.style.height = `${size}px`;
@@ -189,13 +203,14 @@ const claimAchievement = ({ id, playerId }: Extract<Moment, { kind: 'achievement
 };
 
 // Returns how long it takes until the last one is well under way.
-export const playMoments = (moments: Moment[], viewerId: string | null): number => {
+export const playMoments = (moments: Moment[], viewerId: string | null, flairs: Flairs): number => {
   if (prefersLessMotion()) return 0;
   moments.forEach((moment, index) => {
     const delay = index * BETWEEN_MOMENTS_MS;
     const isOwn = moment.playerId === viewerId;
-    if (moment.kind === 'take') flyCard(moment, isOwn, delay);
-    if (moment.kind === 'cast') castCircle(moment, isOwn, delay);
+    const flair = flairs[moment.playerId] ?? PLAIN_FLAIR;
+    if (moment.kind === 'take') flyCard(moment, isOwn, flair, delay);
+    if (moment.kind === 'cast') castCircle(moment, isOwn, flair, delay);
     if (moment.kind === 'achievement') claimAchievement(moment, delay);
   });
   return moments.length * BETWEEN_MOMENTS_MS + 500;

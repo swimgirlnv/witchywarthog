@@ -19,6 +19,7 @@ import Tableau from '../Player/Tableau';
 import ProgressEffects from '../Progress/ProgressEffects';
 import RoundTrack from '../Progress/RoundTrack';
 import { useProgressEffects, useTurnTitle } from '../Progress/useProgressEffects';
+import { useFlair, useFlairs } from '../Flair/FlairContext';
 import { kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
 import ActionBar from '../PlayerActions/ActionBar';
 import PromptDialog from '../PlayerActions/PromptDialog';
@@ -47,7 +48,7 @@ const GameBoard: React.FC = () => {
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   useAiTurns();
   const secondsLeft = useBidClock();
-  const { banner, notes, justEnded } = useProgressEffects();
+  const { banner, notes, justEnded } = useProgressEffects(useFlairs());
   useTurnTitle(isMyTurn && viewerPlayerId !== null && !gameState.gameEnded && gameState.players.length > 1);
 
   // Each turn starts fresh, and so does one whose last move was turned down.
@@ -61,6 +62,7 @@ const GameBoard: React.FC = () => {
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
   // Your own area stays at the bottom. When everyone shares one screen, it belongs to whoever's turn it is.
   const seated = gameState.players.find(player => player.id === viewerPlayerId) ?? activePlayer;
+  const { title } = useFlair(seated.id);
   const isLoading = Boolean(activeRoomCode) && (roomStatus === 'loading' || roomStatus === 'gone');
   useScene(gameState.gameEnded && !isLoading ? 'scores' : 'board');
   // On a shared screen the final scores belong to nobody.
@@ -113,7 +115,7 @@ const GameBoard: React.FC = () => {
 
       <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${seated.name}'s area`}>
         <div className="ww-mat-top">
-          <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{seated.name}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
+          <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{seated.name}{title && <span className="player-title">{title}</span>}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
           <PlayerStats key={seated.id} player={seated} />
         </div>
 

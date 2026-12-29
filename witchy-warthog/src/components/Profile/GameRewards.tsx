@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGameState } from '../../contexts/GameStateContext';
 import { useAuthUser } from '../../profile/hooks';
+import { flairUnlockedBy } from '../../profile/flair';
 import { BADGES } from '../../profile/rewards';
 import { resultForPlayer } from '../../profile/stats';
 import { recordGame, type GameReward } from '../../services/profiles';
@@ -51,6 +52,7 @@ const GameRewards: React.FC = () => {
               <span className="badge-icon" aria-hidden="true">{badge.icon}</span>
               <strong>New badge: {badge.name}</strong>
               <span>{badge.description}</span>
+              {flairUnlockedBy(badge.name).map(name => <span key={name}>🔓 {name}</span>)}
             </li>
           ))}
         </ul>

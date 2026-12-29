@@ -63,11 +63,14 @@ export const rankOf = (stats: PlayerStats) => {
   return { ...RANKS[index], renown, next: RANKS[index + 1] ?? null };
 };
 
-interface Avatar {
+export interface Unlockable {
   id: string;
-  icon: string;
-  // The rank or badge name that unlocks it. Missing on the starting avatars.
+  // The rank or badge name that unlocks it. Missing on the ones that everyone starts with.
   unlockedBy?: string;
+}
+
+interface Avatar extends Unlockable {
+  icon: string;
 }
 
 export const AVATARS: Avatar[] = [
@@ -93,12 +96,20 @@ export const unlockedTitles = (stats: PlayerStats) => [
   ...earnedBadges(stats).map(badge => badge.name),
 ];
 
-export const isAvatarUnlocked = (avatar: Avatar, stats: PlayerStats) =>
-  !avatar.unlockedBy || unlockedTitles(stats).includes(avatar.unlockedBy);
+export const ALL_TITLES = [...RANKS, ...BADGES].map(({ name }) => name);
+
+export const isUnlocked = ({ unlockedBy }: Unlockable, stats: PlayerStats) =>
+  !unlockedBy || unlockedTitles(stats).includes(unlockedBy);
+
+// Says how to earn a rank or badge.
+export const howToUnlock = (name: string) => {
+  const rank = RANKS.find(entry => entry.name === name);
+  return rank ? `Reach ${rank.renown} Renown.` : BADGES.find(badge => badge.name === name)?.description ?? '';
+};
 
 // Checked when shown, so a profile can't display something its stats haven't unlocked.
 export const shownAvatar = (avatarId: string, stats: PlayerStats) =>
-  (AVATARS.find(avatar => avatar.id === avatarId && isAvatarUnlocked(avatar, stats)) ?? AVATARS[0]).icon;
+  (AVATARS.find(avatar => avatar.id === avatarId && isUnlocked(avatar, stats)) ?? AVATARS[0]).icon;
 
 export const shownTitle = (title: string, stats: PlayerStats) =>
   unlockedTitles(stats).includes(title) ? title : rankOf(stats).name;

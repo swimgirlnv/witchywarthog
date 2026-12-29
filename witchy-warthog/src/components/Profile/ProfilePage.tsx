@@ -4,9 +4,11 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
 import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../profile/hooks';
-import { BADGES, earnedBadges, rankOf, shownAvatar, shownTitle } from '../../profile/rewards';
+import { flairOf } from '../../profile/flair';
+import { BADGES, earnedBadges, rankOf, shownAvatar } from '../../profile/rewards';
 import type { ModeStats, PlayerStats } from '../../profile/stats';
 import type { Profile } from '../../services/profiles';
+import MagicStar from '../Flair/MagicStar';
 import HallPage from '../JoinGame/HallPage';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 import AddFriendButton from './AddFriendButton';
@@ -27,13 +29,14 @@ export const Page: React.FC<{ title?: string; children: React.ReactNode }> = ({ 
 
 const Header: React.FC<{ profile: Profile; stats: PlayerStats; children: React.ReactNode }> = ({ profile, stats, children }) => {
   const rank = rankOf(stats);
-  const title = shownTitle(profile.title, stats);
+  const { title, circle } = flairOf(profile, stats);
   const kingdom = KINGDOMS.find(entry => entry.id === profile.favoriteKingdom);
   return (
     <section className="hall-panel hall-parchment" aria-label="About this player">
       <div className="profile-header">
-        <span className="profile-avatar" style={kingdom ? { borderColor: kingdom.color } : {}} aria-hidden="true">
-          {shownAvatar(profile.avatar, stats)}
+        <span className="profile-emblem" style={{ color: kingdom?.color }} aria-hidden="true">
+          <MagicStar colors={circle.colors} />
+          <span className="profile-avatar" style={kingdom ? { borderColor: kingdom.color } : {}}>{shownAvatar(profile.avatar, stats)}</span>
         </span>
         <div className="profile-about">
           <h2>{profile.displayName}</h2>

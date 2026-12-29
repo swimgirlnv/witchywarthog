@@ -5,6 +5,7 @@ import { calculateFinalScores } from '../../scoring';
 import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
 import Confetti from '../Progress/Confetti';
+import { useFlairs } from '../Flair/FlairContext';
 import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
 import '../Progress/Progress.css';
 
@@ -16,6 +17,7 @@ const wait = (ms: number) => ({ '--wait': `${ms}ms` }) as React.CSSProperties;
 // The reveal is for players who saw the game end, not for those who come back to the scores later.
 const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
   const { gameState } = useGameState();
+  const flairs = useFlairs();
   const navigate = useNavigate();
   const scores = calculateFinalScores(gameState);
   const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => player.name);
@@ -45,7 +47,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
             <tbody>
               {scores.map(({ player, score, rank }, index) => (
                 <tr key={player.id} className={`ww-revealed ${rank === 1 ? 'winner' : ''}`} data-kingdom={kingdomOf(player.name)?.id} style={{ ...kingdomTint(player.name).style, ...wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS) }}>
-                  <th scope="row">{rank === 1 ? '🏆' : `${rank}.`} {kingdomOf(player.name) && <img src={kingdomOf(player.name)!.emblem} alt="" />}{player.name}</th>
+                  <th scope="row">{rank === 1 ? '🏆' : `${rank}.`} {kingdomOf(player.name) && <img src={kingdomOf(player.name)!.emblem} alt="" />}{player.name}{flairs[player.id] && <span className="player-title">{flairs[player.id].title}</span>}</th>
                   {SCORE_LABELS.map(([key]) => <td key={key}>{score[key]}</td>)}
                   <td><strong>{score.total} VP</strong></td>
                 </tr>

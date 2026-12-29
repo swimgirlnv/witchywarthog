@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useRequest } from '../../profile/hooks';
-import { AVATARS, isAvatarUnlocked, rankOf, unlockedTitles } from '../../profile/rewards';
+import { ALL_TITLES, AVATARS, howToUnlock, isUnlocked, rankOf, unlockedTitles } from '../../profile/rewards';
 import type { PlayerStats } from '../../profile/stats';
 import { MAX_BIO_LENGTH, MAX_NAME_LENGTH, saveProfile, type Profile, type ProfileEdits } from '../../services/profiles';
+import FlairPicker from '../Flair/FlairPicker';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 
 interface Props {
@@ -17,14 +18,15 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
   const { busy, error, run } = useRequest();
 
   if (!draft) {
-    const { displayName, avatar, title, bio, favoriteKingdom } = profile;
+    const { displayName, avatar, title, bio, favoriteKingdom, cardBack = '', circle = '' } = profile;
     return (
-      <button type="button" className="profile-btn" onClick={() => setDraft({ displayName, avatar, title, bio, favoriteKingdom })}>
+      <button type="button" className="profile-btn" onClick={() => setDraft({ displayName, avatar, title, bio, favoriteKingdom, cardBack, circle })}>
         Edit profile
       </button>
     );
   }
 
+  const titles = unlockedTitles(stats);
   const change = (edits: Partial<ProfileEdits>) => setDraft({ ...draft, ...edits });
 
   const handleSave = async (event: React.FormEvent) => {
@@ -50,16 +52,16 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
         <legend>Avatar</legend>
         <div className="avatar-options">
           {AVATARS.map(avatar => {
-            const isUnlocked = isAvatarUnlocked(avatar, stats);
+            const isAvailable = isUnlocked(avatar, stats);
             return (
               <button
                 key={avatar.id}
                 type="button"
                 className={`avatar-option ${draft.avatar === avatar.id ? 'selected' : ''}`}
-                aria-label={`${avatar.id}${isUnlocked ? '' : `, locked. Unlocked by ${avatar.unlockedBy}`}`}
+                aria-label={`${avatar.id}${isAvailable ? '' : `, locked. Unlocked by ${avatar.unlockedBy}`}`}
                 aria-pressed={draft.avatar === avatar.id}
-                title={isUnlocked ? avatar.id : `Unlocked by ${avatar.unlockedBy}`}
-                disabled={!isUnlocked}
+                title={isAvailable ? avatar.id : `Unlocked by ${avatar.unlockedBy}`}
+                disabled={!isAvailable}
                 onClick={() => change({ avatar: avatar.id })}
               >
                 {avatar.icon}
@@ -74,9 +76,16 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
         Title
         <select value={draft.title} onChange={event => change({ title: event.target.value })}>
           <option value="">My current rank ({rankOf(stats).name})</option>
-          {unlockedTitles(stats).map(title => <option key={title} value={title}>{title}</option>)}
+          {titles.map(title => <option key={title} value={title}>{title}</option>)}
+          <optgroup label="Still to earn">
+            {ALL_TITLES.filter(title => !titles.includes(title)).map(title => (
+              <option key={title} value={title} disabled>{title}: {howToUnlock(title)}</option>
+            ))}
+          </optgroup>
         </select>
       </label>
+
+      <FlairPicker cardBack={draft.cardBack ?? ''} circle={draft.circle ?? ''} stats={stats} onChange={change} />
 
       <label>
         Favorite kingdom
