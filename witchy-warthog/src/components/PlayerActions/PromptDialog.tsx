@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { noReagents } from '../../cardLists/reagents';
 import { useGameState } from '../../contexts/GameStateContext';
 import type { PromptView } from '../../spellEffects';
+import { icon } from '../ui/art';
 import Dialog from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
 import { reagentTotal } from '../ui/gameInfo';
@@ -14,6 +15,7 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
   const [picked, setPicked] = useState(noReagents);
   const [busy, setBusy] = useState(false);
   const { title, hint, choices, pick } = view;
+  const titleIcon = icon(view.prompt.kind === 'storage' ? 'gather' : view.prompt.kind === 'familiar' ? 'summon' : 'research');
 
   const answer = async (payload: object) => {
     setBusy(true);
@@ -32,7 +34,9 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
     return (
       <Dialog
         title={title}
+        icon={titleIcon}
         hint={hint}
+        tone="library"
         size="medium"
         footer={<ConfirmButton disabled={busy || !isReady} onClick={() => answer({ reagents: picked })}>{label}</ConfirmButton>}
       >
@@ -48,7 +52,9 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
   return (
     <Dialog
       title={title}
+      icon={titleIcon}
       hint={hint}
+      tone="library"
       footer={(
         <ConfirmButton disabled={busy || !chosen} onClick={() => answer({ choiceId })}>
           {chosen ? `Choose: ${chosen.label}` : 'Make your choice'}

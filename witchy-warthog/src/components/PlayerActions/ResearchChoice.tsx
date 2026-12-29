@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import ErrorModal from '../ErrorModal/ErrorModal';
 import Dialog from '../ui/Dialog';
+import { icon } from '../ui/art';
 import GameCard from '../ui/GameCard';
 import { ConfirmButton } from './controls';
 
@@ -20,7 +21,9 @@ const ResearchChoice: React.FC<{ onDone: (message: string) => void }> = ({ onDon
 
   return (
     <Dialog
-      title="📜 New research"
+      title="New research"
+      icon={icon('research')}
+      tone="library"
       hint={`${gameState.pendingResearch?.familiarName} found new spells. Keep one for free.`}
       footer={<ConfirmButton disabled={!spell} onClick={keep}>{spell ? `Keep ${spell.name}` : 'Choose a spell to keep'}</ConfirmButton>}
     >

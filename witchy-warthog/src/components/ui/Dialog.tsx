@@ -3,13 +3,16 @@ import ReactModal from 'react-modal';
 
 ReactModal.setAppElement('#root');
 
+// The place shown behind a window. Its picture is set in GameBoard.css.
+export type DialogTone = 'parchment' | 'dungeon' | 'forest' | 'garden' | 'laboratory' | 'library' | 'valley' | 'circle' | 'study';
+
 interface DialogProps {
   title: string;
   // A small picture beside the title.
   icon?: string;
   hint?: React.ReactNode;
   size?: 'small' | 'medium' | 'large';
-  tone?: 'parchment' | 'dungeon' | 'forest';
+  tone?: DialogTone;
   // Leave out when the player has to finish before they can leave.
   onClose?: () => void;
   footer?: React.ReactNode;
@@ -25,7 +28,7 @@ const Dialog: React.FC<DialogProps> = ({
     shouldCloseOnOverlayClick={Boolean(onClose)}
     shouldCloseOnEsc={Boolean(onClose)}
     contentLabel={title}
-    className={`ww-dialog ww-dialog-${size} ww-dialog-${tone}`}
+    className={`ww-dialog ww-dialog-${size} ww-dialog-${tone} ${tone === 'parchment' ? '' : 'ww-dialog-scene'}`}
     overlayClassName="ww-dialog-overlay"
     bodyOpenClassName={null}
   >
