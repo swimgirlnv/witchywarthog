@@ -28,11 +28,11 @@
 .ww-banner.final { border-color: #ff9c6b; background: linear-gradient(90deg, rgba(74, 18, 24, 0.92), #6b1a22 25%, #6b1a22 75%, rgba(74, 18, 24, 0.92)); animation-duration: 3.8s; }
 .ww-banner.final strong { color: #ffd9a0; }
 /* With a window open, it shrinks to a strip at the top. */
-.ww-dialog-open .ww-banner { top: 8px; left: 50%; right: auto; width: max-content; max-width: calc(100vw - 16px); margin-left: 0; padding: 6px 22px 8px; border-width: 2px; border-radius: 12px; animation-name: ww-banner-small; }
-.ww-dialog-open .ww-banner:not(.final) { background: #2c1a58; }
-.ww-dialog-open .ww-banner.final { background: #6b1a22; }
-.ww-dialog-open .ww-banner strong { font-size: 1.3rem; }
-.ww-dialog-open .ww-banner span { font-size: 0.95rem; }
+body:has(.ww-dialog-overlay) .ww-banner { top: 8px; left: 50%; right: auto; width: max-content; max-width: calc(100vw - 16px); margin-left: 0; padding: 6px 22px 8px; border-width: 2px; border-radius: 12px; animation-name: ww-banner-small; }
+body:has(.ww-dialog-overlay) .ww-banner:not(.final) { background: #2c1a58; }
+body:has(.ww-dialog-overlay) .ww-banner.final { background: #6b1a22; }
+body:has(.ww-dialog-overlay) .ww-banner strong { font-size: 1.3rem; }
+body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
 
 @keyframes ww-banner {
   0% { opacity: 0; transform: translateX(-12%); }
@@ -139,8 +139,8 @@
 
 /* The same news, without anything flying around. */
 @media (prefers-reduced-motion: reduce) {
-  .ww-banner, .ww-dialog-open .ww-banner { animation-name: ww-fade; }
-  .ww-dialog-open .ww-banner { transform: translateX(-50%); }
+  .ww-banner, body:has(.ww-dialog-overlay) .ww-banner { animation-name: ww-fade; }
+  body:has(.ww-dialog-overlay) .ww-banner { transform: translateX(-50%); }
   .ww-note, .ww-round-name, .ww-mat-turn { animation: none; }
   .ww-deck-bar i, .ww-mat { transition: none; }
   .ww-reveal .ww-revealed, .ww-reveal .winner.ww-revealed { animation: none; }
