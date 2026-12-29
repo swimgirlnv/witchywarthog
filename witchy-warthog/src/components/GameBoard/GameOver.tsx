@@ -7,6 +7,8 @@ import { SCORE_LABELS } from '../Player/ScoreDetails';
 import GameRecap from '../Recap/GameRecap';
 import Confetti from '../Progress/Confetti';
 import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
+import SoundButtons from '../../sound/SoundButtons';
+import { useOpeningSound } from '../../sound/sound';
 import '../Progress/Progress.css';
 
 // The reveal starts as the curtain lifts, and goes from last place to first.
@@ -21,6 +23,8 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
   const scores = calculateFinalScores(gameState);
   const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => player.name);
   const winnerWait = CURTAIN_MS + scores.length * ROW_MS;
+  useOpeningSound('gameOver', 0, isReveal);
+  useOpeningSound('victory', winnerWait, isReveal);
 
   return (
     <main className={`ww-board ww-game-over ${isReveal ? 'ww-reveal' : ''}`}>
@@ -32,6 +36,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
       )}
       {isReveal && <Confetti delayMs={winnerWait} />}
       <div className="ww-mat">
+        <SoundButtons />
         <h1 className="ww-revealed" style={wait(winnerWait)}>{winners.join(' and ')} {winners.length > 1 ? 'win' : 'wins'}!</h1>
         <p>A deck ran out and the round is finished. Ties go to whoever has the most mana.</p>
         <div className="ww-score-scroll">

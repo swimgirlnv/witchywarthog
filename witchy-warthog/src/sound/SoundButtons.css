@@ -1,0 +1,27 @@
+.ww-sound { flex: 0 0 auto; display: flex; gap: 6px; }
+.ww-board .ww-sound button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--ww-line);
+  border-radius: 50%;
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.ww-board .ww-sound button:hover { border-color: #b79be8; }
+.ww-sound button.off span { opacity: 0.5; }
+/* A line through it, for the music note, which has no crossed out version of its own. */
+.ww-sound button.off::after { content: ''; position: absolute; width: 28px; height: 2px; border-radius: 2px; background: #ff8a70; transform: rotate(-45deg); }
+@media (min-width: 761px) {
+  .ww-game-over .ww-sound { position: absolute; top: 14px; right: 14px; }
+}
+@media (max-width: 760px) {
+  /* Only the picture, so that the top bar stays on one line. Screen readers still get the words. */
+  .ww-topbar .ww-help { padding: 2px 6px; }
+  .ww-topbar .ww-help span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
