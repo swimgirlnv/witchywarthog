@@ -272,6 +272,13 @@
   border-color: #f0c040;
 }
 
+.share-link-fallback {
+  color: #fff;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 /* ── Lobby players ── */
 .lobby-players {
   margin-bottom: 20px;

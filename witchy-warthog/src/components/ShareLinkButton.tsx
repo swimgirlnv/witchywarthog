@@ -36,7 +36,7 @@ const ShareLinkButton: React.FC<Props> = ({ path, title }) => {
       <button type="button" className="copy-btn" onClick={handleShare}>
         {copied ? '✓ Link copied!' : 'Share link'}
       </button>
-      {failed && <span role="alert">Copy this link: {url}</span>}
+      {failed && <span className="share-link-fallback" role="alert">Copy this link: {url}</span>}
     </>
   );
 };
