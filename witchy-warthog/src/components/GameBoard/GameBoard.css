@@ -503,9 +503,12 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 /* Windows with a place behind them. Everything to read or press sits on a solid or dark panel. */
 .ww-dialog-scene { background: #14202e var(--scene) center / cover; }
 .ww-dialog-forest { --scene: url('../../assets/art/s2LDGi5.webp'); }
-.ww-dialog-garden, .ww-dialog-study { --scene: url('../../assets/art/zkfbdv8.webp'); }
 .ww-dialog-valley { --scene: url('../../assets/art/Db4bw2e.webp'); }
-.ww-dialog-laboratory, .ww-dialog-library, .ww-dialog-circle { --scene: url('../../assets/art/6kHA8Dd.webp'); }
+.ww-dialog-garden { --scene: url('../../assets/art/yySClFa.webp'); }
+.ww-dialog-laboratory { --scene: url('../../assets/art/GFkYFO8.webp'); }
+.ww-dialog-library { --scene: url('../../assets/art/Eao8epi.webp'); }
+.ww-dialog-circle { --scene: url('../../assets/art/m6m7li4.webp'); }
+.ww-dialog-study { --scene: url('../../assets/art/sEbyX4w.webp'); }
 .ww-dialog-scene .ww-dialog-header, .ww-dialog-scene .ww-dialog-footer { border-color: rgba(255, 255, 255, 0.25); background: rgba(14, 16, 38, 0.84); color: #fff8e6; }
 .ww-dialog-scene .ww-dialog-header p { color: #eadfc6; }
 .ww-dialog-scene .ww-dialog-close { background: rgba(255, 255, 255, 0.18); }
