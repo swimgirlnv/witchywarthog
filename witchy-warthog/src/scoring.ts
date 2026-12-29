@@ -1,5 +1,6 @@
-import type { GameState, Player } from './contexts/GameStateContext';
+import type { GameState, Player, Spell } from './contexts/GameStateContext';
 import { REAGENTS } from './cardLists/reagents';
+import { WILD } from './cardLists/schools';
 import type { Achievement } from './components/Achievements/achievementsData';
 
 // Page numbers in this file refer to the official Lizard Wizard rulebook:
@@ -17,6 +18,7 @@ export interface ScoreBreakdown {
   pairs: number;
   matchedSpells: number;
   spellEffects: number;
+  items: number;
   achievements: number;
   total: number;
 }
@@ -68,11 +70,23 @@ const perSchoolCard = (school: string): SpellEffect => player => countSchool(own
 const mostOf = (key: 'towers' | 'wizards'): SpellEffect => (player, allPlayers) =>
   player[key].length === Math.max(...allPlayers.map(other => other[key].length)) ? 3 : 0;
 
-// Keyed by the spell ids in cardLists/spells.ts.
-// spell3 (Impostoro) is absent because it pays gold when cast. See impostoroGold.
+// Keyed by the effect names in cardLists/spells.ts.
 const SPELL_EFFECTS: Record<string, SpellEffect> = {
-  spell1: player => player.towers.length,
-  spell2: player => 3 * countSchool([...player.wizards, ...player.familiars], 'Necromancy'),
+  archMage: player => 3 * Object.keys(countBySchool(player.wizards)).length,
+  controlUndead: player => 3 * (player.undead?.length ?? 0),
+  hoardMana: player => Math.floor(player.resources.mana / 7),
+  masterAlchemist: player => Math.floor(player.resources.gold / 2),
+  orderOfTheWand: player => 2 * player.wizards.length,
+  potentServant: player => player.familiars.length,
+  pulsingTowers: player => player.towers.length,
+  undying: player => 3 * countSchool([...player.wizards, ...player.familiars], 'Necromancy'),
+};
+
+// The homemade spells that came before the printed ones, so that games already under way can be finished.
+// They have no effect name, only an id.
+const OLD_SPELL_EFFECTS: Record<string, SpellEffect> = {
+  spell1: SPELL_EFFECTS.pulsingTowers,
+  spell2: SPELL_EFFECTS.undying,
   spell4: player => Math.floor(player.resources.mana / 10),
   spell5: perSchoolCard('Conjuring'),
   spell6: perSchoolCard('Alchemy'),
@@ -87,24 +101,47 @@ const SPELL_EFFECTS: Record<string, SpellEffect> = {
   spell15: mostOf('wizards'),
 };
 
-export const IMPOSTORO_ID = 'spell3';
+const spellVp = (spell: Spell, player: Player, allPlayers: Player[]) =>
+  (SPELL_EFFECTS[spell.effect] ?? OLD_SPELL_EFFECTS[spell.id])?.(player, allPlayers) ?? 0;
 
-// The card is shown on page 14: "Gain 2 Gold / Card of any School of Magic of your choice."
-// Gold is the only effect, so the school with the most cards is always the best choice and is picked for the player.
-// Page 12 lists what counts as a card of a school: wizards, towers, familiars and spells, whether cast or not.
-export const impostoroGold = (player: Player) => 2 * largestSchoolCount(ownedCards(player));
+const isWild = (card: SchoolCard) => card.power.name === WILD.name;
+
+// What a familiar's Score power pays (page 12): 1 gold for each wizard, tower, spell and familiar of the school,
+// whether or not the spells are cast. Powerful Helper adds 1 for each wizard and familiar.
+export const familiarGold = (player: Player, school: string) => {
+  const cards = ownedCards(player);
+  const helped = player.spells.some(spell => spell.isCast && spell.effect === 'powerfulHelper');
+  return countSchool(cards, school) + cards.filter(isWild).length +
+    (helped ? countSchool([...player.wizards, ...player.familiars], school) : 0);
+};
+
+const MOST_ITEMS_VP = 10;
+const SECOND_MOST_ITEMS_VP = 5;
+
+// Page 15: dungeon items pay whoever has the most, and whoever has the second most. Ties all score.
+const scoreItems = (player: Player, allPlayers: Player[]) => {
+  const itemCount = ({ dungeonTreasures }: Player) => dungeonTreasures.filter(card => card.type === 'item').length;
+  const mine = itemCount(player);
+  if (mine === 0) return 0;
+  const [most, second] = [...new Set(allPlayers.map(itemCount))].sort((a, b) => b - a);
+  if (mine === most) return MOST_ITEMS_VP;
+  return mine === second ? SECOND_MOST_ITEMS_VP : 0;
+};
 
 export const scorePlayer = (player: Player, allPlayers: Player[]): ScoreBreakdown => {
   const castSpells = player.spells.filter(spell => spell.isCast);
   const towers = countBySchool(player.towers);
   const wizards = countBySchool(player.wizards);
+  const hasMatchedPair = Object.keys(wizards).some(school => towers[school]);
 
   // Dungeon gold is already in resources.gold, so treasure cards score nothing more here.
   const score = {
     gold: player.resources.gold,
     pairs: scorePairs(player),
-    matchedSpells: MATCHED_SPELL_VP * castSpells.filter(spell => wizards[spell.power.name] && towers[spell.power.name]).length,
-    spellEffects: sum(castSpells.map(spell => SPELL_EFFECTS[spell.id]?.(player, allPlayers) ?? 0)),
+    matchedSpells: MATCHED_SPELL_VP * castSpells.filter(spell =>
+      (isWild(spell) ? hasMatchedPair : wizards[spell.power.name] && towers[spell.power.name])).length,
+    spellEffects: sum(castSpells.map(spell => spellVp(spell, player, allPlayers))),
+    items: scoreItems(player, allPlayers),
     achievements: sum((player.achievements ?? []).map(achievement => achievement.points)),
   };
   return { ...score, total: sum(Object.values(score)) };

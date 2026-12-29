@@ -1,4 +1,7 @@
 import React from 'react';
+import { REAGENT_LABELS } from '../../cardLists/reagents';
+import { SCHOOL_REAGENTS } from '../../cardLists/schools';
+import { variableCost } from '../../cardLists/spells';
 import { Familiar, Spell, Tower, Wizard } from '../../contexts/GameStateContext';
 import { GOLD_ICON, MANA_ICON, RESEARCH_COST, SCHOOLS, reagentEntries, schoolColor } from './gameInfo';
 import { art } from './art';
@@ -29,15 +32,22 @@ const Price: React.FC<AnyCard> = item => {
       return <Mana amount="Bid" />;
     case 'spell':
       return <Mana amount={item.card.manaCost ?? RESEARCH_COST} />;
+    case 'familiar':
+      return <Mana amount={item.card.cost} />;
     default:
       return (
         <>
-          {item.kind === 'tower' ? <Gold amount={item.card.cost} /> : <Mana amount={item.card.cost} />}
+          <Gold amount={item.card.cost} />
           <span className="ww-or">or</span>
           <Reagents bundle={item.card.reagentCost} />
         </>
       );
   }
+};
+
+const CastCost: React.FC<{ spell: Spell }> = ({ spell }) => {
+  const anyNumberOf = variableCost(spell);
+  return anyNumberOf ? <>any number of {REAGENT_LABELS[anyNumberOf]}</> : <Reagents bundle={spell.cost} named />;
 };
 
 export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = false, ...item }) => {
@@ -55,16 +65,19 @@ export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = f
           <><dt>Build</dt><dd>{item.card.cost} gold, or <Reagents bundle={item.card.reagentCost} named /></dd></>
         )}
         {!owned && item.kind === 'familiar' && (
-          <><dt>Summon</dt><dd>{item.card.cost} mana, or <Reagents bundle={item.card.reagentCost} named /></dd></>
+          <><dt>Summon</dt><dd>{item.card.cost} mana</dd></>
         )}
         {!owned && item.kind === 'spell' && <><dt>Research</dt><dd>{item.card.manaCost ?? RESEARCH_COST} mana</dd></>}
         {item.kind === 'spell' && !item.card.isCast && (
-          <><dt>Cast</dt><dd><Reagents bundle={item.card.cost} named /></dd></>
+          <><dt>Cast</dt><dd><CastCost spell={item.card} /></dd></>
         )}
         {!owned && item.kind === 'familiar' && (
           <><dt>Gathers</dt><dd><Reagents bundle={item.card.gather} named /></dd></>
         )}
       </dl>
+      {item.kind === 'wizard' && SCHOOL_REAGENTS[school] && (
+        <p>Brings you 1 extra {REAGENT_LABELS[SCHOOL_REAGENTS[school]]} each time you gather.</p>
+      )}
       {item.kind === 'wizard' && <p>Pair it with a tower: {PAIR_VP}</p>}
       {item.kind === 'tower' && (
         <p>Lets you store 1 more reagent. Pair it with a wizard: {PAIR_VP}</p>
@@ -78,7 +91,8 @@ export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = f
       {item.kind === 'spell' && (
         <p>
           {item.card.isCast ? '' : 'It has no effect until you cast it. '}
-          Once cast, it is worth 5 VP more if you have a {school} wizard and a {school} tower.
+          {item.card.duration === 'once' ? 'It works once. ' : 'It works for the rest of the game. '}
+          Once cast, it is worth 5 VP more if you have {school === 'Wild' ? 'a wizard and a tower of the same school' : `a ${school} wizard and a ${school} tower`}.
         </p>
       )}
       {SCHOOLS[school] && <p className="ww-details-school">{school}: {SCHOOLS[school].focus}.</p>}
@@ -114,7 +128,7 @@ const GameCard: React.FC<GameCardProps> = ({
       )}
       <span className="ww-card-name">{card.name}</span>
       {!owned && <span className="ww-card-price"><Price {...item} /></span>}
-      {owned && size === 'mini' && kind === 'spell' && !item.card.isCast && reagentEntries(item.card.cost).length > 0 && (
+      {owned && size !== 'market' && kind === 'spell' && !item.card.isCast && reagentEntries(item.card.cost).length > 0 && (
         <span className="ww-card-price"><Reagents bundle={item.card.cost} /></span>
       )}
     </>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useGameState } from '../../contexts/GameStateContext';
+import { useGameState, type ResourceOptions } from '../../contexts/GameStateContext';
 import ErrorModal from '../ErrorModal/ErrorModal';
 import FamiliarPower from '../Familiar/FamiliarPower';
 import Dialog from '../ui/Dialog';
@@ -8,14 +8,16 @@ import Reagents from '../ui/Reagents';
 import {
   REAGENTS, REAGENT_INFO, RESEARCH_COST, Reagent, TRACK_MAX, missingReagents, reagentTotal, storageLimit,
 } from '../ui/gameInfo';
+import { noReagents } from '../../cardLists/reagents';
+import { variableCost } from '../../cardLists/spells';
+import { canCastSpell, castCount, gatherLimit, hasCast, towerPrice, wizardReagents } from '../../rules';
 import type { ChosenAction } from './actions';
-import { ConfirmButton, PaymentChoice, Stepper } from './controls';
+import { ConfirmButton, PaymentChoice, ReagentPicker, Stepper } from './controls';
 
 interface ActionDialogProps {
   action: ChosenAction;
   onClose: () => void;
   onDone: (message: string) => void;
-  onEnterDungeon: () => void;
 }
 
 const Summary: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -38,9 +40,23 @@ const firstChoice = (offer: { id: string }[], cardId?: string) => cardId ?? (off
 const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const { gameState, player } = useTurn();
   const [cardId, setCardId] = useState<string | null>(null);
+  const [picked, setPicked] = useState<ResourceOptions>(noReagents);
+  const [swapHalves, setSwapHalves] = useState(false);
+  const [bonus, setBonus] = useState<Reagent>(REAGENTS[0]);
   const card = player.resourceCards.find(candidate => candidate.id === cardId);
-  const space = Math.max(0, storageLimit(player) - reagentTotal({ ...player.resources }));
-  const lost = card ? Math.max(0, reagentTotal(card.gather) - space) : 0;
+  const canSwap = hasCast(player, 'miracle');
+  const bonusCount = castCount(player, 'bloom');
+
+  const [shown, raised] = card && swapHalves ? [card.increase, card.gather] : [card?.gather ?? noReagents(), card?.increase ?? noReagents()];
+  const limit = gatherLimit(player, shown);
+  const mustPick = limit < reagentTotal(shown);
+  const take = mustPick ? picked : shown;
+  const isReady = reagentTotal(take) === limit;
+  const fromWizards = wizardReagents(player);
+  const space = storageLimit(player) - reagentTotal(player.resources);
+  const over = reagentTotal(take) + reagentTotal(fromWizards) + bonusCount - space;
+
+  const choose = (id: string) => { setCardId(id); setPicked(noReagents()); };
 
   return (
     <div className="ww-split">
@@ -51,9 +67,9 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
             type="button"
             className={`ww-gather-card ${candidate.id === cardId ? 'selected' : ''}`}
             aria-pressed={candidate.id === cardId}
-            onClick={() => setCardId(candidate.id)}
+            onClick={() => choose(candidate.id)}
           >
-            <span className="ww-gather-label">You gather</span>
+            <span className="ww-gather-label">You gather{gatherLimit(player, candidate.gather) < reagentTotal(candidate.gather) ? ' 3 of' : ''}</span>
             <Reagents bundle={candidate.gather} named />
             <span className="ww-gather-label up">Value goes up</span>
             <Reagents bundle={candidate.increase} named />
@@ -63,20 +79,42 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
       <Summary title="Your harvest">
         {card ? (
           <>
-            <p>You take <Reagents bundle={card.gather} named /></p>
+            {canSwap && (
+              <label className="ww-check">
+                <input type="checkbox" checked={swapHalves} onChange={event => { setSwapHalves(event.target.checked); setPicked(noReagents()); }} />
+                <span>Swap the two halves of the card (Miracle)</span>
+              </label>
+            )}
+            {mustPick ? (
+              <>
+                <p>Pick {limit} of these:</p>
+                <ReagentPicker from={shown} value={picked} limit={limit} onChange={setPicked} />
+              </>
+            ) : <p>You take <Reagents bundle={shown} named /></p>}
+            {reagentTotal(fromWizards) > 0 && <p>Your wizards bring <Reagents bundle={fromWizards} named /></p>}
+            {bonusCount > 0 && (
+              <label className="ww-field">
+                <span>Extra reagent (Bloom)</span>
+                <select value={bonus} onChange={event => setBonus(event.target.value as Reagent)}>
+                  {REAGENTS.map(reagent => <option key={reagent} value={reagent}>{REAGENT_INFO[reagent].label}</option>)}
+                </select>
+              </label>
+            )}
             <ul>
-              {REAGENTS.filter(reagent => card.increase[reagent] > 0).map(reagent => (
+              {REAGENTS.filter(reagent => raised[reagent] > 0).map(reagent => (
                 <li key={reagent}>
-                  {REAGENT_INFO[reagent].label} value: {gameState.resources[reagent]} → {Math.min(TRACK_MAX, gameState.resources[reagent] + card.increase[reagent])} mana
+                  {REAGENT_INFO[reagent].label} value: {gameState.resources[reagent]} → {Math.min(TRACK_MAX, gameState.resources[reagent] + raised[reagent])} mana
                 </li>
               ))}
             </ul>
-            <p className={lost > 0 ? 'ww-warning' : ''}>
-              {lost > 0
-                ? `You only have room for ${space} more. ${lost} will be lost.`
+            <p className={over > 0 ? 'ww-warning' : ''}>
+              {over > 0
+                ? `You have room for ${Math.max(0, space)} more. After you have had the chance to cast a spell, you put the rest back.`
                 : `You have room for ${space} more reagents.`}
             </p>
-            <ConfirmButton onClick={() => resolve('gatherResources', { cardId })}>Gather</ConfirmButton>
+            <ConfirmButton disabled={!isReady} onClick={() => resolve('gatherResources', { cardId, take, bonus, swapHalves })}>
+              {isReady ? 'Gather' : `Pick ${limit - reagentTotal(take)} more`}
+            </ConfirmButton>
           </>
         ) : <p>Choose one of your cards.</p>}
       </Summary>
@@ -86,44 +124,98 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
 
 const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const { gameState, player } = useTurn();
-  const [reagent, setReagent] = useState<Reagent | null>(null);
-  const [quantity, setQuantity] = useState(1);
-  const value = reagent ? gameState.resources[reagent] : 0;
-  const nothingHeld = reagentTotal({ ...player.resources }) === 0;
+  const [picked, setPicked] = useState<Reagent[]>([]);
+  const [quantities, setQuantities] = useState<Partial<Record<Reagent, number>>>({});
+  const [from, setFrom] = useState<Reagent | ''>('');
+  const [to, setTo] = useState<Reagent>(REAGENTS[0]);
+  const [made, setMade] = useState(1);
+
+  const canTransform = hasCast(player, 'transform');
+  const most = from ? Math.floor(player.resources[from] / 2) : 0;
+  const transform = canTransform && from && from !== to && most > 0 ? { from, to, count: Math.min(made, most) } : undefined;
+  const have: ResourceOptions = { ...player.resources };
+  if (transform) {
+    have[transform.from] -= 2 * transform.count;
+    have[transform.to] += transform.count;
+  }
+
+  const maxKinds = hasCast(player, 'adeptConversion') ? 2 : 1;
+  const energized = hasCast(player, 'energize');
+  const sales = picked.filter(reagent => have[reagent] > 0).map((resource, index) => {
+    const quantity = Math.min(quantities[resource] ?? have[resource], have[resource]);
+    // Energize works on the first reagent.
+    const value = Math.min(TRACK_MAX, gameState.resources[resource] + (energized && index === 0 ? 3 : 0));
+    return { resource, quantity, value };
+  });
+  const toggle = (reagent: Reagent) =>
+    setPicked(picked.includes(reagent) ? picked.filter(other => other !== reagent) : [...picked, reagent].slice(-maxKinds));
 
   return (
     <div className="ww-split">
       <div className="ww-convert">
-        {REAGENTS.map(candidate => {
-          const held = player.resources[candidate];
-          return (
-            <button
-              key={candidate}
-              type="button"
-              className={`ww-convert-row ${candidate === reagent ? 'selected' : ''}`}
-              aria-pressed={candidate === reagent}
-              disabled={held === 0}
-              onClick={() => { setReagent(candidate); setQuantity(held); }}
-            >
-              <img src={REAGENT_INFO[candidate].icon} alt="" />
-              <strong>{REAGENT_INFO[candidate].label}</strong>
-              <span>You have {held}</span>
-              <span>{gameState.resources[candidate]} mana each</span>
-            </button>
-          );
-        })}
+        {canTransform && (
+          <div className="ww-field ww-transform">
+            <span>First trade 2 for 1 (Transform)</span>
+            <select aria-label="Trade away" value={from} onChange={event => {
+              const next = event.target.value as Reagent | '';
+              setFrom(next);
+              if (next === to) setTo(REAGENTS.find(reagent => reagent !== next)!);
+            }}>
+              <option value="">No trade</option>
+              {REAGENTS.filter(reagent => player.resources[reagent] >= 2).map(reagent => (
+                <option key={reagent} value={reagent}>{REAGENT_INFO[reagent].label} ({player.resources[reagent]})</option>
+              ))}
+            </select>
+            {from && (
+              <>
+                <select aria-label="Get" value={to} onChange={event => setTo(event.target.value as Reagent)}>
+                  {REAGENTS.map(reagent => <option key={reagent} value={reagent} disabled={reagent === from}>{REAGENT_INFO[reagent].label}</option>)}
+                </select>
+                <Stepper label="Get" value={Math.min(made, most)} max={most} onChange={setMade} />
+              </>
+            )}
+          </div>
+        )}
+        {REAGENTS.map(candidate => (
+          <button
+            key={candidate}
+            type="button"
+            className={`ww-convert-row ${picked.includes(candidate) ? 'selected' : ''}`}
+            aria-pressed={picked.includes(candidate)}
+            disabled={have[candidate] === 0}
+            onClick={() => toggle(candidate)}
+          >
+            <img src={REAGENT_INFO[candidate].icon} alt="" />
+            <strong>{REAGENT_INFO[candidate].label}</strong>
+            <span>You have {have[candidate]}</span>
+            <span>{gameState.resources[candidate]} mana each</span>
+          </button>
+        ))}
       </div>
       <Summary title="Your trade">
-        {reagent ? (
+        {maxKinds > 1 && <p>Adept Conversion: you can convert 2 kinds.</p>}
+        {energized && <p>Energize: the first one you choose is worth 3 mana more.</p>}
+        {sales.map(({ resource, quantity, value }) => (
+          <React.Fragment key={resource}>
+            <Stepper label={REAGENT_INFO[resource].label} value={quantity} max={have[resource]} onChange={amount => setQuantities({ ...quantities, [resource]: amount })} />
+            <p>{REAGENT_INFO[resource].label} value: {value} → {Math.max(1, value - quantity)} mana</p>
+          </React.Fragment>
+        ))}
+        {sales.length > 0 ? (
           <>
-            <Stepper label={REAGENT_INFO[reagent].label} value={quantity} max={player.resources[reagent]} onChange={setQuantity} />
-            <p className="ww-big">+{quantity * value} mana</p>
-            <p>{REAGENT_INFO[reagent].label} value: {value} → {Math.max(1, value - quantity)} mana</p>
-            <ConfirmButton onClick={() => resolve('convertResourcesToMana', { resource: reagent, quantity })}>
-              Convert {quantity} {REAGENT_INFO[reagent].label}
+            <p className="ww-big">+{sales.reduce((sum, { quantity, value }) => sum + quantity * value, 0)} mana</p>
+            <ConfirmButton
+              onClick={() => resolve('convertResourcesToMana', {
+                resource: sales[0].resource,
+                quantity: sales[0].quantity,
+                ...(sales[1] ? { second: { resource: sales[1].resource, quantity: sales[1].quantity } } : {}),
+                ...(transform ? { transform } : {}),
+              })}
+            >
+              Convert {sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_INFO[resource].label}`).join(' and ')}
             </ConfirmButton>
           </>
-        ) : <p>{nothingHeld ? 'You have no reagents yet. Gather some first.' : 'Choose a reagent to turn into mana.'}</p>}
+        ) : <p>{reagentTotal(have) === 0 ? 'You have no reagents yet. Gather some first.' : 'Choose a reagent to turn into mana.'}</p>}
       </Summary>
     </div>
   );
@@ -170,7 +262,9 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
   const [wantsCast, setWantsCast] = useState(true);
   const spell = gameState.spellsOnOffer.find(card => card.id === spellId);
   const { mana } = player.resources;
-  const missing = spell ? missingReagents({ ...player.resources }, spell.cost) : '';
+  const anyNumberOf = spell ? variableCost(spell) : null;
+  const missing = !spell || canCastSpell(player, spell) ? ''
+    : anyNumberOf ? `1 ${REAGENT_INFO[anyNumberOf].label}` : missingReagents({ ...player.resources }, spell.cost);
   const castNow = wantsCast && !missing;
 
   return (
@@ -184,12 +278,12 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
         {spell ? (
           <>
             <p className="ww-effect">{spell.description}</p>
-            <p>To cast it: <Reagents bundle={spell.cost} named /></p>
+            <p>To cast it: {anyNumberOf ? `any number of ${REAGENT_INFO[anyNumberOf].label}` : <Reagents bundle={spell.cost} named />}</p>
             <label className={`ww-check ${missing ? 'disabled' : ''}`}>
               <input type="checkbox" checked={castNow} disabled={Boolean(missing)} onChange={event => setWantsCast(event.target.checked)} />
               <span>{missing ? `Can't cast now. You need ${missing} more.` : 'Cast it now'}</span>
             </label>
-            {!castNow && <p>Until it is cast it has no effect. A familiar's Gather and Cast power can cast it later.</p>}
+            {!castNow && <p>Until it is cast it has no effect. You can cast it later, after you gather.</p>}
             {mana < RESEARCH_COST && <p className="ww-warning">You need {RESEARCH_COST - mana} more mana.</p>}
             <ConfirmButton disabled={mana < RESEARCH_COST} onClick={() => resolve('researchSpell', { spellId, castNow })}>
               {castNow ? 'Research and cast' : 'Research'} for {RESEARCH_COST} mana
@@ -206,8 +300,9 @@ const BuildBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve, 
   const [towerId, setTowerId] = useState(firstChoice(gameState.towersOnOffer, startId));
   const [choice, setChoice] = useState<'gold' | 'reagents'>('gold');
   const tower = gameState.towersOnOffer.find(card => card.id === towerId);
-  const missingGold = tower && player.resources.gold < tower.cost ? `${tower.cost - player.resources.gold} gold` : '';
-  const missing = tower ? missingReagents({ ...player.resources }, tower.reagentCost) : '';
+  const price = tower ? towerPrice(player, tower) : { gold: 0, reagents: noReagents() };
+  const missingGold = player.resources.gold < price.gold ? `${price.gold - player.resources.gold} gold` : '';
+  const missing = missingReagents({ ...player.resources }, price.reagents);
   const payment = choice === 'gold' && missingGold && !missing ? 'reagents'
     : choice === 'reagents' && missing && !missingGold ? 'gold' : choice;
   const canPay = payment === 'gold' ? !missingGold : !missing;
@@ -226,8 +321,8 @@ const BuildBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve, 
               value={payment}
               onChange={setChoice}
               options={[
-                { id: 'gold', label: `${tower.cost} gold`, missing: missingGold },
-                { id: 'reagents', label: <Reagents bundle={tower.reagentCost} named />, missing },
+                { id: 'gold', label: `${price.gold} gold`, missing: missingGold },
+                { id: 'reagents', label: reagentTotal(price.reagents) > 0 ? <Reagents bundle={price.reagents} named /> : '0 reagents', missing },
               ]}
             />
             <p>Your storage goes up from {storageLimit(player)} to {storageLimit(player) + 1} reagents.</p>
@@ -265,15 +360,15 @@ const SummonBody: React.FC<{ startId?: string } & Omit<React.ComponentProps<type
 };
 
 const HEADINGS = {
-  gatherResources: ['🌿 Gather reagents', 'Play one of your cards. Take its reagents and raise the values it lists.'],
-  convertResourcesToMana: ['✨ Convert to mana', 'Turn in one kind of reagent. Its value drops by 1 for each one you convert.'],
+  gatherResources: ['🌿 Gather reagents', 'Play one of your cards. Take its reagents, raise the values it lists, then cast a spell if you like.'],
+  convertResourcesToMana: ['✨ Convert to mana', 'Turn in one kind of reagent. Its value then drops by 1 for each one you convert.'],
   recruitWizard: ['🧙 Recruit a wizard', 'Choose a wizard and start a duel for it. The highest bid wins.'],
   researchSpell: ['📜 Research a spell', `Take one spell for ${RESEARCH_COST} mana. Cast it now if you have the reagents.`],
   createTower: ['🏰 Build a tower', 'Pay with gold or with reagents.'],
   summonFamiliar: ['🦎 Summon a familiar', 'Pay for a familiar and use one of its four powers right away.'],
 } as const;
 
-const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone, onEnterDungeon }) => {
+const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone }) => {
   const { takeTurn } = useGameState();
   const { player } = useTurn();
   const [error, setError] = useState<string | null>(null);
@@ -298,9 +393,6 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone, on
         <SummonBody
           startId={action.cardId}
           onDone={onDone}
-          onEnterDungeon={onEnterDungeon}
-          // The board opens the spell choice itself, because the game waits for it even after a reload.
-          onNewResearch={onClose}
           onError={setError}
         />
       )}

@@ -1,4 +1,5 @@
 import type { Power } from '../contexts/GameStateContext';
+import type { Reagent } from './reagents';
 import { shuffleArray } from './shuffle';
 
 // The seven schools of magic (rulebook page 5).
@@ -16,4 +17,20 @@ export const schools: Power[] = [
 export const dealSchools = (cardCount: number): Power[] => {
   const order = shuffleArray(schools);
   return shuffleArray(Array.from({ length: cardCount }, (_, index) => order[index % order.length]));
+};
+
+export const schoolNamed = (name: string): Power => schools.find(school => school.name === name)!;
+
+// Only the Arch-Mage spell has this. It counts as any school when scoring.
+export const WILD: Power = { id: 'wild', name: 'Wild', description: 'Counts as any school when scoring', image: '/wild-school.svg' };
+
+// The reagent that goes with each school, as printed on the wizard, tower and familiar cards.
+export const SCHOOL_REAGENTS: Record<string, Reagent> = {
+  Conjuring: 'horn',
+  Sorcery: 'foxglove',
+  Alchemy: 'eyeOfNewt',
+  Enchantment: 'mandrake',
+  Druidry: 'toadstool',
+  Thaumaturgy: 'sulphur',
+  Necromancy: 'nightshade',
 };

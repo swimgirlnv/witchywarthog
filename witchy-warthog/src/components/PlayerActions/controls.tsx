@@ -1,4 +1,6 @@
 import React from 'react';
+import type { ResourceOptions } from '../../contexts/GameStateContext';
+import { REAGENT_INFO, reagentEntries, reagentTotal } from '../ui/gameInfo';
 
 export const Stepper: React.FC<{
   label: string;
@@ -50,4 +52,36 @@ export const PaymentChoice = <T extends string>({ options, value, onChange }: {
 
 export const ConfirmButton: React.FC<{ onClick: () => void; disabled?: boolean; children: React.ReactNode }> = props => (
   <button type="button" className="ww-confirm" {...props} />
+);
+
+// Lets the player pick some of a set of reagents, up to a limit.
+export const ReagentPicker: React.FC<{
+  from: ResourceOptions;
+  value: ResourceOptions;
+  limit: number;
+  onChange: (value: ResourceOptions) => void;
+}> = ({ from, value, limit, onChange }) => (
+  <div className="ww-picker" role="group" aria-label="Pick reagents">
+    {reagentEntries({ ...from }).map(([reagent, available]) => {
+      const { label, icon } = REAGENT_INFO[reagent];
+      const picked = value[reagent];
+      const set = (amount: number) => onChange({ ...value, [reagent]: amount });
+      return (
+        <div key={reagent} className={`ww-picker-row ${picked > 0 ? 'picked' : ''}`}>
+          <img src={icon} alt="" />
+          <span>{label}</span>
+          <button type="button" onClick={() => set(picked - 1)} disabled={picked === 0} aria-label={`One less ${label}`}>−</button>
+          <strong aria-live="polite">{picked} of {available}</strong>
+          <button
+            type="button"
+            onClick={() => set(picked + 1)}
+            disabled={picked === available || reagentTotal(value) >= limit}
+            aria-label={`One more ${label}`}
+          >
+            +
+          </button>
+        </div>
+      );
+    })}
+  </div>
 );
