@@ -11,9 +11,6 @@
   min-height: 100dvh;
   padding: 24px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 35% 55%, rgba(76, 38, 150, 0.35), rgba(15, 7, 38, 0.88) 75%),
-    var(--ww-night) url('../../assets/art/6kHA8Dd.webp') center / cover;
 }
 
 .login-page * { box-sizing: border-box; }

@@ -1,0 +1,31 @@
+/* The scenery behind every page. Colors that start with --ww- come from GameBoard.css. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  /* On phones, reaches under the address bar when it slides away. */
+  height: 100lvh;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--ww-night);
+  pointer-events: none;
+}
+
+.backdrop-layer { position: absolute; inset: 0; opacity: 0; }
+.backdrop-layer.ready { opacity: 1; animation: fade-in 0.6s ease; }
+.backdrop-layer img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Shades that keep the text on top readable. */
+.backdrop-layer::after { content: ''; position: absolute; inset: 0; }
+.backdrop-login::after { background: radial-gradient(circle at 35% 55%, rgba(76, 38, 150, 0.35), rgba(15, 7, 38, 0.88) 75%); }
+.backdrop-village::after,
+.backdrop-valley::after { background: linear-gradient(rgba(20, 9, 48, 0.5), rgba(20, 9, 48, 0.7)); }
+
+/* In a game, the color of whoever looks at the board. */
+.backdrop::after { content: ''; position: absolute; inset: 0; transition: background-color 0.6s ease-in-out; }
+body[data-kingdom] .backdrop::after { background-color: color-mix(in srgb, var(--kingdom) 30%, transparent); }
+
+/* The page itself appears faster than the scenery, and can be used right away.
+   Only opacity, because a transform would move the fixed parts of the board. */
+.login-page, .join-game, .ww-board { animation: fade-in 0.3s ease-out; }
+
+@keyframes fade-in { from { opacity: 0; } }

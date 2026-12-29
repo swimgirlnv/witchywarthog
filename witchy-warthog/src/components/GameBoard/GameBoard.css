@@ -64,7 +64,6 @@
   gap: var(--ww-gap);
   padding: var(--ww-gap) 14px;
   color: var(--ww-text);
-  background: var(--ww-night) url('../../assets/art/6kHA8Dd.webp') center / cover fixed;
 }
 
 .ww-panel {
@@ -560,7 +559,7 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-dungeon-card.monster strong { color: #ff9c8d; }
 
 /* ── Final scores ── */
-.ww-game-over { align-items: center; justify-content: center; background-image: url('../../assets/art/Db4bw2e.webp'); }
+.ww-game-over { align-items: center; justify-content: center; }
 .ww-game-over .ww-mat { flex: 0 1 auto; align-items: center; max-width: 100%; padding: 28px; }
 .ww-game-over h1 { font-family: var(--ww-serif); font-size: 2.2rem; }
 .ww-score-scroll { max-width: 100%; overflow-x: auto; }

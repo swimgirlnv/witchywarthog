@@ -4,6 +4,7 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import { isInDungeon, promptFor } from '../../spellEffects';
+import { useScene } from '../Backdrop/Backdrop';
 import DuelDialog from '../Duel/DuelDialog';
 import DuelOutcome from '../Duel/DuelOutcome';
 import { useBidClock } from '../Duel/useBidClock';
@@ -61,6 +62,7 @@ const GameBoard: React.FC = () => {
   // Your own area stays at the bottom. When everyone shares one screen, it belongs to whoever's turn it is.
   const seated = gameState.players.find(player => player.id === viewerPlayerId) ?? activePlayer;
   const isLoading = Boolean(activeRoomCode) && (roomStatus === 'loading' || roomStatus === 'gone');
+  useScene(gameState.gameEnded && !isLoading ? 'scores' : 'board');
   // On a shared screen the final scores belong to nobody.
   useKingdomPage(isLoading || (gameState.gameEnded && !viewerPlayerId) ? undefined : seated.name);
 

@@ -2,13 +2,8 @@
    Colors that start with --ww- come from GameBoard.css, so this page matches the board. */
 .join-game.hall {
   padding: 28px 24px 40px;
-  background:
-    linear-gradient(rgba(20, 9, 48, 0.5), rgba(20, 9, 48, 0.7)),
-    var(--ww-night) var(--hall-scene) center / cover fixed;
   color: var(--ww-text);
 }
-.hall-village { --hall-scene: url('../../assets/art/zkfbdv8.webp'); }
-.hall-valley { --hall-scene: url('../../assets/art/Db4bw2e.webp'); }
 .hall * { box-sizing: border-box; }
 .hall p { margin: 0; font-size: 0.9rem; line-height: 1.45; }
 .hall :focus-visible { outline: 3px solid #5aa9ff; outline-offset: 2px; }

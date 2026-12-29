@@ -4,9 +4,6 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  background-image: url('../../assets/art/6kHA8Dd.webp');
-  background-size: cover;
-  background-position: center;
   padding: 24px 16px;
   box-sizing: border-box;
   overflow-y: auto;
