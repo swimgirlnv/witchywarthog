@@ -2,11 +2,63 @@
 
 ## Steps to Running:
 
-1) CD into witchy-warthog
-2) npm install
-3) npm run dev
+You need [Node.js](https://nodejs.org/) with npm, and a Firebase project for accounts and online games.
 
-For now don't worry about Firebase and Vercel deployments. I (@swimgirlnv) have accidentally broken both SO working on it LOL.
+1) Clone the repo and go into the app folder:
+    ```sh
+    git clone https://github.com/swimgirlnv/witchywarthog.git
+    cd witchywarthog/witchy-warthog
+    ```
+2) Install the dependencies:
+    ```sh
+    npm install
+    ```
+3) Create your settings file. Without it, the page is blank and the browser console shows `auth/invalid-api-key`.
+    ```sh
+    cp .env.example .env.local
+    ```
+4) Fill in `.env.local` with your Firebase settings (see below).
+5) Start the app, then open http://localhost:5173/
+    ```sh
+    npm run dev
+    ```
+
+Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Signing in and online games need real values.
+
+### Firebase settings
+
+Copy these from the [Firebase console](https://console.firebase.google.com/): Project settings > General > Your apps > SDK setup and configuration. If no web app is listed there, add one first.
+
+| Name in `.env.local` | Firebase config field |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | `apiKey` |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+| `VITE_FIREBASE_STORAGE_BUCKET` | `storageBucket` |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
+| `VITE_FIREBASE_APP_ID` | `appId` |
+| `VITE_GAME_NAMESPACE` (optional) | None. Rooms are saved in the Firestore collection `games_<namespace>`, and the default is `default`. |
+
+`.env.local` is ignored by git. Never commit real values, and never put them in `.env.example`. Restart `npm run dev` if it doesn't pick up a change.
+
+If you are using a new Firebase project, also:
+
+1) Turn on [email/password sign-in](https://firebase.google.com/docs/auth/web/password-auth) under Authentication > Sign-in method.
+2) Create a Cloud Firestore database.
+3) [Deploy the Firestore rules](https://firebase.google.com/docs/rules/manage-deploy) from the `witchy-warthog` folder. Keep the `--project` part: without it, the command targets the shared project in `.firebaserc`.
+    ```sh
+    npx firebase-tools login
+    npx firebase-tools deploy --only firestore --project your-project-id
+    ```
+
+### Checks
+
+Run these from the `witchy-warthog` folder:
+
+- `npm run lint` checks the app's `.js` and `.jsx` files. It does not cover the `.ts` and `.tsx` files yet. `functions/` has its own lint setup.
+- `npm run build` makes the production build in `dist/`.
+
+For now don't worry about deploying the site to Firebase or Vercel. I (@swimgirlnv) have accidentally broken both SO working on it LOL.
 
 ## Important Links
 To remove background on images: https://create.pixelcut.ai/background-remover
@@ -28,29 +80,20 @@ game: http://localhost:5173/game
 
 
 ## TODOs
-- Add Actions:
-    - 1) Gather Resources
-        - Need to fix the resource card layout
-        - too many clicks to gather resource. just make it so the card you choose, you get those three resources.
-        - Need to fix where cards get displayed.
-    - 2) Convert resources to mana
-    - 3) Recruit Wizard
-        - Need to make sure that the recruited wizard card shows image of wizard.
-        - Fix layout for recruit action, looks weird.
-        - Improve bidding, make it pretty (will try to figma it out)
-    - 4) Research a spell
-        - all logic TODO
-    - 5) Create a tower
-        - all logic TODO
-    - 6) Summon Familiar
-        - all logic TODO, including:
-            - Enter Dungeon
-            - Collect gold coins per card of power type
-            - Research new spells
-            - Collect x resources and cast spells
 
-- Fix GameBoard so layout is closer to LW og layout
-- Fix player layout so it is more intuitive. Also consider how we want to display all the players. Think online uno?
-- No more hardcoded players, need to figure out google oauth or something so we have game servers. Think xyzz or fishbowl?
+Done:
+- [x] All six actions: gather reagents, convert to mana, recruit a wizard, research a spell, create a tower, summon a familiar
+- [x] All four familiar actions: enter the dungeon, score a school, research new spells, gather and cast
+- [x] Gathering takes one card choice, then a confirm
+- [x] Recruited wizards show their image
+- [x] Email and password accounts, and game rooms with invite codes, instead of hardcoded players
+- [x] Error modal during player actions instead of the browser error
 
-- Pretty modals for errors instead of the browser err
+Still to do:
+- [ ] Wizard bidding: other players can't bid yet, so any bid of 1 mana or more wins
+- [ ] Achievements: they are shown but never awarded or scored
+- [ ] Leaving a game: there is no button for it, and the browser remembers the last room
+- [ ] Lint the `.ts` and `.tsx` files too
+- [ ] Check the resource card and recruit layouts
+- [ ] Fix GameBoard so layout is closer to LW og layout
+- [ ] Fix player layout so it is more intuitive. Also consider how we want to display all the players. Think online uno?
