@@ -1,7 +1,7 @@
 import {
   addDoc, collection, limitToLast, orderBy, query, serverTimestamp,
 } from 'firebase/firestore';
-import { db } from '../firebaseConfig';
+import { ReactionKind, writeReaction } from '../reactions';
 import { roomRef } from './gameRooms';
 import { listenToQuery } from './live';
 
@@ -39,3 +39,6 @@ export const subscribeToChat = (
 export const sendChatMessage = async (code: string, uid: string, text: string): Promise<void> => {
   await addDoc(messagesRef(code), { uid, text, createdAt: serverTimestamp() });
 };
+
+export const sendReaction = (code: string, uid: string, kind: ReactionKind, toId: string): Promise<void> =>
+  sendChatMessage(code, uid, writeReaction(kind, toId));

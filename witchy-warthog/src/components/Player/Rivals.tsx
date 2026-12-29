@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
 import { Player, useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, turnsAfterThis } from '../../progress';
+import type { ReactionKind } from '../../reactions';
 import { scorePlayer } from '../../scoring';
+import { sendReaction } from '../../services/roomChat';
 import { GOLD_ICON, MANA_ICON, reagentTotal, storageLimit } from '../ui/gameInfo';
 import Dialog from '../ui/Dialog';
 import Reagents from '../ui/Reagents';
 import { CARD_BACKS, icon } from '../ui/art';
 import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
+import TossButton from '../Reactions/TossButton';
 import Tooltip from '../ui/Tooltip';
 import ScoreDetails from './ScoreDetails';
 import Tableau from './Tableau';
@@ -15,9 +18,29 @@ import Tableau from './Tableau';
 // Every kingdom starts with "The", and space is short.
 const shortName = (name: string) => name.replace(/^The /, '');
 
+const TOSS_REST_MS = 3000;
+
 const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
-  const { gameState } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId } = useGameState();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [isResting, setIsResting] = useState(false);
+  const [tossError, setTossError] = useState('');
+  useEffect(() => {
+    if (!isResting) return;
+    const timer = setTimeout(() => setIsResting(false), TOSS_REST_MS);
+    return () => clearTimeout(timer);
+  }, [isResting]);
+  const toss = async (toId: string, kind: ReactionKind) => {
+    if (!activeRoomCode || !viewerPlayerId || isResting) return;
+    setIsResting(true);
+    setTossError('');
+    try {
+      await sendReaction(activeRoomCode, viewerPlayerId, kind, toId);
+    } catch (error) {
+      console.error('Could not send the reaction:', error);
+      setTossError('Your reaction was not sent. Please try again.');
+    }
+  };
   const { players, currentPlayerIndex, duel } = gameState;
   const activeId = players[currentPlayerIndex].id;
   const nextId = players[(currentPlayerIndex + 1) % players.length].id;
@@ -39,7 +62,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
         const lastMove = gameState.aiMoves?.find(move => move.playerId === rival.id)?.message;
         const status = statusOf(rival.id);
         const cards = rival.wizards.length + rival.towers.length + rival.familiars.length + rival.spells.length;
-        return (
+        const card = (
           <Tooltip
             key={rival.id}
             content={(
@@ -81,7 +104,16 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
             </button>
           </Tooltip>
         );
+        // Reactions reach other people, so only online games have them.
+        if (!activeRoomCode || !viewerPlayerId) return card;
+        return (
+          <div key={rival.id} className="ww-rival-seat">
+            {card}
+            <TossButton name={rival.name} isResting={isResting} onToss={kind => toss(rival.id, kind)} />
+          </div>
+        );
       })}
+      {tossError && <p className="ww-toss-error" role="alert">{tossError}</p>}
       {open && (
         <Dialog
           title={`${open.name}'s cards`}
