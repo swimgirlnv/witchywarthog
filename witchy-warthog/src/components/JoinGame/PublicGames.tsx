@@ -1,0 +1,71 @@
+import React, { useEffect, useState } from 'react';
+import {
+  GameRoom, joinablePublicRooms, MAX_ROOM_PLAYERS, subscribeToPublicRooms,
+} from '../../services/gameRooms';
+
+interface PublicGamesProps {
+  uid: string;
+  busy: boolean;
+  onJoin: (code: string) => void;
+}
+
+const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
+  const [rooms, setRooms] = useState<GameRoom[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    return subscribeToPublicRooms(
+      nextRooms => {
+        setRooms(nextRooms);
+        setNow(Date.now());
+      },
+      () => setFailed(true),
+    );
+  }, []);
+
+  // Drops abandoned lobbies even when nothing in the list changes.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const openRooms = joinablePublicRooms(rooms ?? [], uid, now);
+
+  return (
+    <section className="public-games" aria-label="Public games">
+      <h2 className="lobby-section-heading">Public Games</h2>
+      {failed && <p className="join-error">Could not load public games. Refresh the page to try again.</p>}
+      {!failed && rooms === null && <p className="public-games-empty">Looking for open games…</p>}
+      {!failed && rooms !== null && openRooms.length === 0 && (
+        <p className="public-games-empty">No public games are open right now. Create one and others can join.</p>
+      )}
+      {!failed && openRooms.length > 0 && (
+        <ul className="public-games-list">
+          {openRooms.map(room => {
+            const host = room.players.find(player => player.uid === room.hostUid);
+            const hostName = host?.displayName ?? 'Wizard';
+            const isIn = room.players.some(player => player.uid === uid);
+            return (
+              <li key={room.code} className="lobby-player-row">
+                <span className="public-game-host">{hostName}&rsquo;s game</span>
+                <span className="public-game-count">{room.players.length} of {MAX_ROOM_PLAYERS} players</span>
+                <button
+                  type="button"
+                  className="copy-btn"
+                  onClick={() => onJoin(room.code)}
+                  disabled={busy}
+                  aria-label={`${isIn ? 'Return to' : 'Join'} ${hostName}'s game`}
+                >
+                  {isIn ? 'Return' : 'Join'}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+};
+
+export default PublicGames;

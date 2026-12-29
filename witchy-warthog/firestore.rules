@@ -19,12 +19,29 @@ service cloud.firestore {
       );
     }
 
+    function roomVisibility(room) {
+      // Rooms created before this field existed count as private.
+      return room.get('visibility', 'private');
+    }
+
     function canReadRoom() {
       return signedIn() && (
         resource == null ||
         resource.data.status == 'lobby' ||
         isParticipant(resource.data)
       );
+    }
+
+    // Players may add, change or remove only their own entry in the lobby.
+    function changesOnlyOwnEntry() {
+      let before = resource.data.players;
+      let after = request.resource.data.players;
+      let removed = before.removeAll(after);
+      let added = after.removeAll(before);
+      return removed.size() <= 1 && added.size() <= 1 &&
+        (removed.size() == 0 || removed[0].uid == request.auth.uid) &&
+        (added.size() == 0 || added[0].uid == request.auth.uid) &&
+        roomVisibility(request.resource.data) == roomVisibility(resource.data);
     }
 
     function isLobbyUpdate() {
@@ -34,7 +51,10 @@ service cloud.firestore {
         resource.data.code == request.resource.data.code &&
         request.resource.data.gameState == null &&
         request.resource.data.players.size() <= 4 &&
-        isParticipant(request.resource.data);
+        roomVisibility(request.resource.data) in ['public', 'private'] &&
+        (request.auth.uid == resource.data.hostUid
+          ? isParticipant(request.resource.data)
+          : changesOnlyOwnEntry());
     }
 
     function isHostStart() {
@@ -59,7 +79,13 @@ service cloud.firestore {
     }
 
     match /{gameCollection}/{roomCode} {
-      allow read: if isGameCollection(gameCollection) && canReadRoom();
+      // Anyone signed in can open a lobby whose code they know, but only public
+      // lobbies can be listed, so private codes stay private.
+      allow get: if isGameCollection(gameCollection) && canReadRoom();
+      allow list: if isGameCollection(gameCollection) &&
+        signedIn() &&
+        resource.data.visibility == 'public' &&
+        resource.data.status == 'lobby';
 
       allow create: if isGameCollection(gameCollection) &&
         signedIn() &&
@@ -68,13 +94,18 @@ service cloud.firestore {
         request.resource.data.status == 'lobby' &&
         request.resource.data.players.size() == 1 &&
         request.resource.data.players[0].uid == request.auth.uid &&
+        roomVisibility(request.resource.data) in ['public', 'private'] &&
         request.resource.data.gameState == null;
 
       allow update: if isGameCollection(gameCollection) &&
         signedIn() &&
         (isLobbyUpdate() || isHostStart() || isPlayingStateUpdate());
 
-      allow delete: if false;
+      // The host can close a game that has not started.
+      allow delete: if isGameCollection(gameCollection) &&
+        signedIn() &&
+        resource.data.status == 'lobby' &&
+        resource.data.hostUid == request.auth.uid;
     }
   }
 }
