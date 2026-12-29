@@ -1,0 +1,87 @@
+/* The living board. Only opacity and transform ever change, because those don't make the browser draw the page again. */
+
+/* ── Sky, from dusk (--night: 0) to midnight (--night: 1) ── */
+.sky, .sky > div, .sky-stars { position: absolute; inset: 0; }
+.sky-dusk { background: linear-gradient(rgba(58, 22, 92, 0.45), rgba(214, 84, 74, 0.42) 45%, rgba(244, 150, 72, 0.36) 65%, rgba(74, 28, 72, 0.5)); opacity: calc(1 - var(--night, 0)); transition: opacity 4s ease-in-out; }
+.sky-midnight { background: linear-gradient(rgba(3, 5, 26, 0.86), rgba(8, 14, 54, 0.74) 50%, rgba(3, 6, 24, 0.84)); opacity: var(--night, 0); transition: opacity 4s ease-in-out; }
+.sky-stars {
+  background-image:
+    radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.8px),
+    radial-gradient(circle at 70% 65%, #cfe0ff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 45% 85%, #fff 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 85% 15%, #ffe9b8 0 1.2px, transparent 2px);
+  background-size: 130px 110px, 190px 150px, 90px 120px, 240px 170px;
+  mask-image: linear-gradient(#000, transparent 70%);
+}
+/* Climbs as the night goes on. */
+.sky-moon {
+  position: absolute;
+  top: 10px;
+  right: 17%;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 36%, #fffdf0, #f3e7bd 60%, #d9c58c);
+  box-shadow: 0 0 26px 8px rgba(255, 244, 200, 0.5);
+  transform: translateY(calc((1 - var(--night, 0)) * 60vh));
+  transition: transform 4s ease-in-out;
+}
+
+/* ── Fog and fireflies ── */
+.ww-living { position: absolute; }
+/* The fog is thin enough that small text on a panel keeps a contrast of 4.5, even where it is thickest. */
+.ww-air { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+/* A player's own area, and whatever is in the other panels, stays above them.
+   No z-index, which would trap the effects that rise out of a panel. */
+:where(.ww-topbar, .ww-panel > *, .ww-mat) { position: relative; }
+
+.ww-fog {
+  position: absolute;
+  left: -50%;
+  top: 5%;
+  width: 200%;
+  height: 75%;
+  background:
+    radial-gradient(closest-side, rgba(206, 214, 255, 0.07), transparent) 0 60% / 50% 70% repeat-x,
+    radial-gradient(closest-side, rgba(206, 214, 255, 0.05), transparent) 30% 20% / 25% 55% repeat-x;
+  animation: ww-fog 80s linear infinite;
+  will-change: transform;
+}
+.ww-air-far { z-index: -1; }
+/* Behind the panels it can be thicker. */
+.ww-air-far .ww-fog {
+  top: 0;
+  height: 100%;
+  background:
+    radial-gradient(closest-side, rgba(206, 214, 255, 0.42), transparent) 0 70% / 50% 60% repeat-x,
+    radial-gradient(closest-side, rgba(206, 214, 255, 0.3), transparent) 30% 10% / 25% 45% repeat-x;
+  animation-duration: 120s;
+  animation-direction: reverse;
+}
+
+.ww-firefly { position: absolute; animation: ww-fly var(--fly-time) ease-in-out var(--fly-start) infinite alternate; will-change: transform; }
+.ww-firefly b { display: block; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fffbd0 0 9%, rgba(255, 224, 102, 0.75) 16%, rgba(255, 206, 70, 0.22) 42%, transparent 68%); animation: ww-blink var(--blink-time) ease-in-out var(--fly-start) infinite alternate; will-change: opacity; }
+
+@keyframes ww-fog { to { transform: translateX(25%); } }
+@keyframes ww-fly {
+  35% { transform: translate(var(--fly-x), calc(var(--fly-y) * -0.4)); }
+  70% { transform: translate(calc(var(--fly-x) * 0.3), var(--fly-y)); }
+  to { transform: translate(calc(var(--fly-x) * -0.6), calc(var(--fly-y) * 0.5)); }
+}
+@keyframes ww-blink { 0%, 15% { opacity: 0; } 60%, to { opacity: 1; } }
+
+/* An open window covers the board, so nothing has to move behind it. */
+body:has(.ww-dialog-overlay) .ww-air * { animation-play-state: paused; }
+
+@media (max-width: 760px) {
+  .ww-firefly:nth-of-type(n + 9) { display: none; }
+}
+
+/* The sky still changes, but at once, and nothing drifts. */
+.ww-air.still .ww-fog { animation: none; }
+.ww-air.still .ww-firefly { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sky-dusk, .sky-midnight, .sky-moon { transition: none; }
+  .ww-fog { animation: none; }
+  .ww-firefly { display: none; }
+}

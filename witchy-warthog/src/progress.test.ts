@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./services/gameRooms', () => ({ subscribeToRoom: vi.fn(), updateRoomGameState: vi.fn() }));
 
 import { applyPlayerAction, buildInitialGameState, endTurnState, type GameState } from './contexts/GameStateContext';
-import { deckProgress, emptyDeck, noticeProgress, turnRecap, turnsAfterThis } from './progress';
+import { deckProgress, emptyDeck, nightfall, noticeProgress, turnRecap, turnsAfterThis } from './progress';
 
 const newGame = (playerCount = 3) =>
   buildInitialGameState(Array.from({ length: playerCount }, (_, i) => ({ uid: `p${i + 1}`, name: `P${i + 1}` })));
@@ -27,6 +27,16 @@ describe('deck progress', () => {
     expect(emptyDeck(state)).toBeUndefined();
     expect(emptyDeck(withTowersLeft(state, 0))).toBe('towers');
     expect(turnsAfterThis(state)).toBe(2);
+  });
+});
+
+describe('nightfall', () => {
+  it('goes from dusk to midnight with the deck that is closest to running out', () => {
+    const state = newGame();
+    expect(nightfall(state)).toBe(0);
+    const later = research(state);
+    expect(nightfall(later)).toBeCloseTo(1 / 65);
+    expect(nightfall({ ...later, spellDeck: [], spellsOnOffer: [] })).toBe(1);
   });
 });
 
