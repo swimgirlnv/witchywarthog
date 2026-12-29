@@ -3,7 +3,7 @@ import { useRequest } from '../../profile/hooks';
 import { AVATARS, isAvatarUnlocked, rankOf, unlockedTitles } from '../../profile/rewards';
 import type { PlayerStats } from '../../profile/stats';
 import { MAX_BIO_LENGTH, MAX_NAME_LENGTH, saveProfile, type Profile, type ProfileEdits } from '../../services/profiles';
-import { KINGDOMS } from '../JoinGame/JoinGame';
+import { KINGDOMS } from '../JoinGame/kingdoms';
 
 interface Props {
   uid: string;

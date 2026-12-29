@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AI_DIFFICULTIES, AI_DIFFICULTY_HINTS, AI_DIFFICULTY_LABELS, MAX_AI_PLAYERS, MIN_AI_PLAYERS, type AiDifficulty,
 } from '../../ai/difficulty';
 import { useGameState } from '../../contexts/GameStateContext';
-import { KINGDOMS } from '../JoinGame/JoinGame';
-import '../JoinGame/JoinGame.css';
+import HallPage from '../JoinGame/HallPage';
+import KingdomPicker from '../JoinGame/KingdomPicker';
+import { KINGDOMS } from '../JoinGame/kingdoms';
 import './SoloSetup.css';
 
 const AI_COUNTS = Array.from({ length: MAX_AI_PLAYERS - MIN_AI_PLAYERS + 1 }, (_, index) => MIN_AI_PLAYERS + index);
@@ -33,23 +34,24 @@ const SoloSetup: React.FC = () => {
   };
 
   return (
-    <div className="join-game">
-      <div className="setup-panel">
-        <div className="setup-header">
-          <img src="/witchy-warthog-face-right.png" alt="Witchy Warthog" className="setup-mascot" />
-          <div>
-            <h1 className="setup-title">Solo Game</h1>
-            <p className="setup-subtitle">Friends busy? Take on the computer instead</p>
-          </div>
-        </div>
+    <HallPage
+      title="Solo game"
+      subtitle="Friends busy? Take on the computer instead"
+      aside={<Link to="/join" className="hall-back">← Back to games</Link>}
+    >
+      <div className="hall-columns">
+        <KingdomPicker selectedId={kingdomId} onSelect={setKingdomId} />
 
-        <section className="solo-section">
-          <h3 className="lobby-section-heading" id="solo-count-label">AI Players</h3>
-          <div className="solo-options" role="group" aria-labelledby="solo-count-label">
+        <section className="hall-panel solo-rivals" aria-labelledby="solo-rivals-heading">
+          <h2 id="solo-rivals-heading">Your rivals</h2>
+
+          <h3 id="solo-count-label">AI players</h3>
+          <div className="solo-counts" role="group" aria-labelledby="solo-count-label">
             {AI_COUNTS.map(count => (
               <button
                 key={count}
-                className={`solo-option ${count === aiCount ? 'selected' : ''}`}
+                type="button"
+                className="solo-option"
                 aria-pressed={count === aiCount}
                 onClick={() => setAiCount(count)}
               >
@@ -57,15 +59,14 @@ const SoloSetup: React.FC = () => {
               </button>
             ))}
           </div>
-        </section>
 
-        <section className="solo-section">
-          <h3 className="lobby-section-heading" id="solo-difficulty-label">Difficulty</h3>
-          <div className="solo-options" role="group" aria-labelledby="solo-difficulty-label">
+          <h3 id="solo-difficulty-label">Difficulty</h3>
+          <div className="solo-difficulties" role="group" aria-labelledby="solo-difficulty-label">
             {AI_DIFFICULTIES.map(level => (
               <button
                 key={level}
-                className={`solo-option solo-difficulty ${level === sharedDifficulty ? 'selected' : ''}`}
+                type="button"
+                className="solo-option"
                 aria-pressed={level === sharedDifficulty}
                 onClick={() => setDifficulties(Array(MAX_AI_PLAYERS).fill(level))}
               >
@@ -74,13 +75,15 @@ const SoloSetup: React.FC = () => {
               </button>
             ))}
           </div>
+
           {aiCount > 1 && (
             <>
-              <p className="solo-note">Or set each rival on its own:</p>
+              <h3>Or set each rival on its own</h3>
               <div className="lobby-player-list">
                 {rivals.map((kingdom, index) => (
-                  <label key={index} className="lobby-player-row">
-                    <span className="lobby-player-name">{kingdom.emblem} {kingdom.name}</span>
+                  <label key={kingdom.id} className="lobby-player-row">
+                    <span className="lobby-emblem" style={{ borderColor: kingdom.color }} aria-hidden="true">{kingdom.emblem}</span>
+                    <span className="lobby-player-name">{kingdom.name}</span>
                     <select
                       className="solo-select"
                       value={difficulties[index]}
@@ -96,32 +99,12 @@ const SoloSetup: React.FC = () => {
             </>
           )}
         </section>
-
-        <section className="solo-section">
-          <h3 className="lobby-section-heading">Your Kingdom</h3>
-          <div className="kingdom-grid">
-            {KINGDOMS.map(kingdom => {
-              const isSelected = kingdom.id === kingdomId;
-              return (
-                <button
-                  key={kingdom.id}
-                  className={`kingdom-tile ${isSelected ? 'selected' : ''}`}
-                  style={isSelected ? { borderColor: kingdom.color, background: `${kingdom.color}22` } : {}}
-                  aria-pressed={isSelected}
-                  onClick={() => setKingdomId(kingdom.id)}
-                >
-                  <span className="kingdom-emblem">{kingdom.emblem}</span>
-                  <span className="kingdom-name" style={isSelected ? { color: kingdom.color } : {}}>{kingdom.name}</span>
-                  <span className="kingdom-desc">{kingdom.description}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <button className="start-btn ready" onClick={handleStart}>⚔️ Begin the Journey!</button>
       </div>
-    </div>
+
+      <footer className="hall-footer">
+        <button type="button" className="hall-btn hall-start-btn" onClick={handleStart}>Begin the journey!</button>
+      </footer>
+    </HallPage>
   );
 };
 
