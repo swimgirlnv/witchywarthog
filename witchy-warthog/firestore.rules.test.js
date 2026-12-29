@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch,
+  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
 const CODES = { ann: 'ANNCODE2', bob: 'BOBCODE2', cat: 'CATCODE2' };
@@ -204,5 +204,23 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for publi
 
     await update('ann', 'PRV', { status: 'playing', gameState });
     await assertFails(send('ann', 'ann', 'bob', 'ann_bob'));
+  });
+
+  it('opens the chat only to players in the room', async () => {
+    await seed('games_test/PRV', { ...room('PRV', 'private', [player('ann'), player('bob')]), status: 'playing', gameState });
+    const send = (uid, id, extra = {}) => setDoc(doc(as(uid), 'games_test/PRV/messages', id), {
+      uid, text: 'Hello', createdAt: serverTimestamp(), ...extra,
+    });
+    await assertSucceeds(send('ann', 'm1'));
+    await assertSucceeds(send('bob', 'm2'));
+    await assertFails(send('cat', 'm3'));
+    await assertFails(send('bob', 'm3', { uid: 'ann' }));
+    await assertFails(send('bob', 'm3', { text: ' ' }));
+    await assertFails(send('bob', 'm3', { text: 'x'.repeat(301) }));
+    await assertFails(send('bob', 'm3', { createdAt: 1 }));
+    await assertFails(updateDoc(doc(as('ann'), 'games_test/PRV/messages/m1'), { text: 'Changed' }));
+    await assertFails(deleteDoc(doc(as('ann'), 'games_test/PRV/messages/m1')));
+    await assertSucceeds(getDocs(collection(as('bob'), 'games_test/PRV/messages')));
+    await assertFails(getDocs(collection(as('cat'), 'games_test/PRV/messages')));
   });
 });
