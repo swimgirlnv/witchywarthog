@@ -1,0 +1,38 @@
+import React from 'react';
+import { useGameState } from '../../contexts/GameStateContext';
+import type { DuelResult } from '../../duel';
+import { ConfirmButton } from '../PlayerActions/controls';
+import Dialog from '../ui/Dialog';
+import GameCard from '../ui/GameCard';
+import DuelPlayers from './DuelPlayers';
+
+const whatNow = ({ starterId, winnerId, duel }: DuelResult, viewerId: string | null) => {
+  if (viewerId === winnerId) return 'The wizard is yours.';
+  if (viewerId === starterId) return 'You pay nothing, and it is still your turn. Choose another action.';
+  if (viewerId && duel.shortOfManaIds.includes(viewerId)) return 'You didn\'t have enough mana to bid higher. You pay nothing.';
+  return 'You pay nothing.';
+};
+
+// The end of a duel for everyone in an online game. When nobody could answer the opening bid, this is all they see of it.
+const DuelResultDialog: React.FC<{ result: DuelResult; onClose: () => void }> = ({ result, onClose }) => {
+  const { viewerPlayerId } = useGameState();
+  return (
+    <Dialog
+      title="⚔️ Wizard's Duel"
+      hint={result.message}
+      size="medium"
+      onClose={onClose}
+      footer={<ConfirmButton onClick={onClose}>Continue</ConfirmButton>}
+    >
+      <div className="ww-duel">
+        <GameCard kind="wizard" card={result.wizard} size="large" owned />
+        <div className="ww-duel-outcome">
+          <DuelPlayers duel={result.duel} isOver />
+          <p>{whatNow(result, viewerPlayerId)}</p>
+        </div>
+      </div>
+    </Dialog>
+  );
+};
+
+export default DuelResultDialog;

@@ -15,6 +15,8 @@ export interface Duel {
   // The last bid of everyone who has bid so far.
   bids: Record<string, number>;
   passedIds: string[];
+  // Those of the passed players who were passed because they didn't have enough mana to bid higher.
+  shortOfManaIds: string[];
 }
 
 export interface DuelResult {
@@ -25,6 +27,9 @@ export interface DuelResult {
   // The round it was fought in.
   turnNumber: number;
   message: string;
+  // How the bidding went, for the result window.
+  wizard: Wizard;
+  duel: Duel;
 }
 
 // How long an online player has to bid before they count as passing. firestore.rules has the same number.
@@ -66,6 +71,7 @@ export const openDuel = (starterId: string, wizardId: string, amount: number): D
   highestBid: amount,
   bids: { [starterId]: amount },
   passedIds: [],
+  shortOfManaIds: [],
 });
 
 export const placeBid = (duel: Duel, amount: number): Duel => ({
@@ -77,19 +83,23 @@ export const placeBid = (duel: Duel, amount: number): Duel => ({
 
 export const passBid = (duel: Duel): Duel => ({ ...duel, passedIds: [...duel.passedIds, duel.bidderId] });
 
-// Finds who bids next, or returns null when only the leader is left.
-export const nextBidder = (duel: Duel, players: Player[]): Duel | null => {
+// Moves the bidding on to the next player who can bid. It is over when only the leader is left.
+export const nextBidder = (duel: Duel, players: Player[]): { duel: Duel; isOver: boolean } => {
   const seat = players.findIndex(player => player.id === duel.bidderId);
   const passedIds = [...duel.passedIds];
+  // Duels saved before this field existed don't have it.
+  const shortOfManaIds = [...(duel.shortOfManaIds ?? [])];
   for (let step = 1; step <= players.length; step += 1) {
     const { id, resources } = players[(seat + step) % players.length];
-    if (id === duel.leaderId) return null;
+    if (id === duel.leaderId) break;
     if (passedIds.includes(id)) continue;
     // With two players, the one who starts the duel may only bid once.
     const usedOnlyBid = players.length === 2 && id === duel.starterId;
     // A bid can't be higher than the mana you have, so passing is all that is left.
-    if (usedOnlyBid || resources.mana <= duel.highestBid) passedIds.push(id);
-    else return { ...duel, bidderId: id, passedIds };
+    const isShortOfMana = resources.mana <= duel.highestBid;
+    if (!usedOnlyBid && !isShortOfMana) return { duel: { ...duel, bidderId: id, passedIds, shortOfManaIds }, isOver: false };
+    passedIds.push(id);
+    if (!usedOnlyBid) shortOfManaIds.push(id);
   }
-  return null;
+  return { duel: { ...duel, passedIds, shortOfManaIds }, isOver: true };
 };
