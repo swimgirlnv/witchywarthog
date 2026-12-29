@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useAiTurns } from '../../ai/useAiTurns';
 import { useGameState } from '../../contexts/GameStateContext';
+import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
+import { isInDungeon, promptFor } from '../../spellEffects';
 import DuelDialog from '../Duel/DuelDialog';
 import DuelResultNotice from '../Duel/DuelResultNotice';
 import { useBidClock } from '../Duel/useBidClock';
@@ -14,6 +16,7 @@ import PlayerStats from '../Player/PlayerStats';
 import Rivals from '../Player/Rivals';
 import Tableau from '../Player/Tableau';
 import ActionBar from '../PlayerActions/ActionBar';
+import PromptDialog from '../PlayerActions/PromptDialog';
 import ActionDialog from '../PlayerActions/ActionDialog';
 import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
@@ -24,14 +27,17 @@ import './GameBoard.css';
 type TurnStep =
   | { name: 'choosing' }
   | { name: 'acting'; action: ChosenAction }
-  | { name: 'dungeon' }
-  | { name: 'done'; message: string };
+  | { name: 'done' };
 
 const CHOOSING: TurnStep = { name: 'choosing' };
 
 const GameBoard: React.FC = () => {
-  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn, endTurn } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn, takeTurn, endTurn } = useGameState();
   const [step, setStep] = useState<TurnStep>(CHOOSING);
+  // Everything that happened this turn, in order.
+  const [report, setReport] = useState<string[]>([]);
+  // The dungeon stays open after a defeat, until the player has read about it.
+  const [dungeonOpen, setDungeonOpen] = useState(false);
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   useAiTurns();
   const secondsLeft = useBidClock();
@@ -49,15 +55,28 @@ const GameBoard: React.FC = () => {
   const isMyBid = Boolean(duel) && (!viewerPlayerId || duel?.bidderId === viewerPlayerId);
   // Closing the duel hides it only until it is your turn to bid.
   const duelView = duel ? `${duel.wizardId} ${isMyBid ? duel.highestBid : 'watching'}` : null;
-  const turnMessage = step.name === 'done' ? step.message : wonOwnDuel(gameState) ? gameState.lastDuel?.message : null;
+  const turnMessage = wonOwnDuel(gameState) ? gameState.lastDuel?.message : step.name === 'done' ? report.join(' ') || 'Your action is done.' : null;
 
-  const mustKeepSpell = isMyTurn && Boolean(gameState.pendingResearch);
-  const canAct = isMyTurn && !mustKeepSpell && !duel && !turnMessage && step.name === 'choosing';
-  const finishAction = (message: string) => setStep({ name: 'done', message });
+  const inDungeon = isMyTurn && (dungeonOpen || isInDungeon(gameState));
+  if (isMyTurn && isInDungeon(gameState) && !dungeonOpen) setDungeonOpen(true);
+  const mustKeepSpell = isMyTurn && !inDungeon && Boolean(gameState.pendingResearch);
+  const promptView = isMyTurn && !inDungeon && !mustKeepSpell ? promptFor(gameState) : null;
+  const isBusy = inDungeon || mustKeepSpell || Boolean(promptView);
+  // Haste gives another action after the first.
+  const hasBonusAction = step.name === 'done' && !isBusy && Boolean(gameState.bonusActions);
+  const canAct = isMyTurn && !isBusy && !duel && (hasBonusAction || (!turnMessage && step.name === 'choosing'));
+  const finishAction = (message: string) => {
+    if (message) setReport(lines => [...lines, message]);
+    setStep({ name: 'done' });
+  };
+
+  // Only with the spell Divination.
+  const enterDungeon = async () => finishAction((await takeTurn(activePlayer.id, 'enterDungeon')).message);
 
   const handleEndTurn = async () => {
     await endTurn();
     setStep(CHOOSING);
+    setReport([]);
   };
 
   return (
@@ -93,15 +112,24 @@ const GameBoard: React.FC = () => {
             </p>
             <button type="button" className="ww-confirm" onClick={() => setHiddenDuel(null)}>Show the duel</button>
           </div>
-        ) : turnMessage && isMyTurn ? (
+        ) : turnMessage && isMyTurn && !hasBonusAction ? (
           <div className="ww-turn-done" role="status">
             <p>{turnMessage}</p>
-            <button type="button" className="ww-confirm" onClick={handleEndTurn} autoFocus>End your turn</button>
+            {!isBusy && <button type="button" className="ww-confirm" onClick={handleEndTurn} autoFocus>End your turn</button>}
           </div>
         ) : isMyTurn ? (
           <>
             {lostOwnDuel(gameState) && <p className="ww-waiting" role="status">{gameState.lastDuel?.message} It is still your turn, so choose another action.</p>}
-            <ActionBar onChoose={type => setStep({ name: 'acting', action: { type } })} />
+            {hasBonusAction && (
+              <div className="ww-turn-done" role="status">
+                <p>{report.join(' ')} Choose another action, or end your turn.</p>
+                <button type="button" className="ww-confirm" onClick={handleEndTurn}>End your turn</button>
+              </div>
+            )}
+            <ActionBar
+              onChoose={type => setStep({ name: 'acting', action: { type } })}
+              onEnterDungeon={hasCast(activePlayer, 'divination') && dungeonIsOpen(gameState) ? enterDungeon : undefined}
+            />
           </>
         ) : (
           <p className="ww-waiting" role="status">Waiting for {activePlayer.name}. You can look around the board in the meantime.</p>
@@ -117,13 +145,15 @@ const GameBoard: React.FC = () => {
       {isMyTurn && !duel && step.name === 'acting' && (
         <ActionDialog
           action={step.action}
-          onClose={() => setStep(CHOOSING)}
+          onClose={() => setStep(report.length > 0 ? { name: 'done' } : CHOOSING)}
           onDone={finishAction}
-          onEnterDungeon={() => setStep({ name: 'dungeon' })}
         />
       )}
       {mustKeepSpell && step.name !== 'acting' && <ResearchChoice onDone={finishAction} />}
-      {isMyTurn && step.name === 'dungeon' && <DungeonModal onDone={finishAction} />}
+      {inDungeon && <DungeonModal onDone={message => { setDungeonOpen(false); finishAction(message); }} />}
+      {promptView && step.name !== 'acting' && (
+        <PromptDialog key={JSON.stringify([gameState.prompts, promptView.choices.length])} view={promptView} onAnswered={finishAction} />
+      )}
     </main>
   );
 };
