@@ -7,6 +7,7 @@ import { GOLD_ICON, MANA_ICON, reagentTotal, storageLimit } from '../ui/gameInfo
 import Dialog from '../ui/Dialog';
 import Reagents from '../ui/Reagents';
 import { CARD_BACKS, icon } from '../ui/art';
+import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
 import Tooltip from '../ui/Tooltip';
 import ScoreDetails from './ScoreDetails';
 import Tableau from './Tableau';
@@ -55,8 +56,10 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
               data-progress={`player-${rival.id}`}
               className={`ww-rival ${rival.id === activeId ? 'active' : ''}`}
               onClick={() => setOpenId(rival.id)}
+              {...kingdomTint(rival.name)}
             >
               <span className="ww-rival-top">
+                {kingdomOf(rival.name) && <img className="ww-rival-emblem" src={kingdomOf(rival.name)!.emblem} alt="" />}
                 <strong>{rival.name}</strong>
                 {rival.aiDifficulty && <span className="ww-badge">AI</span>}
                 <span className="ww-vp">{score.total} VP</span>
@@ -78,6 +81,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
         <Dialog
           title={`${open.name}'s cards`}
           hint={`${open.resources.mana} mana, ${open.resources.gold} gold, ${reagentTotal({ ...open.resources })} of ${storageLimit(open)} reagents`}
+          kingdom={open.name}
           onClose={() => setOpenId(null)}
         >
           {reagentTotal({ ...open.resources }) > 0 && <p><Reagents bundle={{ ...open.resources }} named /></p>}

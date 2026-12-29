@@ -1,5 +1,7 @@
 import React from 'react';
 import ReactModal from 'react-modal';
+import { kingdomTint } from '../Kingdom/kingdom';
+import WindowMagic from '../Progress/WindowMagic';
 
 ReactModal.setAppElement('#root');
 
@@ -10,6 +12,8 @@ interface DialogProps {
   hint?: React.ReactNode;
   size?: 'small' | 'medium' | 'large';
   tone?: 'parchment' | 'dungeon' | 'forest';
+  // The player it is about, when that is someone else. Windows take the color of whoever looks at them.
+  kingdom?: string;
   // Leave out when the player has to finish before they can leave.
   onClose?: () => void;
   footer?: React.ReactNode;
@@ -17,7 +21,7 @@ interface DialogProps {
 }
 
 const Dialog: React.FC<DialogProps> = ({
-  title, icon, hint, size = 'large', tone = 'parchment', onClose, footer, children,
+  title, icon, hint, size = 'large', tone = 'parchment', kingdom, onClose, footer, children,
 }) => (
   <ReactModal
     isOpen
@@ -28,7 +32,10 @@ const Dialog: React.FC<DialogProps> = ({
     className={`ww-dialog ww-dialog-${size} ww-dialog-${tone}`}
     overlayClassName="ww-dialog-overlay"
     bodyOpenClassName={null}
+    data={{ kingdom: kingdomTint(kingdom)['data-kingdom'] }}
+    style={{ content: kingdomTint(kingdom).style }}
   >
+    <WindowMagic />
     <header className="ww-dialog-header">
       {icon && <img className="ww-dialog-icon" src={icon} alt="" />}
       <div>

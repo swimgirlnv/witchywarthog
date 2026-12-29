@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Banner, Note } from './useProgressEffects';
+import { kingdomTint } from '../Kingdom/kingdom';
 import './Progress.css';
 
 const EDGE = 8;
@@ -9,6 +10,7 @@ const MAX_WIDTH = 250;
 
 const PinnedNote: React.FC<{ note: Note }> = ({ note }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const tint = kingdomTint(note.kingdom);
   const [style, setStyle] = useState<React.CSSProperties>({ visibility: 'hidden' });
 
   // The page can scroll while a note is up, for one when "End your turn" appears, so the note follows its anchor.
@@ -47,7 +49,7 @@ const PinnedNote: React.FC<{ note: Note }> = ({ note }) => {
   }, [note]);
 
   return (
-    <div ref={ref} className="ww-note" style={style}>
+    <div ref={ref} className="ww-note" data-kingdom={tint['data-kingdom']} style={{ ...tint.style, ...style }}>
       <strong>{note.title}</strong>
       {note.text && <span>{note.text}</span>}
       {note.pieces && <span className="ww-note-pieces">{note.pieces.map(piece => <span key={piece}>{piece}</span>)}</span>}
@@ -61,7 +63,7 @@ const ProgressEffects: React.FC<{ banner: Banner | null; notes: Note[] }> = ({ b
     {notes.map(note => <PinnedNote key={note.id} note={note} />)}
     <div role="status">
       {banner && (
-        <div key={banner.id} className={`ww-banner ${banner.tone}`}>
+        <div key={banner.id} className={`ww-banner ${banner.tone}`} {...kingdomTint(banner.kingdom)}>
           <strong>{banner.title}</strong>
           <span>{banner.text}</span>
         </div>

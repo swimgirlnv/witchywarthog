@@ -1,0 +1,41 @@
+/* Magic in the windows. Only transform and opacity move, to stay light on slow computers. */
+
+.ww-dialog-overlay { animation: ww-overlay-in 0.25s ease-out; }
+@keyframes ww-overlay-in { from { opacity: 0; } }
+.ww-dialog { position: relative; animation: ww-window-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
+@keyframes ww-window-in { from { opacity: 0; transform: translateY(26px) scale(0.9); } }
+
+/* The magic stays behind everything there is to read or press. */
+.ww-dialog-header, .ww-dialog-body, .ww-dialog-footer { position: relative; z-index: 1; }
+.ww-window-magic { position: absolute; inset: 0; z-index: 0; overflow: hidden; color: var(--kingdom, #b8903a); pointer-events: none; }
+.ww-dialog:is(.ww-dialog-scene, .ww-dialog-dungeon, .ww-dialog-forest) .ww-window-magic { color: var(--kingdom-glow, #ffe9a8); }
+
+.ww-window-circle { position: absolute; right: -90px; bottom: -110px; width: 420px; height: 420px; opacity: 0.22; animation: ww-circle-in 0.9s ease-out both; }
+.ww-window-circle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; animation: ww-circle-turn 60s linear infinite; will-change: transform; }
+.ww-window-circle span { position: absolute; inset: 35%; background: var(--kingdom-emblem) center / contain no-repeat; }
+@keyframes ww-circle-in { from { opacity: 0; transform: scale(0.3) rotate(-140deg); } }
+@keyframes ww-circle-turn { to { transform: rotate(360deg); } }
+
+.ww-window-magic i { position: absolute; bottom: -30px; font-style: normal; line-height: 1; opacity: 0; animation: ww-mote linear infinite; will-change: transform, opacity; }
+.ww-window-magic i:nth-child(3n) { color: var(--ww-gold); }
+@keyframes ww-mote {
+  0% { opacity: 0; transform: translateY(0) rotate(0); }
+  15% { opacity: 0.8; }
+  50% { opacity: 0.35; }
+  70% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-560px) rotate(300deg); }
+}
+
+/* A glint crosses the title once, when the window opens. */
+.ww-dialog-header { overflow: hidden; }
+.ww-dialog-header::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.55) 50%, transparent 58%); pointer-events: none; animation: ww-glint 0.9s 0.25s ease-out both; }
+@keyframes ww-glint { from { transform: translateX(-60%); } to { transform: translateX(60%); visibility: hidden; } }
+
+@media (max-width: 760px) {
+  .ww-window-circle { width: 300px; height: 300px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-dialog, .ww-dialog-overlay, .ww-window-circle, .ww-window-circle svg { animation: none; }
+  .ww-window-magic i, .ww-dialog-header::after { display: none; }
+}

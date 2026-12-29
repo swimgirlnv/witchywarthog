@@ -10,6 +10,8 @@ export interface Banner {
   title: string;
   text: string;
   tone: 'turn' | 'final';
+  // The name of the player it is about, for the color.
+  kingdom?: string;
 }
 
 // A small note pinned to a player's area or to a deck.
@@ -19,6 +21,7 @@ export interface Note {
   anchor: string;
   title: string;
   pieces?: string[];
+  kingdom?: string;
   text?: string;
 }
 
@@ -66,6 +69,7 @@ const describeBanner = (state: GameState, progress: Progress, viewerId: string |
     title: isViewer ? 'Your turn' : `${active.name}'s turn`,
     text: deck ? 'This is your last turn of the game' : `Round ${state.turnNumber}`,
     tone: deck ? 'final' : 'turn',
+    kingdom: active.name,
   };
 };
 
@@ -133,6 +137,7 @@ export const useProgressEffects = () => {
           anchor: `player-${turn.fromId}`,
           title: turn.fromId === viewerPlayerId ? 'Your turn is over' : 'Turn over',
           pieces: turn.recap,
+          kingdom: gameState.players.find(({ id }) => id === turn.fromId)?.name,
         }, NOTE_MS);
       }
     }

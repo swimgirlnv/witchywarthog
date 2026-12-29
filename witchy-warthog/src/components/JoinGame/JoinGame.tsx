@@ -13,6 +13,7 @@ import HallPage from './HallPage';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
 import { KINGDOMS } from './kingdoms';
+import { kingdomTint } from '../Kingdom/kingdom';
 import { ensureProfile } from '../../services/profiles';
 import AddFriendButton from '../Profile/AddFriendButton';
 import ShareLinkButton from '../ShareLinkButton';
@@ -313,7 +314,7 @@ const JoinGame: React.FC = () => {
             {room?.players.map(player => {
               const kingdom = KINGDOMS.find(k => k.id === player.kingdomId);
               return (
-                <li key={player.uid} className="lobby-player-row">
+                <li key={player.uid} className="lobby-player-row" {...kingdomTint(kingdom?.name)}>
                   <span className="lobby-emblem" style={kingdom ? { borderColor: kingdom.color } : {}} aria-hidden="true">
                     {kingdom ? <img src={kingdom.emblem} alt="" /> : '?'}
                   </span>
