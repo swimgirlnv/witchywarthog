@@ -147,7 +147,7 @@ describe('AI bidding', () => {
 });
 
 describe('difficulty levels', () => {
-  it.each([['medium', 'beginner', 12], ['advanced', 'medium', 12], ['expert', 'advanced', 20]] as const)('%s beats %s most of the time', (stronger, weaker, games) => {
+  it.each([['medium', 'beginner', 12], ['advanced', 'medium', 60], ['expert', 'advanced', 20]] as const)('%s beats %s most of the time', (stronger, weaker, games) => {
     let wins = 0;
     for (let game = 0; game < games; game += 1) {
       const levels = game % 2 === 0 ? [stronger, weaker] : [weaker, stronger];
@@ -155,5 +155,14 @@ describe('difficulty levels', () => {
       if (winner.player.name === stronger) wins += 1;
     }
     expect(wins).toBeGreaterThan(games / 2);
+  }, 90000);
+
+  it('keeps expert ahead of advanced with four players', () => {
+    let wins = 0;
+    for (let game = 0; game < 10; game += 1) {
+      const winner = calculateFinalScores(playToEnd(aiGame(['expert', 'advanced', 'expert', 'advanced'])))[0];
+      if (winner.player.name === 'expert') wins += 1;
+    }
+    expect(wins).toBeGreaterThan(6);
   }, 90000);
 });

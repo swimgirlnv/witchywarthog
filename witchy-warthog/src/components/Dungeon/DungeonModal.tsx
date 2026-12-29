@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
-import { useGameState } from '../../contexts/GameStateContext';
+import { DungeonCard, useGameState } from '../../contexts/GameStateContext';
+import { hitsToDefeat } from '../../rules';
 import { ConfirmButton } from '../PlayerActions/controls';
 import { art } from '../ui/art';
 import Dialog from '../ui/Dialog';
+
+const outcome = ({ type, value, hits = 0, monsterKind }: DungeonCard, keepsUndead: boolean) => {
+  if (type === 'treasure') return `+${value ?? 0} gold`;
+  if (type === 'item') return 'Item';
+  if (hits > 0) return `${hits} hit${hits === 1 ? '' : 's'}`;
+  return monsterKind === 'Undead' && keepsUndead ? 'Yours: 3 VP' : 'Blocked: +1 gold';
+};
 
 const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone }) => {
   const { gameState, drawDungeonCard, endDungeonExpedition } = useGameState();
@@ -12,7 +20,12 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
 
   const cards = player.dungeonDrawnThisExpedition;
   const gold = cards.reduce((total, card) => total + (card.type === 'treasure' ? card.value ?? 0 : 0), 0);
+  const items = cards.filter(card => card.type === 'item').map(card => card.description);
+  const loot = [...(gold > 0 || items.length === 0 ? [`${gold} gold`] : []), ...items].join(', ');
+  const hasLoot = gold > 0 || items.length > 0;
   const isEmpty = gameState.dungeonDeck.length === 0;
+  const maxHits = hitsToDefeat(player);
+  const keepsUndead = player.spells.some(spell => spell.isCast && spell.effect === 'controlUndead');
 
   const draw = async () => {
     setBusy(true);
@@ -24,16 +37,16 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
   const leave = async () => {
     setBusy(true);
     await endDungeonExpedition(player.id);
-    onDone(gold > 0 ? `Your familiar left the dungeon with ${gold} gold.` : 'Your familiar left the dungeon with no gold.');
+    onDone(hasLoot ? `Left the dungeon with ${loot}.` : 'Left the dungeon with nothing.');
   };
 
   if (defeated) {
-    const finish = () => onDone('A second monster defeated your familiar. It left the dungeon with nothing.');
+    const finish = () => onDone('Defeated in the dungeon. Your expedition left with nothing.');
     return (
       <Dialog title="Defeated!" size="small" tone="dungeon" onClose={finish} footer={<ConfirmButton onClick={finish}>Leave the dungeon</ConfirmButton>}>
         <div className="ww-notice">
           <img src={art('https://i.imgur.com/1sk4dDI.png')} alt="" />
-          <p>A second monster hit your familiar, so it leaves with nothing. The cards go back into the dungeon.</p>
+          <p>That was one hit too many, so you leave with nothing. The cards go back into the dungeon.</p>
         </div>
       </Dialog>
     );
@@ -42,12 +55,12 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
   return (
     <Dialog
       title="🗝️ Into the dungeon"
-      hint="Draw a card, then decide: go deeper, or leave with your treasure. A second hit means you leave with nothing."
+      hint={`Draw a card, then decide: go deeper, or leave with your treasure. At ${maxHits} hits you leave with nothing.`}
       tone="dungeon"
       footer={(
         <>
           <button type="button" className="ww-secondary" onClick={leave} disabled={busy}>
-            {gold > 0 ? `Leave with ${gold} gold` : 'Leave with nothing'}
+            {hasLoot ? `Leave with ${loot}` : 'Leave with nothing'}
           </button>
           <ConfirmButton onClick={draw} disabled={busy || isEmpty}>
             {isEmpty ? 'No cards left' : cards.length === 0 ? 'Draw a card' : 'Go deeper'}
@@ -57,14 +70,16 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
     >
       <div className="ww-dungeon-status" aria-live="polite">
         <span><strong>{gold}</strong> gold found</span>
-        <span className={player.dungeonHits > 0 ? 'hit' : ''}><strong>{player.dungeonHits} of 2</strong> hits taken</span>
+        {items.length > 0 && <span><strong>{items.length}</strong> item{items.length === 1 ? '' : 's'}</span>}
+        <span className={player.dungeonHits > 0 ? 'hit' : ''}><strong>{player.dungeonHits} of {maxHits}</strong> hits taken</span>
       </div>
       <div className="ww-dungeon-cards">
         {cards.map(card => (
-          <div key={card.id} className={`ww-dungeon-card ${card.type}`}>
+          <div key={card.id} className={`ww-dungeon-card ${(card.hits ?? 0) > 0 ? 'monster' : ''}`}>
             <img src={art(card.image)} alt="" />
-            <strong>{card.type === 'treasure' ? `+${card.value ?? 0} gold` : '1 hit'}</strong>
+            <strong>{outcome(card, keepsUndead)}</strong>
             <span>{card.description}</span>
+            {card.monsterKind && <span>{card.monsterKind}</span>}
           </div>
         ))}
         {cards.length === 0 && <p className="ww-empty">No cards drawn yet.</p>}

@@ -6,6 +6,7 @@ export const SCORE_LABELS: [keyof Omit<ScoreBreakdown, 'total'>, string][] = [
   ['pairs', 'Wizards and towers'],
   ['matchedSpells', 'Matching spells'],
   ['spellEffects', 'Spell effects'],
+  ['items', 'Dungeon items'],
   ['achievements', 'Achievements'],
 ];
 

@@ -1,63 +1,43 @@
-const generateRandomValue = (min: number, max: number): number => {
-    const value = Math.floor(Math.random() * (max - min + 1)) + min;
-    return value;
-  };
-  
-  const monsterImages = [
-    'https://i.imgur.com/zvjzhBr.pngg',
-    'https://i.imgur.com/aM39ntn.png',
-    'https://i.imgur.com/56UpjaA.png',
-    'https://i.imgur.com/uH2NLzg.png'
-  ];
-  
-  const treasureImage = 'https://i.imgur.com/Lu4BomI.png';
-  
-  export const dungeonDeckData = [
-    { id: 'dungeon1', type: 'monster', description: 'A fierce monster', image: monsterImages[0] },
-    { id: 'dungeon2', type: 'treasure', description: 'A pile of gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon3', type: 'monster', description: 'A terrifying monster', image: monsterImages[1] },
-    { id: 'dungeon4', type: 'treasure', description: 'A chest of gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon5', type: 'monster', description: 'A fearsome monster', image: monsterImages[2] },
-    { id: 'dungeon6', type: 'treasure', description: 'A hoard of gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon7', type: 'monster', description: 'A monstrous monster', image: monsterImages[3] },
-    { id: 'dungeon8', type: 'treasure', description: 'A mountain of gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon9', type: 'monster', description: 'A gigantic monster', image: monsterImages[0] },
-    { id: 'dungeon10', type: 'treasure', description: 'A dragon\'s hoard', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon11', type: 'monster', description: 'A colossal monster', image: monsterImages[1] },
-    { id: 'dungeon12', type: 'treasure', description: 'A king\'s ransom in gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon13', type: 'monster', description: 'A gargantuan monster', image: monsterImages[2] },
-    { id: 'dungeon14', type: 'treasure', description: 'A pirate\'s treasure', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon15', type: 'monster', description: 'A behemoth monster', image: monsterImages[3] },
-    { id: 'dungeon16', type: 'treasure', description: 'A leprechaun\'s pot of gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon17', type: 'monster', description: 'A titan monster', image: monsterImages[0] },
-    { id: 'dungeon18', type: 'treasure', description: 'A dragon\'s treasure hoard', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon19', type: 'monster', description: 'A colossal monster', image: monsterImages[1] },
-    { id: 'dungeon20', type: 'treasure', description: 'A king\'s ransom in gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon21', type: 'monster', description: 'A gargantuan monster', image: monsterImages[2] },
-    { id: 'dungeon22', type: 'treasure', description: 'A pirate\'s treasure', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon23', type: 'monster', description: 'A behemoth monster', image: monsterImages[3] },
-    { id: 'dungeon24', type: 'treasure', description: 'A leprechaun\'s pot of gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon25', type: 'monster', description: 'A titan monster', image: monsterImages[0] },
-    { id: 'dungeon26', type: 'treasure', description: 'A dragon\'s treasure hoard', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon27', type: 'monster', description: 'A colossal monster', image: monsterImages[1] },
-    { id: 'dungeon28', type: 'treasure', description: 'A king\'s ransom in gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon29', type: 'monster', description: 'A gargantuan monster', image: monsterImages[2] },
-    { id: 'dungeon30', type: 'treasure', description: 'A pirate\'s treasure', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon31', type: 'monster', description: 'A behemoth monster', image: monsterImages[3] },
-    { id: 'dungeon32', type: 'treasure', description: 'A leprechaun\'s pot of gold', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon33', type: 'monster', description: 'A titan monster', image: monsterImages[0] },
-    { id: 'dungeon34', type: 'treasure', description: 'A dragon\'s treasure hoard', image: treasureImage, value: generateRandomValue(1, 5) },
-    { id: 'dungeon35', type: 'monster', description: 'A colossal monster', image: monsterImages[1] },
-    // Add more dungeon cards here
-  ];
-  
-  const shuffleArray = (array: any[]): any[] => {
-    for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [array[i], array[j]] = [array[j], array[i]];
-    }
-    return array;
-  };
-  
-  export const shuffledDungeonDeck = shuffleArray(dungeonDeckData);
-  
+import type { DungeonCard, MonsterKind } from '../contexts/GameStateContext';
+
+// The 53 dungeon cards of the printed game (rulebook page 5): 20 monsters, 21 gold, 10 items and 2 traps.
+// Which monsters, items and gold amounts they are was read from photos of the cards in
+// https://github.com/keithschaub/lizard-wizard-dashboard (engine/cards/dungeon_cards.json).
+
+const TREASURE_IMAGE = 'https://i.imgur.com/Lu4BomI.png';
+const TRAP_IMAGE = 'https://i.imgur.com/1sk4dDI.png';
+
+const MONSTERS: Record<MonsterKind, { image: string; names: string[] }> = {
+  Goblinoid: { image: 'https://i.imgur.com/aM39ntn.png', names: ['Goblin', 'Hobgoblin', 'Bugbear', 'Kobold', 'Orc'] },
+  Undead: { image: 'https://i.imgur.com/uH2NLzg.png', names: ['Skeleton', 'Zombie', 'Ghoul', 'Vampire', 'Lich'] },
+  Giant: { image: 'https://i.imgur.com/56UpjaA.png', names: ['Giant', 'Ogre', 'Troll', 'Golem', 'Great Dragon'] },
+  'Dungeon Denizen': { image: 'https://i.imgur.com/zvjzhBr.png', names: ['Floating Eye', 'Gargoyle', 'Hydra', 'Manticore', 'Medusa'] },
+};
+
+const ITEMS = ['Dagger', 'Diamonds', 'Emeralds', 'Helm', 'Idol', 'Mask', 'Necklace', 'Ring', 'Rubies', 'Sword'];
+
+const GOLD_CARDS = [{ value: 1, count: 13 }, { value: 2, count: 8 }];
+
+const cardId = (name: string) => `dungeon-${name.toLowerCase().replace(/ /g, '-')}`;
+
+const monsters: DungeonCard[] = (Object.keys(MONSTERS) as MonsterKind[]).flatMap(monsterKind =>
+  MONSTERS[monsterKind].names.map(name => ({
+    id: cardId(name), type: 'monster' as const, monsterKind, description: name, image: MONSTERS[monsterKind].image,
+  })));
+
+const gold: DungeonCard[] = GOLD_CARDS.flatMap(({ value, count }) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: cardId(`gold ${value} ${index + 1}`), type: 'treasure' as const, description: 'Gold', image: TREASURE_IMAGE, value,
+  })));
+
+const items: DungeonCard[] = ITEMS.map(name => ({
+  id: cardId(name), type: 'item' as const, description: name, image: TREASURE_IMAGE,
+}));
+
+// Traps are set aside at first (page 8). The Trap! spell puts them in.
+export const dungeonCards: DungeonCard[] = [...monsters, ...gold, ...items];
+
+export const TRAP_HITS = 2;
+export const trapCards: DungeonCard[] = [1, 2].map(number => ({
+  id: cardId(`trap ${number}`), type: 'trap', description: 'It\'s a trap!', image: TRAP_IMAGE,
+}));

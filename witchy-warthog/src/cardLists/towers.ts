@@ -1,53 +1,47 @@
-import { Tower, ResourceOptions } from "../contexts/GameStateContext";
+import { Tower } from "../contexts/GameStateContext";
 import { noReagents } from './reagents';
-import { dealSchools } from './schools';
+import { SCHOOL_REAGENTS, schools } from './schools';
+import { shuffleArray } from './shuffle';
 
-const assignRandomCost = (): number => {
-    const cost = Math.floor(Math.random() * 3) + 1;
-    return cost;;
-}
-
-const generateReagentCost = (): ResourceOptions => {
-    const cost: ResourceOptions = noReagents();
-    const resourceKeys = Object.keys(cost) as (keyof ResourceOptions)[];
-    const numberOfPips = Math.floor(Math.random() * 3) + 1;
-
-    for (let i = 0; i < numberOfPips; i += 1) {
-      const resource = resourceKeys[Math.floor(Math.random() * resourceKeys.length)];
-      cost[resource] += 1;
-    }
-
-    return cost;
-};
-
-const schools = dealSchools(22);
-const assignRandomPower = () => schools.pop()!;
-
-const allTowers: Tower[] = [
-    { id: 'tower1', name: 'Crimson Bastion', description: 'A crimson fortress imbued with fire magic', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/jwUmGqI.png' },
-    { id: 'tower2', name: 'Azure Keep', description: 'A lair of mystical blue energy', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/2TPro9X.png' },
-    { id: 'tower3', name: 'Golden Spire', description: 'A towering golden structure of light', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/716fASE.png' },
-    { id: 'tower4', name: 'Emerald Citadel', description: 'A citadel harnessing the power of nature', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/fVHcF7U.png' },
-    { id: 'tower5', name: 'Violet Stronghold', description: 'A stronghold emanating violet arcane energy', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/VokYaB0.png' },
-    { id: 'tower6', name: 'Amber Tower', description: 'A tower of amber that glows with ancient power', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/KfWv6k1.png' },
-    { id: 'tower7', name: 'Ivory Fortress', description: 'A pristine fortress of pure ivory', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/CQt33dE.png' },
-    { id: 'tower8', name: 'Obsidian Keep', description: 'A dark keep made of black obsidian', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/tUCZniM.png' },
-    { id: 'tower9', name: 'Cerulean Spire', description: 'A spire reaching the sky with cerulean energy', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/AG4O2xF.png' },
-    { id: 'tower10', name: 'Ruby Citadel', description: 'A citadel of rubies glowing with fierce power', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/rJJkbIt.png' },
-    { id: 'tower11', name: 'Topaz Stronghold', description: 'A stronghold of topaz that sparkles brightly', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/gPB3VTt.png' },
-    { id: 'tower12', name: 'Peridot Tower', description: 'A tower of green peridot infused with earth magic', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/UOz5s88.png' },
-    { id: 'tower13', name: 'Amethyst Fortress', description: 'A fortress of amethyst filled with mystic power', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/zB1BKyK.png' },
-    { id: 'tower14', name: 'Bone Keep', description: 'A keep constructed from ancient bones', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/AFkHzUP.png' },
-    { id: 'tower15', name: 'Crystal Spire', description: 'A spire of pure crystal that shines brightly', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/5EeZzxV.png' },
-    { id: 'tower16', name: 'Diamond Citadel', description: 'A citadel made of the hardest diamonds', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/ayUACbD.png' },
-    { id: 'tower17', name: 'Ebony Stronghold', description: 'A stronghold crafted from dark ebony wood', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/cvcCIyQ.png' },
-    { id: 'tower18', name: 'Frost Tower', description: 'A tower that emanates a chilling frost', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/e3Eat5q.png' },
-    { id: 'tower19', name: 'Garnet Fortress', description: 'A fortress glowing with red garnet power', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/iR5mCbw.png' },
-    { id: 'tower20', name: 'Horn Keep', description: 'A keep adorned with mystical horns', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/e8YnaXW.png' },
-    { id: 'tower21', name: 'Iron Spire', description: 'A spire forged from the strongest iron', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/SQ9FYHa.png' },
-    { id: 'tower22', name: 'Jade Citadel', description: 'A citadel made from green jade stone', power: assignRandomPower(), cost: assignRandomCost(), reagentCost: generateReagentCost(), image: 'https://i.imgur.com/2rE1G5j.png' },
+// This game's own towers. The printed game has 28, so the first six appear twice.
+const DESIGNS = [
+  { name: 'Crimson Bastion', description: 'A crimson fortress imbued with fire magic', image: 'https://i.imgur.com/jwUmGqI.png' },
+  { name: 'Azure Keep', description: 'A lair of mystical blue energy', image: 'https://i.imgur.com/2TPro9X.png' },
+  { name: 'Golden Spire', description: 'A towering golden structure of light', image: 'https://i.imgur.com/716fASE.png' },
+  { name: 'Emerald Citadel', description: 'A citadel harnessing the power of nature', image: 'https://i.imgur.com/fVHcF7U.png' },
+  { name: 'Violet Stronghold', description: 'A stronghold emanating violet arcane energy', image: 'https://i.imgur.com/VokYaB0.png' },
+  { name: 'Amber Tower', description: 'A tower of amber that glows with ancient power', image: 'https://i.imgur.com/KfWv6k1.png' },
+  { name: 'Ivory Fortress', description: 'A pristine fortress of pure ivory', image: 'https://i.imgur.com/CQt33dE.png' },
+  { name: 'Obsidian Keep', description: 'A dark keep made of black obsidian', image: 'https://i.imgur.com/tUCZniM.png' },
+  { name: 'Cerulean Spire', description: 'A spire reaching the sky with cerulean energy', image: 'https://i.imgur.com/AG4O2xF.png' },
+  { name: 'Ruby Citadel', description: 'A citadel of rubies glowing with fierce power', image: 'https://i.imgur.com/rJJkbIt.png' },
+  { name: 'Topaz Stronghold', description: 'A stronghold of topaz that sparkles brightly', image: 'https://i.imgur.com/gPB3VTt.png' },
+  { name: 'Peridot Tower', description: 'A tower of green peridot infused with earth magic', image: 'https://i.imgur.com/UOz5s88.png' },
+  { name: 'Amethyst Fortress', description: 'A fortress of amethyst filled with mystic power', image: 'https://i.imgur.com/zB1BKyK.png' },
+  { name: 'Bone Keep', description: 'A keep constructed from ancient bones', image: 'https://i.imgur.com/AFkHzUP.png' },
+  { name: 'Crystal Spire', description: 'A spire of pure crystal that shines brightly', image: 'https://i.imgur.com/5EeZzxV.png' },
+  { name: 'Diamond Citadel', description: 'A citadel made of the hardest diamonds', image: 'https://i.imgur.com/ayUACbD.png' },
+  { name: 'Ebony Stronghold', description: 'A stronghold crafted from dark ebony wood', image: 'https://i.imgur.com/cvcCIyQ.png' },
+  { name: 'Frost Tower', description: 'A tower that emanates a chilling frost', image: 'https://i.imgur.com/e3Eat5q.png' },
+  { name: 'Garnet Fortress', description: 'A fortress glowing with red garnet power', image: 'https://i.imgur.com/iR5mCbw.png' },
+  { name: 'Horn Keep', description: 'A keep adorned with mystical horns', image: 'https://i.imgur.com/e8YnaXW.png' },
+  { name: 'Iron Spire', description: 'A spire forged from the strongest iron', image: 'https://i.imgur.com/SQ9FYHa.png' },
+  { name: 'Jade Citadel', description: 'A citadel made from green jade stone', image: 'https://i.imgur.com/2rE1G5j.png' },
 ];
 
-// The rulebook puts 1 face up at a time (pages 6 and 7).
-export const towersOnOffer: Tower[] = allTowers.slice(0, 1);
-export const towerDeck: Tower[] = allTowers.slice(1);
+// Each school has one tower at every price from 1 to 4: that much gold, or that many of the school's reagent.
+export const TOWER_TIERS = [1, 2, 3, 4];
+
+const designs = shuffleArray([...DESIGNS, ...DESIGNS.slice(0, 6)]);
+
+export const allTowers: Tower[] = TOWER_TIERS.flatMap((tier, tierIndex) =>
+  schools.map((power, schoolIndex) => {
+    const number = tierIndex * schools.length + schoolIndex;
+    return {
+      ...designs[number],
+      id: `tower${number + 1}`,
+      power,
+      cost: tier,
+      reagentCost: { ...noReagents(), [SCHOOL_REAGENTS[power.name]]: tier },
+    };
+  }));

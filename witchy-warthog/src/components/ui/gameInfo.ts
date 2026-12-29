@@ -1,4 +1,4 @@
-import type { Player, ResourceOptions } from '../../contexts/GameStateContext';
+import type { ResourceOptions } from '../../contexts/GameStateContext';
 import { art } from './art';
 import eyeOfNewtIcon from '../../assets/reagents/eye-of-newt.svg';
 import sulphurIcon from '../../assets/reagents/sulphur.svg';
@@ -7,6 +7,7 @@ import { REAGENTS, REAGENT_LABELS, TRACK_MAX, type Reagent } from '../../cardLis
 // Page numbers refer to the official rulebook linked in the README.
 
 export { REAGENTS, TRACK_MAX, type Reagent };
+export { reagentTotal, storageLimit } from '../../rules';
 
 const REAGENT_ICONS: Record<Reagent, string> = {
   mandrake: art('https://i.imgur.com/OBRVBHq.png'),
@@ -35,6 +36,7 @@ export const SCHOOLS: Record<string, { color: string; focus: string }> = {
   Druidry: { color: '#2f7a3d', focus: 'the magics of nature' },
   Thaumaturgy: { color: '#0f7a7d', focus: 'machines, traps, engines and mechanical devices' },
   Necromancy: { color: '#5d4a9c', focus: 'the dark magics of death and the undead' },
+  Wild: { color: '#5b4a2b', focus: 'it counts as any school when scoring' },
 };
 
 export const schoolColor = (school: string) => SCHOOLS[school]?.color ?? '#5b5270';
@@ -45,10 +47,6 @@ export const reagentEntries = (bundle: Record<string, number>) =>
 export const formatReagents = (bundle: Record<string, number>) =>
   reagentEntries(bundle).map(([reagent, amount]) => `${amount} ${REAGENT_INFO[reagent].label}`).join(', ');
 
-export const reagentTotal = (bundle: Record<string, number>) =>
-  REAGENTS.reduce((total, reagent) => total + bundle[reagent], 0);
-
-export const storageLimit = (player: Player) => 10 + player.towers.length;
 
 export const addReagents = (have: Record<string, number>, bundle: Record<string, number>, times = 1) =>
   Object.fromEntries(REAGENTS.map(reagent => [reagent, have[reagent] + times * bundle[reagent]])) as ResourceOptions;

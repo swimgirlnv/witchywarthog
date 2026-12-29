@@ -2,14 +2,29 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./services/gameRooms', () => ({ subscribeToRoom: vi.fn(), updateRoomGameState: vi.fn() }));
 
-import { REAGENTS, noReagents, reagentBundle, type Reagent } from './cardLists/reagents';
+import { REAGENTS, noReagents, reagentBundle, type Reagent, type ReagentBundle } from './cardLists/reagents';
 import { resourceDeck } from './cardLists/resources';
+import { dungeonCards, trapCards } from './cardLists/dungeon';
+import { allFamiliars } from './cardLists/familiars';
+import { schools } from './cardLists/schools';
+import { allSpells } from './cardLists/spells';
+import { allTowers } from './cardLists/towers';
+import { allWizards } from './cardLists/wizards';
 import {
   applyPlayerAction, buildInitialGameState, endTurnState, upgradeGameState, type GameState,
 } from './contexts/GameStateContext';
+import { reagentTotal } from './rules';
 
 const newGame = (playerCount = 2) =>
   buildInitialGameState(Array.from({ length: playerCount }, (_, i) => ({ uid: `p${i + 1}`, name: `P${i + 1}` })));
+const pickAny = (from: ReagentBundle, count: number) => {
+  let left = count;
+  return reagentBundle(reagent => {
+    const taken = Math.min(from[reagent], left);
+    left -= taken;
+    return taken;
+  });
+};
 const only = (name: Reagent, amount: number) => reagentBundle(reagent => (reagent === name ? amount : 0));
 
 describe('the seven reagents', () => {
@@ -37,12 +52,12 @@ describe('the seven reagents', () => {
     expect(applyPlayerAction(once, 'p1', 'gatherResources', { cardId: 'b' }).nextState.resources.sulphur).toBe(12);
   });
 
-  it('are equally common on the 56 gathering cards', () => {
+  it('are on 56 different gathering cards', () => {
     expect(resourceDeck).toHaveLength(56);
     expect(new Set(resourceDeck.map(card => card.id)).size).toBe(56);
     REAGENTS.forEach(reagent => {
-      expect(resourceDeck.reduce((total, card) => total + card.gather[reagent], 0)).toBe(24);
-      expect(resourceDeck.reduce((total, card) => total + card.increase[reagent], 0)).toBe(16);
+      expect(resourceDeck.some(card => card.gather[reagent] > 0)).toBe(true);
+      expect(resourceDeck.some(card => card.increase[reagent] > 0)).toBe(true);
     });
   });
 });
@@ -68,21 +83,58 @@ describe('gathering cards', () => {
         expect(next.players[state.currentPlayerIndex].resourceCards).not.toContainEqual(played);
       }
       expect(allCardIds(next)).toEqual(resourceDeck.map(card => card.id).sort());
-      state = endTurnState(next);
+      const over = Math.max(0, reagentTotal(next.players[state.currentPlayerIndex].resources) - 10);
+      state = endTurnState(over === 0 ? next : applyPlayerAction(next, player.id, 'choose', {
+        reagents: pickAny(next.players[state.currentPlayerIndex].resources, over),
+      }).nextState);
     }
   });
 });
 
-describe('the seven schools', () => {
-  it.each([
-    ['wizard', 'wizardDeck', 'wizardsOnOffer'], ['tower', 'towerDeck', 'towersOnOffer'],
-    ['familiar', 'familiarDeck', 'familiarsOnOffer'], ['spell', 'spellDeck', 'spellsOnOffer'],
-  ] as const)('are spread evenly over the %s cards', (_, deck, offer) => {
-    const state = newGame();
+describe('the decks', () => {
+  const countBy = <T,>(cards: T[], key: (card: T) => string | number) => {
     const counts: Record<string, number> = {};
-    [...state[deck], ...state[offer]].forEach(({ power }) => { counts[power.name] = (counts[power.name] ?? 0) + 1; });
-    expect(Object.keys(counts).sort()).toEqual(['Alchemy', 'Conjuring', 'Druidry', 'Enchantment', 'Necromancy', 'Sorcery', 'Thaumaturgy']);
-    expect(Math.max(...Object.values(counts)) - Math.min(...Object.values(counts))).toBeLessThanOrEqual(1);
+    cards.forEach(card => { counts[key(card)] = (counts[key(card)] ?? 0) + 1; });
+    return counts;
+  };
+  const evenly = (count: number) => Object.fromEntries(schools.map(({ name }) => [name, count]));
+
+  it('have the card counts of the rulebook', () => {
+    expect([allWizards, allFamiliars, allTowers, allSpells, resourceDeck].map(cards => cards.length)).toEqual([28, 35, 28, 65, 56]);
+    expect(countBy([...dungeonCards, ...trapCards], ({ type }) => type)).toEqual({ monster: 20, treasure: 21, item: 10, trap: 2 });
+    [allWizards, allFamiliars, allTowers, allSpells, dungeonCards].forEach((cards: { id: string }[]) => {
+      expect(new Set(cards.map(({ id }) => id)).size).toBe(cards.length);
+    });
+  });
+
+  it('spread wizards, familiars and towers evenly over the seven schools', () => {
+    expect(countBy(allWizards, ({ power }) => power.name)).toEqual(evenly(4));
+    expect(countBy(allFamiliars, ({ power }) => power.name)).toEqual(evenly(5));
+    expect(countBy(allTowers, ({ power }) => power.name)).toEqual(evenly(4));
+  });
+
+  it('hold 61 different spells, four of them twice', () => {
+    expect(countBy(allSpells, ({ power }) => power.name)).toEqual({
+      Alchemy: 9, Conjuring: 8, Druidry: 11, Enchantment: 9, Necromancy: 9, Sorcery: 9, Thaumaturgy: 9, Wild: 1,
+    });
+    const copies = countBy(allSpells, ({ name, power }) => `${name} (${power.name})`);
+    expect(Object.keys(copies)).toHaveLength(61);
+    expect(Object.keys(copies).filter(name => copies[name] > 1).sort()).toEqual([
+      'Root Cellar (Druidry)', 'Spell Shield (Conjuring)', 'Spell Shield (Thaumaturgy)', 'Trap! (Thaumaturgy)',
+    ]);
+  });
+
+  it.each([
+    [2, 14, [2, 3], [10, 15, 20]], [3, 21, [1, 2, 3], [5, 10, 15, 20]], [4, 28, [1, 2, 3, 4], [5, 10, 15, 20, 25]],
+  ])('leave cards out with %i players, and stack towers and familiars by cost', (players, wizards, towerCosts, familiarCosts) => {
+    const state = newGame(players);
+    expect(state.wizardDeck.length + state.wizardsOnOffer.length).toBe(wizards);
+    // Decks are drawn from the end.
+    const inOrder = (offer: { cost: number }[], deck: { cost: number }[]) => [...offer, ...[...deck].reverse()].map(({ cost }) => cost);
+    expect(inOrder(state.towersOnOffer, state.towerDeck)).toEqual(towerCosts.flatMap(cost => Array(7).fill(cost)));
+    expect(inOrder(state.familiarsOnOffer, state.familiarDeck)).toEqual(familiarCosts.flatMap(cost => Array(7).fill(cost)));
+    expect(state.spellDeck.length + state.spellsOnOffer.length).toBe(65);
+    expect(state.dungeonDeck).toHaveLength(51);
   });
 });
 

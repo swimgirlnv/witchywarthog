@@ -12,12 +12,12 @@ const RULES_SECTIONS = [
   {
     heading: 'On your turn, choose one action',
     items: [
-      '🌿 Gather: play one of your 3 gather cards, take the reagents it shows and raise the values it lists. You can store 10 reagents, plus 1 for each tower you own.',
+      '🌿 Gather: play one of your gather cards, take 3 of the reagents it shows and raise the values it lists. Each of your wizards brings 1 more of their school\'s reagent. Then you can cast one spell. You can store 10 reagents, plus 1 for each tower you own.',
       '✨ Convert: turn in one kind of reagent for its current value in mana each.',
       '🧙 Recruit: start a duel for a wizard. Wizards score best next to a tower of the same school.',
-      '📜 Research: pay 5 mana for a spell. You can cast it right away if you have its reagents. A familiar can cast it later.',
+      '📜 Research: pay 5 mana for a spell. You can cast it right away if you have its reagents, or later, after you gather.',
       '🏰 Build: pay gold or reagents for a tower.',
-      '🦎 Summon: pay mana or reagents for a familiar, then use one of its four powers right away.',
+      '🦎 Summon: pay mana for a familiar, then use one of its four powers right away.',
     ],
   },
   {
@@ -36,7 +36,7 @@ const RULES_SECTIONS = [
       'Score a school: 1 gold for each card you own of the same school as the familiar, counting the familiar.',
       'Gather and cast: take the reagents on the familiar, then cast any number of your spells.',
       'New research: replace the spells on offer, then take one for free.',
-      'Enter the dungeon: draw cards one at a time. Stop when you like and keep the gold. A second monster means you leave with nothing.',
+      'Enter the dungeon: draw cards one at a time. Stop when you like and keep the gold and items. A second hit means you leave with nothing.',
     ],
   },
   {
@@ -56,18 +56,17 @@ const RULES_SECTIONS = [
       '1 VP per Wizard or Tower left without a pair',
       '5 VP per Cast Spell that shares a school with one of your same-school pairs',
       'Any bonus effect on your Cast Spells',
+      '10 VP for the most dungeon items, and 5 VP for the second most. Ties all score.',
       '10 VP per Achievement. The first player to meet one on their turn claims it.',
       'Ties go to the player with the most Mana.',
     ],
   },
   {
-    heading: 'Spell Bonus Examples',
+    heading: 'Spells',
     items: [
-      '+1 VP per card of a matching school',
-      '+1 VP per 10 Mana remaining',
-      '+1 VP per 5 Gold remaining',
-      '+2 VP per Wizard or Familiar you own',
-      '+3 VP if you have the most Towers or Wizards',
+      'There are 65 spell cards. Some work for the rest of the game, and some do one thing when you cast them.',
+      'A few are harmful. They steal or destroy cards, mana or gold. A cast Spell Shield blocks the next one aimed at you.',
+      'Every cast spell can still match a pair at the end, even if its effect is used up.',
     ],
   },
   {

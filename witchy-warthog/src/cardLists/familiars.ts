@@ -1,6 +1,6 @@
-import { Familiar, ResourceOptions } from "../contexts/GameStateContext";
+import { Familiar } from "../contexts/GameStateContext";
 import { noReagents } from './reagents';
-import { dealSchools } from './schools';
+import { SCHOOL_REAGENTS, schools } from './schools';
 
 const powerImages: { [key: string]: string } = {
   'Conjuring': 'https://i.imgur.com/z2dJs40.png',
@@ -32,55 +32,22 @@ const familiarNames: { [key: string]: string } = {
     'Necromancy': 'Undead Raven',
     };
 
-const assignRandomCost = (): number => {
-    const cost = Math.floor(Math.random() * 3) + 1;
-    return cost;
-    };
+// Each school has one familiar at each of five prices. A dearer one gathers more of the school's reagent.
+export const FAMILIAR_TIERS = [
+  { cost: 5, gathers: 3 },
+  { cost: 10, gathers: 4 },
+  { cost: 15, gathers: 5 },
+  { cost: 20, gathers: 6 },
+  { cost: 25, gathers: 7 },
+];
 
-const generateReagentCost = (): ResourceOptions => {
-  const cost: ResourceOptions = noReagents();
-  const resourceKeys = Object.keys(cost) as (keyof ResourceOptions)[];
-  const numberOfPips = Math.floor(Math.random() * 3) + 1;
-
-  for (let i = 0; i < numberOfPips; i += 1) {
-    const resource = resourceKeys[Math.floor(Math.random() * resourceKeys.length)];
-    cost[resource] += 1;
-  }
-
-  return cost;
-};
-
-const generateGatherBundle = (): ResourceOptions => {
-  const bundle: ResourceOptions = noReagents();
-  const resourceKeys = Object.keys(bundle) as (keyof ResourceOptions)[];
-
-  for (let i = 0; i < 3; i += 1) {
-    const resource = resourceKeys[Math.floor(Math.random() * resourceKeys.length)];
-    bundle[resource] += 1;
-  }
-
-  return bundle;
-};
-
-const FAMILIAR_COUNT = 25;
-const schools = dealSchools(FAMILIAR_COUNT);
-
-export const allFamiliars: Familiar[] = Array.from({ length: FAMILIAR_COUNT }, (_, index) => {
-    const id = `familiar${index + 1}`;
-    const power = schools[index];
-    return {
-      id,
-      name: familiarNames[power.name],
-      description: familiarDescriptions[power.name],
-      power: power,
-      cost: assignRandomCost(),
-      reagentCost: generateReagentCost(),
-      gather: generateGatherBundle(),
-      image: powerImages[power.name],
-    };
-  });
-
-// The rulebook puts 2 face up at a time (pages 6 and 7).
-export const familiarsOnOffer: Familiar[] = allFamiliars.slice(0, 2);
-export const familiarDeck: Familiar[] = allFamiliars.slice(2);
-  
+export const allFamiliars: Familiar[] = FAMILIAR_TIERS.flatMap(({ cost, gathers }, tierIndex) =>
+  schools.map((power, schoolIndex) => ({
+    id: `familiar${tierIndex * schools.length + schoolIndex + 1}`,
+    name: familiarNames[power.name],
+    description: familiarDescriptions[power.name],
+    power,
+    cost,
+    gather: { ...noReagents(), [SCHOOL_REAGENTS[power.name]]: gathers },
+    image: powerImages[power.name],
+  })));
