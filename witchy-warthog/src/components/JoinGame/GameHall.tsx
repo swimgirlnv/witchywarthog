@@ -5,6 +5,7 @@ import ProfileChip from '../Profile/ProfileChip';
 import GameInvites from './GameInvites';
 import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
+import wizardArt from '../../assets/art/warthog-wizard.webp';
 import './GameHall.css';
 
 interface GameHallProps {
@@ -34,7 +35,7 @@ const GameHall: React.FC<GameHallProps> = ({
       <div className="hall-content">
         <header className="hall-header">
           <div className="hall-brand">
-            <img src="/warthog-wizard.webp" width="612" height="760" alt="" />
+            <img src={wizardArt} width="612" height="760" alt="" />
             <div>
               <h1>Witchy Warthog</h1>
               <p>Gather your allies and claim arcane glory</p>

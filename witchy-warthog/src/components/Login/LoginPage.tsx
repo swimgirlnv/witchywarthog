@@ -10,6 +10,7 @@ import { auth } from '../../firebaseConfig';
 import { useAuthUser } from '../../profile/hooks';
 import { returnPathOf } from '../../shareLinks';
 import MagicCircle, { CRYSTAL_COUNT } from './MagicCircle';
+import wizardArt from '../../assets/art/warthog-wizard.webp';
 
 type Mode = 'signIn' | 'register' | 'reset';
 
@@ -104,7 +105,7 @@ const LoginPage: React.FC = () => {
             lit={loading ? CRYSTAL_COUNT : litCrystals(email, password, mode)}
             state={loading ? 'casting' : error ? 'failed' : 'idle'}
           />
-          <img src="/warthog-wizard.webp" width="612" height="760" alt="" className="login-wizard" />
+          <img src={wizardArt} width="612" height="760" alt="" className="login-wizard" />
         </div>
       </div>
 
