@@ -56,7 +56,8 @@
 .ww-board {
   --ww-gap: 10px;
   --card-w: clamp(104px, min(8.1vw, 17.5vh), 168px);
-  --pile-peek: calc(var(--card-w) * 0.33);
+  /* Narrow windows show less of the pile, so that the four stations keep their cards in one row. */
+  --pile-peek: min(var(--card-w) * 0.33, (100vw - 1175px) / 4);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -569,7 +570,7 @@ button.ww-card { cursor: pointer; }
 @media (max-width: 1180px) {
   .ww-shared { grid-template-columns: 1fr; }
   .ww-market { flex-wrap: wrap; }
-  .ww-board { --card-w: clamp(104px, 12.5vw, 136px); }
+  .ww-board { --card-w: clamp(104px, 12.5vw, 136px); --pile-peek: calc(var(--card-w) * 0.33); }
   .ww-topbar { flex-wrap: wrap; justify-content: space-between; }
   .ww-rivals { order: 3; flex: 1 0 100%; justify-content: flex-start; overflow-x: auto; }
   .ww-rival { flex: 1 0 200px; }
