@@ -113,7 +113,7 @@ Done:
 - [x] Solo games against 1 to 5 AI players, each set to beginner, medium, advanced or expert
 - [x] Wizard's Duel: everyone, AI players included, can bid when someone recruits a wizard
 - [x] Error modal during player actions instead of the browser error
-- [x] Final scoring by the Lizard Wizard rulebook, including achievements
+- [x] Final scoring by the Lizard Wizard rulebook, including its 20 achievement tiles
 - [x] Board layout with rivals along the top and your own area at the bottom, plus tooltips on everything
 
 Still to do:
