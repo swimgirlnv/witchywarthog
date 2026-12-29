@@ -1,10 +1,14 @@
 import { useLayoutEffect } from 'react';
 import type React from 'react';
+import { characterNamed } from '../../ai/characters';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 import './Kingdom.css';
 
-// Players in a game are named after their kingdom. Older games may have other names, and those stay untinted.
-export const kingdomOf = (name?: string) => KINGDOMS.find(kingdom => kingdom.name === name);
+// People in a game are named after their kingdom, and AI rivals have a character who belongs to one. Older games may have other names, and those stay untinted.
+export const kingdomOf = (name?: string) => {
+  const kingdomName = characterNamed(name)?.kingdom ?? name;
+  return KINGDOMS.find(kingdom => kingdom.name === kingdomName);
+};
 
 type Kingdom = (typeof KINGDOMS)[number];
 

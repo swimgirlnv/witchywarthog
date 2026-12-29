@@ -526,9 +526,10 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-dialog-scene .ww-card.selected { box-shadow: 0 0 0 3px var(--ww-parchment), 0 0 0 7px var(--ww-gold), 0 0 26px 8px rgba(240, 192, 64, 0.6); }
 .ww-dialog-scene .ww-gather-card.selected, .ww-dialog-scene .ww-convert-row.selected, .ww-dialog-scene .ww-choice.selected { box-shadow: 0 0 0 2px var(--ww-action), 0 0 0 5px var(--ww-gold); }
 .ww-duel-bar { background: #ffe3a3; color: #4a2c08; }
+/* At the bottom, clear of what the rivals say at the top. */
 .ww-duel-notice {
   position: fixed;
-  top: 84px;
+  bottom: 24px;
   left: 50%;
   z-index: 1500;
   width: max-content;
@@ -616,6 +617,8 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
   .ww-stat-reagents { width: 100%; order: 2; padding: 0; border: none; gap: 4px; }
   .ww-stat-reagents .ww-stat { flex: 1 1 22%; flex-wrap: wrap; justify-content: center; gap: 0 4px; padding: 4px 2px; }
   .ww-stat-reagents .ww-stat span { width: 100%; text-align: center; font-size: 0.75rem; }
+  /* Above the row of actions. */
+  .ww-duel-notice { bottom: 96px; }
   .ww-turn-done { flex-direction: column; align-items: stretch; text-align: center; padding: 12px; }
 
   /* The six actions stay in reach of a thumb. */
