@@ -24,10 +24,12 @@ const card = (school: string) => ({
   cost: 0, reagentCost: { ...free }, gather: { ...free },
 });
 const cards = (...schools: string[]) => schools.map(card);
-const spell = (id: string, school: string, isCast = true) => ({
-  ...allSpells.find(candidate => candidate.id === id)!, power: power(school), isCast, cost: { ...free },
-});
-const blank = (school: string, isCast = true) => ({ ...spell('spell3', school, isCast), id: `blank${(nextId += 1)}` });
+const spell = (effect: string, isCast = true, school?: string) => {
+  const printed = allSpells.find(candidate => candidate.effect === effect)!;
+  return { ...printed, power: school ? power(school) : printed.power, isCast, cost: { ...free } };
+};
+// A spell that scores nothing by itself.
+const blank = (school: string, isCast = true) => ({ ...spell('haste', isCast, school), id: `blank${(nextId += 1)}` });
 
 const newGame = (tiles: string[] = [], playerCount = 2) => {
   const state = buildInitialGameState(Array.from({ length: playerCount }, (_, i) => ({ uid: `p${i + 1}`, name: `P${i + 1}` })));
@@ -63,70 +65,64 @@ describe('wizard and tower pairs', () => {
   });
 });
 
-describe('spell effects', () => {
-  const effect = (id: string, changes: Partial<Player>, isCast = true) =>
-    scoreOf({ ...changes, spells: [spell(id, 'Sorcery', isCast)] }).spellEffects;
-  const resources = { ...free, mana: 0, gold: 0 };
+describe('spells that score at the end', () => {
+  const effect = (name: string, changes: Partial<Player>, isCast = true) =>
+    scoreOf({ ...changes, spells: [spell(name, isCast)] }).spellEffects;
+  const resources = { ...free, mana: 27, gold: 13 };
+  const everything = { wizards: cards(...SCHOOLS), towers: cards(...SCHOOLS), familiars: cards(...SCHOOLS), resources };
 
-  it('knows every spell in the deck apart from Impostoro', () => {
-    const everything = {
-      wizards: cards(...SCHOOLS), towers: cards(...SCHOOLS), familiars: cards(...SCHOOLS),
-      resources: { ...resources, mana: 25, gold: 12 },
-    };
-    expect(Object.fromEntries(allSpells.map(({ id }) => [id, effect(id, everything)]))).toEqual({
-      spell1: 7, spell2: 6, spell3: 0, spell4: 2, spell5: 3, spell6: 3, spell7: 4, spell8: 3,
-      spell9: 3, spell10: 3, spell11: 14, spell12: 14, spell13: 2, spell14: 3, spell15: 3,
-    });
+  it.each([
+    ['archMage', 21], ['hoardMana', 3], ['masterAlchemist', 6], ['orderOfTheWand', 14], ['potentServant', 7], ['pulsingTowers', 7], ['undying', 6],
+  ])('%s', (name, points) => {
+    expect(effect(name, everything)).toBe(points);
+    expect(effect(name, everything, false)).toBe(0);
   });
 
-  it('counts only Necromancy wizards and familiars for Non Mortui', () => {
-    expect(effect('spell2', { wizards: cards('Necromancy'), towers: cards('Necromancy') })).toBe(3);
+  it('scores nothing for the other spells, whose effects happen during the game', () => {
+    const scoring = ['archMage', 'hoardMana', 'masterAlchemist', 'orderOfTheWand', 'potentServant', 'pulsingTowers', 'undying'];
+    allSpells.filter(({ effect: name }) => !scoring.includes(name)).forEach(({ effect: name }) => expect(effect(name, everything)).toBe(0));
   });
 
-  it('gives nothing for an uncast spell', () => {
-    expect(effect('spell1', { towers: cards('Alchemy') }, false)).toBe(0);
+  it('counts each kept undead for Control Undead', () => {
+    const undead = [1, 2].map(id => ({ id: `u${id}`, type: 'monster' as const, description: '', image: '' }));
+    expect(effect('controlUndead', { undead })).toBe(6);
   });
 
-  it('gives the most-towers bonus on a tie but not when behind', () => {
-    const state = newGame();
-    const [first, second] = state.players;
-    first.spells = [spell('spell14', 'Sorcery')];
-    first.towers = cards('Alchemy');
-    second.towers = cards('Druidry');
-    expect(scorePlayer(first, state.players).spellEffects).toBe(3);
-    second.towers = cards('Druidry', 'Druidry');
-    expect(scorePlayer(first, state.players).spellEffects).toBe(0);
+  it('counts each wizard school once for Arch-Mage, and only Necromancy cards for Undying', () => {
+    expect(effect('archMage', { wizards: cards('Druidry', 'Druidry', 'Alchemy') })).toBe(6);
+    expect(effect('undying', { wizards: cards('Necromancy', 'Alchemy'), towers: cards('Necromancy') })).toBe(3);
+  });
+
+  it('matches the wild Arch-Mage with any pair', () => {
+    expect(scoreOf({ wizards: cards('Druidry'), towers: cards('Druidry'), spells: [spell('archMage')] }).matchedSpells).toBe(5);
+    expect(scoreOf({ wizards: cards('Druidry'), towers: cards('Alchemy'), spells: [spell('archMage')] }).matchedSpells).toBe(0);
+  });
+
+  it('still scores the homemade spells of games started before the real ones', () => {
+    const old = { ...blank('Sorcery'), id: 'spell12', effect: '' };
+    expect(scoreOf({ wizards: cards('Druidry', 'Druidry'), spells: [old] }).spellEffects).toBe(4);
   });
 });
 
-describe('Impostoro', () => {
-  it('pays gold for the largest school when researched and cast', () => {
-    const state = newGame();
-    state.players[0].wizards = cards('Druidry', 'Alchemy');
-    state.players[0].towers = cards('Druidry');
-    state.players[0].resources.mana = 5;
-    state.spellsOnOffer = [spell('spell3', 'Druidry', false)];
-    const { nextState, result } = applyPlayerAction(state, 'p1', 'researchSpell', { spellId: 'spell3', castNow: true });
-    expect(nextState.players[0].resources.gold).toBe(6);
-    expect(result.message).toContain('Impostoro paid 6 gold');
-    expect(scorePlayer(nextState.players[0], nextState.players).gold).toBe(6);
-  });
-
-  it('pays gold when cast by a familiar, and nothing while uncast', () => {
-    const state = newGame();
-    state.players[0].spells = [spell('spell3', 'Druidry', false)];
-    state.familiarsOnOffer = cards('Druidry');
-    const summon = (spellIds: string[]) => applyPlayerAction(state, 'p1', 'summonFamiliar', {
-      familiarId: state.familiarsOnOffer[0].id, action: 'gatherResourcesAndCastSpells', spellIds,
-    }).nextState.players[0].resources.gold;
-    expect(summon(['spell3'])).toBe(4);
-    expect(summon([])).toBe(0);
+describe('dungeon items', () => {
+  it('pay 10 VP for the most, 5 for the second most, and pay ties in full', () => {
+    const itemScores = (...counts: number[]) => {
+      const state = newGame([], counts.length);
+      state.players.forEach((player, seat) => {
+        player.dungeonTreasures = Array.from({ length: counts[seat] }, (_, i) => ({ id: `${seat}-${i}`, type: 'item', description: '', image: '' }));
+      });
+      return state.players.map(player => scorePlayer(player, state.players).items);
+    };
+    expect(itemScores(3, 2, 1)).toEqual([10, 5, 0]);
+    expect(itemScores(2, 2, 1)).toEqual([10, 10, 5]);
+    expect(itemScores(1, 0, 0)).toEqual([10, 0, 0]);
   });
 });
 
 describe('dungeon treasure', () => {
   it('counts once', () => {
     const state = newGame();
+    state.prompts = [{ kind: 'dungeon' }];
     state.players[0].dungeonDrawnThisExpedition = [
       { id: 't1', type: 'treasure', description: '', image: '', value: 5 },
       { id: 't2', type: 'treasure', description: '', image: '', value: 4 },
@@ -267,18 +263,18 @@ describe('game end', () => {
     const oldOffer = state.spellsOnOffer.map(({ id }) => id);
     const { nextState } = research(state);
     expect(nextState.spellDeck.slice(0, 4).map(({ id }) => id)).toEqual(oldOffer);
-    expect(nextState.spellDeck.length + nextState.spellsOnOffer.length).toBe(15);
+    expect(nextState.spellDeck.length + nextState.spellsOnOffer.length).toBe(65);
     expect(nextState.spellsOnOffer.some(({ id }) => oldOffer.includes(id))).toBe(false);
   });
 
   it('lets new research take the very last spell, then finishes the round', () => {
     const state = newGame([], 1);
     state.spellDeck = [];
-    state.spellsOnOffer = [spell('spell1', 'Druidry', false)];
+    state.spellsOnOffer = [spell('haste', false)];
     const chosen = research(state);
     expect(chosen.result.ok).toBe(true);
     expect(endTurnState(chosen.nextState)).toBe(chosen.nextState);
-    const kept = applyPlayerAction(chosen.nextState, 'p1', 'keepResearchedSpell', { spellId: 'spell1' }).nextState;
+    const kept = applyPlayerAction(chosen.nextState, 'p1', 'keepResearchedSpell', { spellId: chosen.nextState.spellsOnOffer[0].id }).nextState;
     expect(kept.players[0].spells).toHaveLength(1);
     expect(endTurnState(kept).gameEnded).toBe(true);
     expect(research(kept).result.ok).toBe(false);

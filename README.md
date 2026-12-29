@@ -103,6 +103,7 @@ Done:
 - [x] All six actions: gather reagents, convert to mana, recruit a wizard, research a spell, create a tower, summon a familiar
 - [x] All four familiar actions: enter the dungeon, score a school, research new spells, gather and cast
 - [x] Gathering takes one card choice, then a confirm
+- [x] All 65 spell cards with their effects, and every other deck at its printed size. Card facts come from the [rulebook](https://gamers-hq.de/media/pdf/85/81/62/LizardWizard-Rulebook-na.pdf) and from [this fan project](https://github.com/keithschaub/lizard-wizard-dashboard), which photographed the printed cards
 - [x] Recruited wizards show their image
 - [x] Email and password accounts, and game rooms with invite codes, instead of hardcoded players
 - [x] Solo games against 1 to 5 AI players, each set to beginner, medium, advanced or expert

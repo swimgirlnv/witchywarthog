@@ -287,6 +287,7 @@ button.ww-card { cursor: pointer; }
 .ww-stat-vp span { color: var(--ww-ink); }
 
 .ww-actions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.ww-actions.seven { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .ww-action {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -439,6 +440,17 @@ button.ww-card { cursor: pointer; }
 .ww-stepper input { width: 60px; height: 40px; padding: 0 4px; border: 2px solid rgba(100, 74, 46, 0.35); border-radius: 8px; background: #fff; color: var(--ww-ink); font: inherit; font-size: 1.1rem; font-weight: 700; text-align: center; appearance: textfield; }
 .ww-stepper input::-webkit-inner-spin-button { display: none; }
 
+.ww-picker { display: flex; flex-direction: column; gap: 6px; }
+.ww-picker-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 36px 56px 36px; align-items: center; gap: 8px; padding: 5px 10px; border: 2px solid rgba(100, 74, 46, 0.35); border-radius: 10px; background: #fff; }
+.ww-picker-row.picked { border-color: var(--ww-action); background: #fff0d2; }
+.ww-picker-row img { width: 28px; height: 28px; object-fit: contain; }
+.ww-picker-row strong { text-align: center; white-space: nowrap; }
+.ww-picker-row button { width: 36px; height: 36px; padding: 0; border: 1px solid rgba(100, 74, 46, 0.5); border-radius: 8px; background: #fffaf0; font-size: 1.1rem; cursor: pointer; }
+.ww-picker-row button:disabled { opacity: 0.4; cursor: not-allowed; }
+.ww-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ww-field select { padding: 7px 10px; border: 1px solid rgba(100, 74, 46, 0.5); border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+.ww-transform { padding-bottom: 8px; }
+.ww-prompt-card { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; }
 .ww-check { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
 .ww-check input { flex: 0 0 auto; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ww-action); }
 .ww-check.disabled { color: #6f5d45; cursor: not-allowed; }
@@ -581,7 +593,7 @@ button.ww-card { cursor: pointer; }
   .ww-duel .ww-card-large { --card-w: min(110px, 30vw); }
   .ww-duel-players li { padding: 6px 10px; }
   .ww-gather-card { width: 100%; }
-  .ww-gather-card .ww-reagents { flex-direction: row; gap: 4px 12px; }
+  .ww-gather-card .ww-reagents { flex-flow: row wrap; gap: 4px 12px; }
   .ww-convert-row { grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 8px; padding: 8px 10px; font-size: 0.875rem; }
   .ww-convert-row img { width: 28px; height: 28px; }
 }

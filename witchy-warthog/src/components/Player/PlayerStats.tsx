@@ -62,7 +62,7 @@ const PlayerStats: React.FC<{ player: Player }> = ({ player }) => {
         content={(
           <div className="ww-details">
             <strong className="ww-details-name">Storing {stored} of {limit} reagents</strong>
-            <p>You can hold 10, plus 1 for each tower you own. When you gather, anything over the limit is lost.</p>
+            <p>You can hold 10, plus 1 for each tower you own. After you gather and cast, you put back anything over the limit.</p>
           </div>
         )}
       >

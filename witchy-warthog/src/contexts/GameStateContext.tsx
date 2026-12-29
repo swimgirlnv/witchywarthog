@@ -1,21 +1,29 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
-import { towerDeck, towersOnOffer } from '../cardLists/towers';
-import { wizardDeck, wizardsOnOffer } from '../cardLists/wizards';
-import { familiarDeck, familiarsOnOffer } from '../cardLists/familiars';
-import { spellDeck, spellsOnOffer, allSpells } from '../cardLists/spells';
+import { allTowers } from '../cardLists/towers';
+import { allWizards } from '../cardLists/wizards';
+import { allFamiliars } from '../cardLists/familiars';
+import { allSpells, SPELL_RESEARCH_COST } from '../cardLists/spells';
 import { REAGENTS, REAGENT_LABELS, TRACK_MAX, noReagents, reagentBundle, type Reagent, type ReagentBundle } from '../cardLists/reagents';
 import { resourceDeck } from '../cardLists/resources';
 import { shuffleArray } from '../cardLists/shuffle';
-import { shuffledDungeonDeck } from '../cardLists/dungeon';
+import { dungeonCards, TRAP_HITS } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
 import type { AiDifficulty } from '../ai/difficulty';
 import { subscribeToRoom, updateRoomGameState } from '../services/gameRooms';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
-import { claimAchievements, IMPOSTORO_ID, impostoroGold } from '../scoring';
+import { claimAchievements } from '../scoring';
+import {
+  bestTake, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, onFamiliarSummoned,
+  onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, towerPrice, wizardReagents,
+} from '../rules';
+import {
+  FAMILIAR_POWERS, answerPrompt, applyFamiliarPower, castSpell, divineDungeon, familiarPowerIsOpen, isInDungeon,
+  keepTreasures, leaveDungeon, replaceGatherCard, settlePrompts, type FamiliarPowerId, type Prompt,
+} from '../spellEffects';
 
-const SPELL_RESEARCH_COST = 5;
 // Rulebook page 9.
 const HAND_SIZE = 3;
+const ENERGIZE_BONUS = 3;
 const ACTIVE_ROOM_KEY = 'witchyWarthog.activeRoomCode';
 const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
 const SOLO_GAME_KEY = 'witchyWarthog.soloGame';
@@ -35,6 +43,10 @@ export interface Spell {
   cost: ResourceOptions;
   isCast: boolean;
   image: string;
+  // What the spell does. Spells with the same effect share it, such as Flame Bolt and Disintegrate.
+  effect: string;
+  // Page 14: an ongoing spell works for the rest of the game, the others do one thing when they are cast.
+  duration: 'ongoing' | 'once';
 }
 
 export interface Wizard {
@@ -51,7 +63,6 @@ export interface Familiar {
   description: string;
   power: Power;
   cost: number;
-  reagentCost: ResourceOptions;
   gather: ResourceOptions;
   image: string;
 }
@@ -97,16 +108,26 @@ export interface Player {
   reagentsConverted: number;
   goldEarnedThisTurn: number;
   towerBuiltOnTurns: number[];
+  // Monsters kept with Control Undead.
+  undead?: DungeonCard[];
+  // Set by Obscure until this player next tries to enter the dungeon.
+  obscured?: boolean;
   // Only set on computer players.
   aiDifficulty?: AiDifficulty;
 }
 
+export type MonsterKind = 'Goblinoid' | 'Undead' | 'Giant' | 'Dungeon Denizen';
+
 export interface DungeonCard {
   id: string;
-  type: 'monster' | 'treasure';
+  // A treasure is worth gold. An item only counts for having the most items at the end.
+  type: 'monster' | 'treasure' | 'item' | 'trap';
   description: string;
   image: string;
   value?: number;
+  monsterKind?: MonsterKind;
+  // How many hits the card gave the last time it was drawn.
+  hits?: number;
 }
 
 // Set once a familiar has been paid for and the spell offer refreshed, until the player keeps a spell.
@@ -142,6 +163,10 @@ export interface GameState {
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   pendingResearch?: PendingResearch | null;
+  // Choices that the active player still has to make. The last one comes first.
+  prompts?: Prompt[];
+  // Extra actions this turn, from Haste.
+  bonusActions?: number;
   // Set while players bid for a wizard.
   duel?: Duel | null;
   lastDuel?: DuelResult | null;
@@ -170,7 +195,7 @@ const clonePlayer = (player: Player): Player => ({
   resources: { ...player.resources },
   spells: player.spells.map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost) })),
   wizards: [...player.wizards],
-  familiars: player.familiars.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) })),
+  familiars: player.familiars.map(familiar => ({ ...familiar, gather: cloneResourceBundle(familiar.gather) })),
   towers: player.towers.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) })),
   resourceCards: player.resourceCards.map(card => ({
     ...card,
@@ -196,8 +221,8 @@ const cloneState = (state: GameState): GameState => ({
   towersOnOffer: state.towersOnOffer.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) })),
   wizardDeck: state.wizardDeck.map(wizard => ({ ...wizard })),
   wizardsOnOffer: state.wizardsOnOffer.map(wizard => ({ ...wizard })),
-  familiarDeck: state.familiarDeck.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) })),
-  familiarsOnOffer: state.familiarsOnOffer.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) })),
+  familiarDeck: state.familiarDeck.map(familiar => ({ ...familiar, gather: cloneResourceBundle(familiar.gather) })),
+  familiarsOnOffer: state.familiarsOnOffer.map(familiar => ({ ...familiar, gather: cloneResourceBundle(familiar.gather) })),
   spellDeck: state.spellDeck.map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost) })),
   spellsOnOffer: state.spellsOnOffer.map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost) })),
   dungeonDeck: [...state.dungeonDeck],
@@ -205,111 +230,29 @@ const cloneState = (state: GameState): GameState => ({
   achievementsOnOffer: [...state.achievementsOnOffer],
 });
 
+// The homemade spells that turned out to match a printed one. The rest are scored by their id, see scoring.ts.
+const OLD_SPELLS: Record<string, string> = { spell1: 'pulsingTowers', spell2: 'undying', spell3: 'wandTax' };
+const upgradeSpells = (spells: Spell[]): Spell[] =>
+  spells.map(spell => (spell.effect ? spell : { ...spell, effect: OLD_SPELLS[spell.id] ?? '', duration: 'ongoing' as const }));
+
 // Fills in what games saved by an older version lack, so that they can be finished.
 export const upgradeGameState = (saved: GameState): GameState => cloneState({
   ...saved,
   resources: { ...lowestValues(), ...saved.resources },
-  players: saved.players.map(player => ({ ...player, resources: { ...noReagents(), ...player.resources } })),
+  players: saved.players.map(player => ({
+    ...player, resources: { ...noReagents(), ...player.resources }, spells: upgradeSpells(player.spells),
+  })),
+  spellDeck: upgradeSpells(saved.spellDeck),
+  spellsOnOffer: upgradeSpells(saved.spellsOnOffer),
   resourceDeck: saved.resourceDeck ?? shuffleArray(resourceDeck),
   resourceDiscard: saved.resourceDiscard ?? [],
 });
-
-const getCarryLimit = (player: Player) => 10 + player.towers.length;
-
-const canAffordReagentCost = (resources: Resources, cost: ResourceOptions) =>
-  REAGENTS.every(reagent => resources[reagent] >= cost[reagent]);
-
-const spendReagentCost = (resources: Resources, cost: ResourceOptions) => {
-  REAGENTS.forEach(reagent => {
-    resources[reagent] -= cost[reagent];
-  });
-};
-
-const canCastSpell = (resources: Resources, spell: Spell) =>
-  REAGENTS.every(reagent => resources[reagent] >= spell.cost[reagent]);
-
-const gainGold = (player: Player, amount: number) => {
-  player.resources.gold += amount;
-  player.goldEarnedThisTurn += amount;
-};
-
-const castSpell = (player: Player, spellId: string) => {
-  const spell = player.spells.find(candidate => candidate.id === spellId && !candidate.isCast);
-  if (!spell || !canCastSpell(player.resources, spell)) {
-    return false;
-  }
-
-  spendReagentCost(player.resources, spell.cost);
-  spell.isCast = true;
-  if (spell.id === IMPOSTORO_ID) gainGold(player, impostoroGold(player));
-  return true;
-};
-
-const addReagentsWithLimit = (player: Player, bundle: ResourceOptions) => {
-  let remainingSpace = getCarryLimit(player) - REAGENTS.reduce((sum, reagent) => sum + player.resources[reagent], 0);
-  let gained = 0;
-  let overflow = 0;
-
-  REAGENTS.forEach(reagent => {
-    const requested = bundle[reagent];
-    if (requested <= 0) return;
-
-    const added = Math.max(0, Math.min(requested, remainingSpace));
-    player.resources[reagent] += added;
-    gained += added;
-    overflow += requested - added;
-    remainingSpace -= added;
-  });
-
-  return { gained, overflow };
-};
-
-const addReagentsIgnoringLimit = (player: Player, bundle: ResourceOptions) => {
-  REAGENTS.forEach(reagent => {
-    player.resources[reagent] += bundle[reagent];
-  });
-};
 
 const formatBundle = (bundle: ResourceOptions) => {
   const parts = REAGENTS
     .filter(reagent => bundle[reagent] > 0)
     .map(reagent => `${bundle[reagent]} ${REAGENT_LABELS[reagent]}`);
   return parts.length > 0 ? parts.join(', ') : 'nothing';
-};
-
-const countMatchingSchoolCards = (player: Player, schoolName: string) => {
-  const allCards = [...player.wizards, ...player.towers, ...player.spells, ...player.familiars];
-  return allCards.filter(card => card.power.name === schoolName).length;
-};
-
-// The played card goes to the discard pile and a new one is drawn (page 9). An empty deck is made from the discards.
-const replaceGatherCard = (state: GameState, player: Player, played: ResourceCard) => {
-  state.resourceDiscard.push(played);
-  if (state.resourceDeck.length === 0) {
-    state.resourceDeck = shuffleArray(state.resourceDiscard);
-    state.resourceDiscard = [];
-  }
-  const drawn = state.resourceDeck.pop();
-  player.resourceCards = player.resourceCards.flatMap(card => (card.id !== played.id ? [card] : drawn ? [drawn] : []));
-};
-
-const removeCardFromOffer = <T extends { id: string }>(offer: T[], deck: T[], selectedId: string) => {
-  const nextOffer = offer.filter(card => card.id !== selectedId);
-  const nextDeck = [...deck];
-
-  if (nextDeck.length > 0) {
-    const nextCard = nextDeck.pop();
-    if (nextCard) nextOffer.push(nextCard);
-  }
-
-  return { nextOffer, nextDeck };
-};
-
-// Cards are drawn from the end of the array, so the old offer goes to the bottom of the deck.
-const drawNewSpellOffer = (offer: Spell[], deck: Spell[]) => {
-  const nextDeck = [...offer, ...deck];
-  const nextOffer = nextDeck.splice(-4).reverse();
-  return { nextOffer, nextDeck };
 };
 
 // A deck is depleted once its face-up cards are taken too.
@@ -344,23 +287,49 @@ const lowestValues = () => reagentBundle(() => 1);
 
 const DEFAULT_PLAYERS: InitializePlayer[] = [{ uid: 'player1', name: 'Player 1' }];
 
+// Pages 6 and 7: with fewer players, some wizards, towers and familiars are left out.
+const deckRules = (playerCount: number) => {
+  if (playerCount <= 2) return { wizardsPerSchool: 2, towerCosts: [2, 3], familiarCosts: [10, 15, 20] };
+  if (playerCount === 3) return { wizardsPerSchool: 3, towerCosts: [1, 2, 3], familiarCosts: [5, 10, 15, 20] };
+  return { wizardsPerSchool: 4, towerCosts: [1, 2, 3, 4], familiarCosts: [5, 10, 15, 20, 25] };
+};
+
+// The cheapest cards come first, in random order within each price. Cards are drawn from the end of the array.
+const stackByCost = <T extends { cost: number }>(cards: T[], costs: number[]): T[] =>
+  [...costs].reverse().flatMap(cost => shuffleArray(cards.filter(card => card.cost === cost)));
+
+const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
+  const kept: Record<string, number> = {};
+  return wizards.filter(({ power }) => {
+    kept[power.name] = (kept[power.name] ?? 0) + 1;
+    return kept[power.name] <= perSchool;
+  });
+};
+
+const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
+
 export const buildInitialGameState = (players: InitializePlayer[]): GameState => {
   const seats = players.length > 0 ? players : DEFAULT_PLAYERS;
   const gatherCards = shuffleArray(resourceDeck);
-  return {
+  const { wizardsPerSchool, towerCosts, familiarCosts } = deckRules(seats.length);
+  const towers = dealOffer(stackByCost(allTowers, towerCosts), 1);
+  const wizards = dealOffer(shuffleArray(keepPerSchool(shuffleArray(allWizards), wizardsPerSchool)), 2);
+  const familiars = dealOffer(stackByCost(allFamiliars, familiarCosts), 2);
+  const spells = dealOffer(shuffleArray(allSpells), 4);
+  return cloneState({
     players: seats.map((seat, index) => createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE))),
     resourceDeck: gatherCards.slice(seats.length * HAND_SIZE),
     resourceDiscard: [],
     resources: { ...lowestValues(), gold: 0, mana: 0 },
-    towerDeck: shuffleArray(towerDeck.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) }))),
-    towersOnOffer: shuffleArray(towersOnOffer.map(tower => ({ ...tower, reagentCost: cloneResourceBundle(tower.reagentCost) }))),
-    wizardDeck: shuffleArray(wizardDeck.map(wizard => ({ ...wizard }))),
-    wizardsOnOffer: shuffleArray(wizardsOnOffer.map(wizard => ({ ...wizard }))),
-    familiarDeck: shuffleArray(familiarDeck.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) }))),
-    familiarsOnOffer: shuffleArray(familiarsOnOffer.map(familiar => ({ ...familiar, reagentCost: cloneResourceBundle(familiar.reagentCost), gather: cloneResourceBundle(familiar.gather) }))),
-    spellDeck: shuffleArray(allSpells.slice(4).map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST }))),
-    spellsOnOffer: shuffleArray(allSpells.slice(0, 4).map(spell => ({ ...spell, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST }))),
-    dungeonDeck: shuffleArray(shuffledDungeonDeck as DungeonCard[]),
+    towerDeck: towers.deck,
+    towersOnOffer: towers.offer,
+    wizardDeck: wizards.deck,
+    wizardsOnOffer: wizards.offer,
+    familiarDeck: familiars.deck,
+    familiarsOnOffer: familiars.offer,
+    spellDeck: spells.deck,
+    spellsOnOffer: spells.offer,
+    dungeonDeck: shuffleArray(dungeonCards),
     achievementsPool: [...achievementsPool],
     achievementsOnOffer: shuffleArray(achievementsPool).slice(0, 4),
     currentPlayerIndex: 0,
@@ -368,9 +337,11 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
     gameEnded: false,
     startedAt: Date.now(),
     pendingResearch: null,
+    prompts: [],
+    bonusActions: 0,
     duel: null,
     lastDuel: null,
-  };
+  });
 };
 
 // The human takes a random seat, because the rulebook picks the start player at random (page 8).
@@ -406,6 +377,7 @@ const continueDuel = (state: GameState, current: Duel) => {
   if (!winner || !wizard) return;
   winner.resources.mana -= duel.highestBid;
   winner.wizards.push(wizard);
+  onWizardRecruited(state);
   const { nextOffer, nextDeck } = removeCardFromOffer(state.wizardsOnOffer, state.wizardDeck, wizard.id);
   state.wizardsOnOffer = nextOffer;
   state.wizardDeck = nextDeck;
@@ -473,51 +445,83 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
     return { nextState: state, result: { ok: false, message: 'Choose one of the new spells to keep first.' } as ActionResult };
   }
 
+  if (nextState.prompts?.length && action !== 'choose' && action !== 'keepResearchedSpell') {
+    return { nextState: state, result: { ok: false, message: 'Finish what you started first.' } as ActionResult };
+  }
+
   const player = nextState.players[playerIndex];
+  const refuse = (message: string) => ({ nextState: state, result: { ok: false, message } as ActionResult });
   let result: ActionResult = { ok: false, message: 'That action could not be completed.' };
-  let impostoroMessage = '';
-  const castAndReport = (spellId: string) => {
-    const goldBefore = player.resources.gold;
-    const wasCast = castSpell(player, spellId);
-    if (wasCast && spellId === IMPOSTORO_ID) {
-      impostoroMessage = ` Impostoro paid ${player.resources.gold - goldBefore} gold for your largest school.`;
-    }
-    return wasCast;
-  };
+  // A duel ends the turn by itself, and losing one costs nothing.
+  const isMainAction = !['choose', 'keepResearchedSpell', 'recruitWizard'].includes(action);
+  if (isMainAction && nextState.bonusActions) nextState.bonusActions -= 1;
 
   switch (action) {
+    // Payload: cardId, take (which of the shown reagents), bonus (for Bloom) and swapHalves (for Miracle).
     case 'gatherResources': {
       const card = player.resourceCards.find(resourceCard => resourceCard.id === payload.cardId);
-      if (!card) return { nextState: state, result: { ok: false, message: 'Choose a valid reagent card.' } };
-      const { gained, overflow } = addReagentsWithLimit(player, card.gather);
+      if (!card) return refuse('Choose a valid reagent card.');
+      if (payload.swapHalves && !hasCast(player, 'miracle')) return refuse('Only the spell Miracle can swap the halves of a card.');
+      const [shown, raised] = payload.swapHalves ? [card.increase, card.gather] : [card.gather, card.increase];
+      const limit = gatherLimit(player, shown);
+      const take: ResourceOptions = payload.take ?? bestTake(shown, limit, nextState.resources);
+      if (REAGENTS.some(reagent => !(take[reagent] >= 0 && take[reagent] <= shown[reagent])) || reagentTotal(take) !== limit) {
+        return refuse(`Choose ${limit} of the reagents on the card.`);
+      }
+      const extra = wizardReagents(player);
+      const bloomCount = player.spells.filter(spell => spell.isCast && spell.effect === 'bloom').length;
+      const bonus: Reagent = REAGENTS.includes(payload.bonus)
+        ? payload.bonus
+        : REAGENTS.reduce((best, reagent) => (nextState.resources[reagent] > nextState.resources[best] ? reagent : best));
+      extra[bonus] += bloomCount;
       REAGENTS.forEach(reagent => {
-        nextState.resources[reagent] = Math.min(TRACK_MAX, nextState.resources[reagent] + card.increase[reagent]);
+        player.resources[reagent] += take[reagent] + extra[reagent];
+        nextState.resources[reagent] = Math.min(TRACK_MAX, nextState.resources[reagent] + raised[reagent]);
       });
-      replaceGatherCard(nextState, player, card);
-      result = {
-        ok: true,
-        message: overflow > 0
-          ? `Gathered ${gained} reagents. ${overflow} could not be stored.`
-          : `Gathered ${gained} reagents and raised the market values shown on the card.`,
-      };
+      const manaGained = hasCast(player, 'manaGarden') ? 5 : 0;
+      player.resources.mana += manaGained;
+      replaceGatherCard(nextState, player, card.id);
+      nextState.prompts = [{ kind: 'storage' }, { kind: 'cast', many: false }];
+      const gathered = reagentBundle(reagent => take[reagent] + extra[reagent]);
+      result = { ok: true, message: `Gathered ${formatBundle(gathered)}${manaGained > 0 ? ` and ${manaGained} mana` : ''}.` };
       break;
     }
+    // Payload: resource, quantity, second (another resource and quantity, for Adept Conversion)
+    // and transform (from, to and how many to make, for Transform).
     case 'convertResourcesToMana': {
-      const resource = payload.resource as Reagent;
-      const quantity = Number(payload.quantity ?? 0);
-      if (!REAGENTS.includes(resource) || quantity < 1) {
-        return { nextState: state, result: { ok: false, message: 'Select a reagent and a valid quantity.' } };
+      const { transform } = payload;
+      if (transform) {
+        const { from, to, count } = transform as { from: Reagent; to: Reagent; count: number };
+        const isValid = hasCast(player, 'transform') && REAGENTS.includes(from) && REAGENTS.includes(to) && from !== to &&
+          Number.isInteger(count) && count > 0 && player.resources[from] >= 2 * count;
+        if (!isValid) return refuse('You can\'t trade those reagents.');
+        player.resources[from] -= 2 * count;
+        player.resources[to] += count;
       }
-      if (player.resources[resource] < quantity) {
-        return { nextState: state, result: { ok: false, message: `You only have ${player.resources[resource]} ${REAGENT_LABELS[resource]}.` } };
+      const sales = [payload, ...(payload.second ? [payload.second] : [])]
+        .map(({ resource, quantity }) => ({ resource: resource as Reagent, quantity: Number(quantity ?? 0) }));
+      if (sales.length > 1 && (!hasCast(player, 'adeptConversion') || sales[0].resource === sales[1].resource)) {
+        return refuse('You can only convert one kind of reagent.');
       }
-      const currentTrackValue = nextState.resources[resource];
-      const manaGained = currentTrackValue * quantity;
-      player.resources[resource] -= quantity;
+      if (sales.some(({ resource, quantity }) => !REAGENTS.includes(resource) || !Number.isInteger(quantity) || quantity < 1)) {
+        return refuse('Select a reagent and a valid quantity.');
+      }
+      const short = sales.find(({ resource, quantity }) => player.resources[resource] < quantity);
+      if (short) return refuse(`You only have ${player.resources[short.resource]} ${REAGENT_LABELS[short.resource]}.`);
+      // Energize raises one reagent's value before it is converted.
+      if (hasCast(player, 'energize')) {
+        nextState.resources[sales[0].resource] = Math.min(TRACK_MAX, nextState.resources[sales[0].resource] + ENERGIZE_BONUS);
+      }
+      const manaGained = sales.reduce((sum, { resource, quantity }) => {
+        const value = nextState.resources[resource];
+        player.resources[resource] -= quantity;
+        nextState.resources[resource] = Math.max(1, value - quantity);
+        player.reagentsConverted += quantity;
+        return sum + value * quantity;
+      }, 0);
       player.resources.mana += manaGained;
-      player.reagentsConverted += quantity;
-      nextState.resources[resource] = Math.max(1, currentTrackValue - quantity);
-      result = { ok: true, message: `Converted ${quantity} ${REAGENT_LABELS[resource]} into ${manaGained} mana.` };
+      const sold = sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_LABELS[resource]}`).join(' and ');
+      result = { ok: true, message: `Converted ${sold} into ${manaGained} mana.` };
       break;
     }
     case 'recruitWizard': {
@@ -540,99 +544,69 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       player.resources.mana -= SPELL_RESEARCH_COST;
       const researchedSpell = { ...spell, isCast: false, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST };
       player.spells.push(researchedSpell);
-      if (castNow) castAndReport(researchedSpell.id);
       const { nextOffer, nextDeck } = removeCardFromOffer(nextState.spellsOnOffer, nextState.spellDeck, spell.id);
       nextState.spellsOnOffer = nextOffer;
       nextState.spellDeck = nextDeck;
-      result = {
-        ok: true,
-        message: researchedSpell.isCast ? `Researched and cast ${spell.name}.` : `Researched ${spell.name}. It is ready to cast later.`,
-      };
+      const castMessage = castNow ? castSpell(nextState, player, spell.id) : null;
+      result = { ok: true, message: `Researched ${spell.name}. ${castMessage ?? 'It is ready to cast later.'}` };
       break;
     }
     case 'createTower': {
       const tower = nextState.towersOnOffer.find(card => card.id === payload.towerId);
       const paymentMethod = payload.paymentMethod as 'gold' | 'reagents';
       if (!tower) return { nextState: state, result: { ok: false, message: 'Choose a tower to create.' } };
+      const price = towerPrice(player, tower);
       if (paymentMethod === 'reagents') {
-        if (!canAffordReagentCost(player.resources, tower.reagentCost)) {
-          return { nextState: state, result: { ok: false, message: `You cannot afford ${tower.name} with reagents.` } };
-        }
-        spendReagentCost(player.resources, tower.reagentCost);
+        if (!canPay(player.resources, price.reagents)) return refuse(`You cannot afford ${tower.name} with reagents.`);
+        payReagents(player.resources, price.reagents);
       } else {
-        if (player.resources.gold < tower.cost) {
-          return { nextState: state, result: { ok: false, message: `You need ${tower.cost} gold to create ${tower.name}.` } };
-        }
-        player.resources.gold -= tower.cost;
+        if (player.resources.gold < price.gold) return refuse(`You need ${price.gold} gold to create ${tower.name}.`);
+        player.resources.gold -= price.gold;
       }
       player.towers.push(tower);
       player.towerBuiltOnTurns.push(nextState.turnNumber);
+      onTowerBuilt(nextState);
       const { nextOffer, nextDeck } = removeCardFromOffer(nextState.towersOnOffer, nextState.towerDeck, tower.id);
       nextState.towersOnOffer = nextOffer;
       nextState.towerDeck = nextDeck;
       result = {
         ok: true,
         message: paymentMethod === 'reagents'
-          ? `Created ${tower.name} by spending ${formatBundle(tower.reagentCost)}.`
-          : `Created ${tower.name} by spending ${tower.cost} gold.`,
+          ? `Created ${tower.name} by spending ${formatBundle(price.reagents)}.`
+          : `Created ${tower.name} by spending ${price.gold} gold.`,
       };
       break;
     }
     case 'summonFamiliar': {
       const familiar = nextState.familiarsOnOffer.find(card => card.id === payload.familiarId);
-      const familiarAction = payload.action as string;
-      const selectedSpellIds = Array.isArray(payload.spellIds) ? payload.spellIds : [];
-      const familiarPaymentMethod = payload.paymentMethod as 'mana' | 'reagents' ?? 'mana';
-      if (!familiar) return { nextState: state, result: { ok: false, message: 'Choose a familiar to summon.' } };
-      if (familiarPaymentMethod === 'reagents') {
-        if (!canAffordReagentCost(player.resources, familiar.reagentCost)) {
-          return { nextState: state, result: { ok: false, message: `You cannot afford ${familiar.name} with reagents.` } };
-        }
-        spendReagentCost(player.resources, familiar.reagentCost);
-      } else {
-        if (player.resources.mana < familiar.cost) {
-          return { nextState: state, result: { ok: false, message: `You need ${familiar.cost} mana to summon ${familiar.name}.` } };
-        }
-        player.resources.mana -= familiar.cost;
+      const power = payload.action as FamiliarPowerId;
+      if (!familiar) return refuse('Choose a familiar to summon.');
+      if (!FAMILIAR_POWERS.includes(power)) return refuse('Choose a familiar action.');
+      if (!familiarPowerIsOpen(nextState, power)) {
+        return refuse(power === 'newResearch' ? 'There are no new spells left to research.' : 'There is no treasure left in the dungeon.');
       }
+      const price = familiarPrice(player, familiar);
+      if (player.resources.mana < price) return refuse(`You need ${price} mana to summon ${familiar.name}.`);
+      player.resources.mana -= price;
       player.familiars.push(familiar);
       const { nextOffer, nextDeck } = removeCardFromOffer(nextState.familiarsOnOffer, nextState.familiarDeck, familiar.id);
       nextState.familiarsOnOffer = nextOffer;
       nextState.familiarDeck = nextDeck;
-
-      switch (familiarAction) {
-        case 'scoreSchool': {
-          const matchingCards = countMatchingSchoolCards(player, familiar.power.name);
-          const goldEarned = matchingCards;
-          gainGold(player, goldEarned);
-          result = { ok: true, message: `${familiar.name} scored ${goldEarned} gold from ${matchingCards} ${familiar.power.name} cards.` };
-          break;
-        }
-        case 'gatherResourcesAndCastSpells': {
-          addReagentsIgnoringLimit(player, familiar.gather);
-          const castCount = selectedSpellIds.reduce((count, candidateId) => (castAndReport(candidateId) ? count + 1 : count), 0);
-          result = { ok: true, message: `${familiar.name} gathered ${formatBundle(familiar.gather)} and cast ${castCount} spell${castCount === 1 ? '' : 's'}.` };
-          break;
-        }
-        case 'newResearch': {
-          if (nextState.spellDeck.length + nextState.spellsOnOffer.length === 0) {
-            return { nextState: state, result: { ok: false, message: 'There are no new spells left to research.' } };
-          }
-          const refreshed = drawNewSpellOffer(nextState.spellsOnOffer, nextState.spellDeck);
-          nextState.spellsOnOffer = refreshed.nextOffer;
-          nextState.spellDeck = refreshed.nextDeck;
-          nextState.pendingResearch = { familiarName: familiar.name };
-          result = { ok: true, message: `${familiar.name} revealed new spells. Choose one to keep.` };
-          break;
-        }
-        case 'enterDungeon':
-          player.dungeonHits = 0;
-          player.dungeonDrawnThisExpedition = [];
-          result = { ok: true, message: `${familiar.name} entered the dungeon.` };
-          break;
-        default:
-          return { nextState: state, result: { ok: false, message: 'Choose a familiar action.' } };
-      }
+      onFamiliarSummoned(nextState);
+      result = { ok: true, message: applyFamiliarPower(nextState, player, familiar, power) };
+      break;
+    }
+    case 'enterDungeon': {
+      if (!hasCast(player, 'divination')) return refuse('You need a familiar to enter the dungeon.');
+      if (!dungeonIsOpen(nextState)) return refuse('There is no treasure left in the dungeon.');
+      result = { ok: true, message: divineDungeon(nextState, player) };
+      break;
+    }
+    // Answers the question on top of nextState.prompts. Payload: choiceId, or the reagents that were picked.
+    case 'choose': {
+      const message = answerPrompt(nextState, payload);
+      if (message === null) return refuse('That choice isn\'t possible.');
+      result = { ok: true, message };
       break;
     }
     case 'keepResearchedSpell': {
@@ -652,65 +626,79 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       return { nextState: state, result: { ok: false, message: 'Unknown action.' } };
   }
 
+  settlePrompts(nextState);
   const claimed = claimAchievements(nextState, player);
   const claimedMessage = claimed.length > 0 ? ` Achievement claimed: ${claimed.map(achievement => achievement.title).join(', ')}.` : '';
-  result = { ...result, message: `${result.message}${impostoroMessage}${claimedMessage}` };
+  result = { ...result, message: `${result.message}${claimedMessage}`.trim() };
   return { nextState, result };
 };
 
+// The spell that stops each kind of monster from hitting.
+const BLOCK_SPELLS: Record<MonsterKind, string> = {
+  Goblinoid: 'blockGoblin', Undead: 'blockUndead', Giant: 'blockGiant', 'Dungeon Denizen': 'blockDenizens',
+};
+
+const controlsUndead = (player: Player, card: DungeonCard) => card.monsterKind === 'Undead' && hasCast(player, 'controlUndead');
+
+export const drawnHits = (player: Player, card: DungeonCard) => {
+  if (card.type === 'trap') return TRAP_HITS;
+  if (card.type !== 'monster') return 0;
+  const isBlocked = card.monsterKind && hasCast(player, BLOCK_SPELLS[card.monsterKind]);
+  return isBlocked || controlsUndead(player, card) ? 0 : 1;
+};
+
+// Returns the card, or null when the player is defeated or can't draw.
 export const drawDungeonCardState = (state: GameState, playerId: string) => {
   const nextState = cloneState(state);
-  const playerIndex = nextState.players.findIndex(player => player.id === playerId);
-  if (playerIndex === -1 || nextState.players[nextState.currentPlayerIndex]?.id !== playerId || nextState.dungeonDeck.length === 0) {
-    return { nextState: state, drawnCard: null };
-  }
-
-  const player = nextState.players[playerIndex];
+  const player = nextState.players[nextState.currentPlayerIndex];
   const card = nextState.dungeonDeck.pop();
-  if (!card) return { nextState: state, drawnCard: null };
+  if (player?.id !== playerId || !isInDungeon(state) || !card) return { nextState: state, drawnCard: null };
 
-  player.dungeonDrawnThisExpedition.push(card);
+  const drawnCard = { ...card, hits: drawnHits(player, card) };
+  player.dungeonDrawnThisExpedition.push(drawnCard);
+  player.dungeonHits += drawnCard.hits;
+  // A blocked monster gives 1 gold instead of a hit. With Control Undead the monster itself is kept.
+  if (card.type === 'monster' && drawnCard.hits === 0 && !controlsUndead(player, card)) gainGold(player, 1);
 
-  if (card.type === 'monster') {
-    player.dungeonHits += 1;
-    if (player.dungeonHits >= 2) {
-      nextState.dungeonDeck = shuffleArray([...nextState.dungeonDeck, ...player.dungeonDrawnThisExpedition]);
-      player.dungeonHits = 0;
-      player.dungeonDrawnThisExpedition = [];
-      return { nextState, drawnCard: null };
-    }
+  if (player.dungeonHits >= hitsToDefeat(player)) {
+    nextState.dungeonDeck = shuffleArray([...nextState.dungeonDeck, ...player.dungeonDrawnThisExpedition]);
+    player.dungeonHits = 0;
+    player.dungeonDrawnThisExpedition = [];
+    leaveDungeon(nextState);
+    claimAchievements(nextState, player);
+    return { nextState, drawnCard: null };
   }
 
-  return { nextState, drawnCard: card };
+  return { nextState, drawnCard };
 };
 
 export const endDungeonExpeditionState = (state: GameState, playerId: string) => {
   const nextState = cloneState(state);
-  const playerIndex = nextState.players.findIndex(player => player.id === playerId);
-  if (playerIndex === -1 || nextState.players[nextState.currentPlayerIndex]?.id !== playerId) return state;
+  const player = nextState.players[nextState.currentPlayerIndex];
+  if (player?.id !== playerId || !isInDungeon(state)) return state;
 
-  const player = nextState.players[playerIndex];
-  const treasures = player.dungeonDrawnThisExpedition.filter(card => card.type === 'treasure');
-  const monsters = player.dungeonDrawnThisExpedition.filter(card => card.type === 'monster');
-  const goldEarned = treasures.reduce((sum, card) => sum + (card.value ?? 0), 0);
-
-  gainGold(player, goldEarned);
-  player.dungeonTreasures.push(...treasures);
+  const drawn = player.dungeonDrawnThisExpedition;
+  const undead = drawn.filter(card => controlsUndead(player, card));
+  keepTreasures(player, drawn.filter(card => card.type === 'treasure' || card.type === 'item'));
+  player.undead = [...(player.undead ?? []), ...undead];
   player.dungeonHits = 0;
   player.dungeonDrawnThisExpedition = [];
-  nextState.dungeonDeck = shuffleArray([...nextState.dungeonDeck, ...monsters]);
+  const returned = drawn.filter(card => (card.type === 'monster' || card.type === 'trap') && !undead.includes(card));
+  nextState.dungeonDeck = shuffleArray([...nextState.dungeonDeck, ...returned]);
+  leaveDungeon(nextState);
   claimAchievements(nextState, player);
   return nextState;
 };
 
 export const endTurnState = (state: GameState): GameState => {
-  if (state.pendingResearch || state.duel) return state;
+  if (state.pendingResearch || state.duel || state.prompts?.length) return state;
   const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
   const nextTurnNumber = nextPlayerIndex === 0 ? state.turnNumber + 1 : state.turnNumber;
   const nextState = cloneState(state);
   nextState.players.forEach(player => { player.goldEarnedThisTurn = 0; });
   return {
     ...nextState,
+    bonusActions: 0,
     currentPlayerIndex: nextPlayerIndex,
     turnNumber: nextTurnNumber,
     // Finish the round first, so that every player gets the same number of turns.

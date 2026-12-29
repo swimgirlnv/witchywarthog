@@ -3,23 +3,33 @@ import { DungeonCard, Player } from '../../contexts/GameStateContext';
 import GameCard, { AnyCard } from '../ui/GameCard';
 import Tooltip from '../ui/Tooltip';
 
+const TREASURE_NOTES: Record<DungeonCard['type'], string> = {
+  treasure: 'From the dungeon. The gold is already in the total, worth 1 VP each.',
+  item: 'An item from the dungeon. At the end, whoever has the most items gets 10 VP, and the second most gets 5 VP.',
+  monster: 'Kept with Control Undead. Worth 3 VP.',
+  trap: '',
+};
+
+const treasureName = ({ type, value, description }: DungeonCard) => (type === 'treasure' ? `${value ?? 0} gold` : description);
+
 const Treasure: React.FC<{ treasure: DungeonCard }> = ({ treasure }) => (
   <Tooltip
     content={(
       <div className="ww-details">
-        <strong className="ww-details-name">{treasure.value ?? 0} gold</strong>
-        <p>{treasure.description} from the dungeon. The gold is already in the total, worth 1 VP each.</p>
+        <strong className="ww-details-name">{treasureName(treasure)}</strong>
+        <p>{TREASURE_NOTES[treasure.type]}</p>
       </div>
     )}
   >
     <div className="ww-card ww-card-mini ww-card-treasure" tabIndex={0}>
       <img className="ww-card-art" src={treasure.image} alt="" />
-      <span className="ww-card-name">{treasure.value ?? 0} gold</span>
+      <span className="ww-card-name">{treasureName(treasure)}</span>
     </div>
   </Tooltip>
 );
 
 const Tableau: React.FC<{ player: Player }> = ({ player }) => {
+  const treasures = [...player.dungeonTreasures, ...(player.undead ?? [])];
   const groups: { title: string; items: AnyCard[] }[] = [
     { title: 'Wizards', items: player.wizards.map(card => ({ kind: 'wizard', card })) },
     { title: 'Towers', items: player.towers.map(card => ({ kind: 'tower', card })) },
@@ -39,11 +49,11 @@ const Tableau: React.FC<{ player: Player }> = ({ player }) => {
           </div>
         </section>
       ))}
-      {player.dungeonTreasures.length > 0 && (
+      {treasures.length > 0 && (
         <section className="ww-group">
-          <h3>Treasure <span>{player.dungeonTreasures.length}</span></h3>
+          <h3>Treasure <span>{treasures.length}</span></h3>
           <div className="ww-group-cards">
-            {player.dungeonTreasures.map(treasure => <Treasure key={treasure.id} treasure={treasure} />)}
+            {treasures.map(treasure => <Treasure key={treasure.id} treasure={treasure} />)}
           </div>
         </section>
       )}
