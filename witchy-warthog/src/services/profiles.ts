@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, runTransaction, updateDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, runTransaction, updateDoc, type Transaction } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
 import { gamesCollection } from './gameRooms';
 import { earnedBadges, renownOf } from '../profile/rewards';
@@ -39,8 +39,18 @@ const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const generateFriendCode = () =>
   Array.from(crypto.getRandomValues(new Uint32Array(8)), value => CODE_ALPHABET[value % CODE_ALPHABET.length]).join('');
 
+// If the same thing is saved twice at once, such as from two tabs, the rules refuse the slower save.
+// Running it again finds what the first one saved.
+const runOnceOnly = async <T>(save: (transaction: Transaction) => Promise<T>): Promise<T> => {
+  try {
+    return await runTransaction(db, save);
+  } catch {
+    return runTransaction(db, save);
+  }
+};
+
 export const ensureProfile = async (uid: string): Promise<Profile> =>
-  runTransaction(db, async transaction => {
+  runOnceOnly(async transaction => {
     const snap = await transaction.get(profileRef(uid));
     if (snap.exists()) return snap.data() as Profile;
 
@@ -91,7 +101,7 @@ export const getRecentGames = async (uid: string): Promise<SavedGame[]> => {
 export const recordGame = async (uid: string, result: GameResult): Promise<GameReward> => {
   const gameId = gameIdFor(result);
   const gameRef = doc(db, 'players', uid, 'games', gameId);
-  return runTransaction(db, async transaction => {
+  return runOnceOnly(async transaction => {
     const gameSnap = await transaction.get(gameRef);
     if (gameSnap.exists()) return gameSnap.data().reward as GameReward;
 
