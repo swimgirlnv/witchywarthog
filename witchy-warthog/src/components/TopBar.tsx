@@ -1,4 +1,5 @@
 import React from 'react';
+import { REAGENTS, REAGENT_LABELS } from '../cardLists/reagents';
 import { useGameState } from '../contexts/GameStateContext';
 
 const TopBar: React.FC = () => {
@@ -15,11 +16,9 @@ const TopBar: React.FC = () => {
       <div className="game-status">
         {gameState ? (
           <div className="resource-status">
-            <span>Mandrake Root: {gameState.resources.mandrake}</span>
-            <span>Nightshade: {gameState.resources.nightshade}</span>
-            <span>Foxglove: {gameState.resources.foxglove}</span>
-            <span>Toadstool: {gameState.resources.toadstool}</span>
-            <span>Horn: {gameState.resources.horn}</span>
+            {REAGENTS.map(reagent => (
+              <span key={reagent}>{REAGENT_LABELS[reagent]}: {gameState.resources[reagent]}</span>
+            ))}
             <span>Gold: {gameState.resources.gold}</span>
             <span>Mana: {gameState.resources.mana}</span>
           </div>

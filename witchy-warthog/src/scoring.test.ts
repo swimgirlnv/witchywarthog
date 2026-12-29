@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./services/gameRooms', () => ({ subscribeToRoom: vi.fn(), updateRoomGameState: vi.fn() }));
 
 import { achievementsPool } from './components/Achievements/achievementsData';
+import { noReagents } from './cardLists/reagents';
 import { allSpells } from './cardLists/spells';
 import {
   applyPlayerAction,
@@ -14,7 +15,7 @@ import {
 import { calculateFinalScores, claimAchievements, scorePlayer } from './scoring';
 
 const SCHOOLS = ['Conjuring', 'Sorcery', 'Alchemy', 'Enchantment', 'Druidry', 'Thaumaturgy', 'Necromancy'];
-const free = { mandrake: 0, nightshade: 0, foxglove: 0, toadstool: 0, horn: 0 };
+const free = noReagents();
 const power = (name: string) => ({ id: name.toLowerCase(), name, description: '', image: '' });
 
 let nextId = 0;
@@ -179,7 +180,7 @@ describe('achievements', () => {
     const state = newGame(['achv-mana-reserve']);
     state.players.forEach(player => { player.resources.mana = 100; });
     const gather = (current: typeof state, id: string) =>
-      applyPlayerAction(current, id, 'gatherResources', { cardId: 'card1' });
+      applyPlayerAction(current, id, 'gatherResources', { cardId: current.players.find(player => player.id === id)!.resourceCards[0].id });
     const first = gather(state, 'p1');
     expect(first.result.message).toContain('Achievement claimed: Mana Reserve');
     const second = gather(endTurnState(first.nextState), 'p2').nextState;
@@ -209,7 +210,7 @@ describe('achievements', () => {
     delete old.towerBuiltOnTurns;
     expect(scorePlayer(state.players[0], state.players).total).toBe(0);
     state.players[0].resources.mana = 50;
-    const { nextState } = applyPlayerAction(state, 'p1', 'gatherResources', { cardId: 'card1' });
+    const { nextState } = applyPlayerAction(state, 'p1', 'gatherResources', { cardId: state.players[0].resourceCards[0].id });
     expect(nextState.players[0].achievements).toHaveLength(1);
   });
 });

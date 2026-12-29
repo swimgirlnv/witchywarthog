@@ -1,4 +1,5 @@
 import type { GameState, Player } from './contexts/GameStateContext';
+import { REAGENTS } from './cardLists/reagents';
 import type { Achievement } from './components/Achievements/achievementsData';
 
 // Page numbers in this file refer to the official Lizard Wizard rulebook:
@@ -141,7 +142,7 @@ export const calculateFinalScores = (state: GameState): FinalScore[] => {
 };
 
 const totalReagents = ({ resources }: Player) =>
-  resources.mandrake + resources.nightshade + resources.foxglove + resources.toadstool + resources.horn;
+  sum(REAGENTS.map(reagent => resources[reagent]));
 
 // Every achievement except Last Stand, which calculateFinalScores awards.
 const ACHIEVEMENT_CONDITIONS: Record<string, (player: Player) => boolean> = {

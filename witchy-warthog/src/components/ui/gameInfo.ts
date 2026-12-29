@@ -1,17 +1,25 @@
 import type { Player, ResourceOptions } from '../../contexts/GameStateContext';
+import eyeOfNewtIcon from '../../assets/reagents/eye-of-newt.svg';
+import sulphurIcon from '../../assets/reagents/sulphur.svg';
+import { REAGENTS, REAGENT_LABELS, type Reagent } from '../../cardLists/reagents';
 
 // Page numbers refer to the official rulebook linked in the README.
 
-export const REAGENTS = ['mandrake', 'nightshade', 'foxglove', 'toadstool', 'horn'] as const;
-export type Reagent = typeof REAGENTS[number];
+export { REAGENTS, type Reagent };
 
-export const REAGENT_INFO: Record<Reagent, { label: string; icon: string }> = {
-  mandrake: { label: 'Mandrake', icon: 'https://i.imgur.com/OBRVBHq.png' },
-  nightshade: { label: 'Nightshade', icon: 'https://i.imgur.com/IE7UC04.png' },
-  foxglove: { label: 'Foxglove', icon: 'https://i.imgur.com/Wm2Qha4.png' },
-  toadstool: { label: 'Toadstool', icon: 'https://i.imgur.com/eQyoGQP.png' },
-  horn: { label: 'Horn', icon: 'https://i.imgur.com/1zn1W9K.png' },
+const REAGENT_ICONS: Record<Reagent, string> = {
+  mandrake: 'https://i.imgur.com/OBRVBHq.png',
+  eyeOfNewt: eyeOfNewtIcon,
+  nightshade: 'https://i.imgur.com/IE7UC04.png',
+  sulphur: sulphurIcon,
+  foxglove: 'https://i.imgur.com/Wm2Qha4.png',
+  toadstool: 'https://i.imgur.com/eQyoGQP.png',
+  horn: 'https://i.imgur.com/1zn1W9K.png',
 };
+
+export const REAGENT_INFO = Object.fromEntries(
+  REAGENTS.map(reagent => [reagent, { label: REAGENT_LABELS[reagent], icon: REAGENT_ICONS[reagent] }]),
+) as Record<Reagent, { label: string; icon: string }>;
 
 export const MANA_ICON = 'https://i.imgur.com/z9Gxixc.png';
 export const GOLD_ICON = 'https://i.imgur.com/plvPmY5.png';

@@ -9,10 +9,10 @@ import {
   type Player,
   type ResourceOptions,
 } from '../contexts/GameStateContext';
+import { REAGENTS } from '../cardLists/reagents';
 import { scorePlayer } from '../scoring';
 import type { AiDifficulty } from './difficulty';
 
-const REAGENTS = ['mandrake', 'nightshade', 'foxglove', 'toadstool', 'horn'] as const;
 const FAMILIAR_ACTIONS = ['scoreSchool', 'gatherResourcesAndCastSpells', 'newResearch', 'enterDungeon'] as const;
 
 // How many of a turn's best moves the look-ahead follows up on.
@@ -50,7 +50,7 @@ const canAfford = (player: Player, cost: ResourceOptions) =>
 
 // The AI plans with this copy, so it never sees face-down cards that the human can't see either.
 const hideDecks = (state: GameState): GameState => ({
-  ...state, towerDeck: [], wizardDeck: [], familiarDeck: [], spellDeck: [], dungeonDeck: [],
+  ...state, resourceDeck: [], resourceDiscard: [], towerDeck: [], wizardDeck: [], familiarDeck: [], spellDeck: [], dungeonDeck: [],
 });
 
 // How many more turns each player is likely to get. Only uses deck sizes, which everyone can see.

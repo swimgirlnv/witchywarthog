@@ -1,18 +1,8 @@
-import { Wizard, Power } from "../contexts/GameStateContext";
+import { Wizard } from "../contexts/GameStateContext";
+import { dealSchools } from './schools';
 
-const powers: Power[] = [
-    { id: 'conjuring', name: 'Conjuring', description: 'Summoning creatures and objects', image: 'https://i.imgur.com/a4RpdV0.png' },
-    { id: 'sorcery', name: 'Sorcery', description: 'Casting powerful spells', image: 'https://i.imgur.com/wIuKR49.png' },
-    { id: 'alchemy', name: 'Alchemy', description: 'Transmuting substances', image: 'https://i.imgur.com/oKHPi2G.png' },
-    { id: 'enchantment', name: 'Enchantment', description: 'Imbuing objects with magic', image: 'https://i.imgur.com/0TCztl1.png' },
-    { id: 'druidry', name: 'Druidry', description: 'Harnessing nature\'s power', image: 'https://i.imgur.com/L1kniUc.png' },
-    { id: 'thaumaturgy', name: 'Thaumaturgy', description: 'Performing miracles and wonders', image: 'https://i.imgur.com/eotB4wd.png' },
-    { id: 'necromancy', name: 'Necromancy', description: 'Communicating with the dead', image: 'https://i.imgur.com/n4UFpM6.png' },
-];
-
-const assignRandomPower = (): Power => {
-    return powers[Math.floor(Math.random() * powers.length)];
-};
+const schools = dealSchools(21);
+const assignRandomPower = () => schools.pop()!;
 
 const allWizards: Wizard[] = [
     { id: 'wizard1', name: 'Salmon Sorcerer', description: 'A wise wizard', power: assignRandomPower(), image: 'https://i.imgur.com/Vj8FHHb.png' },

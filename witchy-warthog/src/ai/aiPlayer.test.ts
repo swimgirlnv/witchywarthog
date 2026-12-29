@@ -74,6 +74,7 @@ describe('AI turns', () => {
     for (let turn = 0; turn < 20; turn += 1) {
       const reversed = {
         ...state,
+        resourceDeck: [...state.resourceDeck].reverse(),
         towerDeck: [...state.towerDeck].reverse(),
         wizardDeck: [...state.wizardDeck].reverse(),
         familiarDeck: [...state.familiarDeck].reverse(),

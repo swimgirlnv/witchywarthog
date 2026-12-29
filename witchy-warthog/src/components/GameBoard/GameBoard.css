@@ -135,18 +135,18 @@
 /* ── Reagent values and achievements ── */
 .ww-shared { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--ww-gap); }
 
-.ww-tracks-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ww-tracks-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .ww-track {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 4px 5px;
-  padding: 6px 8px;
+  gap: 3px 6px;
+  padding: 6px 4px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.09);
 }
-.ww-track img { width: 24px; height: 24px; object-fit: contain; }
-.ww-track-name { overflow: hidden; text-overflow: ellipsis; font-size: 0.8rem; }
+.ww-track img { justify-self: end; width: 24px; height: 24px; object-fit: contain; }
+.ww-track-name { grid-column: 1 / -1; grid-row: 2; text-align: center; white-space: nowrap; font-size: 0.8rem; }
 .ww-track-value { font-size: 1.25rem; line-height: 1; color: var(--ww-gold); }
 .ww-track-steps { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
 .ww-track-steps i { height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); }
@@ -485,7 +485,6 @@ button.ww-card { cursor: pointer; }
 
 /* ── Smaller screens ── */
 @media (max-width: 1500px) {
-  .ww-track { padding: 6px; }
   .ww-track-name { font-size: 0.75rem; }
 }
 
@@ -508,9 +507,7 @@ button.ww-card { cursor: pointer; }
   .ww-panel { padding: 8px; }
   .ww-help img { width: 34px; height: 34px; }
 
-  .ww-tracks-row { gap: 4px; }
-  .ww-track { grid-template-columns: 24px auto; justify-content: center; padding: 6px 4px; }
-  .ww-track-name { grid-column: 1 / -1; grid-row: 2; text-align: center; font-size: 0.75rem; }
+  .ww-tracks-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
   .ww-track-steps { display: none; }
   .ww-achievements-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
@@ -521,7 +518,7 @@ button.ww-card { cursor: pointer; }
 
   .ww-mat { padding: 10px; }
   .ww-stat-reagents { width: 100%; order: 2; padding: 0; border: none; gap: 4px; }
-  .ww-stat-reagents .ww-stat { flex: 1 1 0; flex-wrap: wrap; justify-content: center; gap: 0 4px; padding: 4px 2px; }
+  .ww-stat-reagents .ww-stat { flex: 1 1 22%; flex-wrap: wrap; justify-content: center; gap: 0 4px; padding: 4px 2px; }
   .ww-stat-reagents .ww-stat span { width: 100%; text-align: center; font-size: 0.75rem; }
   .ww-turn-done { flex-direction: column; align-items: stretch; text-align: center; padding: 12px; }
 
