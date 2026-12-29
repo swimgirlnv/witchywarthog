@@ -10,7 +10,7 @@ const SPARK_MS = 550;
 const FLIGHT_MS = 700;
 const CIRCLE_MS = 1500;
 const BURST_MS = 750;
-export const BETWEEN_MOMENTS_MS = 450;
+const BETWEEN_MOMENTS_MS = 450;
 const STARS = 10;
 const CARD = { width: 92, height: 128 };
 
@@ -164,8 +164,9 @@ const claimAchievement = ({ id, playerId }: Extract<Moment, { kind: 'achievement
   ], { duration: 1000, delay, easing: 'ease-in-out' });
 };
 
-export const playMoments = (moments: Moment[], viewerId: string | null) => {
-  if (prefersLessMotion()) return;
+// Returns how long it takes until the last one is well under way.
+export const playMoments = (moments: Moment[], viewerId: string | null): number => {
+  if (prefersLessMotion()) return 0;
   moments.forEach((moment, index) => {
     const delay = index * BETWEEN_MOMENTS_MS;
     const isOwn = moment.playerId === viewerId;
@@ -173,4 +174,5 @@ export const playMoments = (moments: Moment[], viewerId: string | null) => {
     if (moment.kind === 'cast') castCircle(moment, isOwn, delay);
     if (moment.kind === 'achievement') claimAchievement(moment, delay);
   });
+  return moments.length * BETWEEN_MOMENTS_MS + 500;
 };

@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } from '../../progress';
 import type { GameState } from '../../contexts/GameStateContext';
-import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
+import { findAnchor, passSpark, playMoments } from './magic';
+import { useBoardInView } from './useBoardInView';
 
 export interface Banner {
   id: number;
@@ -27,7 +28,8 @@ const FINAL_BANNER_MS = 3800;
 const NOTE_MS = 2800;
 const DECK_NOTE_MS = 5000;
 // A card lands before the turn moves on.
-const SPARK_WAIT_MS = 500;
+const SPARK_WAIT_MS = 600;
+const RIVAL_NEWS_MS = 10 * 1000;
 
 const DECK_CARD = { towers: 'tower', wizards: 'wizard', familiars: 'familiar', spells: 'spell' };
 
@@ -74,6 +76,7 @@ export const useProgressEffects = () => {
   const seen = useRef<Seen | null>(null);
   const nextId = useRef(1);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const whenBoardInView = useBoardInView();
   const [banner, setBanner] = useState<Banner | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
   const [justEnded, setJustEnded] = useState(false);
@@ -96,19 +99,24 @@ export const useProgressEffects = () => {
       return;
     }
 
-    // Once the page has settled, because the button to end your turn can scroll it.
-    if (progress.moments.length > 0) after(0, () => playMoments(progress.moments, viewerPlayerId));
-
     const nextBanner = describeBanner(gameState, progress, viewerPlayerId);
+    let announceAchievement: (() => void) | undefined;
     if (nextBanner) {
       const id = nextId.current++;
       const show = () => {
         setBanner({ id, ...nextBanner });
         after(nextBanner.tone === 'final' ? FINAL_BANNER_MS : BANNER_MS, () => setBanner(current => (current?.id === id ? null : current)));
       };
-      // An achievement is announced once the card, the spell and the medal have been seen.
-      if (nextBanner.title === ACHIEVEMENT_TITLE) after(progress.moments.length * BETWEEN_MOMENTS_MS + 500, show);
+      if (nextBanner.title === ACHIEVEMENT_TITLE) announceAchievement = show;
       else show();
+    }
+    if (progress.moments.length > 0) {
+      // Your own are worth waiting for, such as a medal from the dungeon. Old news about others is not.
+      const isOwn = progress.moments.some(({ playerId }) => playerId === viewerPlayerId);
+      whenBoardInView(() => {
+        // An achievement is announced once the card, the spell and the medal have been seen.
+        after(playMoments(progress.moments, viewerPlayerId), () => announceAchievement?.());
+      }, isOwn ? Infinity : RIVAL_NEWS_MS);
     }
 
     const addNote = (note: Omit<Note, 'id'>, ms: number) => {
@@ -133,7 +141,7 @@ export const useProgressEffects = () => {
       title: left === 1 ? `Only 1 ${DECK_CARD[name]} left` : `Only ${left} ${name} left`,
       text: 'Taking the last one starts the final round.',
     }, DECK_NOTE_MS));
-  }, [activeRoomCode, gameState, isLoading, viewerPlayerId]);
+  }, [activeRoomCode, gameState, isLoading, viewerPlayerId, whenBoardInView]);
 
   useEffect(() => {
     const pending = timers.current;
