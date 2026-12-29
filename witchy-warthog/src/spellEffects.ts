@@ -507,7 +507,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
       if (castable.length === 0) return null;
       return {
         prompt,
-        title: '✨ Cast a spell',
+        title: 'Cast a spell',
         hint: prompt.many ? 'You can cast as many of your spells as you can pay for.' : 'You can cast one of your spells now.',
         choices: [
           ...castable.map(card => ({
@@ -528,7 +528,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
       if (over <= 0) return null;
       return {
         prompt,
-        title: '🌿 Too many reagents',
+        title: 'Too many reagents',
         hint: `You can store ${storageLimit(player)}. Pick ${over} to put back.`,
         choices: [],
         pick: {
@@ -555,7 +555,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
       };
       return {
         prompt,
-        title: `🦎 Use ${familiar.name}`,
+        title: `Use ${familiar.name}`,
         hint: 'Choose one of its powers.',
         choices: FAMILIAR_POWERS.filter(power => familiarPowerIsOpen(state, power)).map(power => ({
           id: power, label: text[power][0], detail: text[power][1], run: () => applyFamiliarPower(state, player, familiar, power),
@@ -568,7 +568,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
       if (!rival || !wanted) return null;
       return {
         prompt,
-        title: '📜 Swapo',
+        title: 'Swapo',
         hint: `You get ${wanted.card.name} from ${rival.name}. Choose what to give for it.`,
         choices: cardsOf(player).filter(({ kind }) => kind === wanted.kind).map(given => ({
           id: given.card.id,
@@ -588,7 +588,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
       const effect = CAST_EFFECTS[prompt.effect];
       const choices = effect?.choices?.(state, player) ?? [];
       const pick = effect?.pick?.(state, player);
-      return choices.length > 0 || pick ? { prompt, title: `📜 ${prompt.name}`, hint: effect.hint ?? '', choices, pick } : null;
+      return choices.length > 0 || pick ? { prompt, title: prompt.name, hint: effect.hint ?? '', choices, pick } : null;
     }
   }
 };
