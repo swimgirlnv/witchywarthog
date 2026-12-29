@@ -148,7 +148,7 @@
 .ww-track img { justify-self: end; width: 24px; height: 24px; object-fit: contain; }
 .ww-track-name { grid-column: 1 / -1; grid-row: 2; text-align: center; white-space: nowrap; font-size: 0.8rem; }
 .ww-track-value { font-size: 1.25rem; line-height: 1; color: var(--ww-gold); }
-.ww-track-steps { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+.ww-track-steps { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
 .ww-track-steps i { height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); }
 .ww-track-steps i.on { background: var(--ww-gold); }
 

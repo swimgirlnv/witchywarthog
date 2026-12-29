@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TRACK_MAX } from '../ui/gameInfo';
 import Dialog from '../ui/Dialog';
 
 const RULES_SECTIONS = [
@@ -31,7 +32,7 @@ const RULES_SECTIONS = [
   {
     heading: 'Reagent values',
     items: [
-      'Each reagent is worth 1 to 10 mana.',
+      `Each reagent is worth 1 to ${TRACK_MAX} mana.`,
       'Its value drops by 1 for each one converted.',
       'Its value rises by 1 when a gather card lists it under "Value goes up".',
     ],

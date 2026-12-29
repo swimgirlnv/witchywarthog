@@ -17,3 +17,6 @@ export const reagentBundle = (amountOf: (reagent: Reagent) => number): ReagentBu
   Object.fromEntries(REAGENTS.map(reagent => [reagent, amountOf(reagent)])) as ReagentBundle;
 
 export const noReagents = () => reagentBundle(() => 0);
+
+// The top of each value track on the game board (rulebook page 9).
+export const TRACK_MAX = 12;

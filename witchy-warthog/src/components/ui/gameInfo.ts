@@ -1,11 +1,11 @@
 import type { Player, ResourceOptions } from '../../contexts/GameStateContext';
 import eyeOfNewtIcon from '../../assets/reagents/eye-of-newt.svg';
 import sulphurIcon from '../../assets/reagents/sulphur.svg';
-import { REAGENTS, REAGENT_LABELS, type Reagent } from '../../cardLists/reagents';
+import { REAGENTS, REAGENT_LABELS, TRACK_MAX, type Reagent } from '../../cardLists/reagents';
 
 // Page numbers refer to the official rulebook linked in the README.
 
-export { REAGENTS, type Reagent };
+export { REAGENTS, TRACK_MAX, type Reagent };
 
 const REAGENT_ICONS: Record<Reagent, string> = {
   mandrake: 'https://i.imgur.com/OBRVBHq.png',
@@ -23,7 +23,6 @@ export const REAGENT_INFO = Object.fromEntries(
 
 export const MANA_ICON = 'https://i.imgur.com/z9Gxixc.png';
 export const GOLD_ICON = 'https://i.imgur.com/plvPmY5.png';
-export const TRACK_MAX = 10;
 export const RESEARCH_COST = 5;
 
 // What each school focuses on is from page 5. Colors are only for telling schools apart.

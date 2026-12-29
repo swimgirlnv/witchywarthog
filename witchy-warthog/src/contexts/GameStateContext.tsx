@@ -3,7 +3,7 @@ import { towerDeck, towersOnOffer } from '../cardLists/towers';
 import { wizardDeck, wizardsOnOffer } from '../cardLists/wizards';
 import { familiarDeck, familiarsOnOffer } from '../cardLists/familiars';
 import { spellDeck, spellsOnOffer, allSpells } from '../cardLists/spells';
-import { REAGENTS, REAGENT_LABELS, noReagents, reagentBundle, type Reagent, type ReagentBundle } from '../cardLists/reagents';
+import { REAGENTS, REAGENT_LABELS, TRACK_MAX, noReagents, reagentBundle, type Reagent, type ReagentBundle } from '../cardLists/reagents';
 import { resourceDeck } from '../cardLists/resources';
 import { shuffleArray } from '../cardLists/shuffle';
 import { shuffledDungeonDeck } from '../cardLists/dungeon';
@@ -417,7 +417,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       if (!card) return { nextState: state, result: { ok: false, message: 'Choose a valid reagent card.' } };
       const { gained, overflow } = addReagentsWithLimit(player, card.gather);
       REAGENTS.forEach(reagent => {
-        nextState.resources[reagent] = Math.min(10, nextState.resources[reagent] + card.increase[reagent]);
+        nextState.resources[reagent] = Math.min(TRACK_MAX, nextState.resources[reagent] + card.increase[reagent]);
       });
       replaceGatherCard(nextState, player, card);
       result = {

@@ -28,6 +28,15 @@ describe('the seven reagents', () => {
     });
   });
 
+  it('climb to 12 mana and no higher', () => {
+    const state = newGame();
+    state.resources.sulphur = 11;
+    state.players[0].resourceCards = ['a', 'b'].map(id => ({ id, gather: noReagents(), increase: only('sulphur', 1) }));
+    const once = applyPlayerAction(state, 'p1', 'gatherResources', { cardId: 'a' }).nextState;
+    expect(once.resources.sulphur).toBe(12);
+    expect(applyPlayerAction(once, 'p1', 'gatherResources', { cardId: 'b' }).nextState.resources.sulphur).toBe(12);
+  });
+
   it('are equally common on the 56 gathering cards', () => {
     expect(resourceDeck).toHaveLength(56);
     expect(new Set(resourceDeck.map(card => card.id)).size).toBe(56);

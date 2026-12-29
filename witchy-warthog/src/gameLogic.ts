@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { REAGENTS as reagentKeys } from './cardLists/reagents';
+import { REAGENTS as reagentKeys, TRACK_MAX } from './cardLists/reagents';
 import { useGameState } from './contexts/GameStateContext';
 
 // Helper to treat Resources as a plain number map for dynamic key access
@@ -31,10 +31,10 @@ export const useGameLogic = () => {
       }
     });
 
-    // Increase board track values (capped at 10)
+    // Increase board track values (capped at the top of the track)
     Object.keys(resourceCard.increase).forEach(resource => {
       if (resourceCard.increase[resource] > 0) {
-        res(gameState.resources)[resource] = Math.min(10, res(gameState.resources)[resource] + resourceCard.increase[resource]);
+        res(gameState.resources)[resource] = Math.min(TRACK_MAX, res(gameState.resources)[resource] + resourceCard.increase[resource]);
       }
     });
 
