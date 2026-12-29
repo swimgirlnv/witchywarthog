@@ -1,0 +1,35 @@
+.live-notices {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 2000;
+  display: grid;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  transform: translateX(-50%);
+}
+
+.live-notices p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid #f0c040;
+  border-radius: 10px;
+  background: #241733;
+  color: #fff;
+  font-size: 0.95rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.live-notices button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #f0c040;
+  color: #241733;
+  font-weight: 700;
+  cursor: pointer;
+}

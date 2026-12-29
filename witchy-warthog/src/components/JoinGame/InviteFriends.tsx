@@ -22,15 +22,26 @@ const InviteFriends: React.FC<InviteFriendsProps> = ({ uid, code, players }) => 
   useEffect(() => {
     return subscribeToFriendships(
       uid,
-      (friendships: Friendship[]) => setFriendUids(friendships
-        .filter(friendship => friendship.status === 'accepted')
-        .map(friendship => friendship.members.find(member => member !== uid)!)),
+      (friendships: Friendship[]) => {
+        setFailed(false);
+        setFriendUids(friendships
+          .filter(friendship => friendship.status === 'accepted')
+          .map(friendship => friendship.members.find(member => member !== uid)!));
+      },
       () => setFailed(true),
     );
   }, [uid]);
 
   const names = usePlayerNames(friendUids ?? []);
   const inviteable = (friendUids ?? []).filter(friendUid => !players.some(player => player.uid === friendUid));
+
+  // Someone who joined and then left can be invited again.
+  const playerKey = players.map(player => player.uid).join();
+  useEffect(() => {
+    setStatuses(current => Object.fromEntries(
+      Object.entries(current).filter(([friendUid]) => !playerKey.split(',').includes(friendUid)),
+    ));
+  }, [playerKey]);
 
   const handleInvite = async (friendUid: string) => {
     setStatuses(current => ({ ...current, [friendUid]: 'sending' }));

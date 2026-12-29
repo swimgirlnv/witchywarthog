@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getProfile } from '../../services/profiles';
+import { subscribeToProfile } from '../../services/profiles';
 
 // Looks up the profile names of the given players, by uid.
 export const usePlayerNames = (uids: string[]): Record<string, string> => {
@@ -8,16 +8,13 @@ export const usePlayerNames = (uids: string[]): Record<string, string> => {
 
   useEffect(() => {
     if (!key) return;
-    let current = true;
-    key.split(',').forEach(uid => {
-      getProfile(uid)
-        .then(profile => {
-          if (current && profile) setNames(known => ({ ...known, [uid]: profile.displayName }));
-        })
-        // The list still works with a placeholder name.
-        .catch(() => {});
-    });
-    return () => { current = false; };
+    const stops = key.split(',').map(uid => subscribeToProfile(
+      uid,
+      profile => { if (profile) setNames(known => ({ ...known, [uid]: profile.displayName })); },
+      // The list still works with a placeholder name.
+      () => {},
+    ));
+    return () => stops.forEach(stop => stop());
   }, [key]);
 
   return names;

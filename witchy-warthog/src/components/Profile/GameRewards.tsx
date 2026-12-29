@@ -9,7 +9,7 @@ import './Profile.css';
 
 // Shown on the game over screen. Saves the finished game to the player's stats.
 const GameRewards: React.FC = () => {
-  const { gameState, activeRoomCode, viewerPlayerId } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, hasUnsavedMoves } = useGameState();
   const user = useAuthUser();
   const [reward, setReward] = useState<GameReward | null>(null);
   const [failed, setFailed] = useState(false);
@@ -18,14 +18,15 @@ const GameRewards: React.FC = () => {
 
   useEffect(() => {
     const result = resultForPlayer(gameState, viewerPlayerId, activeRoomCode);
-    if (!uid || !result) return;
+    // The server only counts a game that it knows has ended.
+    if (!uid || !result || hasUnsavedMoves) return;
     let current = true;
     setFailed(false);
     recordGame(uid, result)
       .then(saved => { if (current) setReward(saved); })
       .catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, [activeRoomCode, attempt, gameState, uid, viewerPlayerId]);
+  }, [activeRoomCode, attempt, gameState, hasUnsavedMoves, uid, viewerPlayerId]);
 
   if (user === undefined || !resultForPlayer(gameState, viewerPlayerId, activeRoomCode)) return null;
   if (!user) return <p className="game-rewards">Sign in before your next game to earn badges and keep stats.</p>;

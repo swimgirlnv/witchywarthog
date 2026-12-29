@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { ConfirmButton } from '../PlayerActions/controls';
+import { art } from '../ui/art';
 import Dialog from '../ui/Dialog';
 
 const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone }) => {
@@ -31,7 +32,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
     return (
       <Dialog title="Defeated!" size="small" tone="dungeon" onClose={finish} footer={<ConfirmButton onClick={finish}>Leave the dungeon</ConfirmButton>}>
         <div className="ww-notice">
-          <img src="https://i.imgur.com/1sk4dDI.png" alt="" />
+          <img src={art('https://i.imgur.com/1sk4dDI.png')} alt="" />
           <p>A second monster hit your familiar, so it leaves with nothing. The cards go back into the dungeon.</p>
         </div>
       </Dialog>
@@ -61,7 +62,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
       <div className="ww-dungeon-cards">
         {cards.map(card => (
           <div key={card.id} className={`ww-dungeon-card ${card.type}`}>
-            <img src={card.image} alt="" />
+            <img src={art(card.image)} alt="" />
             <strong>{card.type === 'treasure' ? `+${card.value ?? 0} gold` : '1 hit'}</strong>
             <span>{card.description}</span>
           </div>

@@ -1,4 +1,10 @@
 {
   "indexes": [],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "games_default",
+      "fieldPath": "gameState",
+      "indexes": []
+    }
+  ]
 }

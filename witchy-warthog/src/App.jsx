@@ -4,6 +4,7 @@ import GameBoard from './components/GameBoard/GameBoard';
 import GameChat from './components/Chat/GameChat';
 import JoinGame from './components/JoinGame/JoinGame';
 import SoloSetup from './components/SoloSetup/SoloSetup';
+import LiveNotices from './components/LiveNotices';
 import ProfilePage from './components/Profile/ProfilePage';
 import { GameStateProvider } from './contexts/GameStateContext';
 import './App.css'; // Import your global styles here
@@ -12,6 +13,7 @@ const App = () => {
   return (
     <GameStateProvider>
       <Router>
+        <LiveNotices />
         <Routes>
           <Route path="/game" element={<><GameBoard /><GameChat /></>} />
           <Route path="/join" element={<JoinGame />} />

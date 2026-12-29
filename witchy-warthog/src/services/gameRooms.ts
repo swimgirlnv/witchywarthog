@@ -3,9 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   limit,
-  onSnapshot,
   query,
   runTransaction,
   serverTimestamp,
@@ -13,6 +11,11 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
+import type { GameState } from '../contexts/GameStateContext';
+import { onWake, reconnect } from './connection';
+import { listenToConnection, listenToDoc, listenToQuery } from './live';
+
+export { onWake };
 
 export interface RoomPlayer {
   uid: string;
@@ -34,6 +37,9 @@ export interface GameRoom {
   startedAt?: number;
   players: RoomPlayer[];
   gameState: any | null;
+  // Set by every move. Games started before these existed do not have them.
+  moveNumber?: number;
+  lastMoveId?: string;
 }
 
 const roomNamespace = import.meta.env.VITE_GAME_NAMESPACE || 'default';
@@ -45,6 +51,10 @@ export const MAX_ROOM_PLAYERS = 4;
 export const LOBBY_CHECK_IN_MS = 60 * 1000;
 // A lobby that has not checked in for this long is treated as abandoned.
 const LOBBY_STALE_MS = 5 * 60 * 1000;
+
+const ROOM_CHECK_MS = 20 * 1000;
+// How long the live connection gets to deliver what the server already has.
+const CONNECTION_GRACE_MS = 2 * 1000;
 
 const LOBBY_WRITE_ATTEMPTS = 5;
 
@@ -108,6 +118,8 @@ export const joinRoom = async (
     if (!snap.exists()) return { ok: false, error: 'Game not found. Check the code and try again.' };
 
     const room = snap.data() as GameRoom;
+    // A player who opens the game's link again goes back to their game.
+    if (room.status === 'playing' && room.players.some(player => player.uid === uid)) return { ok: true };
     if (room.status !== 'lobby') return { ok: false, error: 'This game has already started.' };
     if (room.players.length >= MAX_ROOM_PLAYERS && !room.players.some(player => player.uid === uid)) {
       return { ok: false, error: 'This game is full (max 4 players).' };
@@ -169,7 +181,7 @@ export const subscribeToPublicRooms = (
   callback: (rooms: GameRoom[]) => void,
   onError: (error: Error) => void,
 ): (() => void) =>
-  onSnapshot(
+  listenToQuery(
     query(
       collection(db, gamesCollection),
       where('visibility', '==', 'public'),
@@ -237,37 +249,120 @@ export const startGame = async (code: string, starterUid: string, initialGameSta
   });
 };
 
-export const subscribeToRoom = (
-  code: string,
-  callback: (room: GameRoom) => void,
-  onClosed?: () => void,
-): (() => void) =>
-  onSnapshot(roomRef(code), snap => {
-    if (snap.exists()) callback(snap.data() as GameRoom);
-    // A cached miss only means the room has not loaded yet.
-    else if (!snap.metadata.fromCache) onClosed?.();
+// Every save of a game changes this, so two copies with the same version are the same.
+export const roomVersion = (room: Pick<GameRoom, 'lastMoveId' | 'updatedAt'>) =>
+  `${room.lastMoveId ?? ''}|${room.updatedAt ?? 0}`;
+
+interface RoomListener {
+  // fromServer is false for a copy saved in this browser, which can be out of date.
+  onRoom: (room: GameRoom, fromServer: boolean) => void;
+  // The room was deleted, or this player can't open it.
+  onClosed?: () => void;
+  onConnection?: (connected: boolean) => void;
+}
+
+// Follows a room live. As a safety net it also asks the server directly, right after the page wakes up
+// and every so often, so that a connection that has silently stopped can't leave a player behind.
+export const subscribeToRoom = (code: string, { onRoom, onClosed, onConnection }: RoomListener): (() => void) => {
+  let stopped = false;
+  let lastVersion: string | null = null;
+  let listenerVersion: string | null = null;
+  let checkStartedAt = 0;
+
+  const take = (room: GameRoom, fromServer: boolean) => {
+    lastVersion = roomVersion(room);
+    onRoom(room, fromServer);
+  };
+
+  const stopRoom = listenToDoc(roomRef(code), snap => {
+    if (snap.exists()) {
+      const room = snap.data() as GameRoom;
+      listenerVersion = roomVersion(room);
+      take(room, !snap.metadata.fromCache);
+    } else if (!snap.metadata.fromCache) {
+      // A cached miss only means the room has not loaded yet.
+      onClosed?.();
+    }
+  }, error => {
+    if ((error as { code?: string }).code === 'permission-denied') onClosed?.();
   });
 
-export const getRoom = async (code: string): Promise<GameRoom | null> => {
-  const snap = await getDoc(roomRef(code));
-  return snap.exists() ? (snap.data() as GameRoom) : null;
+  const stopConnection = onConnection && listenToConnection(roomRef(code), onConnection);
+
+  const check = async () => {
+    if (document.visibilityState === 'hidden') return;
+    const startedAt = Date.now();
+    checkStartedAt = startedAt;
+    const versionBefore = lastVersion;
+    try {
+      const { fetchDoc } = await import('./liteDb');
+      const room = await fetchDoc(`${gamesCollection}/${code}`) as GameRoom | null;
+      // Anything that came in meanwhile, or a later check, is newer than this answer.
+      if (stopped || !room || checkStartedAt !== startedAt || lastVersion !== versionBefore || roomVersion(room) === versionBefore) return;
+      take(room, true);
+      const version = roomVersion(room);
+      const versionHeard = listenerVersion;
+      setTimeout(() => {
+        if (!stopped && listenerVersion === versionHeard && listenerVersion !== version) reconnect();
+      }, CONNECTION_GRACE_MS);
+    } catch {
+      // The next check tries again.
+    }
+  };
+  const timer = setInterval(check, ROOM_CHECK_MS);
+  const stopWaking = onWake(check);
+
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+    stopWaking();
+    stopRoom();
+    stopConnection?.();
+  };
 };
 
-export const updateRoomGameState = async <T>(
-  code: string,
-  updater: (room: GameRoom) => { room: GameRoom; result: T },
-): Promise<T> => {
-  return runTransaction(db, async transaction => {
+export interface Move {
+  id: string;
+  at: number;
+  // The version of the room that nextState was worked out from. Null when it has to be worked out again.
+  basedOn: string | null;
+  nextState?: GameState;
+  // Makes the move on a saved game. Null when the move is no longer possible.
+  apply: (saved: GameState) => GameState | null;
+}
+
+export class MoveRefused extends Error {}
+
+// Saves a move and returns the room with it. Saving the same move twice is harmless, so it can be retried
+// when the connection drops before the answer arrives.
+export const saveMove = (code: string, move: Move): Promise<GameRoom> =>
+  runTransaction(db, async transaction => {
     const ref = roomRef(code);
     const snap = await transaction.get(ref);
-    if (!snap.exists()) {
-      throw new Error('Game room not found.');
-    }
+    if (!snap.exists()) throw new MoveRefused('Game room not found.');
 
     const room = snap.data() as GameRoom;
-    const updated = updater(room);
-    // The server's own clock, because firestore.rules uses movedAt to tell when a bidder has run out of time.
-    transaction.update(ref, { ...updated.room, updatedAt: Date.now(), movedAt: serverTimestamp() });
-    return updated.result;
+    if (room.lastMoveId === move.id) return room;
+
+    const gameState = move.nextState && move.basedOn === roomVersion(room) ? move.nextState : move.apply(room.gameState);
+    if (!gameState) throw new MoveRefused('The game has moved on.');
+
+    const saved = {
+      gameState, lastMoveId: move.id, moveNumber: (room.moveNumber ?? 0) + 1, updatedAt: move.at,
+    };
+    // A game is over 100 KB, mostly decks. Sending only what changed makes a move much quicker to save.
+    const changes = Object.fromEntries(
+      Object.entries(gameState)
+        .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(room.gameState[key]))
+        .map(([key, value]) => [`gameState.${key}`, value]),
+    );
+    transaction.update(ref, {
+      ...changes,
+      lastMoveId: saved.lastMoveId,
+      moveNumber: saved.moveNumber,
+      updatedAt: saved.updatedAt,
+      // The server's own clock, because firestore.rules uses movedAt to tell when a bidder has run out of time.
+      movedAt: serverTimestamp(),
+    });
+    return { ...room, ...saved };
   });
-};

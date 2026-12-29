@@ -1,5 +1,6 @@
 import React from 'react';
 import { DungeonCard, Player } from '../../contexts/GameStateContext';
+import { art } from '../ui/art';
 import GameCard, { AnyCard } from '../ui/GameCard';
 import Tooltip from '../ui/Tooltip';
 
@@ -13,7 +14,7 @@ const Treasure: React.FC<{ treasure: DungeonCard }> = ({ treasure }) => (
     )}
   >
     <div className="ww-card ww-card-mini ww-card-treasure" tabIndex={0}>
-      <img className="ww-card-art" src={treasure.image} alt="" />
+      <img className="ww-card-art" src={art(treasure.image)} alt="" />
       <span className="ww-card-name">{treasure.value ?? 0} gold</span>
     </div>
   </Tooltip>

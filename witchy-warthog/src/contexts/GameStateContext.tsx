@@ -9,7 +9,8 @@ import { shuffleArray } from '../cardLists/shuffle';
 import { shuffledDungeonDeck } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
 import type { AiDifficulty } from '../ai/difficulty';
-import { subscribeToRoom, updateRoomGameState } from '../services/gameRooms';
+import { subscribeToRoom } from '../services/gameRooms';
+import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements, IMPOSTORO_ID, impostoroGold } from '../scoring';
 
@@ -715,6 +716,9 @@ export const endTurnState = (state: GameState): GameState => {
   };
 };
 
+// 'gone' means the room was deleted, or this player is signed out or not in it.
+export type RoomStatus = 'loading' | 'live' | 'reconnecting' | 'gone';
+
 const GameStateContext = createContext<{
   gameState: GameState;
   setGameState: React.Dispatch<React.SetStateAction<GameState>>;
@@ -729,6 +733,11 @@ const GameStateContext = createContext<{
   activeRoomCode: string | null;
   viewerPlayerId: string | null;
   isMyTurn: boolean;
+  roomStatus: RoomStatus;
+  // Some of this player's moves have not reached the server yet.
+  hasUnsavedMoves: boolean;
+  // Goes up each time the server turned down a move and the board went back to the real state.
+  refusedMoves: number;
 }>({
   gameState: defaultState,
   setGameState: () => {},
@@ -743,6 +752,9 @@ const GameStateContext = createContext<{
   activeRoomCode: null,
   viewerPlayerId: null,
   isMyTurn: true,
+  roomStatus: 'loading',
+  hasUnsavedMoves: false,
+  refusedMoves: 0,
 });
 
 export const useGameState = () => useContext(GameStateContext);
@@ -765,30 +777,60 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(latestState.current));
   }, [activeRoomCode, gameState.currentPlayerIndex, gameState.turnNumber, gameState.gameEnded]);
 
+  const onlineGame = useRef<OnlineGame | null>(null);
+  const [roomStatus, setRoomStatus] = useState<RoomStatus>('loading');
+  const [hasUnsavedMoves, setHasUnsavedMoves] = useState(false);
+  const [refusedMoves, setRefusedMoves] = useState(0);
+
   useEffect(() => {
     if (!activeRoomCode) return;
-    const unsubscribe = subscribeToRoom(activeRoomCode, room => {
-      if (room.gameState) {
-        setGameState(upgradeGameState(room.gameState as GameState));
-      }
+    setRoomStatus('loading');
+    setHasUnsavedMoves(false);
+    let isLoaded = false;
+    const game = new OnlineGame({
+      code: activeRoomCode,
+      upgrade: upgradeGameState,
+      onState: setGameState,
+      onUnsaved: setHasUnsavedMoves,
+      onRefused: () => setRefusedMoves(count => count + 1),
     });
-    return unsubscribe;
+    onlineGame.current = game;
+    const unsubscribe = subscribeToRoom(activeRoomCode, {
+      onRoom: room => {
+        if (!room.gameState) return;
+        game.receive(room);
+        isLoaded = true;
+        setRoomStatus(status => (status === 'reconnecting' ? status : 'live'));
+      },
+      onClosed: () => {
+        isLoaded = false;
+        setRoomStatus('gone');
+      },
+      onConnection: connected => {
+        if (isLoaded) setRoomStatus(connected ? 'live' : 'reconnecting');
+      },
+    });
+    return () => {
+      unsubscribe();
+      game.stop();
+      onlineGame.current = null;
+    };
   }, [activeRoomCode, setGameState]);
 
-  const attachToRoom = (roomCode: string, nextViewerUid: string) => {
+  const attachToRoom = useCallback((roomCode: string, nextViewerUid: string) => {
     setActiveRoomCode(roomCode);
     setViewerUid(nextViewerUid);
     localStorage.setItem(ACTIVE_ROOM_KEY, roomCode);
     localStorage.setItem(ACTIVE_UID_KEY, nextViewerUid);
     localStorage.removeItem(SOLO_GAME_KEY);
-  };
+  }, []);
 
-  const leaveRoom = () => {
+  const leaveRoom = useCallback(() => {
     setActiveRoomCode(null);
     setViewerUid(null);
     localStorage.removeItem(ACTIVE_ROOM_KEY);
     localStorage.removeItem(ACTIVE_UID_KEY);
-  };
+  }, []);
 
   const initializeGame = (players: InitializePlayer[]) => {
     const state = buildInitialGameState(players);
@@ -811,57 +853,40 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
   );
   const isMyTurn = viewerPlayerId ? gameState.players[gameState.currentPlayerIndex]?.id === viewerPlayerId : true;
 
-  const syncStateMutation = async <T,>(
-    localUpdater: (state: GameState) => { nextState: GameState; result: T },
-    remoteUpdater: (state: GameState) => { nextState: GameState; result: T },
-  ) => {
-    if (!activeRoomCode) {
-      const updated = localUpdater(latestState.current);
-      setGameState(updated.nextState);
-      return updated.result;
+  const change = async <T,>(update: (state: GameState) => { nextState: GameState; result: T }): Promise<T> => {
+    if (activeRoomCode) {
+      if (!onlineGame.current) throw new Error('The game has not loaded yet.');
+      return onlineGame.current.act(update);
     }
-
-    const remoteResult = await updateRoomGameState(activeRoomCode, room => {
-      const currentState = room.gameState ? upgradeGameState(room.gameState as GameState) : defaultState;
-      const updated = remoteUpdater(currentState);
-      return { room: { ...room, gameState: updated.nextState }, result: updated };
-    });
-    setGameState(remoteResult.nextState);
-    return remoteResult.result;
+    const { nextState, result } = update(latestState.current);
+    setGameState(nextState);
+    return result;
   };
 
   const takeTurn = async (playerId: string, action: string, payload: any = {}) => {
-    return syncStateMutation(
-      state => applyPlayerAction(state, playerId, action, payload),
-      state => applyPlayerAction(state, playerId, action, payload),
-    );
+    const update = (state: GameState) => applyPlayerAction(state, playerId, action, payload);
+    if (activeRoomCode && playerId !== viewerPlayerId) {
+      await onlineGame.current?.actForOther(update);
+      return { ok: true, message: '' };
+    }
+    return change(update);
   };
 
-  const drawDungeonCard = async (playerId: string) => {
-    return syncStateMutation(
-      state => {
-        const updated = drawDungeonCardState(state, playerId);
-        return { nextState: updated.nextState, result: updated.drawnCard };
-      },
-      state => {
-        const updated = drawDungeonCardState(state, playerId);
-        return { nextState: updated.nextState, result: updated.drawnCard };
-      },
-    );
-  };
+  const drawDungeonCard = (playerId: string) => change(state => {
+    const { nextState, drawnCard } = drawDungeonCardState(state, playerId);
+    return { nextState, result: drawnCard };
+  });
 
-  const endDungeonExpedition = async (playerId: string) => {
-    await syncStateMutation(
-      state => ({ nextState: endDungeonExpeditionState(state, playerId), result: undefined }),
-      state => ({ nextState: endDungeonExpeditionState(state, playerId), result: undefined }),
-    );
-  };
+  const endDungeonExpedition = (playerId: string) =>
+    change(state => ({ nextState: endDungeonExpeditionState(state, playerId), result: undefined }));
 
-  const endTurn = async () => {
-    await syncStateMutation(
-      state => ({ nextState: endTurnState(state), result: undefined }),
-      state => ({ nextState: endTurnState(state), result: undefined }),
-    );
+  const endTurn = () => {
+    const endingPlayerId = latestState.current.players[latestState.current.currentPlayerIndex]?.id;
+    return change(state => ({
+      // If this is worked out again on a newer state, it must not end someone else's turn.
+      nextState: state.players[state.currentPlayerIndex]?.id === endingPlayerId ? endTurnState(state) : state,
+      result: undefined,
+    }));
   };
 
   return (
@@ -880,6 +905,9 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         activeRoomCode,
         viewerPlayerId,
         isMyTurn,
+        roomStatus,
+        hasUnsavedMoves,
+        refusedMoves,
       }}
     >
       {children}

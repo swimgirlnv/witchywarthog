@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAiTurns } from '../../ai/useAiTurns';
 import { useGameState } from '../../contexts/GameStateContext';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
@@ -18,6 +18,7 @@ import ActionDialog from '../PlayerActions/ActionDialog';
 import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
 import GameOver from './GameOver';
+import RoomLoading from './RoomLoading';
 import './GameBoard.css';
 
 // Where the active player is in their turn. The six actions are open only while choosing.
@@ -30,12 +31,18 @@ type TurnStep =
 const CHOOSING: TurnStep = { name: 'choosing' };
 
 const GameBoard: React.FC = () => {
-  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn, endTurn } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn, endTurn, roomStatus, refusedMoves } = useGameState();
   const [step, setStep] = useState<TurnStep>(CHOOSING);
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   useAiTurns();
   const secondsLeft = useBidClock();
 
+  // Each turn starts fresh, and so does one whose last move was turned down.
+  const { turnNumber, currentPlayerIndex } = gameState;
+  useEffect(() => setStep(CHOOSING), [turnNumber, currentPlayerIndex, refusedMoves]);
+
+  // Until the room loads there is only a placeholder game.
+  if (activeRoomCode && (roomStatus === 'loading' || roomStatus === 'gone')) return <RoomLoading />;
   if (gameState.gameEnded) return <GameOver />;
 
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
@@ -54,11 +61,6 @@ const GameBoard: React.FC = () => {
   const mustKeepSpell = isMyTurn && Boolean(gameState.pendingResearch);
   const canAct = isMyTurn && !mustKeepSpell && !duel && !turnMessage && step.name === 'choosing';
   const finishAction = (message: string) => setStep({ name: 'done', message });
-
-  const handleEndTurn = async () => {
-    await endTurn();
-    setStep(CHOOSING);
-  };
 
   return (
     <main className="ww-board">
@@ -96,7 +98,7 @@ const GameBoard: React.FC = () => {
         ) : turnMessage && isMyTurn ? (
           <div className="ww-turn-done" role="status">
             <p>{turnMessage}</p>
-            <button type="button" className="ww-confirm" onClick={handleEndTurn} autoFocus>End your turn</button>
+            <button type="button" className="ww-confirm" onClick={endTurn} autoFocus>End your turn</button>
           </div>
         ) : isMyTurn ? (
           <>
