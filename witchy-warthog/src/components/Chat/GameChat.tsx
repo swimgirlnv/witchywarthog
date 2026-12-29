@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { ChatMessage, MAX_MESSAGE_LENGTH, sendChatMessage, subscribeToChat } from '../../services/roomChat';
+import { describeReaction, readReaction } from '../../reactions';
+import { useReactionEffects } from '../Reactions/useReactionEffects';
 import './Chat.css';
 
 const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -25,6 +27,7 @@ const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string,
   const inputRef = useRef<HTMLInputElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const hasLoaded = useRef(false);
+  const announcement = useReactionEffects(messages, uid, names);
 
   useEffect(() => {
     setDisconnected(false);
@@ -55,7 +58,7 @@ const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string,
 
   const unread = open || !messages
     ? 0
-    : messages.filter(message => message.uid !== uid && !readIds.has(message.id)).length;
+    : messages.filter(message => message.uid !== uid && !readIds.has(message.id) && !readReaction(message, names)).length;
 
   const close = () => {
     setOpen(false);
@@ -80,6 +83,8 @@ const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string,
 
   return (
     <div className="game-chat">
+      {/* The open chat reads new lines out by itself. */}
+      <span className="ww-visually-hidden" role="status">{open ? '' : announcement}</span>
       {open && (
         <section
           id="game-chat-panel"
@@ -95,15 +100,25 @@ const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string,
           <div className="chat-messages" ref={listRef} role="log" aria-live="polite" tabIndex={0}>
             {messages?.length === 0 && <p className="chat-note">No messages yet. Say hello!</p>}
             {!messages && !disconnected && <p className="chat-note">Loading messages…</p>}
-            {messages?.map(message => (
-              <div key={message.id} className={`chat-message ${message.uid === uid ? 'mine' : ''}`}>
-                <span className="chat-meta">
-                  <strong>{message.uid === uid ? 'You' : names[message.uid] ?? 'Player'}</strong>
-                  <time dateTime={message.sentAt.toISOString()}>{formatTime(message.sentAt)}</time>
-                </span>
-                <span className="chat-text">{message.text}</span>
-              </div>
-            ))}
+            {messages?.map(message => {
+              const found = readReaction(message, names);
+              if (found) {
+                return (
+                  <p key={message.id} className="chat-reaction">
+                    <span aria-hidden="true">{found.reaction.emoji}</span> {describeReaction(found.reaction, message.uid, found.toId, uid, names)}
+                  </p>
+                );
+              }
+              return (
+                <div key={message.id} className={`chat-message ${message.uid === uid ? 'mine' : ''}`}>
+                  <span className="chat-meta">
+                    <strong>{message.uid === uid ? 'You' : names[message.uid] ?? 'Player'}</strong>
+                    <time dateTime={message.sentAt.toISOString()}>{formatTime(message.sentAt)}</time>
+                  </span>
+                  <span className="chat-text">{message.text}</span>
+                </div>
+              );
+            })}
           </div>
 
           {disconnected && (

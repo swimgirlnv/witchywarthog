@@ -1,4 +1,6 @@
 import type { Moment } from '../../progress';
+import type { Reaction } from '../../reactions';
+import { kingdomTint } from '../Kingdom/kingdom';
 import { art } from '../ui/art';
 import { schoolColor } from '../ui/gameInfo';
 import './Magic.css';
@@ -11,6 +13,8 @@ const FLIGHT_MS = 700;
 const CIRCLE_MS = 1500;
 const BURST_MS = 750;
 const BETWEEN_MOMENTS_MS = 450;
+const BUBBLE_MS = 3000;
+const TOSSED_BITS = 5;
 const STARS = 10;
 const GOLD = '#f0c040';
 const CARD = { width: 92, height: 128 };
@@ -186,6 +190,64 @@ const claimAchievement = ({ id, playerId }: Extract<Moment, { kind: 'achievement
     { transform: move(from, 'scale(1.8)'), opacity: 1, offset: 0.3 },
     { transform: move(keepOnScreen(to), 'scale(0.9)'), opacity: 1 },
   ], { duration: 1000, delay, easing: 'ease-in-out' });
+};
+
+interface TossedReaction { reaction: Reaction; fromId: string; toId: string; fromName?: string; text: string; delay: number }
+
+// A sparkle showers, a hex spins and drops toads, and a cackle shakes. Then a bubble says who did it.
+export const playReaction = ({ reaction, fromId, toId, fromName, text, delay }: TossedReaction) => {
+  const from = middleOfPlayer(fromId);
+  const to = middleOfPlayer(toId);
+  if (!from || !to) return;
+  const start = keepOnScreen(from);
+  const end = keepOnScreen(to);
+  const hasRoomBelow = end.y + 100 < window.innerHeight;
+  const isCalm = prefersLessMotion();
+  const landsAt = isCalm ? delay : delay + FLIGHT_MS;
+
+  if (!isCalm) {
+    const top = { x: (start.x + end.x) / 2, y: Math.max(40, Math.min(start.y, end.y) - 60) };
+    const spin = reaction.kind === 'hex' ? 720 : 0;
+    play(make('ww-tossed', reaction.emoji), [
+      { transform: move(start, 'scale(0.4)'), opacity: 0 },
+      { transform: move(top, `scale(1.5) rotate(${spin / 2}deg)`), opacity: 1, offset: 0.5 },
+      { transform: move(end, `scale(1) rotate(${spin}deg)`), opacity: 1 },
+    ], { duration: FLIGHT_MS, delay, easing: 'ease-in-out' });
+    if (reaction.kind === 'cackle') {
+      const shake = [-14, 14, -10, 10, -5, 0].map(angle => ({ transform: move(end, `scale(1.4) rotate(${angle}deg)`), opacity: 1 }));
+      play(make('ww-tossed', reaction.emoji), [...shake, { transform: move(end, 'scale(1.8)'), opacity: 0 }],
+        { duration: 1000, delay: landsAt, fill: 'forwards' });
+    } else {
+      burst(end, GOLD, landsAt);
+      for (let index = 0; index < TOSSED_BITS; index += 1) {
+        const side = (index - (TOSSED_BITS - 1) / 2) * 34;
+        play(make('ww-tossed-bit', reaction.emoji), [
+          { transform: move(end, 'scale(0.4)'), opacity: 0 },
+          { transform: move({ x: end.x + side * 0.7, y: end.y - 40 }, 'scale(1.2)'), opacity: 1, offset: 0.35 },
+          { transform: move({ x: end.x + side, y: end.y + (hasRoomBelow ? 70 : 10) }, `scale(0.9) rotate(${side}deg)`), opacity: 0 },
+        ], { duration: 1200, delay: landsAt, easing: 'ease-out' });
+      }
+    }
+  }
+
+  const bubble = make('ww-reaction');
+  const shout = document.createElement('strong');
+  shout.textContent = `${reaction.emoji} ${reaction.shout}`;
+  bubble.append(shout, text);
+  const { 'data-kingdom': kingdom, style } = kingdomTint(fromName);
+  if (kingdom) bubble.dataset.kingdom = kingdom;
+  Object.entries(style ?? {}).forEach(([key, value]) => bubble.style.setProperty(key, value));
+  // Clear of the sides, and above or below the player, whichever has room.
+  const at = {
+    x: Math.max(125, Math.min(end.x, window.innerWidth - 125)),
+    y: end.y + (hasRoomBelow ? 75 : -75),
+  };
+  play(bubble, [
+    { transform: move(at, isCalm ? '' : 'scale(0.6)'), opacity: 0 },
+    { transform: move(at), opacity: 1, offset: 0.08 },
+    { transform: move(at), opacity: 1, offset: 0.9 },
+    { transform: move(at), opacity: 0 },
+  ], { duration: BUBBLE_MS, delay: landsAt });
 };
 
 // Returns how long it takes until the last one is well under way.
