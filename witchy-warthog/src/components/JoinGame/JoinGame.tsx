@@ -1,5 +1,5 @@
 import React, { useCallback, useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import './JoinGame.css';
 import { useGameState } from '../../contexts/GameStateContext';
@@ -15,6 +15,8 @@ import VisibilityPicker from './VisibilityPicker';
 import { ensureProfile } from '../../services/profiles';
 import AddFriendButton from '../Profile/AddFriendButton';
 import ProfileChip from '../Profile/ProfileChip';
+import ShareLinkButton from '../ShareLinkButton';
+import { cleanCode, gameLinkPath, returnState } from '../../shareLinks';
 
 export const KINGDOMS = [
   { id: 'emerald-enclave', name: 'The Emerald Enclave', emblem: '🌿', color: '#2d7a3a', description: 'Masters of Druidry, keepers of ancient forests' },
@@ -45,6 +47,9 @@ const JoinGame: React.FC = () => {
 
   const { initializeGame, attachToRoom, activeRoomCode, roomStatus, viewerPlayerId, gameState } = useGameState();
   const navigate = useNavigate();
+  // Set when the player opened a shared game link.
+  const { code: linkedCode } = useParams();
+  const handledLink = useRef('');
 
   const uid = user?.uid ?? null;
 
@@ -68,10 +73,10 @@ const JoinGame: React.FC = () => {
         setRoom(null);
         unsubRef.current?.();
         unsubRef.current = null;
-        navigate('/');
+        navigate('/', { state: returnState(linkedCode ? gameLinkPath(linkedCode) : '/join') });
       }
     });
-  }, [navigate]);
+  }, [linkedCode, navigate]);
 
   const enterLobby = (code: string) => {
     localStorage.setItem(LOBBY_KEY, code);
@@ -163,6 +168,14 @@ const JoinGame: React.FC = () => {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!uid || !linkedCode || handledLink.current === linkedCode) return;
+    handledLink.current = linkedCode;
+    // The code leaves the address, so that reloading after leaving the game does not join it again.
+    navigate('/join', { replace: true });
+    joinByCode(cleanCode(linkedCode));
+  });
 
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -355,6 +368,7 @@ const JoinGame: React.FC = () => {
           <button className="copy-btn" onClick={handleCopy}>
             {copied ? '✓ Copied!' : 'Copy code'}
           </button>
+          <ShareLinkButton path={gameLinkPath(roomCode)} title="Join my Witchy Warthog game" />
         </div>
 
         {isHost && (
@@ -398,7 +412,7 @@ const JoinGame: React.FC = () => {
               );
             })}
             {(!room || room.players.length < 4) && (
-              <div className="lobby-waiting-slot">{room?.visibility === 'public' ? 'Waiting for players to join from the public list…' : 'Waiting for players… share the code above'}</div>
+              <div className="lobby-waiting-slot">{room?.visibility === 'public' ? 'Waiting for players to join from the public list…' : 'Waiting for players… share the link or code above'}</div>
             )}
           </div>
         </div>

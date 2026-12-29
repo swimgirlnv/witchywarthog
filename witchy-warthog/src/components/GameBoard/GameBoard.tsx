@@ -3,7 +3,7 @@ import { useAiTurns } from '../../ai/useAiTurns';
 import { useGameState } from '../../contexts/GameStateContext';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import DuelDialog from '../Duel/DuelDialog';
-import DuelResultNotice from '../Duel/DuelResultNotice';
+import DuelOutcome from '../Duel/DuelOutcome';
 import { useBidClock } from '../Duel/useBidClock';
 import DungeonModal from '../Dungeon/DungeonModal';
 import HelperSidekick from '../HelperSidekick/HelperSidekick';
@@ -112,7 +112,7 @@ const GameBoard: React.FC = () => {
         <Tableau player={seated} />
       </section>
 
-      <DuelResultNotice />
+      <DuelOutcome />
       {duel && hiddenDuel !== duelView && (
         <DuelDialog duel={duel} secondsLeft={secondsLeft} onClose={() => setHiddenDuel(duelView)} />
       )}

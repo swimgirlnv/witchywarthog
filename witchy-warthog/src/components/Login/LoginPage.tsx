@@ -1,16 +1,58 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+} from 'firebase/auth';
 import './LoginPage.css';
 import { auth } from '../../firebaseConfig';
+import { returnPathOf } from '../../shareLinks';
+
+type Mode = 'signIn' | 'register' | 'reset';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isRegister, setIsRegister] = useState(false);
+  const [mode, setMode] = useState<Mode>('signIn');
+  const [resetSentTo, setResetSentTo] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const returnPath = returnPathOf(useLocation().state);
+  const isRegister = mode === 'register';
+
+  const switchMode = (next: Mode) => {
+    setMode(next);
+    setError('');
+    setResetSentTo('');
+  };
+
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setResetSentTo('');
+    setLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setResetSentTo(email);
+    } catch (err: any) {
+      if (err?.code === 'auth/user-not-found') {
+        // Same answer as for a real account, so the form doesn't reveal who has one.
+        setResetSentTo(email);
+      } else {
+        setError(err?.code === 'auth/invalid-email'
+          ? "That email address doesn't look right."
+          : err?.code === 'auth/too-many-requests'
+          ? 'Too many tries. Please wait a few minutes and try again.'
+          : err?.code === 'auth/network-request-failed'
+          ? "Couldn't connect. Check your internet and try again."
+          : 'Something went wrong. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,9 +64,9 @@ const LoginPage: React.FC = () => {
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
-      navigate('/join');
+      navigate(returnPath, { replace: true });
     } catch (err: any) {
-      const msg = err?.code === 'auth/invalid-credential' || err?.code === 'auth/user-not-found'
+      const msg = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err?.code)
         ? 'Invalid email or password.'
         : err?.code === 'auth/email-already-in-use'
         ? 'An account with this email already exists.'
@@ -48,9 +90,15 @@ const LoginPage: React.FC = () => {
 
         <div className="login-divider" />
 
-        <h2 className="login-heading">{isRegister ? 'Create Account' : 'Welcome Back'}</h2>
+        <h2 className="login-heading">{mode === 'reset' ? 'Reset Password' : isRegister ? 'Create Account' : 'Welcome Back'}</h2>
 
-        <form className="login-form" onSubmit={handleSubmit}>
+        {mode !== 'reset' && returnPath.startsWith('/join/') && <p className="login-reason">Sign in or create an account to join your friend's game.</p>}
+        {mode !== 'reset' && returnPath.startsWith('/friend/') && <p className="login-reason">Sign in or create an account to add your friend.</p>}
+
+        <form className="login-form" onSubmit={mode === 'reset' ? handleReset : handleSubmit}>
+          {mode === 'reset' && (
+            <p className="login-hint">Enter your email and we'll send you a link to choose a new password.</p>
+          )}
           <div className="login-field">
             <label htmlFor="email">Email</label>
             <input
@@ -63,28 +111,40 @@ const LoginPage: React.FC = () => {
               autoComplete="email"
             />
           </div>
-          <div className="login-field">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              autoComplete={isRegister ? 'new-password' : 'current-password'}
-            />
-          </div>
+          {mode !== 'reset' && (
+            <div className="login-field">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+              />
+            </div>
+          )}
+          {mode === 'signIn' && (
+            <button type="button" className="login-forgot-btn" onClick={() => switchMode('reset')}>
+              Forgot password?
+            </button>
+          )}
 
-          {error && <p className="login-error">{error}</p>}
+          {error && <p className="login-error" role="alert">{error}</p>}
+          {resetSentTo && (
+            <p className="login-success" role="status">
+              If {resetSentTo} has an account, a reset link is on its way. Check your spam folder if you don't see it.
+            </p>
+          )}
 
           <button className="login-submit-btn" type="submit" disabled={loading}>
-            {loading ? 'Casting spell…' : isRegister ? 'Create Account' : 'Enter the Realm'}
+            {loading ? 'Casting spell…' : mode === 'reset' ? (resetSentTo ? 'Send Again' : 'Send Reset Link') : isRegister ? 'Create Account' : 'Enter the Realm'}
           </button>
         </form>
 
-        <button className="login-toggle-btn" onClick={() => { setIsRegister(!isRegister); setError(''); }}>
-          {isRegister ? 'Already have an account? Sign in' : "New here? Create an account"}
+        <button className="login-toggle-btn" onClick={() => switchMode(mode === 'signIn' ? 'register' : 'signIn')}>
+          {mode === 'reset' ? 'Back to sign in' : isRegister ? 'Already have an account? Sign in' : "New here? Create an account"}
         </button>
       </div>
     </div>

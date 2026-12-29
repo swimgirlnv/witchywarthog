@@ -1,0 +1,33 @@
+import React from 'react';
+import { useGameState } from '../../contexts/GameStateContext';
+import type { Duel } from '../../duel';
+
+const bidStatus = (duel: Duel, id: string, isOver: boolean) => {
+  if (id === duel.leaderId) return `${isOver ? 'Won' : 'Leads'} with ${duel.highestBid} mana`;
+  const lastBid = duel.bids[id] ? `Bid ${duel.bids[id]} mana` : '';
+  if (duel.shortOfManaIds?.includes(id)) return lastBid ? `${lastBid}, can't go higher` : "Can't afford to bid";
+  if (duel.passedIds.includes(id)) return lastBid && isOver ? lastBid : 'Passed';
+  if (id === duel.bidderId) return 'Deciding…';
+  return lastBid || 'Still to bid';
+};
+
+// Everyone in the duel, in the order they bid.
+const DuelPlayers: React.FC<{ duel: Duel; isOver?: boolean }> = ({ duel, isOver = false }) => {
+  const { gameState: { players }, viewerPlayerId } = useGameState();
+  const starterSeat = players.findIndex(player => player.id === duel.starterId);
+  return (
+    <ol className="ww-duel-players" aria-live="polite">
+      {[...players.slice(starterSeat), ...players.slice(0, starterSeat)].map(({ id, name }) => (
+        <li
+          key={id}
+          className={`${id === duel.leaderId ? 'leader' : ''} ${!isOver && id === duel.bidderId ? 'bidding' : ''} ${duel.passedIds.includes(id) ? 'passed' : ''}`}
+        >
+          <strong>{name}{id === viewerPlayerId ? ' (you)' : ''}</strong>
+          <span>{bidStatus(duel, id, isOver)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+};
+
+export default DuelPlayers;

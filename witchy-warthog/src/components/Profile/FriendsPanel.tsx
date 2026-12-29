@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFriendships, usePlayerCard, useRequest } from '../../profile/hooks';
+import ShareLinkButton from '../ShareLinkButton';
+import { friendLinkPath } from '../../shareLinks';
 import { rankOf, shownAvatar } from '../../profile/rewards';
 import {
   acceptFriendRequest, findUidByFriendCode, otherMember, removeFriendship, sendFriendRequest, type Friendship,
@@ -71,6 +73,7 @@ const FriendsPanel: React.FC<{ uid: string; friendCode: string }> = ({ uid, frie
     <section className="profile-section">
       <h2 className="lobby-section-heading">Friends</h2>
       <p className="profile-note">Your friend code is <strong className="friend-code">{friendCode}</strong>. Share it so others can add you.</p>
+      <ShareLinkButton path={friendLinkPath(friendCode)} title="Add me on Witchy Warthog" />
       <form className="join-code-row" onSubmit={handleAdd}>
         <input
           className="join-code-input friend-code-input"

@@ -71,6 +71,13 @@
   letter-spacing: 0.08em;
 }
 
+.login-reason {
+  margin: 0 0 16px;
+  color: #f0c040;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 /* ── Form ── */
 .login-form {
   display: flex;
@@ -123,6 +130,40 @@
   border-radius: 6px;
   padding: 8px 12px;
   margin: 0;
+}
+
+/* ── Password reset ── */
+.login-hint {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: rgba(255,255,255,0.7);
+  margin: 0;
+}
+
+.login-success {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #8fe0a8;
+  background: rgba(80,220,130,0.1);
+  border: 1px solid rgba(80,220,130,0.25);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.login-forgot-btn {
+  align-self: flex-end;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  font-size: 0.8rem;
+  color: rgba(180,150,255,0.9);
+  cursor: pointer;
+}
+
+.login-forgot-btn:hover {
+  color: #fff;
 }
 
 /* ── Submit button ── */
