@@ -1,0 +1,177 @@
+/* The join page before the player is in a game. The lobby is styled in JoinGame.css.
+   Colors that start with --ww- come from GameBoard.css, so this page matches the board. */
+.join-game.hall {
+  padding: 28px 24px 40px;
+  background:
+    linear-gradient(rgba(20, 9, 48, 0.5), rgba(20, 9, 48, 0.7)),
+    var(--ww-night) url('/magic-forest.webp') center / cover fixed;
+  color: var(--ww-text);
+}
+.hall * { box-sizing: border-box; }
+.hall p { margin: 0; font-size: 0.9rem; line-height: 1.45; }
+.hall :focus-visible { outline: 3px solid #5aa9ff; outline-offset: 2px; }
+.hall .hall-parchment :focus-visible,
+.hall .hall-parchment .visibility-option:focus-within { outline: 3px solid #2f6fd0; }
+
+.hall-content { width: 100%; max-width: 1080px; }
+
+/* ── Title and profile ── */
+.hall-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.hall-brand { display: flex; align-items: center; gap: 16px; }
+.hall-brand img { width: auto; height: 92px; filter: drop-shadow(0 0 12px rgba(160, 100, 255, 0.7)); }
+.hall-brand h1 {
+  margin: 0;
+  font-family: var(--ww-serif);
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  color: var(--ww-gold);
+  text-shadow: 0 2px 0 #3a1c08, 0 0 24px rgba(240, 192, 64, 0.4);
+}
+
+/* Holds the space while the profile loads, so the page does not jump. */
+.hall-profile { min-height: 70px; }
+.hall .profile-chip {
+  min-height: 70px;
+  margin: 0;
+  border: 1px solid var(--ww-line);
+  background: var(--ww-panel);
+}
+.hall .profile-chip:hover { border-color: var(--ww-gold); }
+.hall .profile-chip-text strong { font-family: var(--ww-serif); font-size: 1.1rem; line-height: 1.25; }
+.hall .profile-chip-link.has-requests {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--ww-gold);
+  color: var(--ww-ink);
+  font-weight: 700;
+}
+
+/* Stays in view, because the button that caused it can be far down on a phone. */
+.hall .hall-error {
+  position: sticky;
+  top: 12px;
+  z-index: 2;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #f7cfc4;
+  color: #7a1c12;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* ── Sections ── */
+.hall-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: stretch;
+  gap: 24px;
+}
+.hall-start { display: grid; align-content: start; gap: 24px; }
+
+.hall-panel,
+.hall .game-invites {
+  padding: 22px 24px 24px;
+  border: 1px solid var(--ww-line);
+  border-radius: 14px;
+  background: var(--ww-panel);
+}
+.hall-panel h2,
+.hall .game-invites h2 {
+  margin: 0;
+  font-family: var(--ww-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #fff;
+}
+.hall-panel.hall-parchment {
+  border: 2px solid var(--ww-gold);
+  background: linear-gradient(var(--ww-parchment), var(--ww-parchment-deep));
+  color: var(--ww-ink);
+}
+.hall-parchment h2 { color: var(--ww-ink); }
+.hall-parchment > p { margin: 4px 0 16px; color: var(--ww-ink-soft); }
+
+.hall-btn,
+.hall .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--ww-action);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.hall-btn:hover:not(:disabled),
+.hall .copy-btn:hover:not(:disabled) { background: var(--ww-action-hover); color: #fff; }
+.hall-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.hall-btn-wide { width: 100%; }
+
+/* ── Invites ── */
+.hall .game-invites { margin-bottom: 24px; border: 2px solid var(--ww-gold); padding: 16px 24px; }
+.hall .game-invites h2 { margin-bottom: 10px; font-size: 1.15rem; color: var(--ww-gold); }
+
+/* ── Game code ── */
+.hall-code { margin-top: 14px; }
+.hall-code label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--ww-text-soft); }
+.hall-code-row { display: flex; gap: 10px; }
+.hall-code input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid #8f7bb8;
+  border-radius: 10px;
+  background: rgba(10, 4, 28, 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+.hall-code input::placeholder { color: #a596c4; font-weight: 400; }
+
+/* ── Public games ── */
+.hall .public-games { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--ww-line); }
+.hall .public-games h2 { margin-bottom: 12px; font-size: 1.1rem; }
+.hall .public-games-list { gap: 8px; max-height: 340px; }
+.hall .lobby-player-row { min-height: 56px; padding: 6px 6px 6px 16px; border-color: transparent; border-radius: 10px; background: rgba(255, 255, 255, 0.09); }
+.hall .public-game-host { font-size: 1rem; color: #fff; }
+.hall .public-game-count { font-size: 0.85rem; color: var(--ww-text-soft); }
+.hall .copy-btn,
+.hall .lobby-remove-btn { min-height: 44px; padding: 6px 18px; font-size: 0.95rem; }
+.hall .lobby-remove-btn { border-color: transparent; background: none; color: var(--ww-text-soft); }
+.hall .lobby-remove-btn:hover { color: #fff; border-color: var(--ww-line); }
+.hall .public-games .public-games-empty { margin: 0; padding: 28px 20px; border: 2px dashed var(--ww-line); border-radius: 10px; color: var(--ww-text-soft); text-align: center; }
+
+/* ── Who can join ── */
+.hall .visibility-picker { margin-bottom: 14px; }
+.hall .visibility-picker legend { margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ww-ink); }
+.hall .visibility-option { border: 2px solid rgba(100, 74, 46, 0.35); background: rgba(255, 255, 255, 0.5); }
+.hall .visibility-option.selected { border-color: var(--ww-action); background: #fffaf0; }
+.hall .visibility-label { color: var(--ww-ink); }
+.hall .visibility-hint { font-size: 0.8rem; line-height: 1.35; color: var(--ww-ink-soft); }
+
+@media (max-width: 860px) {
+  .join-game.hall { padding: 16px 14px 32px; background-attachment: scroll; }
+  .hall-header,
+  .hall-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .hall-header { margin-bottom: 16px; }
+  .hall-start { gap: 16px; }
+  .hall-brand img { height: 68px; }
+  .hall-panel { padding: 18px 16px; }
+  .hall .game-invites { margin-bottom: 16px; padding: 14px 16px; }
+}

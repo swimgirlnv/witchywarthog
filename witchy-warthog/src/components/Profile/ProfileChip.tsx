@@ -22,7 +22,7 @@ const ProfileChip: React.FC<{ uid: string }> = ({ uid }) => {
         <strong>{profile.displayName}</strong>
         {card && <span>{rank.name}, {rank.renown} Renown</span>}
       </span>
-      <span className="profile-chip-link">
+      <span className={`profile-chip-link ${requests > 0 ? 'has-requests' : ''}`}>
         {requests > 0 ? `${requests} friend request${requests === 1 ? '' : 's'}` : 'My profile'}
       </span>
     </Link>

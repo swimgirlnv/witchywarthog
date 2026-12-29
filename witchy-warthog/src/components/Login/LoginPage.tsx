@@ -9,8 +9,16 @@ import './LoginPage.css';
 import { auth } from '../../firebaseConfig';
 import { useAuthUser } from '../../profile/hooks';
 import { returnPathOf } from '../../shareLinks';
+import MagicCircle, { CRYSTAL_COUNT } from './MagicCircle';
 
 type Mode = 'signIn' | 'register' | 'reset';
+
+// The circle's crystals light up as the form is filled in: three for the email, the rest for the password.
+const litCrystals = (email: string, password: string, mode: Mode) => {
+  const emailLit = /^\S+@\S+\.\S+$/.test(email) ? 3 : email.includes('@') ? 2 : email ? 1 : 0;
+  if (mode === 'reset') return emailLit === 3 ? CRYSTAL_COUNT : emailLit;
+  return emailLit + Math.min(CRYSTAL_COUNT - 3, Math.ceil(password.length / 1.5));
+};
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -83,76 +91,93 @@ const LoginPage: React.FC = () => {
   if (user) return <Navigate to={returnPath} replace />;
 
   return (
-    <div className="login-page">
-      <div className="login-card">
-        <div className="login-brand">
-          <img src="/witchy-warthog-face-right.png" alt="Witchy Warthog" className="login-mascot" />
-          <h1 className="login-game-title">Witchy Warthog</h1>
-          <p className="login-tagline">A game of reagents, mana & arcane glory</p>
+    <main className="login-page">
+      <div className="login-sparks" aria-hidden="true">
+        {Array.from({ length: 14 }, (_, index) => <i key={index} />)}
+      </div>
+
+      <div className="login-hero">
+        <h1 className="login-game-title">Witchy Warthog</h1>
+        <p className="login-tagline">A game of reagents, mana &amp; arcane glory</p>
+        <div className="login-scene">
+          <MagicCircle
+            lit={loading ? CRYSTAL_COUNT : litCrystals(email, password, mode)}
+            state={loading ? 'casting' : error ? 'failed' : 'idle'}
+          />
+          <img src="/warthog-wizard.webp" width="612" height="760" alt="" className="login-wizard" />
         </div>
+      </div>
 
-        <div className="login-divider" />
-
+      <div className="login-card">
         {user === undefined ? <p className="login-hint" role="status">Checking your sign-in status…</p> : <>
-        <h2 className="login-heading">{mode === 'reset' ? 'Reset Password' : isRegister ? 'Create Account' : 'Welcome Back'}</h2>
-
-        {mode !== 'reset' && returnPath.startsWith('/join/') && <p className="login-reason">Sign in or create an account to join your friend's game.</p>}
-        {mode !== 'reset' && returnPath.startsWith('/friend/') && <p className="login-reason">Sign in or create an account to add your friend.</p>}
-
-        <form className="login-form" onSubmit={mode === 'reset' ? handleReset : handleSubmit}>
-          {mode === 'reset' && (
-            <p className="login-hint">Enter your email and we'll send you a link to choose a new password.</p>
-          )}
-          <div className="login-field">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              placeholder="wizard@realm.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
-          </div>
           {mode !== 'reset' && (
-            <div className="login-field">
-              <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                autoComplete={isRegister ? 'new-password' : 'current-password'}
-              />
+            <div className="login-tabs" role="group" aria-label="Sign in or create an account">
+              <button type="button" aria-pressed={!isRegister} onClick={() => switchMode('signIn')}>Sign in</button>
+              <button type="button" aria-pressed={isRegister} onClick={() => switchMode('register')}>Create account</button>
             </div>
           )}
-          {mode === 'signIn' && (
-            <button type="button" className="login-forgot-btn" onClick={() => switchMode('reset')}>
-              Forgot password?
+
+          <h2 className="login-heading">{mode === 'reset' ? 'Reset your password' : isRegister ? 'Join the coven' : 'Welcome back, wizard'}</h2>
+
+          {mode !== 'reset' && returnPath.startsWith('/join/') && <p className="login-reason">Sign in or create an account to join your friend's game.</p>}
+          {mode !== 'reset' && returnPath.startsWith('/friend/') && <p className="login-reason">Sign in or create an account to add your friend.</p>}
+
+          <form className="login-form" onSubmit={mode === 'reset' ? handleReset : handleSubmit}>
+            {mode === 'reset' && (
+              <p className="login-hint">Enter your email and we'll send you a link to choose a new password.</p>
+            )}
+            <div className="login-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                placeholder="wizard@realm.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
+            {mode !== 'reset' && (
+              <div className="login-field">
+                <label htmlFor="password">Password</label>
+                <input
+                  id="password"
+                  type="password"
+                  placeholder={isRegister ? 'At least 6 characters' : '••••••••'}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
+                />
+              </div>
+            )}
+            {mode === 'signIn' && (
+              <button type="button" className="login-link-btn login-forgot-btn" onClick={() => switchMode('reset')}>
+                Forgot password?
+              </button>
+            )}
+
+            {error && <p className="login-error" role="alert">{error}</p>}
+            {resetSentTo && (
+              <p className="login-success" role="status">
+                If {resetSentTo} has an account, a reset link is on its way. Check your spam folder if you don't see it.
+              </p>
+            )}
+
+            <button className="login-submit-btn" type="submit" disabled={loading}>
+              {loading ? 'Casting spell…' : mode === 'reset' ? (resetSentTo ? 'Send again' : 'Send reset link') : isRegister ? 'Create account' : 'Enter the realm'}
+            </button>
+          </form>
+
+          {mode === 'reset' && (
+            <button type="button" className="login-link-btn login-back-btn" onClick={() => switchMode('signIn')}>
+              Back to sign in
             </button>
           )}
-
-          {error && <p className="login-error" role="alert">{error}</p>}
-          {resetSentTo && (
-            <p className="login-success" role="status">
-              If {resetSentTo} has an account, a reset link is on its way. Check your spam folder if you don't see it.
-            </p>
-          )}
-
-          <button className="login-submit-btn" type="submit" disabled={loading}>
-            {loading ? 'Casting spell…' : mode === 'reset' ? (resetSentTo ? 'Send Again' : 'Send Reset Link') : isRegister ? 'Create Account' : 'Enter the Realm'}
-          </button>
-        </form>
-
-        <button className="login-toggle-btn" onClick={() => switchMode(mode === 'signIn' ? 'register' : 'signIn')}>
-          {mode === 'reset' ? 'Back to sign in' : isRegister ? 'Already have an account? Sign in' : "New here? Create an account"}
-        </button>
         </>}
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -8,13 +8,11 @@ import {
   checkInLobby, closeRoom, createRoom, joinRoom, removeFromLobby, selectKingdom,
   setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
 } from '../../services/gameRooms';
-import GameInvites from './GameInvites';
+import GameHall from './GameHall';
 import InviteFriends from './InviteFriends';
-import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
 import { ensureProfile } from '../../services/profiles';
 import AddFriendButton from '../Profile/AddFriendButton';
-import ProfileChip from '../Profile/ProfileChip';
 import ShareLinkButton from '../ShareLinkButton';
 import { cleanCode, gameLinkPath, returnState } from '../../shareLinks';
 
@@ -31,7 +29,6 @@ type Mode = 'choice' | 'joining' | 'lobby';
 
 const JoinGame: React.FC = () => {
   const [mode, setMode]           = useState<Mode>('choice');
-  const [codeInput, setCodeInput] = useState('');
   const [newVisibility, setNewVisibility] = useState<RoomVisibility>('private');
   const [roomCode, setRoomCode]   = useState('');
   const [room, setRoom]           = useState<GameRoom | null>(null);
@@ -168,11 +165,6 @@ const JoinGame: React.FC = () => {
     joinByCode(cleanCode(linkedCode));
   });
 
-  const handleJoin = (e: React.FormEvent) => {
-    e.preventDefault();
-    joinByCode(codeInput.trim().toUpperCase());
-  };
-
   const handleVisibilityChange = async (visibility: RoomVisibility) => {
     try {
       setJoinError('');
@@ -273,60 +265,15 @@ const JoinGame: React.FC = () => {
   // ── Choice screen ─────────────────────────────────────────
   if (mode === 'choice') {
     return (
-      <div className="join-game">
-        <div className="setup-panel choice-panel">
-          <div className="setup-header">
-            <img src="/witchy-warthog-face-right.png" alt="Witchy Warthog" className="setup-mascot" />
-            <div>
-              <h1 className="setup-title">Witchy Warthog</h1>
-              <p className="setup-subtitle">Gather your allies and claim arcane glory</p>
-            </div>
-          </div>
-
-          {uid && <ProfileChip uid={uid} />}
-
-          <div className="choice-buttons">
-            {joinError && <p className="join-error choice-error" role="alert">{joinError}</p>}
-            {uid && <GameInvites uid={uid} busy={busy} onJoin={joinByCode} />}
-            <VisibilityPicker value={newVisibility} onChange={setNewVisibility} disabled={busy} />
-            <button className="choice-btn primary" onClick={handleCreate} disabled={busy || !uid}>
-              <span className="choice-icon">⚔️</span>
-              <span className="choice-label">Create a Game</span>
-              <span className="choice-hint">
-                {newVisibility === 'public' ? 'Appears in the public games list' : 'Get a code to share with friends'}
-              </span>
-            </button>
-
-            <button className="choice-btn primary choice-solo" onClick={() => navigate('/solo')}>
-              <span className="choice-icon">🔮</span>
-              <span className="choice-label">Play Solo</span>
-              <span className="choice-hint">Face 1 to 5 AI players</span>
-            </button>
-
-            <div className="choice-divider"><span>or</span></div>
-
-            <form className="join-code-form" onSubmit={handleJoin}>
-              <label className="join-code-label">Enter Game Code</label>
-              <div className="join-code-row">
-                <input
-                  className="join-code-input"
-                  type="text"
-                  placeholder="ABC123"
-                  value={codeInput}
-                  onChange={e => setCodeInput(e.target.value.toUpperCase())}
-                  maxLength={6}
-                  required
-                />
-                <button className="choice-btn secondary" type="submit" disabled={busy || !uid || codeInput.length < 4}>
-                  Join →
-                </button>
-              </div>
-            </form>
-
-            {uid && <PublicGames uid={uid} busy={busy} onJoin={joinByCode} />}
-          </div>
-        </div>
-      </div>
+      <GameHall
+        uid={uid}
+        busy={busy}
+        error={joinError}
+        newVisibility={newVisibility}
+        onVisibilityChange={setNewVisibility}
+        onCreate={handleCreate}
+        onJoin={joinByCode}
+      />
     );
   }
 
