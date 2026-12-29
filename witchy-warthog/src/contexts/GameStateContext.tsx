@@ -13,6 +13,7 @@ import { subscribeToRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements } from '../scoring';
+import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
   bestTake, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, onFamiliarSummoned,
   onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, towerPrice, wizardReagents,
@@ -48,6 +49,8 @@ export interface Spell {
   effect: string;
   // Page 14: an ongoing spell works for the rest of the game, the others do one thing when they are cast.
   duration: 'ongoing' | 'once';
+  // The gold it brought in when it was cast.
+  goldGained?: number;
 }
 
 export interface Wizard {
@@ -113,6 +116,8 @@ export interface Player {
   undead?: DungeonCard[];
   // Set by Obscure until this player next tries to enter the dungeon.
   obscured?: boolean;
+  // Records for the recap at the end. Games started before these existed fill them in from then on.
+  feats?: Feats;
   // Only set on computer players.
   aiDifficulty?: AiDifficulty;
 }
@@ -378,6 +383,7 @@ const continueDuel = (state: GameState, current: Duel) => {
   if (!winner || !wizard) return;
   winner.resources.mana -= duel.highestBid;
   winner.wizards.push(wizard);
+  noteBid(winner, wizard, duel.highestBid, Object.keys(duel.bids).length - 1);
   onWizardRecruited(state);
   const { nextOffer, nextDeck } = removeCardFromOffer(state.wizardsOnOffer, state.wizardDeck, wizard.id);
   state.wizardsOnOffer = nextOffer;
@@ -521,6 +527,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
         return sum + value * quantity;
       }, 0);
       player.resources.mana += manaGained;
+      noteTrade(player, manaGained, sales);
       const sold = sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_LABELS[resource]}`).join(' and ');
       result = { ok: true, message: `Converted ${sold} into ${manaGained} mana.` };
       break;
@@ -662,6 +669,7 @@ export const drawDungeonCardState = (state: GameState, playerId: string) => {
   if (card.type === 'monster' && drawnCard.hits === 0 && !controlsUndead(player, card)) gainGold(player, 1);
 
   if (player.dungeonHits >= hitsToDefeat(player)) {
+    noteDefeat(player, player.dungeonDrawnThisExpedition, card);
     nextState.dungeonDeck = shuffleArray([...nextState.dungeonDeck, ...player.dungeonDrawnThisExpedition]);
     player.dungeonHits = 0;
     player.dungeonDrawnThisExpedition = [];
@@ -679,6 +687,7 @@ export const endDungeonExpeditionState = (state: GameState, playerId: string) =>
   if (player?.id !== playerId || !isInDungeon(state)) return state;
 
   const drawn = player.dungeonDrawnThisExpedition;
+  noteRun(player, drawn);
   const undead = drawn.filter(card => controlsUndead(player, card));
   keepTreasures(player, drawn.filter(card => card.type === 'treasure' || card.type === 'item'));
   player.undead = [...(player.undead ?? []), ...undead];
@@ -696,6 +705,7 @@ export const endTurnState = (state: GameState): GameState => {
   const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
   const nextTurnNumber = nextPlayerIndex === 0 ? state.turnNumber + 1 : state.turnNumber;
   const nextState = cloneState(state);
+  noteTurnEnd(nextState, nextPlayerIndex);
   nextState.players.forEach(player => { player.goldEarnedThisTurn = 0; });
   return {
     ...nextState,

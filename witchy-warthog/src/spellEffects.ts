@@ -482,10 +482,19 @@ export const keepTreasures = (player: Player, treasures: DungeonCard[]) => {
   return [`${gold} gold`, ...items].join(', ');
 };
 
+// Keeps the gold that a spell brings in on its card, for the recap at the end of the game.
+const notingGold = (player: Player, spell: Spell | undefined, run: () => string) => {
+  const before = player.resources.gold;
+  const message = run();
+  const gained = player.resources.gold - before;
+  if (spell && gained > 0) spell.goldGained = (spell.goldGained ?? 0) + gained;
+  return message;
+};
+
 const takeEffect = (state: GameState, player: Player, spell: Spell): string => {
   const effect = CAST_EFFECTS[spell.effect];
   if (!effect) return '';
-  if (effect.onCast) return effect.onCast(state, player);
+  if (effect.onCast) return notingGold(player, spell, () => effect.onCast!(state, player));
   const canChoose = effect.choices ? effect.choices(state, player).length > 0 : Boolean(effect.pick?.(state, player));
   if (!canChoose) return 'It had no effect.';
   ask(state, { kind: 'spell', effect: spell.effect, name: spell.name });
@@ -617,6 +626,11 @@ export const leaveDungeon = (state: GameState) => {
 export const answerPrompt = (state: GameState, answer: { choiceId?: string; reagents?: ResourceOptions }): string | null => {
   const view = promptFor(state);
   if (!view) return null;
+  const player = state.players[state.currentPlayerIndex];
+  const { prompt } = view;
+  const spell = prompt.kind === 'spell'
+    ? player.spells.filter(({ isCast, effect, name }) => isCast && effect === prompt.effect && name === prompt.name).pop()
+    : undefined;
   if (view.pick) {
     const { from, exactly, inPairs, run } = view.pick;
     const picked = answer.reagents;
@@ -624,10 +638,10 @@ export const answerPrompt = (state: GameState, answer: { choiceId?: string; reag
     const total = reagentTotal(picked);
     if ((exactly !== undefined && total !== exactly) || (inPairs && total % 2 !== 0)) return null;
     dropPrompt(state);
-    return run(picked);
+    return notingGold(player, spell, () => run(picked));
   }
   const choice = view.choices.find(({ id }) => id === answer.choiceId);
   if (!choice) return null;
   dropPrompt(state);
-  return choice.run();
+  return notingGold(player, spell, choice.run);
 };

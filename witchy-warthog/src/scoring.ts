@@ -101,10 +101,23 @@ const OLD_SPELL_EFFECTS: Record<string, SpellEffect> = {
   spell15: mostOf('wizards'),
 };
 
-const spellVp = (spell: Spell, player: Player, allPlayers: Player[]) =>
+const isWild = (card: SchoolCard) => card.power.name === WILD.name;
+
+const effectVp = (spell: Spell, player: Player, allPlayers: Player[]) =>
   (SPELL_EFFECTS[spell.effect] ?? OLD_SPELL_EFFECTS[spell.id])?.(player, allPlayers) ?? 0;
 
-const isWild = (card: SchoolCard) => card.power.name === WILD.name;
+// A spell pays extra when its owner has a wizard and a tower of its school.
+const isMatchedSpell = (spell: Spell, player: Player) => {
+  const towers = countBySchool(player.towers);
+  const wizards = countBySchool(player.wizards);
+  return isWild(spell)
+    ? Object.keys(wizards).some(school => towers[school])
+    : Boolean(wizards[spell.power.name] && towers[spell.power.name]);
+};
+
+// Everything that one cast spell is worth to its owner.
+export const spellVp = (spell: Spell, player: Player, allPlayers: Player[]) =>
+  effectVp(spell, player, allPlayers) + (isMatchedSpell(spell, player) ? MATCHED_SPELL_VP : 0);
 
 // What a familiar's Score power pays (page 12): 1 gold for each wizard, tower, spell and familiar of the school,
 // whether or not the spells are cast. Powerful Helper adds 1 for each wizard and familiar.
@@ -130,17 +143,13 @@ const scoreItems = (player: Player, allPlayers: Player[]) => {
 
 export const scorePlayer = (player: Player, allPlayers: Player[]): ScoreBreakdown => {
   const castSpells = player.spells.filter(spell => spell.isCast);
-  const towers = countBySchool(player.towers);
-  const wizards = countBySchool(player.wizards);
-  const hasMatchedPair = Object.keys(wizards).some(school => towers[school]);
 
   // Dungeon gold is already in resources.gold, so treasure cards score nothing more here.
   const score = {
     gold: player.resources.gold,
     pairs: scorePairs(player),
-    matchedSpells: MATCHED_SPELL_VP * castSpells.filter(spell =>
-      (isWild(spell) ? hasMatchedPair : wizards[spell.power.name] && towers[spell.power.name])).length,
-    spellEffects: sum(castSpells.map(spell => spellVp(spell, player, allPlayers))),
+    matchedSpells: MATCHED_SPELL_VP * castSpells.filter(spell => isMatchedSpell(spell, player)).length,
+    spellEffects: sum(castSpells.map(spell => effectVp(spell, player, allPlayers))),
     items: scoreItems(player, allPlayers),
     achievements: sum((player.achievements ?? []).map(achievement => achievement.points)),
   };

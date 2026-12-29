@@ -4,6 +4,7 @@ import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { calculateFinalScores } from '../../scoring';
 import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
+import GameRecap from '../Recap/GameRecap';
 import Confetti from '../Progress/Confetti';
 import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
 import '../Progress/Progress.css';
@@ -53,6 +54,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
             </tbody>
           </table>
         </div>
+        <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />
         <GameRewards />
         {isSoloGame(gameState) && (
           <button type="button" className="ww-confirm" onClick={() => navigate('/solo')}>New Solo Game</button>
