@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
 import { Player, useGameState } from '../../contexts/GameStateContext';
+import { emptyDeck, turnsAfterThis } from '../../progress';
 import { scorePlayer } from '../../scoring';
 import { GOLD_ICON, MANA_ICON, reagentTotal, storageLimit } from '../ui/gameInfo';
 import Dialog from '../ui/Dialog';
@@ -12,7 +13,18 @@ import Tableau from './Tableau';
 const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
   const { gameState } = useGameState();
   const [openId, setOpenId] = useState<string | null>(null);
-  const activeId = gameState.players[gameState.currentPlayerIndex].id;
+  const { players, currentPlayerIndex, duel } = gameState;
+  const activeId = players[currentPlayerIndex].id;
+  const nextId = players[(currentPlayerIndex + 1) % players.length].id;
+  const isLastTurn = Boolean(emptyDeck(gameState)) && turnsAfterThis(gameState) === 0;
+  const waitingText = (id: string) => {
+    if (isLastTurn) return 'Finished';
+    return id === nextId ? 'Plays next' : 'Waiting';
+  };
+  const statusOf = (id: string) => {
+    if (id === duel?.bidderId) return 'Bidding now';
+    return id === activeId ? 'Playing now' : null;
+  };
   const open = rivals.find(rival => rival.id === openId);
 
   return (
@@ -20,6 +32,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
       {rivals.map(rival => {
         const score = scorePlayer(rival, gameState.players);
         const lastMove = gameState.aiMoves?.find(move => move.playerId === rival.id)?.message;
+        const status = statusOf(rival.id);
         const cards = rival.wizards.length + rival.towers.length + rival.familiars.length + rival.spells.length;
         return (
           <Tooltip
@@ -38,6 +51,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
           >
             <button
               type="button"
+              data-progress={`player-${rival.id}`}
               className={`ww-rival ${rival.id === activeId ? 'active' : ''}`}
               onClick={() => setOpenId(rival.id)}
             >
@@ -52,7 +66,9 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
                 <span>🌿 {reagentTotal({ ...rival.resources })}<span className="ww-visually-hidden"> reagents</span></span>
                 <span>🃏 {cards}<span className="ww-visually-hidden"> cards</span></span>
               </span>
-              {lastMove && <span className="ww-rival-move" aria-live="polite">{lastMove}</span>}
+              <span className={`ww-rival-move ${status ? 'now' : ''}`} aria-live="polite">
+                {status ?? lastMove ?? waitingText(rival.id)}
+              </span>
             </button>
           </Tooltip>
         );

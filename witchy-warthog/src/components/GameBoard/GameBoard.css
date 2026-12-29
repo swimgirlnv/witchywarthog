@@ -357,7 +357,7 @@ button.ww-card { cursor: pointer; }
 .ww-tooltip .ww-details-more { margin-top: 6px; color: var(--ww-text-soft); }
 
 /* ── Dialogs ── */
-.ww-dialog-open { overflow: hidden; }
+body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-dialog-overlay {
   position: fixed;
   inset: 0;

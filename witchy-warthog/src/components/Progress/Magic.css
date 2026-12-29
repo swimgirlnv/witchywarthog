@@ -1,0 +1,56 @@
+/* Effects for single moments. Only transform and opacity move, to stay light on slow computers. */
+
+/* Moved by magic.ts. Under the dialogs, and clicks go through. */
+.ww-magic { position: fixed; left: 0; top: 0; z-index: 950; pointer-events: none; will-change: transform, opacity; }
+.ww-star { font-size: 22px; line-height: 1; -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.7); }
+.ww-medal { font-size: 34px; line-height: 1; }
+
+.ww-flying-card { display: flex; flex-direction: column; overflow: hidden; border: 3px solid; border-radius: 10px; background: var(--ww-parchment); color: var(--ww-ink); box-shadow: 0 0 24px rgba(240, 192, 64, 0.8); }
+.ww-flying-card img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; object-position: top; }
+.ww-flying-name { padding: 3px 4px; font-family: var(--ww-serif); font-size: 0.75rem; font-weight: 700; line-height: 1.1; text-align: center; }
+
+.ww-cast-circle { border-radius: 50%; background: radial-gradient(circle, var(--school), rgba(20, 10, 42, 0.75) 70%); }
+.ww-cast-circle svg { display: block; width: 100%; height: 100%; fill: none; stroke: #fff6d8; stroke-width: 2.5; }
+.ww-cast-name { padding: 5px 18px; border: 2px solid #fff6d8; border-radius: 99px; color: #fff; font-family: var(--ww-serif); font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
+
+/* ── Numbers that change ── */
+.ww-stat, .ww-track { position: relative; }
+.ww-change { position: absolute; top: -8px; right: 2px; z-index: 5; padding: 1px 8px; border-radius: 99px; color: #fff; font-size: 0.9rem; line-height: 1.4; pointer-events: none; animation: ww-change 1.8s ease-out both; }
+.ww-change.up { background: #2f6b3a; }
+.ww-change.down { background: #9c2a1f; }
+@keyframes ww-change {
+  0% { opacity: 0; transform: translateY(12px) scale(0.6); }
+  15% { opacity: 1; transform: translateY(0) scale(1.25); }
+  30%, 70% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-14px); visibility: hidden; }
+}
+
+/* ── Wizard's Duel ── */
+.ww-dialog-forest { animation: ww-duel-open 0.35s ease-out; }
+@keyframes ww-duel-open { from { opacity: 0; transform: scale(0.92); } }
+.ww-bid { display: inline-block; transform-origin: right; animation: ww-bid 0.5s ease-out; }
+@keyframes ww-bid { 0% { transform: scale(0.6); } 50% { transform: scale(1.15); } }
+.ww-prize { position: relative; flex: 0 0 auto; animation: ww-prize 0.6s ease-out; }
+.ww-prize::before { content: ''; position: absolute; inset: -18% -60%; background: repeating-conic-gradient(rgba(255, 226, 140, 0.95) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 60%, transparent); mask: radial-gradient(closest-side, #000 60%, transparent); animation: ww-rays 4s ease-out both; }
+/* Keeps the rays from adding a scroll bar. */
+.ww-duel:has(.ww-prize) { overflow: clip; overflow-clip-margin: 16px; }
+.ww-prize > * { position: relative; }
+@keyframes ww-prize { 0% { transform: scale(0.5) rotate(-8deg); } 60% { transform: scale(1.08); } }
+@keyframes ww-rays { 0% { opacity: 0; transform: scale(0.6); } 15%, 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35) rotate(80deg); } }
+
+/* ── Dungeon ── */
+.ww-dungeon-card:last-child { animation: ww-deal 0.5s ease-out; }
+.ww-dungeon-card.monster:last-child { animation: ww-deal 0.5s ease-out, ww-shake 0.4s 0.45s; }
+.ww-dungeon-status .hit { animation: ww-hit 0.5s 0.4s; }
+.ww-defeat { animation: ww-shake 0.5s; }
+.ww-defeat img { animation: ww-hit 0.7s; }
+@keyframes ww-deal { 0% { opacity: 0; transform: perspective(600px) translateY(-60px) rotateY(180deg); } 100% { opacity: 1; transform: perspective(600px); } }
+@keyframes ww-shake { 20%, 60% { transform: translateX(-9px) rotate(-1.5deg); } 40%, 80% { transform: translateX(9px) rotate(1.5deg); } }
+@keyframes ww-hit { 40% { transform: scale(1.35); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-change { animation-name: ww-fade; }
+  .ww-dialog-forest, .ww-bid, .ww-prize, .ww-dungeon-card:last-child, .ww-dungeon-card.monster:last-child,
+  .ww-dungeon-status .hit, .ww-defeat, .ww-defeat img { animation: none; }
+  .ww-prize::before { display: none; }
+}

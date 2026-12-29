@@ -1,0 +1,59 @@
+import React from 'react';
+import { useGameState } from '../../contexts/GameStateContext';
+import { emptyDeck, turnsAfterThis } from '../../progress';
+import Tooltip from '../ui/Tooltip';
+
+// Kingdoms are called "The Emerald Enclave" and so on, so the first word says nothing.
+const initialOf = (name: string) => name.trim().replace(/^the\s+/i, '').charAt(0).toUpperCase();
+
+// Whose turn it is, and who has played or is still to play this round.
+const RoundTrack: React.FC = () => {
+  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn } = useGameState();
+  const { players, currentPlayerIndex, turnNumber } = gameState;
+  const active = players[currentPlayerIndex];
+  const isFinal = Boolean(emptyDeck(gameState));
+  const isYours = isMyTurn && Boolean(viewerPlayerId);
+  const turnsLeft = turnsAfterThis(gameState);
+  const nameOf = (id: string, name: string) => (id === viewerPlayerId ? 'You' : name);
+  const stateOf = (index: number) => (index < currentPlayerIndex ? 'done' : index === currentPlayerIndex ? 'now' : 'later');
+  const STATE_LABELS = { done: 'has played', now: 'playing now', later: 'still to play' };
+
+  return (
+    <div className={`ww-turn ${isYours ? 'yours' : ''} ${isFinal ? 'final' : ''}`}>
+      <strong>{isYours ? 'Your turn' : `${active.name}'s turn`}</strong>
+      <span className="ww-round">
+        <span key={turnNumber} className="ww-round-name">{isFinal ? 'Final round' : `Round ${turnNumber}`}</span>
+        {isFinal && `, ${turnsLeft === 0 ? 'last turn' : `${turnsLeft} more after this`}`}
+        {activeRoomCode ? `, room ${activeRoomCode}` : ''}
+      </span>
+      {players.length > 1 && (
+        <Tooltip
+          content={(
+            <div className="ww-details">
+              <strong className="ww-details-name">This round</strong>
+              <dl>
+                {players.map((player, index) => (
+                  <React.Fragment key={player.id}>
+                    <dt>{nameOf(player.id, player.name)}</dt>
+                    <dd>{STATE_LABELS[stateOf(index)]}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            </div>
+          )}
+        >
+          <ol className="ww-round-track" tabIndex={0} aria-label="Turns this round">
+            {players.map((player, index) => (
+              <li key={player.id} className={stateOf(index)}>
+                <span aria-hidden="true">{stateOf(index) === 'done' ? '✓' : initialOf(player.name)}</span>
+                <span className="ww-visually-hidden">{nameOf(player.id, player.name)}, {STATE_LABELS[stateOf(index)]}</span>
+              </li>
+            ))}
+          </ol>
+        </Tooltip>
+      )}
+    </div>
+  );
+};
+
+export default RoundTrack;
