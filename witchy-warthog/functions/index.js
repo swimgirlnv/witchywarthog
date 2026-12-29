@@ -18,10 +18,8 @@ exports.cleanupGameRooms = onSchedule("every 24 hours", async () => {
 
   for (const collection of gameCollections) {
     const snapshot = await collection.get();
-    const batch = db.batch();
-    let deletedInCollection = 0;
 
-    snapshot.docs.forEach((docSnap) => {
+    for (const docSnap of snapshot.docs) {
       const room = docSnap.data();
       const updatedAt = room.updatedAt || room.createdAt || 0;
       const isStaleLobby = room.status === "lobby" &&
@@ -32,14 +30,10 @@ exports.cleanupGameRooms = onSchedule("every 24 hours", async () => {
         now - updatedAt > FINISHED_GAME_TTL_MS;
 
       if (isStaleLobby || isExpiredFinishedGame) {
-        batch.delete(docSnap.ref);
+        // Also deletes the room's chat messages, which a plain delete leaves.
+        await db.recursiveDelete(docSnap.ref);
         deleted += 1;
-        deletedInCollection += 1;
       }
-    });
-
-    if (deletedInCollection > 0) {
-      await batch.commit();
     }
   }
 
