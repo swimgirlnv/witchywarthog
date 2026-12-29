@@ -116,6 +116,10 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
 .ww-turn.yours { border-color: var(--ww-gold); background: #4a2f86; }
 .ww-turn.final { border-color: #ff9c6b; background: #6b1a22; }
 .ww-board .ww-turn.final .ww-round { color: #ffe3cf; }
+.ww-extra-action { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; animation: ww-pop 0.4s ease-out; }
+.ww-board .ww-extra-action b { color: var(--ww-gold); }
+.ww-board .ww-extra-action .ww-confirm { padding: 6px 14px; background: var(--ww-gold); color: #241733; font-size: 0.9rem; }
+.ww-board .ww-extra-action .ww-confirm:hover { background: #ffe08a; }
 .ww-round-name { display: inline-block; font-weight: 700; animation: ww-pop 0.4s ease-out; }
 .ww-round-track { display: flex; gap: 4px; margin: 5px 0 2px; padding: 0; list-style: none; border-radius: 99px; }
 .ww-round-track li { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; }
@@ -175,7 +179,7 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
 @media (prefers-reduced-motion: reduce) {
   .ww-banner, body:has(.ww-dialog-overlay) .ww-banner { animation-name: ww-fade; }
   body:has(.ww-dialog-overlay) .ww-banner { transform: translateX(-50%); }
-  .ww-note, .ww-round-name, .ww-mat-turn, .ww-turn-over { animation: none; }
+  .ww-note, .ww-round-name, .ww-extra-action, .ww-mat-turn, .ww-turn-over { animation: none; }
   .ww-deck-bar i, .ww-mat { transition: none; }
   .ww-reveal .ww-revealed, .ww-reveal .winner.ww-revealed { animation: none; }
   .ww-curtain, .ww-confetti { display: none; }

@@ -94,7 +94,7 @@ const GameBoard: React.FC = () => {
   return (
     <main className="ww-board">
       <header className="ww-topbar">
-        <RoundTrack />
+        <RoundTrack onEndTurn={isMyTurn && hasBonusAction ? () => endTurn() : undefined} />
         <Rivals rivals={rivals} />
         <HelperSidekick />
       </header>
@@ -128,7 +128,7 @@ const GameBoard: React.FC = () => {
             {lostOwnDuel(gameState) && <p className="ww-waiting" role="status">{gameState.lastDuel?.message} It is still your turn, so choose another action.</p>}
             {hasBonusAction && (
               <div className="ww-turn-done" role="status">
-                <p>{report.join(' ')} Choose another action, or end your turn.</p>
+                <p>{report.join(' ')} You have an extra action. Choose one, or end your turn.</p>
                 <button type="button" className="ww-confirm" onClick={endTurn}>End your turn</button>
               </div>
             )}
