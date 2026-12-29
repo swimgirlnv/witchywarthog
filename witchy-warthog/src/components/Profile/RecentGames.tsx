@@ -8,9 +8,9 @@ const RecentGames: React.FC<{ uid: string }> = ({ uid }) => {
 
   if (games.length === 0) return null;
   return (
-    <section className="profile-section">
-      <h2 className="lobby-section-heading">Recent games (only you see these)</h2>
-      <ul className="lobby-player-list friend-list">
+    <section className="hall-panel">
+      <h2>Recent games <span className="hall-count">Only you see these</span></h2>
+      <ul className="lobby-player-list recent-games">
         {games.map(game => (
           <li key={`${game.roomCode}-${game.startedAt}`} className="lobby-player-row">
             <span>

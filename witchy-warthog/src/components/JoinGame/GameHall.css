@@ -1,4 +1,4 @@
-/* The join page, the lobby and the solo setup.
+/* The join page, the lobby, the solo setup and the profile page.
    Colors that start with --ww- come from GameBoard.css, so this page matches the board. */
 .join-game.hall {
   padding: 28px 24px 40px;
@@ -244,6 +244,8 @@
 .hall .lobby-players { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--ww-line); }
 .hall .lobby-players h3 { margin: 0 0 10px; font-family: var(--ww-serif); font-size: 1.1rem; letter-spacing: normal; text-transform: none; color: #fff; }
 .hall .public-games-empty { margin: 0; font-size: 0.9rem; color: var(--ww-text-soft); }
+
+.hall .join-error { margin-bottom: 10px; padding: 10px 12px; border: none; border-radius: 8px; background: #f7cfc4; color: #7a1c12; }
 
 /* ── Bottom of the page ── */
 .hall-footer { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 24px; }
