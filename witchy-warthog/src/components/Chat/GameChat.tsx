@@ -37,6 +37,7 @@ const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string,
           setReadIds(new Set(nextMessages.map(message => message.id)));
         }
         setMessages(nextMessages);
+        setDisconnected(false);
       },
       () => setDisconnected(true),
     );

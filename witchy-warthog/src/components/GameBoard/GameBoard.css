@@ -62,7 +62,7 @@
   gap: var(--ww-gap);
   padding: var(--ww-gap) 14px;
   color: var(--ww-text);
-  background: var(--ww-night) url('https://i.imgur.com/6kHA8Dd.png') center / cover fixed;
+  background: var(--ww-night) url('../../assets/art/6kHA8Dd.webp') center / cover fixed;
 }
 
 .ww-panel {
@@ -486,7 +486,7 @@ button.ww-card { cursor: pointer; }
 }
 
 /* Dungeon */
-.ww-dialog-dungeon { background: linear-gradient(rgba(16, 11, 22, 0.78), rgba(16, 11, 22, 0.88)), #17111f url('https://i.imgur.com/979JTqn.png') center / cover; color: #f7efe0; }
+.ww-dialog-dungeon { background: linear-gradient(rgba(16, 11, 22, 0.78), rgba(16, 11, 22, 0.88)), #17111f url('../../assets/art/979JTqn.webp') center / cover; color: #f7efe0; }
 .ww-dialog-dungeon .ww-dialog-header p { color: #e3d6bd; }
 .ww-dialog-dungeon .ww-dialog-header, .ww-dialog-dungeon .ww-dialog-footer { border-color: rgba(255, 255, 255, 0.2); }
 .ww-dungeon-status { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; font-size: 1.05rem; }

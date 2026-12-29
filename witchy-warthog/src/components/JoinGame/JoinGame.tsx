@@ -25,12 +25,15 @@ export const KINGDOMS = [
   { id: 'ivory-spire',     name: 'The Ivory Spire',     emblem: '✨', color: '#5a7a8a', description: 'Enchanters of sublime grace, weavers of fate' },
 ];
 
+// Remembers the lobby, so that reloading the page or a phone closing it doesn't lose your place.
+const LOBBY_KEY = 'witchyWarthog.lobbyCode';
+
 type Mode = 'choice' | 'joining' | 'lobby';
 
 const JoinGame: React.FC = () => {
-  const [mode, setMode]           = useState<Mode>('choice');
+  const [mode, setMode]           = useState<Mode>(() => (localStorage.getItem(LOBBY_KEY) ? 'lobby' : 'choice'));
   const [newVisibility, setNewVisibility] = useState<RoomVisibility>('private');
-  const [roomCode, setRoomCode]   = useState('');
+  const [roomCode, setRoomCode]   = useState(() => localStorage.getItem(LOBBY_KEY) ?? '');
   const [room, setRoom]           = useState<GameRoom | null>(null);
   const [joinError, setJoinError] = useState('');
   const [busy, setBusy]           = useState(false);
@@ -39,7 +42,7 @@ const JoinGame: React.FC = () => {
   const [user, setUser]           = useState<User | null>(auth.currentUser);
   const unsubRef                  = useRef<(() => void) | null>(null);
 
-  const { initializeGame, attachToRoom } = useGameState();
+  const { initializeGame, attachToRoom, activeRoomCode, roomStatus, viewerPlayerId, gameState } = useGameState();
   const navigate = useNavigate();
   // Set when the player opened a shared game link.
   const { code: linkedCode } = useParams();
@@ -72,7 +75,14 @@ const JoinGame: React.FC = () => {
     });
   }, [linkedCode, navigate]);
 
+  const enterLobby = (code: string) => {
+    localStorage.setItem(LOBBY_KEY, code);
+    setRoomCode(code);
+    setMode('lobby');
+  };
+
   const exitLobby = useCallback((message = '') => {
+    localStorage.removeItem(LOBBY_KEY);
     unsubRef.current?.();
     unsubRef.current = null;
     setRoomCode('');
@@ -87,20 +97,21 @@ const JoinGame: React.FC = () => {
     if (!roomCode || !uid) return;
     // The first snapshot can be an old cached copy from before this player joined.
     let seenInRoom = false;
-    unsubRef.current = subscribeToRoom(roomCode, updatedRoom => {
+    unsubRef.current = subscribeToRoom(roomCode, { onRoom: (updatedRoom, fromServer) => {
       const inRoom = updatedRoom.players.some(player => player.uid === uid);
-      if (seenInRoom && !inRoom) {
-        exitLobby('The host removed you from that game.');
+      if (!inRoom && (seenInRoom || fromServer)) {
+        exitLobby('You are no longer in that game. The host may have removed you.');
         return;
       }
       seenInRoom = inRoom;
       setRoom(updatedRoom);
       // All players navigate when host starts
       if (updatedRoom.status === 'playing' && updatedRoom.gameState) {
+        localStorage.removeItem(LOBBY_KEY);
         attachToRoom(updatedRoom.code, uid);
         navigate('/game');
       }
-    }, () => exitLobby('The host closed that game.'));
+    }, onClosed: () => exitLobby('That game was closed.') });
     return () => unsubRef.current?.();
   }, [attachToRoom, exitLobby, navigate, roomCode, uid]);
 
@@ -125,8 +136,7 @@ const JoinGame: React.FC = () => {
       setJoinError('');
       setBusy(true);
       const code = await createRoom(uid, await getPlayerName(uid), newVisibility);
-      setRoomCode(code);
-      setMode('lobby');
+      enterLobby(code);
     } catch (error: any) {
       setJoinError(error?.message ?? 'Could not create game.');
     } finally {
@@ -145,8 +155,7 @@ const JoinGame: React.FC = () => {
       setBusy(true);
       const result = await joinRoom(code, uid, await getPlayerName(uid));
       if (result.ok) {
-        setRoomCode(code);
-        setMode('lobby');
+        enterLobby(code);
       } else {
         setJoinError(result.error ?? 'Could not join game.');
       }
@@ -252,6 +261,9 @@ const JoinGame: React.FC = () => {
     .filter(p => p.uid !== uid && p.kingdomId)
     .map(p => p.kingdomId!) ?? [];
 
+  const canReturnToGame = activeRoomCode !== null && uid !== null && viewerPlayerId === uid &&
+    (roomStatus === 'live' || roomStatus === 'reconnecting') && !gameState.gameEnded;
+
   if (!authReady) {
     return (
       <div className="join-game">
@@ -268,6 +280,7 @@ const JoinGame: React.FC = () => {
       <GameHall
         uid={uid}
         busy={busy}
+        canReturnToGame={canReturnToGame}
         error={joinError}
         newVisibility={newVisibility}
         onVisibilityChange={setNewVisibility}

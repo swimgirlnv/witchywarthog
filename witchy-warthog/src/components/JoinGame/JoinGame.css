@@ -4,7 +4,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  background-image: url('/magic-forest.webp');
+  background-image: url('../../assets/art/6kHA8Dd.webp');
   background-size: cover;
   background-position: center;
   padding: 24px 16px;
@@ -61,13 +61,7 @@
   font-style: italic;
 }
 
-/* ── Choice screen buttons ── */
-.choice-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
+/* ── Buttons ── */
 .choice-btn {
   display: flex;
   flex-direction: column;
@@ -80,23 +74,6 @@
   text-align: left;
   transition: all 0.2s;
   font-family: inherit;
-}
-
-.choice-btn.primary {
-  background: linear-gradient(135deg, #3d1f6e, #1a0a3a);
-  border-color: rgba(160,120,255,0.4);
-  color: #fff;
-}
-
-.choice-solo {
-  margin-top: 12px;
-}
-
-.choice-btn.primary:hover:not(:disabled) {
-  border-color: #a07aff;
-  background: linear-gradient(135deg, #4a2888, #22104a);
-  box-shadow: 0 0 20px rgba(108,63,168,0.4);
-  transform: translateY(-1px);
 }
 
 .choice-btn.secondary {
@@ -124,53 +101,7 @@
   transform: none;
 }
 
-.choice-icon {
-  font-size: 1.5rem;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.choice-label {
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  color: #f0c040;
-}
-
-.choice-hint {
-  font-size: 0.75rem;
-  color: rgba(255,255,255,0.5);
-  font-style: italic;
-}
-
-/* ── Divider ── */
-.choice-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 16px 0;
-  color: rgba(255,255,255,0.3);
-  font-size: 0.8rem;
-  font-style: italic;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.choice-divider::before,
-.choice-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(200,160,255,0.25), transparent);
-}
-
 /* ── Join code form ── */
-.join-code-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .join-code-label {
   font-size: 0.72rem;
   font-weight: 700;
@@ -529,7 +460,6 @@
   color: rgba(255,255,255,0.65);
 }
 
-.choice-error,
 .lobby-error {
   margin-bottom: 12px;
 }
@@ -597,12 +527,6 @@
   margin: 14px auto 0;
   font-size: 0.85rem;
   padding: 8px 18px;
-}
-
-/* ── Game invites ── */
-.game-invites {
-  margin-bottom: 16px;
-  text-align: left;
 }
 
 .copy-btn:disabled {

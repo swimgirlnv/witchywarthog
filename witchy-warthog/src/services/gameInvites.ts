@@ -1,7 +1,8 @@
 import { db } from '../firebaseConfig';
-import { collection, deleteDoc, doc, onSnapshot, query, setDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, query, setDoc, where } from 'firebase/firestore';
 import { friendshipId } from './friends';
 import { gamesCollection } from './gameRooms';
+import { listenToQuery } from './live';
 
 export interface GameInvite {
   // Which set of games the code belongs to, so test and live games stay apart.
@@ -37,7 +38,7 @@ export const subscribeToGameInvites = (
   callback: (invites: GameInvite[]) => void,
   onError: (error: Error) => void,
 ): (() => void) =>
-  onSnapshot(
+  listenToQuery(
     query(
       collection(db, 'gameInvites'),
       where('to', '==', uid),

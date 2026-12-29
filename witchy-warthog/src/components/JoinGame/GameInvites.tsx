@@ -27,7 +27,7 @@ const GameInvites: React.FC<GameInvitesProps> = ({ uid, busy, onJoin }) => {
 
   return (
     <section className="game-invites" aria-label="Game invites">
-      <h2 className="lobby-section-heading">Invites From Friends</h2>
+      <h2 className="lobby-section-heading">Invites from friends</h2>
       <ul className="public-games-list">
         {invites.map(invite => {
           const friendName = names[invite.from] ?? 'A friend';

@@ -13,12 +13,13 @@
   overflow: hidden;
   background:
     radial-gradient(circle at 35% 55%, rgba(76, 38, 150, 0.35), rgba(15, 7, 38, 0.88) 75%),
-    var(--ww-night) url('/magic-forest.webp') center / cover;
+    var(--ww-night) url('../../assets/art/6kHA8Dd.webp') center / cover;
 }
 
 .login-page * { box-sizing: border-box; }
 
 /* ── Sparks drifting up through the forest ── */
+.login-sparks { position: absolute; inset: 0; pointer-events: none; }
 .login-sparks i {
   position: absolute;
   bottom: -12px;
@@ -89,6 +90,7 @@
   height: 82%;
   transform: translateX(-50%);
   filter: drop-shadow(0 0 22px rgba(20, 6, 50, 0.9));
+  mask-image: linear-gradient(#000 88%, transparent 99%);
   animation: login-float 6s ease-in-out infinite;
 }
 
@@ -254,7 +256,7 @@
   .login-tagline { font-size: 0.9rem; }
   .login-scene { width: min(72vw, 34vh, 300px); margin-top: 6px; }
   /* The wizard stands on the top edge of the parchment. */
-  .login-wizard { bottom: 0; height: 86%; }
+  .login-wizard { bottom: -3%; height: 90%; mask-image: none; animation: none; }
   .login-card { padding: 20px; }
   .login-heading { margin: 18px 0 14px; font-size: 1.4rem; }
 }

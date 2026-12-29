@@ -1,6 +1,7 @@
-import { collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, runTransaction, updateDoc, type Transaction } from 'firebase/firestore';
+import { collection, doc, limit, orderBy, query, runTransaction, updateDoc, type Transaction } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
 import { gamesCollection } from './gameRooms';
+import { listenToDoc, listenToQuery } from './live';
 import { earnedBadges, renownOf } from '../profile/rewards';
 import { applyResult, emptyStats, gameIdFor, type GameResult, type PlayerStats } from '../profile/stats';
 
@@ -71,18 +72,11 @@ export const ensureProfile = async (uid: string): Promise<Profile> =>
     return profile;
   });
 
-export const getProfile = async (uid: string): Promise<Profile | null> => {
-  const snap = await getDoc(profileRef(uid));
-  return snap.exists() ? (snap.data() as Profile) : null;
-};
-
-export const getStats = async (uid: string): Promise<PlayerStats> => {
-  const snap = await getDoc(statsRef(uid));
-  return snap.exists() ? (snap.data().stats as PlayerStats) : emptyStats();
-};
-
 export const subscribeToProfile = (uid: string, callback: (profile: Profile | null) => void, onError: () => void) =>
-  onSnapshot(profileRef(uid), snap => callback(snap.exists() ? (snap.data() as Profile) : null), onError);
+  listenToDoc(profileRef(uid), snap => callback(snap.exists() ? (snap.data() as Profile) : null), onError);
+
+export const subscribeToStats = (uid: string, callback: (stats: PlayerStats) => void, onError: () => void) =>
+  listenToDoc(statsRef(uid), snap => callback(snap.exists() ? (snap.data().stats as PlayerStats) : emptyStats()), onError);
 
 export const saveProfile = (uid: string, edits: ProfileEdits) =>
   updateDoc(profileRef(uid), {
@@ -92,10 +86,11 @@ export const saveProfile = (uid: string, edits: ProfileEdits) =>
     updatedAt: Date.now(),
   });
 
-export const getRecentGames = async (uid: string): Promise<SavedGame[]> => {
-  const snap = await getDocs(query(collection(db, 'players', uid, 'games'), orderBy('finishedAt', 'desc'), limit(10)));
-  return snap.docs.map(entry => entry.data() as SavedGame);
-};
+export const subscribeToRecentGames = (uid: string, callback: (games: SavedGame[]) => void) =>
+  listenToQuery(
+    query(collection(db, 'players', uid, 'games'), orderBy('finishedAt', 'desc'), limit(10)),
+    snap => callback(snap.docs.map(entry => entry.data() as SavedGame)),
+  );
 
 // The game record and the new totals are saved together, and only once per game.
 export const recordGame = async (uid: string, result: GameResult): Promise<GameReward> => {

@@ -10,6 +10,7 @@ import './GameHall.css';
 interface GameHallProps {
   uid: string | null;
   busy: boolean;
+  canReturnToGame: boolean;
   error: string;
   newVisibility: RoomVisibility;
   onVisibilityChange: (visibility: RoomVisibility) => void;
@@ -19,7 +20,7 @@ interface GameHallProps {
 
 // The join page before the player is in a game.
 const GameHall: React.FC<GameHallProps> = ({
-  uid, busy, error, newVisibility, onVisibilityChange, onCreate, onJoin,
+  uid, busy, canReturnToGame, error, newVisibility, onVisibilityChange, onCreate, onJoin,
 }) => {
   const [codeInput, setCodeInput] = useState('');
 
@@ -43,6 +44,12 @@ const GameHall: React.FC<GameHallProps> = ({
         </header>
 
         {error && <p className="hall-error" role="alert">{error}</p>}
+        {canReturnToGame && (
+          <section className="hall-return" aria-label="Your game">
+            <p>Your game is still going</p>
+            <Link to="/game" className="hall-btn">Return to game</Link>
+          </section>
+        )}
         {uid && <GameInvites uid={uid} busy={busy} onJoin={onJoin} />}
 
         <div className="hall-columns">

@@ -18,6 +18,7 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
     return subscribeToPublicRooms(
       nextRooms => {
         setRooms(nextRooms);
+        setFailed(false);
         setNow(Date.now());
       },
       () => setFailed(true),
@@ -34,8 +35,8 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
 
   return (
     <section className="public-games" aria-label="Public games">
-      <h2 className="lobby-section-heading">Public Games</h2>
-      {failed && <p className="join-error">Could not load public games. Refresh the page to try again.</p>}
+      <h2 className="lobby-section-heading">Public games</h2>
+      {failed && <p className="join-error">Could not load public games. Trying again…</p>}
       {!failed && rooms === null && <p className="public-games-empty">Looking for open games…</p>}
       {!failed && rooms !== null && openRooms.length === 0 && (
         <p className="public-games-empty">No public games are open right now. Create one and others can join.</p>
