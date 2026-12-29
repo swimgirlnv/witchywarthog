@@ -7,7 +7,7 @@ interface DialogProps {
   title: string;
   hint?: React.ReactNode;
   size?: 'small' | 'medium' | 'large';
-  tone?: 'parchment' | 'dungeon';
+  tone?: 'parchment' | 'dungeon' | 'forest';
   // Leave out when the player has to finish before they can leave.
   onClose?: () => void;
   footer?: React.ReactNode;

@@ -21,6 +21,7 @@ const DuelResultDialog: React.FC<{ result: DuelResult; onClose: () => void }> = 
       title="⚔️ Wizard's Duel"
       hint={result.message}
       size="medium"
+      tone="forest"
       onClose={onClose}
       footer={<ConfirmButton onClick={onClose}>Continue</ConfirmButton>}
     >
