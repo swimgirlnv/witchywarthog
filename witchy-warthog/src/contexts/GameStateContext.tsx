@@ -396,9 +396,10 @@ const loadSoloGame = (): GameState | null => {
 const defaultState = buildInitialGameState(DEFAULT_PLAYERS);
 
 // Passes the bidding on. When nobody is left to outbid the leader, they pay and take the wizard. Mutates the given state.
-const continueDuel = (state: GameState, duel: Duel) => {
-  state.duel = nextBidder(duel, state.players);
-  if (state.duel) return;
+const continueDuel = (state: GameState, current: Duel) => {
+  const { duel, isOver } = nextBidder(current, state.players);
+  state.duel = isOver ? null : duel;
+  if (!isOver) return;
 
   const winner = state.players.find(player => player.id === duel.leaderId);
   const wizard = state.wizardsOnOffer.find(card => card.id === duel.wizardId);
@@ -419,6 +420,8 @@ const continueDuel = (state: GameState, duel: Duel) => {
     amount: duel.highestBid,
     turnNumber: state.turnNumber,
     message: `${winner.name} won ${wizard.name} for ${duel.highestBid} mana.${claimedMessage}`,
+    wizard,
+    duel,
   };
 };
 

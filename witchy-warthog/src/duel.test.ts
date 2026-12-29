@@ -71,7 +71,7 @@ describe("Wizard's Duel", () => {
   it('gives the starter of a two-player duel only one bid', () => {
     const state = bid(start(newGame('ann', 'bob'), 'ann', 6), 'bob', 7);
     expect(state.duel).toBeNull();
-    expect(state.lastDuel).toMatchObject({ starterId: 'ann', winnerId: 'bob', amount: 7 });
+    expect(state.lastDuel).toMatchObject({ starterId: 'ann', winnerId: 'bob', amount: 7, duel: { shortOfManaIds: [] } });
   });
 
   it('refuses bids that are too low, too high, not whole or out of turn', () => {
@@ -92,8 +92,11 @@ describe("Wizard's Duel", () => {
     let state = setMana(newGame('ann', 'bob', 'cat'), 'bob', 4);
     state = start(state, 'ann', 4);
     expect(state.duel).toMatchObject({ bidderId: 'cat', passedIds: ['bob'] });
+    expect(state.duel?.shortOfManaIds).toEqual(['bob']);
     state = start(setMana(setMana(newGame('ann', 'bob', 'cat'), 'bob', 0), 'cat', 1), 'ann', 1);
     expect(state.lastDuel?.winnerId).toBe('ann');
+    // Everyone still gets to see what happened.
+    expect(state.lastDuel).toMatchObject({ duel: { shortOfManaIds: ['bob', 'cat'], bids: { ann: 1 } }, wizard: find(state, 'ann').wizards[0] });
   });
 
   it('ignores a late report that a bidder ran out of time', () => {
