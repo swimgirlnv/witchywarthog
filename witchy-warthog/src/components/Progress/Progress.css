@@ -45,6 +45,40 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
   100% { opacity: 0; transform: translate(-50%, -20px); }
 }
 
+/* ── Your turn is done, and passes on by itself. Pressing it skips the wait ── */
+.ww-turn-over {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1550;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 16px));
+  overflow: hidden;
+  padding: 14px 28px 18px;
+  border: 3px solid var(--ww-gold);
+  border-radius: 14px;
+  background: var(--kingdom-deep, #2c1a58);
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  transform: translateX(-50%);
+  animation: ww-turn-over 0.35s ease-out;
+}
+.ww-turn-over:hover { border-color: #ffe9a8; }
+.ww-turn-over > span:first-child { display: flex; flex-direction: column; gap: 4px; }
+.ww-turn-over strong { font-family: var(--ww-serif); font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.1; color: var(--ww-gold); }
+.ww-turn-over-next { font-weight: 700; color: #ffe9a8; }
+.ww-turn-over i { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--ww-gold); transform-origin: left; animation: ww-run-out linear both; }
+@keyframes ww-turn-over { from { opacity: 0; transform: translate(-50%, 30px); } }
+@keyframes ww-run-out { to { transform: scaleX(0); } }
+
 /* ── Notes pinned to a player or a deck ── */
 .ww-note {
   position: fixed;
@@ -82,6 +116,10 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
 .ww-turn.yours { border-color: var(--ww-gold); background: #4a2f86; }
 .ww-turn.final { border-color: #ff9c6b; background: #6b1a22; }
 .ww-board .ww-turn.final .ww-round { color: #ffe3cf; }
+.ww-extra-action { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; animation: ww-pop 0.4s ease-out; }
+.ww-board .ww-extra-action b { color: var(--ww-gold); }
+.ww-board .ww-extra-action .ww-confirm { padding: 6px 14px; background: var(--ww-gold); color: #241733; font-size: 0.9rem; }
+.ww-board .ww-extra-action .ww-confirm:hover { background: #ffe08a; }
 .ww-round-name { display: inline-block; font-weight: 700; animation: ww-pop 0.4s ease-out; }
 .ww-round-track { display: flex; gap: 4px; margin: 5px 0 2px; padding: 0; list-style: none; border-radius: 99px; }
 .ww-round-track li { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 50%; }
@@ -141,7 +179,7 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
 @media (prefers-reduced-motion: reduce) {
   .ww-banner, body:has(.ww-dialog-overlay) .ww-banner { animation-name: ww-fade; }
   body:has(.ww-dialog-overlay) .ww-banner { transform: translateX(-50%); }
-  .ww-note, .ww-round-name, .ww-mat-turn { animation: none; }
+  .ww-note, .ww-round-name, .ww-extra-action, .ww-mat-turn, .ww-turn-over { animation: none; }
   .ww-deck-bar i, .ww-mat { transition: none; }
   .ww-reveal .ww-revealed, .ww-reveal .winner.ww-revealed { animation: none; }
   .ww-curtain, .ww-confetti { display: none; }

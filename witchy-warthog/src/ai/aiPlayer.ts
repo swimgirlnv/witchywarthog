@@ -359,6 +359,7 @@ const lookAhead = (after: View, worthNow: number, turnsAhead: number, turnsLeft:
   const nextTurn: View = {
     ...after,
     turnNumber: after.turnNumber + 1,
+    hasActed: false,
     bonusActions: 0,
     players: after.players.map(player => ({ ...player, goldEarnedThisTurn: 0 })),
   };

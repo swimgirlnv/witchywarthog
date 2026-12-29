@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-// One window often closes just as the next one opens, and the button to end your turn can scroll the page.
+// One window often closes just as the next one opens.
 const SETTLE_MS = 120;
 
 // Looks for a window itself. In development, react-modal's class on the body stays behind after a window closes.
