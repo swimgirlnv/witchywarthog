@@ -13,8 +13,8 @@ const SKIP_DELAY_MS = 150;
 // Plays the computer players' turns and bids while a solo game is on screen. A line that a rival says gets the time
 // it takes to read it, unless the player skips it. Returns whether the game is waiting for that.
 export const useAiTurns = ({ last, isFresh, isSkipped }: RivalTalk, isReadingBack: boolean) => {
-  const { gameState, setGameState, activeRoomCode } = useGameState();
-  const isAiMove = !activeRoomCode && !gameState.gameEnded && Boolean(playerToMove(gameState).aiDifficulty);
+  const { gameState, setGameState, activeRoomCode, isPaused } = useGameState();
+  const isAiMove = !isPaused && !activeRoomCode && !gameState.gameEnded && Boolean(playerToMove(gameState).aiDifficulty);
 
   const { duel, players } = gameState;
   // A line in a duel stays up until the duel ends, so only a bid that may end it has to wait.

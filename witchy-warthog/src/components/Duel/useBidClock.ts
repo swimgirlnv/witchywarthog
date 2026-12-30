@@ -8,9 +8,9 @@ const RETRY_SECONDS = 5;
 // Every player's browser does this, so the duel goes on even if the bidder has left.
 // Returns null when nobody is on the clock.
 export const useBidClock = (): number | null => {
-  const { gameState, activeRoomCode, viewerPlayerId, takeTurn } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, takeTurn, isPaused } = useGameState();
   const { duel } = gameState;
-  const bidKey = activeRoomCode && viewerPlayerId && duel ? `${duel.wizardId} ${duel.bidderId} ${duel.highestBid}` : null;
+  const bidKey = !isPaused && activeRoomCode && viewerPlayerId && duel ? `${duel.wizardId} ${duel.bidderId} ${duel.highestBid}` : null;
   const [clock, setClock] = useState({ bidKey, elapsed: 0 });
   const passForBidder = useRef(() => {});
   passForBidder.current = () => {
