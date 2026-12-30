@@ -17,6 +17,7 @@ import SpellbookKeeper from './components/Spellbook/SpellbookKeeper';
 import SpellbookPage from './components/Spellbook/SpellbookPage';
 import StatusKeeper from './components/Profile/StatusKeeper';
 import SparkleTrail from './components/SparkleTrail/SparkleTrail';
+import SoloShare from './components/Watch/SoloShare';
 import WatchPage from './components/Watch/WatchPage';
 import FirstGamePage from './firstGame/FirstGamePage';
 import { GameStateProvider } from './contexts/GameStateContext';
@@ -29,7 +30,7 @@ const App = () => {
         <LiveNotices />
         <Backdrop>
           <Routes>
-            <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /><SpellbookKeeper /></FlairProvider>} />
+            <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /><SoloShare /><SpellbookKeeper /></FlairProvider>} />
             <Route path="/watch/:friendId/:code" element={<WatchPage />} />
             <Route path="/join/:code?" element={<JoinGame />} />
             <Route path="/solo" element={<SoloSetup />} />

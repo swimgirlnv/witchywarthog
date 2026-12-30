@@ -29,7 +29,7 @@ const wait = (ms: number) => ({ '--wait': `${ms}ms` }) as React.CSSProperties;
 
 // The reveal is for players who saw the game end, not for those who come back to the scores later.
 const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
-  const { gameState, viewerPlayerId } = useGameState();
+  const { gameState, viewerPlayerId, watcherUid } = useGameState();
   // Nobody won, so there is nothing to reveal.
   const { endedEarly } = gameState;
   const isReveal = justEnded && !endedEarly;
@@ -37,8 +37,9 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
   const navigate = useNavigate();
   const scores = calculateFinalScores(gameState);
   const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => callName(player));
-  const chapter = chapterOf(gameState);
-  const holiday = holidayOf(gameState);
+  // What comes next is only for whoever played.
+  const chapter = watcherUid ? undefined : chapterOf(gameState);
+  const holiday = watcherUid ? undefined : holidayOf(gameState);
   const remark = endedEarly ? null : lastWord(gameState);
   const speaker = gameState.players.find(player => player.id === remark?.playerId);
   const winnerWait = CURTAIN_MS + scores.length * ROW_MS;
@@ -86,9 +87,9 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
           </table>
         </div>
         {!endedEarly && <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />}
-        {gameState.daily && <DailyResult />}
+        {gameState.daily && !watcherUid && <DailyResult />}
         <GameRewards />
-        {isSoloGame(gameState) && !chapter && !holiday && !gameState.daily && (
+        {isSoloGame(gameState) && !watcherUid && !chapter && !holiday && !gameState.daily && (
           <button type="button" className="ww-confirm" onClick={() => navigate('/solo')}>New Solo Game</button>
         )}
         <Link to="/join" className="ww-back-to-games">Back to games</Link>

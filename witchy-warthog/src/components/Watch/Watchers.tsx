@@ -1,5 +1,6 @@
 import React from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
+import { useTable } from '../../services/soloShare';
 import { listNames } from '../GameMenu/names';
 import Icon from '../ui/Icon';
 import { useWatchers } from './useWatchers';
@@ -14,8 +15,8 @@ const watchingText = (names: string[]) => {
 
 // Tells everyone at the table who is looking on.
 const Watchers: React.FC = () => {
-  const { activeRoomCode, watcherUid } = useGameState();
-  const here = useWatchers(activeRoomCode).filter(({ isHere }) => isHere)
+  const { watcherUid } = useGameState();
+  const here = useWatchers(useTable().code).filter(({ isHere }) => isHere)
     .sort((a, b) => Number(b.uid === watcherUid) - Number(a.uid === watcherUid));
   const names = here.map(({ uid, name }) => (uid === watcherUid ? 'You' : name));
 
