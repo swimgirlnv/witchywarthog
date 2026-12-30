@@ -138,26 +138,13 @@ const Tower: React.FC<TowerProps> = ({ renown, color = '#7a45b8', ownerUid }) =>
     <div className="tower-view" style={{ '--tower': color } as React.CSSProperties}>
       <img src={valleyArt} alt="" />
       <svg viewBox={`${CENTER - width / 2} ${500 - height} ${width} ${height}`} role="img" aria-label={describe(renown)}>
-        <path className="tower-hill" d="M-60 510V478Q90 448 200 462T460 474V510z" />
+        <path className="tower-hill" d="M-600 510V500Q-100 440 200 462T1000 500V510z" />
         {has.crystals && <Crystals y={(roofY + GROUND) / 2 - 20} />}
         {has.leftTurret && (
           <Turret side={-1} y={turretY}>
             <path className="tower-roof" d="M-21 3L0-40 21 3Q0 9-21 3z" />
             <path className="tower-roof-shade" d="M0-40L21 3Q12 6 4 7z" />
             <Flag x={0} y={-42} />
-          </Turret>
-        )}
-        {has.rightTurret && (
-          <Turret side={1} y={turretY - 10}>
-            <path className="tower-stone" d="M-19 2V-10h8v5h7v-5h8v5h7v-5h8V2z" />
-            {has.dragonEgg && (
-              <g className="dragon-egg">
-                <path className="nest" d="M-15-8q15 10 30 0l-3 7h-24z" />
-                <path className="egg" d="M0-34q11 6 11 18 0 9-11 9t-11-9q0-12 11-18z" />
-                <path className="egg-spots" d="M-5-20h.1M4-25h.1M3-14h.1" />
-              </g>
-            )}
-            {has.dragon && <g transform="translate(0 -8)"><Dragon /></g>}
           </Turret>
         )}
         <g>
@@ -174,6 +161,20 @@ const Tower: React.FC<TowerProps> = ({ renown, color = '#7a45b8', ownerUid }) =>
           <path className="tower-roof-shade" d={`M${CENTER} ${roofY - ROOF_HEIGHT}Q${CENTER + 14} ${roofY - 22} ${CENTER + roofHalf} ${roofY + 4}Q${CENTER + 26} ${roofY + 9} ${CENTER + 14} ${roofY + 9}Q${CENTER + 10} ${roofY - 26} ${CENTER} ${roofY - ROOF_HEIGHT}z`} />
           <Window x={CENTER} y={roofY - 17} size={0.7} delay={-3} />
         </g>
+        {/* In front of the tower, because the dragon spreads a wing over it. */}
+        {has.rightTurret && (
+          <Turret side={1} y={turretY - 10}>
+            <path className="tower-stone" d="M-19 2V-10h8v5h7v-5h8v5h7v-5h8V2z" />
+            {has.dragonEgg && (
+              <g className="dragon-egg">
+                <path className="nest" d="M-15-8q15 10 30 0l-3 7h-24z" />
+                <path className="egg" d="M0-34q11 6 11 18 0 9-11 9t-11-9q0-12 11-18z" />
+                <path className="egg-spots" d="M-5-20h.1M4-25h.1M3-14h.1" />
+              </g>
+            )}
+            {has.dragon && <g transform="translate(0 -8) scale(-1 1)"><Dragon /></g>}
+          </Turret>
+        )}
         <g className="tower-mushrooms">
           <path className="stem" d="M128 474v-9M268 474v-12M140 476v-6" />
           <path className="cap" d="M118 466q10-15 20 0zM256 463q12-18 24 0zM134 471q6-9 12 0z" />
