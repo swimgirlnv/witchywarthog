@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactModal from 'react-modal';
 import { kingdomWindow } from '../Kingdom/kingdom';
+import NextStep from '../Learning/NextStep';
 import WindowMagic from '../Progress/WindowMagic';
 import Icon from './Icon';
 import { useMovableWindow } from './useMovableWindow';
@@ -24,12 +25,14 @@ interface DialogProps {
   onClose?: () => void;
   // When this changes to something new, the player has to see it, so the window comes back if it was moved out of view.
   recall?: string | boolean;
+  // Set while the game is still showing what just happened, so that advice doesn't give it away.
+  isHushed?: boolean;
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
 const Dialog: React.FC<DialogProps> = ({
-  title, icon, hint, size = 'large', tone = 'parchment', kingdom, onClose, recall, footer, children,
+  title, icon, hint, size = 'large', tone = 'parchment', kingdom, onClose, recall, isHushed, footer, children,
 }) => {
   const { setDialog, isTucked, placeClass, toggleTucked, handle } = useMovableWindow(title, recall);
   const eyeLabel = isTucked ? 'Bring the window back' : 'Look at the board';
@@ -62,6 +65,7 @@ const Dialog: React.FC<DialogProps> = ({
           <button type="button" className="ww-dialog-close" onClick={onClose} aria-label="Close">✕</button>
         )}
       </header>
+      {!isHushed && <NextStep />}
       <div className="ww-dialog-body">{children}</div>
       {footer && <footer className="ww-dialog-footer">{footer}</footer>}
     </ReactModal>

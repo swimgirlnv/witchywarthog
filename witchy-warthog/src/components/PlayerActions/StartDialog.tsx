@@ -46,6 +46,7 @@ const StartDialog: React.FC<{ onAnswered: (message: string) => void }> = ({ onAn
           <button
             key={reagent}
             type="button"
+            data-guide={`reagent-${reagent}`}
             className={`ww-choice ${picked.includes(reagent) ? 'selected' : ''}`}
             aria-pressed={picked.includes(reagent)}
             onClick={() => toggle(reagent)}

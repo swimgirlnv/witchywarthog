@@ -72,10 +72,12 @@ interface Props {
   isAsleep?: boolean;
   // Only to look at, such as someone else's.
   isStill?: boolean;
+  // Something better to do than petting when it is pressed.
+  onAsk?: () => void;
 }
 
 // As wide as --companion-size, if something around it sets that.
-const Companion: React.FC<Props> = ({ companion, level, cheers = 0, show, isAsleep, isStill = false }) => {
+const Companion: React.FC<Props> = ({ companion, level, cheers = 0, show, isAsleep, isStill = false, onAsk }) => {
   const ref = useRef<HTMLElement>(null);
   const familiar = useRef<HTMLSpanElement>(null);
   // Counts up, so that petting again starts the hearts again.
@@ -111,6 +113,11 @@ const Companion: React.FC<Props> = ({ companion, level, cheers = 0, show, isAsle
     else hop();
   };
 
+  const handleAsk = () => {
+    hop();
+    onAsk?.();
+  };
+
   const inside = (
     <>
       {stageAt(level).hasHalo && <span className="companion-halo" style={{ color: POSES[companion.id].eyes.iris }}><MagicStar colors={[]} /></span>}
@@ -120,11 +127,12 @@ const Companion: React.FC<Props> = ({ companion, level, cheers = 0, show, isAsle
       </span>
       <span className="companion-snore" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
       <span className={`companion-cushion ${level >= GOLD_CUSHION_LEVEL ? 'golden' : ''}`} />
+      {onAsk && <span className="companion-ask" aria-hidden="true">?</span>}
     </>
   );
   if (isStill) return <span ref={ref} className="companion" role="img" aria-label={companion.name}>{inside}</span>;
   return (
-    <button ref={ref as React.RefObject<HTMLButtonElement>} type="button" className="companion" aria-label={`Pet ${companion.name}`} onClick={handlePet}>{inside}</button>
+    <button ref={ref as React.RefObject<HTMLButtonElement>} type="button" className="companion" aria-label={onAsk ? `Ask ${companion.name} for a hint` : `Pet ${companion.name}`} onClick={onAsk ? handleAsk : handlePet}>{inside}</button>
   );
 };
 

@@ -39,6 +39,7 @@ export const PaymentChoice = <T extends string>({ options, value, onChange }: {
       <button
         key={option.id}
         type="button"
+        data-guide={`pay-${option.id}`}
         className={`ww-choice ${value === option.id ? 'selected' : ''}`}
         aria-pressed={value === option.id}
         disabled={Boolean(option.missing)}
@@ -54,7 +55,7 @@ export const PaymentChoice = <T extends string>({ options, value, onChange }: {
 export const ConfirmButton: React.FC<{ onClick: () => void; disabled?: boolean; children: React.ReactNode }> = ({ disabled, children, ...props }) => {
   const { isPlan, isSettling } = useContext(ActionWindow);
   return (
-    <button type="button" className="ww-confirm" disabled={disabled || isSettling} {...props}>
+    <button type="button" data-guide="confirm" className="ww-confirm" disabled={disabled || isSettling} {...props}>
       {isPlan && !disabled && 'Plan: '}{children}
     </button>
   );

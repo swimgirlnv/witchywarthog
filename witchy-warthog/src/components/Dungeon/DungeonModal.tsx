@@ -68,12 +68,13 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
   return (
     <Dialog
       title="Into the dungeon"
+      isHushed={isWaiting}
       icon={iconPicture('key')}
       hint={`At ${maxHits} hit${maxHits === 1 ? '' : 's'} you leave with nothing.`}
       tone="dungeon"
       footer={(
         <>
-          <button type="button" className="ww-secondary" onClick={leave} disabled={isWaiting}>
+          <button type="button" data-guide="dungeon-leave" className="ww-secondary" onClick={leave} disabled={isWaiting}>
             {hasLoot ? `Leave with ${loot}` : 'Leave with nothing'}
           </button>
           <ConfirmButton onClick={draw} disabled={isWaiting || isEmpty}>

@@ -1,0 +1,14 @@
+.ww-next-step { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border: 2px solid var(--ww-gold); border-radius: 14px; background: #fffaf0; color: var(--ww-ink); font-family: var(--ww-serif); font-size: 1.05rem; line-height: 1.35; animation: ww-guide-speak 0.25s ease-out; }
+.ww-next-step p { margin: 0; color: inherit; }
+.ww-next-step strong { font-weight: 700; }
+.ww-next-step-familiar { flex: 0 0 auto; width: 46px; }
+.ww-next-step-familiar svg { display: block; width: 100%; height: auto; }
+.ww-dialog .ww-next-step { flex: 0 0 auto; margin: 10px 14px 0; }
+
+@media (max-width: 760px) {
+  /* On the board it stays above the actions, beside the chat. */
+  .ww-mat > .ww-next-step { position: fixed; right: 80px; bottom: calc(88px + env(safe-area-inset-bottom)); left: 10px; z-index: 60; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5); }
+  .ww-next-step { gap: 8px; padding: 7px 10px; font-size: 0.95rem; }
+  .ww-next-step-familiar { width: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .ww-next-step { animation: none; } }

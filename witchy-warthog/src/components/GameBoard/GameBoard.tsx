@@ -42,7 +42,8 @@ import { useProgressEffects } from '../Progress/useProgressEffects';
 import { useTurnTitle } from '../Progress/useTurnTitle';
 import { useFlair, useFlairs } from '../Flair/FlairContext';
 import { fullName, kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
-import TableFamiliar from '../TableFamiliar/TableFamiliar';
+import NextStep, { LearningProvider } from '../Learning/NextStep';
+import OwnFamiliar from '../TableFamiliar/OwnFamiliar';
 import ActionBar from '../PlayerActions/ActionBar';
 import StartDialog from '../PlayerActions/StartDialog';
 import PromptDialog from '../PlayerActions/PromptDialog';
@@ -172,6 +173,7 @@ const GameBoard: React.FC = () => {
   const enterDungeon = async () => finishAction((await takeTurn(activePlayer.id, 'enterDungeon')).message);
 
   return (
+    <LearningProvider isActive={isMyMove} familiar={familiar} level={familiarLevel}>
     <main className="ww-board">
       <LivingBoard night={nightfall(gameState)} wild={wildMagic(gameState)} />
       <header className="ww-topbar">
@@ -197,7 +199,7 @@ const GameBoard: React.FC = () => {
       />
 
       <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${callName(seated)}'s area`}>
-        {familiar && <TableFamiliar key={familiar.id} familiar={familiar} level={familiarLevel} isAwake={isMyMove} points={scorePlayer(seated, gameState.players).total} isOwn />}
+        <OwnFamiliar familiar={familiar} level={familiarLevel} isAwake={isMyMove} points={scorePlayer(seated, gameState.players).total} canAsk={canAct} />
         <div className="ww-mat-top">
           <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{fullName(seated)}{title && <span className="player-title">{title}</span>}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
           <PlayerStats key={seated.id} player={seated} />
@@ -233,6 +235,7 @@ const GameBoard: React.FC = () => {
               </div>
             )}
             {planBar}
+            <NextStep />
             <ActionBar
               onChoose={type => openAction({ type })}
               onEnterDungeon={canDelve(gameState, activePlayer) ? enterDungeon : undefined}
@@ -285,6 +288,7 @@ const GameBoard: React.FC = () => {
         <PromptDialog key={JSON.stringify([gameState.prompts, promptView.choices.length])} view={promptView} onAnswered={finishAction} />
       )}
     </main>
+    </LearningProvider>
   );
 };
 

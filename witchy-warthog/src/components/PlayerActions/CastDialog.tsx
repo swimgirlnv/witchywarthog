@@ -32,7 +32,7 @@ const CastDialog: React.FC<{ view: PromptView; busy: boolean; onAnswer: (answer:
       tone="library"
       footer={(
         <>
-          <button type="button" className="ww-secondary" disabled={busy} onClick={() => onAnswer({ choiceId: 'skip' })}>Don't cast</button>
+          <button type="button" data-guide="choice-skip" className="ww-secondary" disabled={busy} onClick={() => onAnswer({ choiceId: 'skip' })}>Don't cast</button>
           {canPickAll && (
             <button type="button" className="ww-secondary" disabled={busy} onClick={() => setSpellIds(offered.map(({ id }) => id))}>Pick all</button>
           )}
