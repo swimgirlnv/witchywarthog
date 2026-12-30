@@ -8,6 +8,7 @@ import { isFinalRound } from '../../rules';
 import { remarkOn } from '../../ai/remarks';
 import { readingTime } from '../../ai/useRivalTalk';
 import type { GameState, Player } from '../../contexts/GameStateContext';
+import { NIGHT_EFFECTS, wildNight } from '../../rules';
 import { playMomentSounds, playTurnSound } from '../../sound/progressSounds';
 import type { Flairs } from '../Flair/FlairContext';
 import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
@@ -66,7 +67,10 @@ const twistNews = (state: GameState) => {
   const hatNews = houseRules?.includes('wildHat') && (turnNumber === 1 || hatRule(turnNumber) !== hatRule(turnNumber - 1))
     ? `The hat brings ${houseRule(hatRule(turnNumber)).name}` : '';
   const strike = hasRule(state, 'storm') ? `Lightning strikes ${REAGENT_LABELS[struckReagent(startedAt, turnNumber)]}` : '';
-  return [hatNews, strike].filter(Boolean).join('. ');
+  const night = wildNight(state);
+  // The effect ends in a full stop, so it comes last.
+  const nightNews = night ? `${NIGHT_EFFECTS[night].name}! ${NIGHT_EFFECTS[night].effect}` : '';
+  return [hatNews, strike, nightNews].filter(Boolean).join('. ');
 };
 
 const describeBanner = (state: GameState, progress: Progress, viewerId: string | null): Omit<Banner, 'id'> | null => {

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   GameRoom, joinablePublicRooms, MAX_ROOM_PLAYERS, subscribeToPublicRooms,
 } from '../../services/gameRooms';
+import { HOUSE_RULES } from '../../houseRules';
 import { KINGDOMS } from './kingdoms';
 
 interface PublicGamesProps {
@@ -48,6 +49,7 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
             const host = room.players.find(player => player.uid === room.hostUid);
             const hostName = host?.displayName ?? 'Wizard';
             const kingdom = KINGDOMS.find(({ id }) => id === host?.kingdomId);
+            const rules = HOUSE_RULES.filter(({ id }) => room.houseRules?.includes(id)).map(({ name }) => name);
             const isIn = room.players.some(player => player.uid === uid);
             return (
               <li key={room.code} className="notice">
@@ -55,6 +57,7 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
                 <span className="wax-seal" style={{ '--seal': kingdom?.color } as React.CSSProperties}>
                   {kingdom ? <img src={kingdom.emblem} alt={kingdom.name} /> : <span aria-hidden="true">★</span>}
                 </span>
+                {rules.length > 0 && <span className="notice-rules">House rules: {rules.join(', ')}</span>}
                 <span className="notice-count">{room.players.length} of {MAX_ROOM_PLAYERS} players{room.friendly && ', friendly'}</span>
                 <button
                   type="button"

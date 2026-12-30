@@ -2,7 +2,7 @@ import React from 'react';
 import { callName, ownName } from '../../names';
 import { useGameState, type Player } from '../../contexts/GameStateContext';
 import { turnsAfterThis } from '../../progress';
-import { isFinalRound } from '../../rules';
+import { NIGHT_EFFECTS, isFinalRound, wildNight } from '../../rules';
 import { isPickingStart } from '../../spellEffects';
 import { fullName, kingdomTint } from '../Kingdom/kingdom';
 import Icon from '../ui/Icon';
@@ -18,6 +18,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
   const { players, currentPlayerIndex, turnNumber, roundLimit } = gameState;
   const active = players[currentPlayerIndex];
   const isFinal = isFinalRound(gameState);
+  const night = wildNight(gameState);
   const isYours = isMyTurn && Boolean(viewerPlayerId);
   const turnsLeft = turnsAfterThis(gameState);
   const nameOf = (player: Player) => (player.id === viewerPlayerId ? 'You' : fullName(player));
@@ -31,6 +32,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
       <span className="ww-round">
         <span key={turnNumber} className="ww-round-name">{isFinal ? 'Final round' : `Round ${turnNumber}${roundLimit ? ` of ${roundLimit}` : ''}`}</span>
         {isFinal && `, ${turnsLeft === 0 ? 'last turn' : `${turnsLeft} more after this`}`}
+        {night && <span title={NIGHT_EFFECTS[night].effect}>, {NIGHT_EFFECTS[night].name.toLowerCase()}</span>}
         {activeRoomCode ? `, room ${activeRoomCode}` : ''}
       </span>
       {onEndTurn && (

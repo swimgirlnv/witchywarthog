@@ -8,6 +8,8 @@ import { inviteGuests } from '../../ai/characters';
 import { loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { PORTRAITS } from '../Kingdom/portrait';
+import type { HouseRuleId } from '../../houseRules';
+import HouseRulePicker from '../HouseRules/HouseRulePicker';
 import FriendlyPicker from '../JoinGame/FriendlyPicker';
 import HallPage from '../JoinGame/HallPage';
 import KingdomPicker from '../JoinGame/KingdomPicker';
@@ -24,6 +26,7 @@ const SoloSetup: React.FC = () => {
   const [difficulties, setDifficulties] = useState<AiDifficulty[]>(() => Array(MAX_AI_PLAYERS).fill('medium'));
   // Who shows up, one from each kingdom. Whoever is from your own kingdom stays home.
   const [guests, setGuests] = useState(inviteGuests);
+  const [houseRules, setHouseRules] = useState<HouseRuleId[]>([]);
   const { startSoloGame, resumeSoloGame } = useGameState();
   const [savedGame] = useState(loadSoloGame);
   const hasSavedGame = savedGame !== null && !savedGame.gameEnded;
@@ -53,7 +56,7 @@ const SoloSetup: React.FC = () => {
       ownKingdom,
       rivals.map((rival, index) => ({ name: rival.name, difficulty: difficulties[index] })),
       profile?.displayName,
-      { friendly },
+      { friendly, houseRules },
     );
     navigate('/game');
   };
@@ -133,6 +136,8 @@ const SoloSetup: React.FC = () => {
           </div>
         </section>
       </div>
+
+      <HouseRulePicker value={houseRules} onChange={setHouseRules} />
 
       <footer className="hall-footer">
         <Link to="/first-game" className="hall-quiet-btn">Your first game</Link>

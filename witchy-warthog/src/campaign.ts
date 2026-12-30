@@ -85,7 +85,7 @@ export const CHAPTERS: Chapter[] = [
     before: 'Mr. Grimm keeps a star in his hourglass, where the sand should be. He will see us now, but not for long. He never sees anyone for long.',
     after: 'He shook my hoof and said “until next time”. I didn’t care for that.',
     rules: ['shortGame'],
-    rounds: 10,
+    rounds: 12,
     x: 64, y: 69,
   },
   {
