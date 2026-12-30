@@ -115,7 +115,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
         >
           {isPaused && isOnline && absentNames && (
             <p className="ww-game-menu-note">
-              Not here right now: {absentNames}. An AI player will take their turns.
+              Not here right now: {absentNames}. If you go on, an AI player takes their turns.
             </p>
           )}
           {error && <p className="ww-game-menu-note" role="alert">{error}</p>}
