@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAiTurns } from '../../ai/useAiTurns';
+import { useRivalTalk } from '../../ai/useRivalTalk';
 import { useStandIn } from '../../ai/useStandIn';
 import { useSayHere } from '../../services/useSayHere';
 import { playerToMove } from '../../ai/aiPlayer';
@@ -28,6 +29,7 @@ import PlayerStats from '../Player/PlayerStats';
 import Rivals from '../Player/Rivals';
 import Tableau from '../Player/Tableau';
 import ProgressEffects from '../Progress/ProgressEffects';
+import TalkLog from '../Rival/TalkLog';
 import RoundTrack from '../Progress/RoundTrack';
 import TurnDone from '../Progress/TurnDone';
 import { useProgressEffects, useTurnTitle } from '../Progress/useProgressEffects';
@@ -57,7 +59,9 @@ const GameBoard: React.FC = () => {
   // The dungeon stays open after a defeat, until the player has read about it.
   const [dungeonOpen, setDungeonOpen] = useState(false);
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
-  useAiTurns();
+  const [isReadingBack, setIsReadingBack] = useState(false);
+  const talk = useRivalTalk();
+  const isHeld = useAiTurns(talk, isReadingBack);
   useForestMusic();
   const secondsLeft = useBidClock();
   const standIn = useStandIn();
@@ -108,6 +112,8 @@ const GameBoard: React.FC = () => {
   const { duel } = gameState;
   // What an AI player did in your place while you were away.
   const missedTurn = activeRoomCode ? gameState.aiMoves?.find(move => move.playerId === viewerPlayerId)?.message : undefined;
+  const bidLine = duel && talk.last?.wizardId === duel.wizardId
+    ? { playerId: talk.last.playerId, line: talk.last.line, onNext: isHeld ? talk.skip : undefined } : undefined;
   const isMyBid = Boolean(duel) && (!viewerPlayerId || duel?.bidderId === viewerPlayerId);
   // Closing the duel hides it only until it is your turn to bid.
   const duelView = duel ? `${duel.wizardId} ${isMyBid ? duel.highestBid : 'watching'}` : null;
@@ -124,7 +130,7 @@ const GameBoard: React.FC = () => {
   const canPlan = viewerPlayerId !== null && !isMyTurn && !duel && hasTurnsLeft(gameState, viewerPlayerId);
   const planCheck = plan && viewerPlayerId && (canPlan || canAct) ? checkPlan(gameState, viewerPlayerId, plan) : null;
   const sight = sightOf(gameState, rivalGlance);
-  const turnMessage = (wonOwnDuel(gameState) ? gameState.lastDuel?.message : report.join(' ')) || (isDone ? 'That was your action for this turn.' : 'Make your choice to go on.');
+  const turnMessage = (wonOwnDuel(gameState) ? gameState.lastDuel?.message : report.join(' ')) || (isDone ? 'That was your action for this turn.' : 'Make your choice.');
   const finishAction = (message: string) => {
     if (message) setReport(lines => [...lines, message]);
     setAction(null);
@@ -156,6 +162,7 @@ const GameBoard: React.FC = () => {
       <header className="ww-topbar">
         <RoundTrack onEndTurn={isMyTurn && hasBonusAction ? () => endTurn() : undefined} />
         <Rivals rivals={rivals} />
+        <TalkLog said={talk.said} isOpen={isReadingBack} onToggle={setIsReadingBack} />
         <SoundButtons />
         <HelperSidekick />
       </header>
@@ -197,10 +204,10 @@ const GameBoard: React.FC = () => {
           <div className="ww-turn-done"><p>{turnMessage}</p></div>
         ) : isMyTurn ? (
           <>
-            {lostOwnDuel(gameState) && <p className="ww-waiting" role="status">{gameState.lastDuel?.message} It is still your turn, so choose another action.</p>}
+            {lostOwnDuel(gameState) && <p className="ww-waiting" role="status">{gameState.lastDuel?.message} It is still your turn.</p>}
             {hasBonusAction && (
               <div className="ww-turn-done" role="status">
-                <p>{report.join(' ')} You have an extra action. Choose one, or end your turn.</p>
+                <p>{report.join(' ')} You have an extra action.</p>
                 <button type="button" className="ww-confirm" onClick={endTurn}>End your turn</button>
               </div>
             )}
@@ -229,10 +236,10 @@ const GameBoard: React.FC = () => {
         <Tableau player={seated} />
       </section>
 
-      <ProgressEffects banner={banner} notes={notes} />
+      <ProgressEffects banner={banner} notes={notes} held={isHeld && talk.last ? { line: talk.last.line, onNext: talk.skip } : undefined} />
       <DuelOutcome />
       {duel && hiddenDuel !== duelView && (
-        <DuelDialog duel={duel} secondsLeft={secondsLeft} onClose={() => setHiddenDuel(duelView)} />
+        <DuelDialog duel={duel} secondsLeft={secondsLeft} bidLine={bidLine} onClose={() => setHiddenDuel(duelView)} />
       )}
       {isMyTurn && isDone && !inDungeon && !action && <TurnDone message={turnMessage} />}
       {(isMyTurn || canPlan) && !duel && action && (

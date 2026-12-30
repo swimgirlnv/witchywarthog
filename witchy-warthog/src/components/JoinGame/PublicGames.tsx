@@ -39,7 +39,7 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
       {failed && <p className="join-error">Could not load public games. Trying again…</p>}
       {!failed && rooms === null && <p className="public-games-empty">Looking for open games…</p>}
       {!failed && rooms !== null && openRooms.length === 0 && (
-        <p className="public-games-empty">No public games are open right now. Create one and others can join.</p>
+        <p className="public-games-empty">No public games are open right now.</p>
       )}
       {!failed && openRooms.length > 0 && (
         <ul className="public-games-list">

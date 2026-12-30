@@ -51,7 +51,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
       <Dialog title="Defeated!" size="small" tone="dungeon" onClose={finish} footer={<ConfirmButton onClick={finish}>Leave the dungeon</ConfirmButton>}>
         <div className="ww-notice ww-defeat">
           <img src={art('https://i.imgur.com/1sk4dDI.png')} alt="" />
-          <p>That was one hit too many, so you leave with nothing. The cards go back into the dungeon.</p>
+          <p>That was one hit too many, so you leave with nothing.</p>
         </div>
       </Dialog>
     );
@@ -60,7 +60,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
   return (
     <Dialog
       title="🗝️ Into the dungeon"
-      hint={`Draw a card, then decide: go deeper, or leave with your treasure. At ${maxHits} hits you leave with nothing.`}
+      hint={`At ${maxHits} hits you leave with nothing.`}
       tone="dungeon"
       footer={(
         <>

@@ -45,7 +45,6 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
       <div className="ww-mat">
         <SoundButtons />
         <h1 className="ww-revealed" style={wait(winnerWait)}>{winners.join(' and ')} {winners.length > 1 ? 'win' : 'wins'}!</h1>
-        <p>A deck ran out and the round is finished. Ties go to whoever has the most mana.</p>
         {remark && speaker && (
           <div className="ww-last-word ww-revealed" style={wait(winnerWait + ROW_MS)}>
             <Quote player={speaker} line={remark.line} named />

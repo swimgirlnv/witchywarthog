@@ -8,7 +8,7 @@ import DuelPlayers from './DuelPlayers';
 
 const whatNow = ({ starterId, winnerId, duel }: DuelResult, viewerId: string | null) => {
   if (viewerId === winnerId) return 'The wizard is yours.';
-  if (viewerId === starterId) return 'You pay nothing, and it is still your turn. Choose another action.';
+  if (viewerId === starterId) return 'You pay nothing, and it is still your turn.';
   if (viewerId && duel.shortOfManaIds.includes(viewerId)) return 'You didn\'t have enough mana to bid higher. You pay nothing.';
   return 'You pay nothing.';
 };

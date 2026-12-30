@@ -28,7 +28,7 @@ const CastPreview: React.FC<{ player: Player; gathered: ResourceOptions; many?: 
   return (
     <div className="ww-cast-preview">
       <h4>{many ? 'Then cast as many spells as you can pay for' : 'Then cast one spell, if you like'}</h4>
-      {spells.length === 0 ? <p>You have no uncast spells. Research one first.</p> : (
+      {spells.length === 0 ? <p>You have no uncast spells.</p> : (
         <ul>
           {spells.map(({ spell, missing }) => (
             <li key={spell.id} className={missing ? 'short' : 'ready'}>

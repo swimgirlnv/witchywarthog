@@ -235,7 +235,7 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
               Convert {sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_INFO[resource].label}`).join(' and ')}
             </ConfirmButton>
           </>
-        ) : <p>{reagentTotal(have) === 0 ? 'You have no reagents yet. Gather some first.' : 'Choose a reagent to turn into mana.'}</p>}
+        ) : <p>{reagentTotal(have) === 0 ? 'You have no reagents yet.' : 'Choose a reagent.'}</p>}
       </Summary>
     </div>
   );
@@ -264,9 +264,6 @@ const RecruitBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve
           <>
             <Stepper label="Bid" value={bid} max={mana} onChange={setBid} />
             <p>You keep {mana - bid} of your {mana} mana.</p>
-            {rivalCount === 1 && <p>With two players you only get this one bid. Your rival can then bid more or pass.</p>}
-            {rivalCount > 1 && <p>Everyone else can then bid more or pass, and you can raise your bid.</p>}
-            {rivalCount > 0 && <p>If you win, your turn is over. If you lose, you pay nothing and choose another action.</p>}
             <ConfirmButton onClick={() => resolve('recruitWizard', { wizardId, bidAmount: bid })}>
               {rivalCount > 0 ? 'Start the duel with' : 'Recruit for'} {bid} mana
             </ConfirmButton>
@@ -304,7 +301,6 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
               <input type="checkbox" checked={castNow} disabled={Boolean(missing)} onChange={event => setWantsCast(event.target.checked)} />
               <span>{missing ? `Can't cast now. You need ${missing} more.` : 'Cast it now'}</span>
             </label>
-            {!castNow && <p>Until it is cast it has no effect. You can cast it later, after you gather or with a familiar.</p>}
             {mana < RESEARCH_COST && <p className="ww-warning">You need {RESEARCH_COST - mana} more mana.</p>}
             <ConfirmButton disabled={mana < RESEARCH_COST} onClick={() => resolve('researchSpell', { spellId, castNow })}>
               {castNow ? 'Research and cast' : 'Research'} for {RESEARCH_COST} mana
@@ -381,12 +377,12 @@ const SummonBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve,
 };
 
 const HEADINGS = {
-  gatherResources: ['Gather reagents', 'Play one of your cards. Take its reagents, raise the values it lists, then cast a spell if you like.'],
-  convertResourcesToMana: ['Convert to mana', 'Turn in one kind of reagent. Its value then drops by 1 for each one you convert.'],
-  recruitWizard: ['Recruit a wizard', 'Choose a wizard and start a duel for it. The highest bid wins.'],
-  researchSpell: ['Research a spell', `Take one spell for ${RESEARCH_COST} mana. Cast it now if you have the reagents.`],
-  createTower: ['Build a tower', 'Pay with gold or with reagents.'],
-  summonFamiliar: ['Summon a familiar', 'Pay for a familiar and use one of its four powers right away.'],
+  gatherResources: 'Gather reagents',
+  convertResourcesToMana: 'Convert to mana',
+  recruitWizard: 'Recruit a wizard',
+  researchSpell: 'Research a spell',
+  createTower: 'Build a tower',
+  summonFamiliar: 'Summon a familiar',
 } as const;
 
 const TONES: Record<ChosenAction['type'], DialogTone> = {
@@ -402,7 +398,6 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone, on
   const { takeTurn } = useGameState();
   const { player } = useTurn();
   const [error, setError] = useState<string | null>(null);
-  const [title, hint] = HEADINGS[action.type];
   const isPlan = Boolean(onPlan);
   const wasPlan = useRef(isPlan);
   const [isSettling, setIsSettling] = useState(false);
@@ -432,7 +427,7 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone, on
   };
 
   return (
-    <Dialog title={title} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} hint={hint} tone={TONES[action.type]} onClose={onClose}>
+    <Dialog title={HEADINGS[action.type]} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} tone={TONES[action.type]} onClose={onClose}>
       <ActionWindow.Provider value={actionWindow}>
       {startedAsPlan && !isPlan && <p className="ww-plan-note" role="status">It&rsquo;s your turn!</p>}
       {action.type === 'gatherResources' && <GatherBody resolve={resolve} />}

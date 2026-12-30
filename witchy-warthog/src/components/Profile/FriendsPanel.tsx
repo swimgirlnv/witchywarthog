@@ -96,7 +96,7 @@ const FriendsPanel: React.FC<{ uid: string; friendCode: string }> = ({ uid, frie
       {error && <p className="join-error" role="alert">{error}</p>}
       {notice && <p className="profile-note" role="status">{notice}</p>}
       {failed && <p className="join-error" role="alert">Your friends could not be loaded.</p>}
-      {friendships?.length === 0 && <p className="lobby-waiting-slot">No friends here yet. You can also add people from a game lobby.</p>}
+      {friendships?.length === 0 && <p className="lobby-waiting-slot">No friends here yet.</p>}
       <ul className="lobby-player-list">
         {sorted.map(entry => <FriendRow key={entry.members.join()} uid={uid} friendship={entry} />)}
       </ul>

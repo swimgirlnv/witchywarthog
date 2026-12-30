@@ -90,7 +90,7 @@ export const HelperSidekick: React.FC = () => {
         <span>How to play</span>
       </button>
       {isOpen && (
-        <Dialog title="How to play" hint="The short version of the rules." size="medium" tone="study" onClose={() => setIsOpen(false)}>
+        <Dialog title="How to play" size="medium" tone="study" onClose={() => setIsOpen(false)}>
           {RULES_SECTIONS.map(section => (
             <section key={section.heading} className="ww-rules">
               <h3>{section.heading}</h3>
