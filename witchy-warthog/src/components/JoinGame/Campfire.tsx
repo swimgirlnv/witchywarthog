@@ -149,7 +149,7 @@ const Campfire: React.FC<CampfireProps> = ({ room, uid, onRemove }) => {
       {room && <Fire players={players} isReady={isReady} />}
       <ul className="camp-seats">
         {seats.map((seat, index) => (
-          <li key={index} className={`camp-seat ${seat ? '' : 'empty'}`} aria-hidden={!seat || undefined}>
+          <li key={index} data-progress={seat ? `player-${seat.player.uid}` : undefined} className={`camp-seat ${seat ? '' : 'empty'}`} aria-hidden={!seat || undefined}>
             {seat ? (
               <Camper
                 key={seat.player.uid}

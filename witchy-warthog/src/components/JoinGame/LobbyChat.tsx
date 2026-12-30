@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { callName, markSharedNames } from '../../names';
 import type { RoomPlayer } from '../../services/gameRooms';
+import { useReactionEffects } from '../Reactions/useReactionEffects';
 import ChatBox, { useRoomChat } from '../Chat/ChatBox';
 
 interface LobbyChatProps {
@@ -19,6 +20,8 @@ const LobbyChat: React.FC<LobbyChatProps> = ({ roomCode, uid, players }) => {
   seats.forEach((seat, index) => {
     names.current[players[index].uid] = seat.name ? callName(seat) : seat.displayName;
   });
+
+  useReactionEffects(chat.messages, uid, names.current);
 
   return (
     <section className="lobby-chat" aria-labelledby="lobby-chat-heading">
