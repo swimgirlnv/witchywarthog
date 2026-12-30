@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Companion as CompanionInfo } from '../../profile/familiars';
 import { GOLD_CUSHION_LEVEL, stageAt, tricksAt, type Trick } from '../../profile/growth';
+import type { Outfit } from '../../profile/outfit';
 import MagicStar from '../Flair/MagicStar';
 import FamiliarDrawing from './FamiliarDrawing';
 import { POSES } from './poses';
@@ -64,6 +65,8 @@ interface Props {
   companion: CompanionInfo;
   // How far it has grown, see profile/growth.ts.
   level: number;
+  // What it wears, from wornOutfit.
+  outfit?: Outfit;
   // Hops for joy whenever this number changes.
   cheers?: number;
   // Performs it whenever the count changes.
@@ -77,7 +80,7 @@ interface Props {
 }
 
 // As wide as --companion-size, if something around it sets that.
-const Companion: React.FC<Props> = ({ companion, level, cheers = 0, show, isAsleep, isStill = false, onAsk }) => {
+const Companion: React.FC<Props> = ({ companion, level, outfit, cheers = 0, show, isAsleep, isStill = false, onAsk }) => {
   const ref = useRef<HTMLElement>(null);
   const familiar = useRef<HTMLSpanElement>(null);
   // Counts up, so that petting again starts the hearts again.
@@ -122,7 +125,7 @@ const Companion: React.FC<Props> = ({ companion, level, cheers = 0, show, isAsle
     <>
       {stageAt(level).hasHalo && <span className="companion-halo" style={{ color: POSES[companion.id].eyes.iris }}><MagicStar colors={[]} /></span>}
       <span ref={familiar} className="companion-familiar">
-        <FamiliarDrawing id={companion.id} level={level} />
+        <FamiliarDrawing id={companion.id} level={level} outfit={outfit} />
         {pets > 0 && <span key={pets} className="companion-hearts" aria-hidden="true"><i>♥</i><i>✦</i><i>♥</i></span>}
       </span>
       <span className="companion-snore" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>

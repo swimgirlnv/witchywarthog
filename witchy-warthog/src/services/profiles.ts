@@ -4,6 +4,7 @@ import { gamesCollection } from './gameRooms';
 import { listenToDoc, listenToQuery } from './live';
 import { companionOf, type CompanionId } from '../profile/familiars';
 import { growFamiliar, growthOf } from '../profile/growth';
+import type { Curios, Outfit, Slot } from '../profile/outfit';
 import { earnedBadges, renownOf } from '../profile/rewards';
 import { applyResult, emptyStats, gameIdFor, type GameResult, type PlayerStats } from '../profile/stats';
 
@@ -30,6 +31,9 @@ export interface Profile extends ProfileEdits {
   updatedAt: number;
   // Ids from profile/secrets.ts. Missing until the first one is found.
   secrets?: string[];
+  // What the familiar wears, see profile/outfit.ts. Missing until it was dressed up.
+  outfit?: Outfit;
+  curios?: Curios;
 }
 
 export interface GameReward {
@@ -99,6 +103,10 @@ export const saveProfile = (uid: string, edits: ProfileEdits) =>
 
 export const saveSecret = (uid: string, secretId: string) =>
   updateDoc(profileRef(uid), { secrets: arrayUnion(secretId), updatedAt: Date.now() });
+
+// An empty id takes it off.
+export const saveOutfit = (uid: string, slot: Slot, id: string) =>
+  updateDoc(profileRef(uid), { [`outfit.${slot}`]: id, updatedAt: Date.now() });
 
 export const subscribeToRecentGames = (uid: string, callback: (games: SavedGame[]) => void) =>
   listenToQuery(

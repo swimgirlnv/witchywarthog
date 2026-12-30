@@ -53,7 +53,7 @@ const WatchBoard: React.FC<{ friendId: string }> = ({ friendId }) => {
   const glance = useRivalGlance(false);
   const secondsLeft = useBidClock();
   const seated = gameState.players.find(({ id }) => id === friendId) ?? gameState.players[0];
-  const { title, familiar, familiarLevel } = useFlair(seated.id);
+  const { title, familiar, familiarLevel, outfit } = useFlair(seated.id);
   useForestMusic();
   useScene(gameState.gameEnded && !isLoading ? 'scores' : 'board');
   useKingdomPage(isLoading || gameState.gameEnded ? undefined : seated.name);
@@ -98,7 +98,7 @@ const WatchBoard: React.FC<{ friendId: string }> = ({ friendId }) => {
       <Market canAct={false} onPick={cannotPick} watched={sight.card ? { cardId: sight.card.card.id, by: activePlayer } : undefined} />
 
       <section data-progress={`player-${seated.id}`} className={`ww-mat ${isActive ? 'active' : 'resting'}`} aria-label={`${callName(seated)}'s area`}>
-        {familiar && <TableFamiliar key={familiar.id} familiar={familiar} level={familiarLevel} isAwake={isActive} points={scorePlayer(seated, gameState.players).total} />}
+        {familiar && <TableFamiliar key={familiar.id} familiar={familiar} level={familiarLevel} outfit={outfit} isAwake={isActive} points={scorePlayer(seated, gameState.players).total} />}
         <div className="ww-mat-top">
           <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{fullName(seated)}{title && <span className="player-title">{title}</span>}</h2>
           <PlayerStats key={seated.id} player={seated} />

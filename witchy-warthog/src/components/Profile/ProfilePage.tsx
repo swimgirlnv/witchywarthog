@@ -7,6 +7,7 @@ import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../prof
 import { flairOf } from '../../profile/flair';
 import { companionOf } from '../../profile/familiars';
 import { growthOf, type Trick } from '../../profile/growth';
+import { wornOutfit } from '../../profile/outfit';
 import { sayGoodbye } from '../../profile/playerStatus';
 import { rankOf, shownAvatar } from '../../profile/rewards';
 import Avatar from './Avatar';
@@ -18,6 +19,7 @@ import { KINGDOMS } from '../JoinGame/kingdoms';
 import Companion from '../WizardRoom/Companion';
 import FamiliarGrowth from '../WizardRoom/FamiliarGrowth';
 import SpellbookPanel from '../Spellbook/SpellbookPanel';
+import Wardrobe from '../WizardRoom/Wardrobe';
 import Tower from '../WizardRoom/Tower';
 import TrophyShelf from '../WizardRoom/TrophyShelf';
 import AddFriendButton from './AddFriendButton';
@@ -44,14 +46,17 @@ interface HeaderProps {
   stats: PlayerStats;
   // Only on a player's own profile, which has an empty cushion until they pick a familiar.
   onPickFamiliar?: () => void;
+  // Only on a player's own profile, whose familiar can be dressed up.
+  ownUid?: string;
   children: React.ReactNode;
 }
 
-const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, children }) => {
+const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, ownUid, children }) => {
   const { title, circle } = flairOf(profile, stats);
   const kingdom = kingdomOf(profile);
   const companion = companionOf(profile.familiar);
   const [show, setShow] = useState<{ trick: Trick; count: number }>();
+  const [isDressing, setIsDressing] = useState(false);
   return (
     <section className="hall-panel hall-parchment" aria-label="About this player">
       <div className="profile-header">
@@ -65,7 +70,7 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, childre
           {kingdom && <p>Loyal to {kingdom.name} <img className="kingdom-mark" src={kingdom.emblem} alt="" /></p>}
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
         </div>
-        {companion && <Companion key={companion.id} companion={companion} level={growthOf(stats, companion.id).level} show={show} />}
+        {companion && <Companion key={companion.id} companion={companion} level={growthOf(stats, companion.id).level} outfit={wornOutfit(profile, stats)} show={show} />}
         {!companion && onPickFamiliar && (
           <div className="companion-empty">
             <button type="button" className="profile-btn plain" onClick={onPickFamiliar}>Pick a familiar</button>
@@ -73,7 +78,13 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, childre
           </div>
         )}
       </div>
-      {companion && <FamiliarGrowth companion={companion} stats={stats} onShow={trick => setShow({ trick, count: (show?.count ?? 0) + 1 })} />}
+      {companion && !isDressing && <FamiliarGrowth companion={companion} stats={stats} onShow={trick => setShow({ trick, count: (show?.count ?? 0) + 1 })} />}
+      {companion && ownUid && (
+        <>
+          <button type="button" className="profile-btn plain wardrobe-door" aria-expanded={isDressing} onClick={() => setIsDressing(!isDressing)}>{isDressing ? 'Close wardrobe' : `Dress up ${companion.name}`}</button>
+          {isDressing && <Wardrobe uid={ownUid} profile={profile} stats={stats} />}
+        </>
+      )}
       {children}
     </section>
   );
@@ -151,7 +162,7 @@ const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
   return (
     <div className="profile-columns">
       <div className="profile-main">
-        <Header profile={profile} stats={card.stats} onPickFamiliar={editing ? undefined : () => setEditing('familiar')}>
+        <Header profile={profile} stats={card.stats} ownUid={uid} onPickFamiliar={editing ? undefined : () => setEditing('familiar')}>
           {editing
             ? <ProfileEditor uid={uid} profile={profile} stats={card.stats} startAtFamiliar={editing === 'familiar'} onClose={() => setEditing(null)} />
             : <button type="button" className="profile-btn" onClick={() => setEditing('profile')}>Edit profile</button>}

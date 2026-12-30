@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { COMPANIONS } from '../../profile/familiars';
 import { growthOf } from '../../profile/growth';
+import type { Outfit } from '../../profile/outfit';
 import type { PlayerStats } from '../../profile/stats';
 import FamiliarDrawing from './FamiliarDrawing';
 import './WizardRoom.css';
@@ -8,12 +9,13 @@ import './WizardRoom.css';
 interface Props {
   selectedId: string;
   stats: PlayerStats;
+  outfit: Outfit;
   // Moves here straight away, for players who came to pick a familiar.
   autoFocus: boolean;
   onSelect: (id: string) => void;
 }
 
-const FamiliarPicker: React.FC<Props> = ({ selectedId, stats, autoFocus, onSelect }) => {
+const FamiliarPicker: React.FC<Props> = ({ selectedId, stats, outfit, autoFocus, onSelect }) => {
   const firstRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (autoFocus) firstRef.current?.focus();
@@ -33,7 +35,7 @@ const FamiliarPicker: React.FC<Props> = ({ selectedId, stats, autoFocus, onSelec
             aria-pressed={id === selectedId}
             onClick={() => onSelect(id === selectedId ? '' : id)}
           >
-            <FamiliarDrawing id={id} level={level} />
+            <FamiliarDrawing id={id} level={level} outfit={outfit} />
             <strong>{name}</strong>
             <span>Level {level}</span>
           </button>
