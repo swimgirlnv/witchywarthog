@@ -1,9 +1,10 @@
 import type { GameState } from './contexts/GameStateContext';
+import { FIREWORK_ROUNDS } from './houseRules';
 
 // Now and then the night goes wild for a round. That only changes how the board looks, unless the players chose
-// the house rule that gives these nights their power, see wildNight in rules.ts.
+// a house rule that gives these nights their power, see wildNight in rules.ts.
 
-export type WildMagic = 'full-moon' | 'meteors';
+export type WildMagic = 'full-moon' | 'meteors' | 'fireworks';
 
 // One wild round in every five, and never the last of them, so that there is a quiet round before the next.
 const CYCLE = 5;
@@ -24,6 +25,8 @@ export const wildMagic = (state: GameState): WildMagic | null => {
   // The first round is always quiet.
   const round = turnNumber - 2;
   if (gameEnded || round < 0) return null;
+  // New Year's Eve has a show of its own, at the very end.
+  if (state.houseRules?.includes('fireworks')) return (state.roundLimit ?? 0) - turnNumber < FIREWORK_ROUNDS ? 'fireworks' : null;
   const length = state.houseRules?.includes('wildNights') ? HOUSE_CYCLE : CYCLE;
   const cycle = Math.floor(round / length);
   const seed = mixed(startedAt);

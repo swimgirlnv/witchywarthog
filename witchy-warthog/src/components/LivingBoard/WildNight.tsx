@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
+import Fireworks from '../Holiday/Fireworks';
 import { painted } from '../ui/painted';
 import { mixed, type WildMagic } from '../../wildMagic';
 import './WildNight.css';
@@ -89,6 +90,7 @@ const WildNight: React.FC<WildNightProps> = ({ shown, isLeaving, isFar }) => sho
       ? <><div className="ww-moonlight" /><div className="ww-moon-path"><div className="ww-full-moon"><img src={painted('moon-full')} alt="" /></div></div></>
       : <Moths />)}
     {shown === 'meteors' && <>{isFar && <div className="ww-aurora" />}<Meteors isFar={isFar} /></>}
+    {shown === 'fireworks' && <Fireworks count={isFar ? 6 : 3} seed={isFar ? 0 : 500} />}
   </div>
 );
 

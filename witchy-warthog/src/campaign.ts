@@ -1,27 +1,10 @@
-import type { AiDifficulty } from './ai/difficulty';
 import type { GameOptions, GameState } from './contexts/GameStateContext';
-import type { HouseRuleId } from './houseRules';
-import { calculateFinalScores } from './scoring';
+import { hasWon, questOptions, type Quest } from './quest';
 
 // The story: Queen Glitterhoof stole the warthog's hat, and its nine stars flew off to the other wizards. Each chapter
 // is a solo game with a twist. Winning it brings a star back, and all nine open the way to the queen.
 
-export interface Chapter {
-  // Saved in player stats, so it must never change.
-  id: string;
-  title: string;
-  // Ids from ai/characters.ts, one or two of them and never from the same kingdom.
-  rivals: { id: string; difficulty: AiDifficulty }[];
-  // Told by the warthog.
-  before: string;
-  after: string;
-  rules: HouseRuleId[];
-  // The last round, so that a chapter doesn't take all evening.
-  rounds: number;
-  // What the rivals start with on top of the usual.
-  headStart?: { mana?: number; gold?: number };
-  // Extra mana for the player.
-  gift?: number;
+export interface Chapter extends Quest {
   // Where it is on the map, in percent of the picture.
   x: number;
   y: number;
@@ -142,13 +125,8 @@ export const isOpen = (chapter: Chapter, won: string[]) =>
 // Where the story goes on: the first chapter that isn't won yet, or the last one once all are.
 export const nextChapter = (won: string[]) => CHAPTERS.find(({ id }) => !won.includes(id)) ?? LAST_CHAPTER;
 
-export const chapterOptions = ({ id, rules, rounds, headStart, gift }: Chapter): GameOptions => ({
-  houseRules: rules, roundLimit: rounds, campaign: id, headStart, gift,
-});
+export const chapterOptions = (chapter: Chapter): GameOptions => ({ ...questOptions(chapter), campaign: chapter.id });
 
-// The chapter that a finished game won for this player, if any. Sharing first place counts.
-export const wonChapter = (state: GameState, playerId: string | null): Chapter | undefined => {
-  if (!state.gameEnded || state.endedEarly) return undefined;
-  const isWinner = calculateFinalScores(state).some(({ player, rank }) => rank === 1 && player.id === playerId && !player.aiDifficulty);
-  return isWinner ? chapterOf(state) : undefined;
-};
+// The chapter that a finished game won for this player, if any.
+export const wonChapter = (state: GameState, playerId: string | null): Chapter | undefined =>
+  (hasWon(state, playerId) ? chapterOf(state) : undefined);

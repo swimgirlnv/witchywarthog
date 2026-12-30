@@ -42,21 +42,24 @@ export const storageLimit = (player: Player) => 10 + player.towers.length + 10 *
 // Page 9.
 export const handSize = (player: Player) => (hasCast(player, 'crystalBall') ? 5 : 3);
 
-// The night that changes this round, in games with wild magic nights as a house rule. Otherwise they are only for looks.
-export const wildNight = (state: GameState) => (hasRule(state, 'wildNights') ? wildMagic(state) : null);
+// The night that changes this round, in games with a house rule for it. Otherwise they are only for looks.
+export const wildNight = (state: GameState) => (hasRule(state, 'wildNights') || hasRule(state, 'fireworks') ? wildMagic(state) : null);
+
+const givesDouble = (state: GameState) => ['meteors', 'fireworks'].includes(wildNight(state) ?? '');
 
 export const NIGHT_EFFECTS: Record<WildMagic, { name: string; effect: string }> = {
   'full-moon': { name: 'Full moon', effect: 'Familiars cost half this round.' },
   meteors: { name: 'Meteor shower', effect: 'Gather cards give everything twice this round.' },
+  fireworks: { name: 'Fireworks', effect: 'Gather cards give everything twice this round.' },
 };
 
-// What a gather card gives. A meteor shower doubles it.
+// What a gather card gives. A meteor shower or fireworks double it.
 export const shownReagents = (state: GameState, half: ResourceOptions): ResourceOptions =>
-  (wildNight(state) === 'meteors' ? reagentBundle(reagent => 2 * half[reagent]) : half);
+  (givesDouble(state) ? reagentBundle(reagent => 2 * half[reagent]) : half);
 
 const GATHER_LIMIT = 3;
 export const gatherLimit = (state: GameState, player: Player, shown: ResourceOptions) =>
-  (hasCast(player, 'maximumGather') || wildNight(state) === 'meteors' ? reagentTotal(shown) : Math.min(GATHER_LIMIT, reagentTotal(shown)));
+  (hasCast(player, 'maximumGather') || givesDouble(state) ? reagentTotal(shown) : Math.min(GATHER_LIMIT, reagentTotal(shown)));
 
 // Page 10: each wizard brings 1 extra reagent of their school when you gather.
 export const wizardReagents = (player: Player): ResourceOptions =>

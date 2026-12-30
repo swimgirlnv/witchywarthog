@@ -7,7 +7,7 @@ import { mixed } from './wildMagic';
 
 export type HouseRuleId =
   | 'freeResearch' | 'openDungeon' | 'duelPrize' | 'familiarGifts' | 'storm' | 'richHarvest' | 'manyMedals' | 'shortGame'
-  | 'wildNights' | 'cursedDungeon' | 'restlessMarket' | 'wildHat';
+  | 'wildNights' | 'cursedDungeon' | 'restlessMarket' | 'wildHat' | 'fireworks';
 
 export interface HouseRule {
   id: HouseRuleId;
@@ -19,6 +19,7 @@ export const DUEL_PRIZE_GOLD = 3;
 export const FAMILIAR_GIFT_GOLD = 2;
 export const SHORT_GAME_ROUNDS = 12;
 export const MANY_MEDALS = 8;
+export const FIREWORK_ROUNDS = 3;
 
 export const HOUSE_RULES: HouseRule[] = [
   { id: 'wildNights', name: 'Wild Magic Nights', description: 'Under a full moon, familiars cost half. In a meteor shower, your gather card gives everything on it twice.' },
@@ -34,12 +35,13 @@ export const HOUSE_RULES: HouseRule[] = [
   { id: 'shortGame', name: 'Borrowed Time', description: `The game ends after round ${SHORT_GAME_ROUNDS}, if no deck runs out first.` },
 ];
 
-// Only for the last chapter of the story, so the setup screens don't offer it.
-const STORY_RULES: HouseRule[] = [
+// Only for the last chapter of the story and for New Year, so the setup screens don't offer them.
+const QUEST_RULES: HouseRule[] = [
   { id: 'wildHat', name: 'The Wild Hat', description: 'Every 2 rounds, the hat changes the rules.' },
+  { id: 'fireworks', name: 'Midnight Fireworks', description: `In the last ${FIREWORK_ROUNDS} rounds, your gather card gives everything on it twice.` },
 ];
 
-export const houseRule = (id: HouseRuleId): HouseRule => [...HOUSE_RULES, ...STORY_RULES].find(rule => rule.id === id)!;
+export const houseRule = (id: HouseRuleId): HouseRule => [...HOUSE_RULES, ...QUEST_RULES].find(rule => rule.id === id)!;
 
 type RuledGame = Pick<GameState, 'houseRules' | 'turnNumber'>;
 

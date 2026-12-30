@@ -4,8 +4,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { calculateFinalScores } from '../../scoring';
 import { chapterOf } from '../../campaign';
+import { holidayOf } from '../../holidays';
 import ChapterEnd from '../Campaign/ChapterEnd';
 import DailyResult from '../Daily/DailyResult';
+import HolidayEnd from '../Holiday/HolidayEnd';
 import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
 import GameRecap from '../Recap/GameRecap';
@@ -37,6 +39,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
   const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => callName(player));
   // What comes next is only for whoever played.
   const chapter = watcherUid ? undefined : chapterOf(gameState);
+  const holiday = watcherUid ? undefined : holidayOf(gameState);
   const remark = endedEarly ? null : lastWord(gameState);
   const speaker = gameState.players.find(player => player.id === remark?.playerId);
   const winnerWait = CURTAIN_MS + scores.length * ROW_MS;
@@ -62,6 +65,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
           </div>
         )}
         {chapter && <ChapterEnd chapter={chapter} waitMs={isReveal ? winnerWait + 2 * ROW_MS : 0} />}
+        {holiday && <HolidayEnd holiday={holiday} waitMs={isReveal ? winnerWait + 2 * ROW_MS : 0} />}
         <div className="ww-score-scroll">
           <table className="ww-scores">
             <thead>
@@ -85,7 +89,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
         {!endedEarly && <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />}
         {gameState.daily && !watcherUid && <DailyResult />}
         <GameRewards />
-        {isSoloGame(gameState) && !watcherUid && !chapter && !gameState.daily && (
+        {isSoloGame(gameState) && !watcherUid && !chapter && !holiday && !gameState.daily && (
           <button type="button" className="ww-confirm" onClick={() => navigate('/solo')}>New Solo Game</button>
         )}
         <Link to="/join" className="ww-back-to-games">Back to games</Link>

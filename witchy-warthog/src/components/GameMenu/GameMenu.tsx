@@ -74,6 +74,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
     // If this doesn't get through, the others play on once this player has been silent for a while.
     if (activeRoomCode && viewerPlayerId) sayLeft(activeRoomCode, viewerPlayerId).catch(() => {});
     if (!isOnline && gameState.campaign) navigate('/story');
+    else if (!isOnline && gameState.holiday) navigate('/holiday');
     // The games page is only for players who are signed in.
     else navigate(isOnline || auth.currentUser ? '/join' : '/solo');
   };

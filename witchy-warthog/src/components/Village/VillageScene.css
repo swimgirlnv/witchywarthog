@@ -37,6 +37,9 @@
 .village-sky-dusk i { top: 54%; background: #ffdf96; box-shadow: 0 0 60px 26px rgba(255, 170, 90, 0.75); }
 .village-sky-night i { top: 38%; background: radial-gradient(circle at 36% 36%, #fffdf0, #f3e7bd 60%, #d9c58c); box-shadow: 0 0 34px 10px rgba(255, 244, 200, 0.5); }
 
+/* ── New Year's Eve ── */
+.village-fireworks { position: absolute; inset: 0 0 62%; }
+
 /* ── Light on everything else, dark enough at the top for the title ── */
 .village-shade { position: absolute; inset: 0; transition: background-color 4s ease-in-out; }
 .village-dawn .village-shade { background-color: rgba(74, 38, 92, 0.34); }

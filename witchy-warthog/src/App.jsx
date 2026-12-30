@@ -5,6 +5,7 @@ import { FlairProvider } from './components/Flair/FlairContext';
 import GameChat from './components/Chat/GameChat';
 import JoinGame from './components/JoinGame/JoinGame';
 import DailyPage from './components/Daily/DailyPage';
+import HolidayPage from './components/Holiday/HolidayPage';
 import SoloSetup from './components/SoloSetup/SoloSetup';
 import StoryPage from './components/Campaign/StoryPage';
 import Backdrop from './components/Backdrop/Backdrop';
@@ -35,6 +36,7 @@ const App = () => {
             <Route path="/solo" element={<SoloSetup />} />
             <Route path="/story" element={<StoryPage />} />
             <Route path="/first-game" element={<FirstGamePage />} />
+            <Route path="/holiday" element={<HolidayPage />} />
             <Route path="/daily" element={<DailyPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/:uid" element={<ProfilePage />} />
