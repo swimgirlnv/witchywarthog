@@ -2,9 +2,9 @@
 // Each one travels as a chat message such as "/hex <player id>", so it needs no database rules of its own.
 
 export const REACTIONS = [
-  { kind: 'sparkle', emoji: '✨', label: 'Sparkle', verb: 'tossed a sparkle at', shout: 'Lovely!' },
-  { kind: 'hex', emoji: '🐸', label: 'Hex', verb: 'cast a hex on', shout: 'Ribbit!' },
-  { kind: 'cackle', emoji: '🧙‍♀️', label: 'Cackle', verb: 'cackled at', shout: 'Hee hee hee!' },
+  { kind: 'sparkle', icon: 'sparkle', label: 'Sparkle', verb: 'tossed a sparkle at', shout: 'Lovely!' },
+  { kind: 'hex', icon: 'toad', label: 'Hex', verb: 'cast a hex on', shout: 'Ribbit!' },
+  { kind: 'cackle', icon: 'cackle', label: 'Cackle', verb: 'cackled at', shout: 'Hee hee hee!' },
 ] as const;
 
 export type Reaction = (typeof REACTIONS)[number];

@@ -4,6 +4,7 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { ChatMessage, MAX_MESSAGE_LENGTH, sendChatMessage, subscribeToChat } from '../../services/roomChat';
 import { describeReaction, readReaction } from '../../reactions';
 import { useReactionEffects } from '../Reactions/useReactionEffects';
+import Icon from '../ui/Icon';
 import './Chat.css';
 
 const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -106,7 +107,7 @@ const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string,
               if (found) {
                 return (
                   <p key={message.id} className="chat-reaction">
-                    <span aria-hidden="true">{found.reaction.emoji}</span> {describeReaction(found.reaction, message.uid, found.toId, uid, names)}
+                    <Icon name={found.reaction.icon} /> {describeReaction(found.reaction, message.uid, found.toId, uid, names)}
                   </p>
                 );
               }
@@ -154,7 +155,7 @@ const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string,
         aria-controls="game-chat-panel"
         aria-label={unread > 0 ? `Chat, ${unread} unread` : 'Chat'}
       >
-        <span aria-hidden="true">💬</span>
+        <Icon name="chat" />
         {unread > 0 && <span className="chat-unread" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
       </button>
     </div>

@@ -6,6 +6,7 @@ import { kingdomTint } from '../Kingdom/kingdom';
 import { playerPicture } from '../Kingdom/portrait';
 import { art } from '../ui/art';
 import GameCard from '../ui/GameCard';
+import Icon from '../ui/Icon';
 import type { LoggedTurn } from './useTurnLog';
 import './Follow.css';
 
@@ -31,7 +32,7 @@ const FollowAlong: React.FC<{ player: Player; sight: Sight; ending: string | nul
       {!ending && dungeon && (
         <>
           <span className="ww-follow-hits" role="img" aria-label={`${dungeon.hits} of ${dungeon.maxHits} hits taken`}>
-            {Array.from({ length: dungeon.maxHits }, (_, index) => <i key={index} className={index < dungeon.hits ? 'hit' : ''}>{index < dungeon.hits ? '💥' : '🤍'}</i>)}
+            {Array.from({ length: dungeon.maxHits }, (_, index) => <i key={index} className={index < dungeon.hits ? 'hit' : ''}><Icon name={index < dungeon.hits ? 'hit' : 'heart'} /></i>)}
           </span>
           {dungeon.cards.length > 0 && (
             <ul className="ww-follow-dungeon">

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import type { DuelResult } from '../../duel';
 import { playSound } from '../../sound/sound';
+import Icon from '../ui/Icon';
 import DuelResultDialog from './DuelResultDialog';
 
 const NOTICE_MS = 7000;
@@ -48,7 +49,7 @@ const DuelOutcome: React.FC = () => {
   }, [result, showsWindow]);
 
   if (result && showsWindow) return <DuelResultDialog result={result} onClose={() => setResult(null)} />;
-  return <div className={result ? 'ww-duel-notice' : ''} role="status">{result && `⚔️ ${result.message}`}</div>;
+  return <div className={result ? 'ww-duel-notice' : ''} role="status">{result && <><Icon name="swords" /> {result.message}</>}</div>;
 };
 
 export default DuelOutcome;
