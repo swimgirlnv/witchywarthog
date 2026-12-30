@@ -3,12 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { loadLeftRoom, loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
+import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
 import Cat from '../Village/Cat';
 import Cauldron from '../Village/Cauldron';
 import CrystalBall from '../Village/CrystalBall';
 import '../Village/Village.css';
-import GameInvites from './GameInvites';
 import HallPage from './HallPage';
 import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
@@ -72,7 +72,7 @@ const GameHall: React.FC<GameHallProps> = ({
           <button type="button" className="hall-btn" onClick={returnToSolo}>Return to solo game</button>
         </section>
       )}
-      {uid && <GameInvites uid={uid} busy={busy} onJoin={onJoin} />}
+      {uid && <LetterPile uid={uid} />}
 
       <div className={`village-square ${isSlow ? 'still' : ''}`}>
         <Cat />

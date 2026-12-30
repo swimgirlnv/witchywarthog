@@ -9,6 +9,7 @@ import Backdrop from './components/Backdrop/Backdrop';
 import LiveNotices from './components/LiveNotices';
 import ProfilePage from './components/Profile/ProfilePage';
 import FriendLinkPage from './components/Profile/FriendLinkPage';
+import OwlPost from './components/OwlPost/OwlPost';
 import SparkleTrail from './components/SparkleTrail/SparkleTrail';
 import { GameStateProvider } from './contexts/GameStateContext';
 import './App.css'; // Import your global styles here
@@ -29,6 +30,7 @@ const App = () => {
             <Route path="/" element={<LoginPage />} />
           </Routes>
         </Backdrop>
+        <OwlPost />
         <SparkleTrail />
       </Router>
     </GameStateProvider>

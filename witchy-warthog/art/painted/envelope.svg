@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112" width="480">
+  <!-- The inside, the pocket in front of the letter, and the flap when it is closed. -->
+  <g id="back">
+    <path round="3" fill="#a87f4a" d="M7 10q73-4 146 0 3 46 0 94-73 4-146 0-3-48 0-94z" />
+    <path t="cloth" a="82" round="2" fill="#5a2f7e" ink=".6" rim="none" d="M14 16q66-3 132 0v56H14z" />
+  </g>
+  <g id="front">
+    <path round="3" fill="#dcb877" d="M7 10L84 66 7 104Q4 58 7 10z" />
+    <path round="3" fill="#dcb877" d="M153 10L76 66l77 38q3-46 0-94z" />
+    <path round="4" fill="#efd49a" d="M7 104q34-24 64-46 9-6 18 0 32 23 64 46-73 4-146 0z" />
+  </g>
+  <g id="flap">
+    <path round="4" fill="#f3dba6" d="M7 10q73-5 146 0-31 30-64 56-9 7-18 0Q38 40 7 10z" />
+    <path fill="none" stroke="#b98a35" stroke-width="1.6" d="M22 17q58-3 116 0-26 23-52 43-6 4-12 0Q48 40 22 17z" />
+  </g>
+</svg>

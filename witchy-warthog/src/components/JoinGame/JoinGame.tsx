@@ -14,12 +14,10 @@ import HallPage from './HallPage';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
 import { KINGDOMS } from './kingdoms';
+import { LOBBY_KEY } from './lobby';
 import { ensureProfile } from '../../services/profiles';
 import ShareLinkButton from '../ShareLinkButton';
 import { cleanCode, gameLinkPath, returnState } from '../../shareLinks';
-
-// Remembers the lobby, so that reloading the page or a phone closing it doesn't lose your place.
-const LOBBY_KEY = 'witchyWarthog.lobbyCode';
 
 type Mode = 'choice' | 'joining' | 'lobby';
 
@@ -148,6 +146,12 @@ const JoinGame: React.FC = () => {
       setBusy(true);
       const result = await joinRoom(code, uid, await getPlayerName(uid));
       if (result.ok) {
+        // Invites and links also reach players who are in another lobby.
+        if (room && room.code !== code) {
+          unsubRef.current?.();
+          setRoom(null);
+          (room.hostUid === uid ? closeRoom(room.code) : removeFromLobby(room.code, uid)).catch(() => {});
+        }
         enterLobby(code);
       } else {
         setJoinError(result.error ?? 'Could not join game.');
@@ -160,6 +164,8 @@ const JoinGame: React.FC = () => {
   };
 
   useEffect(() => {
+    // The same game can invite this player again.
+    if (!linkedCode) handledLink.current = '';
     if (!uid || !linkedCode || handledLink.current === linkedCode) return;
     handledLink.current = linkedCode;
     // The code leaves the address, so that reloading after leaving the game does not join it again.

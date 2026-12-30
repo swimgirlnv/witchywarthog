@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { subscribeToFriendships, type Friendship } from '../../services/friends';
 import { sendGameInvite } from '../../services/gameInvites';
 import type { RoomPlayer } from '../../services/gameRooms';
+import { sendOwl } from '../OwlPost/post';
 import { usePlayerNames } from './usePlayerNames';
 
 interface InviteFriendsProps {
@@ -48,6 +49,7 @@ const InviteFriends: React.FC<InviteFriendsProps> = ({ uid, code, players }) => 
     try {
       await sendGameInvite(code, uid, friendUid);
       setStatuses(current => ({ ...current, [friendUid]: 'sent' }));
+      sendOwl();
     } catch {
       setStatuses(current => ({ ...current, [friendUid]: 'failed' }));
     }
