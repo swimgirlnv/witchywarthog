@@ -107,6 +107,24 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertSucceeds(record('ann', 'solo-2', { mode: 'solo' }, statsDoc(mode(0), mode(2, 1), 'solo-2')));
   });
 
+  it('only ever adds cards to a spellbook, and only for its owner', async () => {
+    const book = uid => doc(as(uid), 'spellbooks/ann');
+    await assertFails(setDoc(book('bob'), { cards: {} }));
+    await assertFails(setDoc(book('ann'), { cards: {}, note: 'x' }));
+    await assertFails(setDoc(book('ann'), { cards: 'all' }));
+    await assertSucceeds(setDoc(book('ann'), { cards: { 'tower-azure-keep': 1 } }));
+    await assertSucceeds(setDoc(book('ann'), { cards: { 'spell-sorcery-flame-bolt': 2, 'wizard-owl-oracle': 2 } }, { merge: true }));
+    await assertFails(setDoc(book('ann'), { cards: { 'tower-azure-keep': 3 } }, { merge: true }));
+    await assertFails(setDoc(book('ann'), { cards: { 'tower-azure-keep': 1 } }));
+    await assertFails(setDoc(book('bob'), { cards: { 'tower-iron-spire': 1 } }, { merge: true }));
+    const many = Object.fromEntries(Array.from({ length: 201 }, (_, index) => [`card-${index}`, 1]));
+    await assertFails(setDoc(book('ann'), { cards: many }, { merge: true }));
+    await assertFails(deleteDoc(book('ann')));
+    await assertSucceeds(getDoc(book('bob')));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'spellbooks/ann')));
+    await assertFails(getDocs(collection(as('bob'), 'spellbooks')));
+  });
+
   it('lets only the player who was asked accept a friend request', async () => {
     await createProfile(as('ann'), 'ann');
     await createProfile(as('bob'), 'bob');

@@ -401,6 +401,20 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && isValidStats(uid, request.resource.data);
     }
 
+    // Every card a player has played, with when it was first played. Cards are only ever added.
+    match /spellbooks/{uid} {
+      function isValidBook(book) {
+        return book.keys().hasOnly(['cards']) && book.cards is map && book.cards.size() <= 200;
+      }
+
+      allow get: if signedIn();
+      allow create: if isOwner(uid) && isValidBook(request.resource.data);
+      allow update: if isOwner(uid) &&
+        isValidBook(request.resource.data) &&
+        request.resource.data.cards.diff(resource.data.cards).affectedKeys()
+          .hasOnly(request.resource.data.cards.diff(resource.data.cards).addedKeys());
+    }
+
     match /friendCodes/{code} {
       allow get: if signedIn();
       allow create: if signedIn() &&
