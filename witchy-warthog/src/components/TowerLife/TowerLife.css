@@ -1,0 +1,32 @@
+/* The wizards in the towers. Everything lies over a player's own cards, so nothing on the board ever moves. */
+.tower-home { position: relative; flex: 0 0 auto; }
+.tower-home.talking { z-index: 3; }
+
+.tower-tenant { position: absolute; right: -4px; bottom: 32px; z-index: 1; box-sizing: border-box; width: 38px; height: 38px; padding: 0; border: 2px solid var(--ww-gold); border-radius: 50%; background: #fff6e2; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); transition: transform 0.2s; }
+button.tower-tenant { cursor: pointer; }
+button.tower-tenant:hover { transform: scale(1.1); }
+/* Easier to hit with a thumb. */
+button.tower-tenant::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+.tower-tenant img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: contain; transition: transform 0.6s, filter 0.6s; }
+.talking .tower-tenant img { animation: tower-chatter 0.5s ease-in-out 3; }
+.asleep .tower-tenant img { transform: rotate(14deg) translateY(2px); filter: brightness(0.72); }
+
+.tower-snore { position: absolute; right: 2px; bottom: 68px; z-index: 2; color: #fff; font-family: var(--ww-serif); font-size: 0.85rem; font-weight: 700; line-height: 1; text-shadow: 0 0 3px #120a26, 0 1px 2px #120a26; pointer-events: none; }
+.talking .tower-snore { display: none; }
+.tower-snore i { position: absolute; right: 0; bottom: 0; opacity: 0; animation: tower-snore 4.5s ease-out infinite; }
+.tower-snore i:nth-child(2) { font-size: 1.2em; animation-delay: 0.8s; }
+.tower-snore i:nth-child(3) { font-size: 1.4em; animation-delay: 1.6s; }
+
+.tower-bubble { position: absolute; bottom: calc(100% - 34px); left: 0; box-sizing: border-box; width: max-content; max-width: 190px; padding: 6px 10px; border-radius: 12px; background: #fffaf0; color: var(--ww-ink); font-family: var(--ww-serif); font-size: 0.9rem; font-style: italic; line-height: 1.25; text-align: center; box-shadow: 0 0 0 1px rgba(100, 74, 46, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35); pointer-events: none; animation: tower-speak 0.22s ease-out; }
+.tower-bubble::after { content: ''; position: absolute; top: 100%; left: var(--tail, 50%); margin-left: -7px; border: solid transparent; border-width: 8px 7px 0; border-top-color: #fffaf0; }
+
+@keyframes tower-chatter { 50% { transform: translateY(-3px) rotate(-5deg); } }
+@keyframes tower-speak { from { opacity: 0; transform: translateY(6px) scale(0.94); } }
+@keyframes tower-snore { 0% { opacity: 0; transform: translate(-6px, 6px) scale(0.7); } 30% { opacity: 0.95; } 100% { opacity: 0; transform: translate(6px, -22px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .talking .tower-tenant img, .tower-bubble { animation: none; }
+  .tower-snore i { animation: none; }
+  .tower-snore i:last-child { opacity: 0.95; }
+  .tower-tenant, .tower-tenant img { transition: none; }
+}

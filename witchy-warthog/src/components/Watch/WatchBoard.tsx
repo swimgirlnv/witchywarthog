@@ -113,7 +113,7 @@ const WatchBoard: React.FC<{ friendId: string }> = ({ friendId }) => {
         ) : <FollowAlong player={activePlayer} sight={sight} ending={ending} />}
         <TurnLog turns={turns} />
 
-        <Tableau player={seated} />
+        <Tableau key={seated.id} player={seated} isLively />
       </section>
 
       <ProgressEffects banner={banner} notes={notes} />

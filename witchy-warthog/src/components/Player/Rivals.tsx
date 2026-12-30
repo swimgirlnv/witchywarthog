@@ -135,7 +135,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
           onClose={() => setOpenId(null)}
         >
           {reagentTotal({ ...open.resources }) > 0 && <p><Reagents bundle={{ ...open.resources }} named /></p>}
-          <Tableau player={open} />
+          <Tableau player={open} isLively />
         </Dialog>
       )}
     </div>
