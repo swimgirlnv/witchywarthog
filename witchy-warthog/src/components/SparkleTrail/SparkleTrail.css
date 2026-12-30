@@ -1,0 +1,7 @@
+/* Stardust behind the cursor. It never takes a click, and only moves with transform and opacity. */
+.sparkle-trail { position: fixed; inset: 0; z-index: 2200; overflow: hidden; contain: strict; pointer-events: none; }
+.sparkle-trail i { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; opacity: 0; }
+.sparkle-trail i::before, .sparkle-trail i::after { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+/* The darker edge keeps it visible on parchment. */
+.sparkle-trail i::before { background: color-mix(in srgb, currentColor 40%, #2a1552); }
+.sparkle-trail i::after { inset: 5px; background: radial-gradient(circle, #fff, currentColor 50%); }
