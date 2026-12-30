@@ -16,10 +16,13 @@ interface Props {
   points: number;
   // Only your own can be petted.
   isOwn?: boolean;
+  onAsk?: () => void;
+  // What it says.
+  children?: React.ReactNode;
 }
 
 // A player's familiar beside their part of the board. It perks up when their turn starts, and hops when they score.
-const TableFamiliar: React.FC<Props> = ({ familiar, isAwake, points, isOwn = false }) => {
+const TableFamiliar: React.FC<Props> = ({ familiar, isAwake, points, isOwn = false, onAsk, children }) => {
   const seat = useRef<HTMLDivElement>(null);
   const last = useRef({ isAwake, points });
   const secondHop = useRef(0);
@@ -45,7 +48,8 @@ const TableFamiliar: React.FC<Props> = ({ familiar, isAwake, points, isOwn = fal
 
   return (
     <div ref={seat} className={`table-familiar ${isOwn ? 'own' : ''}`}>
-      <Companion companion={familiar} cheers={cheers} isAsleep={!isAwake} isStill={!isOwn} />
+      <Companion companion={familiar} cheers={cheers} isAsleep={!isAwake} isStill={!isOwn} onAsk={onAsk} />
+      {children}
     </div>
   );
 };

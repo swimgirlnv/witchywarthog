@@ -195,6 +195,8 @@ export interface GameState {
   isPaused?: boolean;
   // The guided game for new players, see firstGame/firstGame.ts. It doesn't count toward player stats.
   isFirstGame?: true;
+  // A solo game that shows the next step and why. See learning.ts.
+  isLearning?: true;
   // Set in a daily challenge, with the player whose score it is. See daily.ts.
   daily?: { day: string; uid: string };
   // Twists on the printed rules, see houseRules.ts. Missing in a normal game.
@@ -246,6 +248,8 @@ export interface GameOptions {
   headStart?: { mana?: number; gold?: number };
   // The mana that the person starts with on top of the usual.
   gift?: number;
+  // Solo games only: shows the next step and why.
+  learning?: boolean;
 }
 
 const EMPTY_BUNDLE = noReagents();
@@ -425,12 +429,12 @@ export const buildSoloGameState = (kingdom: string, opponents: { name: string; d
     { uid: SOLO_PLAYER_ID, name: kingdom, displayName },
     ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
   ]), options);
-  const { campaign, headStart, gift = 0 } = options;
+  const { campaign, headStart, gift = 0, learning } = options;
   state.players.forEach(({ aiDifficulty, resources }) => {
     resources.mana += aiDifficulty ? headStart?.mana ?? 0 : gift;
     resources.gold += aiDifficulty ? headStart?.gold ?? 0 : 0;
   });
-  return { ...askForStart(state), ...(campaign ? { campaign } : {}), aiMoves: [] };
+  return { ...askForStart(state), ...(campaign ? { campaign } : {}), ...(learning ? { isLearning: true as const } : {}), aiMoves: [] };
 };
 
 // The same for everyone on that day, except for the player's own name.

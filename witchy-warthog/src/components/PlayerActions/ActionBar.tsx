@@ -36,7 +36,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon, isPlan 
         <Tooltip
           content={<div className="ww-details"><strong className="ww-details-name">Delve</strong><p>Enter the dungeon without a familiar.</p></div>}
         >
-          <button type="button" className="ww-action" onClick={onEnterDungeon}>
+          <button type="button" className="ww-action" data-guide="action-enterDungeon" onClick={onEnterDungeon}>
             <img className="ww-action-icon" src={DELVE_ICON} alt="" />
             <strong>Delve</strong>
             <span className="ww-action-cost">Free</span>

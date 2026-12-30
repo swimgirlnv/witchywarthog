@@ -81,6 +81,7 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
             <button
               key={id}
               type="button"
+              data-guide={`choice-${id}`}
               className={`ww-choice ${id === choiceId ? 'selected' : ''}`}
               aria-pressed={id === choiceId}
               onClick={() => setChoiceId(id)}

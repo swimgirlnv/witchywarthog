@@ -34,7 +34,7 @@ const BidForm: React.FC<{ duel: Duel; bidder: Player; onError: (message: string)
       <Stepper label="Your bid" value={bid} min={lowest} max={mana} onChange={setBid} />
       <p>You keep {mana - bid} of your {mana} mana if you win.</p>
       <div className="ww-duel-buttons">
-        <button type="button" className="ww-secondary" disabled={isSending} onClick={() => send('passDuel')}>Pass</button>
+        <button type="button" data-guide="pass" className="ww-secondary" disabled={isSending} onClick={() => send('passDuel')}>Pass</button>
         <ConfirmButton disabled={isSending} onClick={() => send('bidInDuel', { bidAmount: bid })}>Bid {bid} mana</ConfirmButton>
       </div>
     </>

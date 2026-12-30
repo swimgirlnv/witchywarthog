@@ -92,7 +92,8 @@ export const resultForPlayer = (state: GameState, playerId: string | null, roomC
     score: score.total,
     rank,
     playerCount: state.players.length,
-    hardestAi: [...DIFFICULTY_ORDER].reverse().find(level => aiLevels.includes(level)) ?? null,
+    // Winning with the help of an expert doesn't count as beating one.
+    hardestAi: state.isLearning ? null : [...DIFFICULTY_ORDER].reverse().find(level => aiLevels.includes(level)) ?? null,
     totals: {
       spellsCast: player.spells.filter(spell => spell.isCast).length,
       towers: player.towers.length,
