@@ -2,7 +2,7 @@ import type { DungeonCard, Familiar, GameState, Player, ResourceOptions, Spell, 
 import { REAGENTS, noReagents, reagentBundle, type Reagent } from './cardLists/reagents';
 import { SCHOOL_REAGENTS } from './cardLists/schools';
 import { SPELL_RESEARCH_COST, variableCost } from './cardLists/spells';
-import { SHORT_GAME_ROUNDS, hasRule } from './houseRules';
+import { hasRule } from './houseRules';
 import { wildMagic, type WildMagic } from './wildMagic';
 
 // What a player can do and what it costs them, with their ongoing spells taken into account.
@@ -113,8 +113,8 @@ const isDeckDepleted = (state: GameState) =>
   state.familiarDeck.length + state.familiarsOnOffer.length === 0;
 
 // The rounds still to come after this one, in a game that ends after a set number of them.
-export const roundsUntilTimeIsUp = (state: GameState) =>
-  (hasRule(state, 'shortGame') ? Math.max(0, SHORT_GAME_ROUNDS - state.turnNumber) : Infinity);
+export const roundsUntilTimeIsUp = ({ roundLimit, turnNumber }: GameState) =>
+  (roundLimit ? Math.max(0, roundLimit - turnNumber) : Infinity);
 
 // Everyone finishes the round, and then the game ends.
 export const isFinalRound = (state: GameState) => isDeckDepleted(state) || roundsUntilTimeIsUp(state) === 0;

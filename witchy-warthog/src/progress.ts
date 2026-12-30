@@ -1,5 +1,4 @@
 import type { Familiar, GameState, Player, Spell, Tower, Wizard } from './contexts/GameStateContext';
-import { SHORT_GAME_ROUNDS, hasRule } from './houseRules';
 import { isFinalRound, reagentTotal } from './rules';
 import { scorePlayer } from './scoring';
 import { isPickingStart } from './spellEffects';
@@ -37,7 +36,7 @@ export const emptyDeck = (state: GameState) => DECK_NAMES.find(name => deckProgr
 
 // How near the end is, from 0 at the start to 1 once a deck has run out. The sky over the board follows it.
 export const nightfall = (state: GameState) => Math.max(
-  hasRule(state, 'shortGame') ? Math.min(1, (state.turnNumber - 1) / (SHORT_GAME_ROUNDS - 1)) : 0,
+  state.roundLimit ? Math.min(1, state.turnNumber / state.roundLimit) : 0,
   ...DECK_NAMES.map(name => {
     const { left, total } = deckProgress(state, name);
     return 1 - left / Math.max(1, total);

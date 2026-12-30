@@ -3,6 +3,7 @@ import { art } from '../ui/art';
 import { kingdomOf } from './kingdom';
 import croak from '../../assets/rivals/croak.svg';
 import bramble from '../../assets/rivals/bramble.webp';
+import glitterhoof from '../../assets/avatars/unicorn-usurper.webp';
 import clankalot from '../../assets/rivals/clankalot.webp';
 import hexwick from '../../assets/rivals/hexwick.webp';
 import mirabel from '../../assets/rivals/mirabel.webp';
@@ -23,6 +24,7 @@ export const PORTRAITS: Record<string, string> = {
   clankalot,
   mirabel,
   pip,
+  glitterhoof,
 };
 
 // The picture next to a player's name: an AI rival's face, or the emblem of a person's kingdom.

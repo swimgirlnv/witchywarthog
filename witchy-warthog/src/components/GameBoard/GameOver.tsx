@@ -3,6 +3,8 @@ import { callName, ownName } from '../../names';
 import { Link, useNavigate } from 'react-router-dom';
 import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { calculateFinalScores } from '../../scoring';
+import { chapterOf } from '../../campaign';
+import ChapterEnd from '../Campaign/ChapterEnd';
 import DailyResult from '../Daily/DailyResult';
 import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
@@ -33,6 +35,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
   const navigate = useNavigate();
   const scores = calculateFinalScores(gameState);
   const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => callName(player));
+  const chapter = chapterOf(gameState);
   const remark = endedEarly ? null : lastWord(gameState);
   const speaker = gameState.players.find(player => player.id === remark?.playerId);
   const winnerWait = CURTAIN_MS + scores.length * ROW_MS;
@@ -57,6 +60,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
             <Quote player={speaker} line={remark.line} named />
           </div>
         )}
+        {chapter && <ChapterEnd chapter={chapter} waitMs={isReveal ? winnerWait + 2 * ROW_MS : 0} />}
         <div className="ww-score-scroll">
           <table className="ww-scores">
             <thead>
@@ -80,7 +84,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
         {!endedEarly && <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />}
         {gameState.daily && <DailyResult />}
         <GameRewards />
-        {isSoloGame(gameState) && !gameState.daily && (
+        {isSoloGame(gameState) && !chapter && !gameState.daily && (
           <button type="button" className="ww-confirm" onClick={() => navigate('/solo')}>New Solo Game</button>
         )}
         <Link to="/join" className="ww-back-to-games">Back to games</Link>

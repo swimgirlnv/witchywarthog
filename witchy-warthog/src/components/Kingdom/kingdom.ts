@@ -1,14 +1,18 @@
 import { useLayoutEffect } from 'react';
 import { ownName, type Named } from '../../names';
 import type React from 'react';
-import { characterNamed } from '../../ai/characters';
+import { QUEEN, characterNamed } from '../../ai/characters';
+import queenArt from '../../assets/avatars/unicorn-usurper.webp';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 import './Kingdom.css';
+
+// Nobody can choose this one.
+const STOLEN_THRONE = { id: 'stolen-throne', name: QUEEN.kingdom, emblem: queenArt, color: '#a8327f', description: '' };
 
 // People in a game are named after their kingdom, and AI rivals have a character who belongs to one. Older games may have other names, and those stay untinted.
 export const kingdomOf = (name?: string) => {
   const kingdomName = characterNamed(name)?.kingdom ?? name;
-  return KINGDOMS.find(kingdom => kingdom.name === kingdomName);
+  return [...KINGDOMS, STOLEN_THRONE].find(kingdom => kingdom.name === kingdomName);
 };
 
 // The kingdom to show beside a player's name. Undefined when the player goes by the kingdom's name already.

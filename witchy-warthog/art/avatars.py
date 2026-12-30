@@ -49,6 +49,7 @@ reaper 56UpjaA 235 110 230
 ghost zvjzhBr 250 130 270
 treasure Lu4BomI 256 256 460
 spell-book XifSj3R 256 256 460
+wise-warthog warthog-wizard 320 215 380
 '''
 
 (ASSETS / 'avatars').mkdir(exist_ok=True)

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { loadLeftRoom, loadSoloGame, useGameState } from '../../contexts/GameStateContext';
+import { loadLeftRoom, loadSoloGame, loadStoryGame, useGameState } from '../../contexts/GameStateContext';
+import { chapterOf } from '../../campaign';
 import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import DailyPanel from '../Daily/DailyPanel';
@@ -29,16 +30,22 @@ const GameHall: React.FC<GameHallProps> = ({
   uid, busy, canReturnToGame, error, newVisibility, onVisibilityChange, onCreate, onJoin,
 }) => {
   const [codeInput, setCodeInput] = useState('');
-  const { activeRoomCode, resumeSoloGame } = useGameState();
+  const { activeRoomCode, resumeSoloGame, resumeStoryGame } = useGameState();
   const navigate = useNavigate();
   const isSlow = useSlowComputer();
   // Read again on every visit, because games come and go while this page is closed.
   const [soloGame] = useState(loadSoloGame);
+  const [storyGame] = useState(loadStoryGame);
   const [leftRoom] = useState(loadLeftRoom);
   const hasLeftRoom = leftRoom !== null && leftRoom.uid === uid && leftRoom.code !== activeRoomCode;
 
   const returnToSolo = () => {
     resumeSoloGame();
+    navigate('/game');
+  };
+
+  const returnToStory = () => {
+    resumeStoryGame();
     navigate('/game');
   };
 
@@ -73,6 +80,12 @@ const GameHall: React.FC<GameHallProps> = ({
         </section>
       )}
       {uid && <FirstGameInvite uid={uid} />}
+      {storyGame && !storyGame.gameEnded && (
+        <section className="hall-return" aria-label="Your story">
+          <p>{chapterOf(storyGame)?.title} is waiting in round {storyGame.turnNumber}</p>
+          <button type="button" className="hall-btn" onClick={returnToStory}>Return to the story</button>
+        </section>
+      )}
       {uid && <LetterPile uid={uid} />}
 
       <VillageSquare uid={uid} isStill={isSlow} />
@@ -113,6 +126,7 @@ const GameHall: React.FC<GameHallProps> = ({
           <section className="hall-panel hall-parchment" aria-labelledby="hall-solo-heading">
             <h2 id="hall-solo-heading">Play solo</h2>
             <p>Face 1 to 5 AI players, from beginner to expert.</p>
+            <Link to="/story" className="hall-btn hall-btn-wide">Play the story</Link>
             <Link to="/solo" className="hall-btn hall-btn-wide">Set up a solo game</Link>
           </section>
         </div>

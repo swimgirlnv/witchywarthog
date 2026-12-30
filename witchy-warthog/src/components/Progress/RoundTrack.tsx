@@ -15,7 +15,7 @@ const initialOf = (name: string) => name.trim().replace(/^the\s+/i, '').charAt(0
 // onEndTurn is set while the player has an extra action, which they may also leave unused.
 const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
   const { gameState, activeRoomCode, viewerPlayerId, isMyTurn } = useGameState();
-  const { players, currentPlayerIndex, turnNumber } = gameState;
+  const { players, currentPlayerIndex, turnNumber, roundLimit } = gameState;
   const active = players[currentPlayerIndex];
   const isFinal = isFinalRound(gameState);
   const night = wildNight(gameState);
@@ -30,7 +30,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
     <div className={`ww-turn ${isYours ? 'yours' : ''} ${isFinal ? 'final' : ''}`}>
       <strong>{isYours ? 'Your' : `${callName(active)}'s`} {isPicking ? 'pick' : 'turn'}</strong>
       <span className="ww-round">
-        <span key={turnNumber} className="ww-round-name">{isFinal ? 'Final round' : `Round ${turnNumber}`}</span>
+        <span key={turnNumber} className="ww-round-name">{isFinal ? 'Final round' : `Round ${turnNumber}${roundLimit ? ` of ${roundLimit}` : ''}`}</span>
         {isFinal && `, ${turnsLeft === 0 ? 'last turn' : `${turnsLeft} more after this`}`}
         {night && <span title={NIGHT_EFFECTS[night].effect}>, {NIGHT_EFFECTS[night].name.toLowerCase()}</span>}
         {activeRoomCode ? `, room ${activeRoomCode}` : ''}
