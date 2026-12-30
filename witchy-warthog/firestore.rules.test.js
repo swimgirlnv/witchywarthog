@@ -91,6 +91,43 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertFails(setDoc(doc(chat('cat'), 'm3'), message('cat')));
   });
 
+  it('lets a player show a solo game to friends, and a daily challenge only to those who finished it', async () => {
+    await env.withSecurityRulesDisabled(async context => {
+      const db = context.firestore();
+      for (const friend of ['bob', 'cat']) {
+        await setDoc(doc(db, `friendships/ann_${friend}`), { members: ['ann', friend], requestedBy: 'ann', status: 'accepted', createdAt: 1 });
+      }
+      await setDoc(doc(db, 'dailyScores/2026-12-30/players/bob'), { startedAt: 1, finishedAt: 2, score: 9, rank: 1 });
+      await setDoc(doc(db, 'dailyScores/2026-12-30/players/cat'), { startedAt: 1 });
+    });
+    const room = (code, extra = {}) => ({
+      code, hostUid: 'ann', status: 'solo', createdAt: 1, updatedAt: 1, players: [{ uid: 'ann' }], gameState: null, ...extra,
+    });
+    const at = (uid, code) => doc(as(uid), `games_test/${code}`);
+    const watch = (uid, code) => setDoc(doc(as(uid), `games_test/${code}/watchers/${uid}`), { friendId: 'ann', name: uid, seenAt: serverTimestamp() });
+    const solo = 'solo-ann-5';
+    const daily = 'daily-2026-12-30-ann-5';
+
+    await assertFails(setDoc(at('bob', solo), room(solo)));
+    await assertFails(setDoc(at('bob', solo), room(solo, { hostUid: 'bob', players: [{ uid: 'bob' }] })));
+    await assertFails(setDoc(at('ann', 'ROOM01'), room('ROOM01')));
+    await assertFails(setDoc(at('ann', solo), room(solo, { status: 'playing' })));
+    await assertFails(setDoc(at('ann', solo), room(solo, { players: [{ uid: 'ann' }, { uid: 'bob' }] })));
+    for (const code of [solo, daily]) {
+      await assertSucceeds(setDoc(at('ann', code), room(code)));
+      await assertSucceeds(updateDoc(at('ann', code), { gameState: { turnNumber: 1 }, moveNumber: 2, updatedAt: 2 }));
+      await assertSucceeds(setDoc(doc(as('ann'), 'playerStatuses/ann'), { status: 'game', seenAt: serverTimestamp(), gameCode: code, gameCollection: 'games_test' }));
+      await assertFails(getDoc(at('bob', code)));
+      await assertSucceeds(watch('bob', code));
+      await assertSucceeds(getDoc(at('bob', code)));
+      await assertFails(updateDoc(at('bob', code), { gameState: null }));
+      await assertFails(watch('dan', code));
+    }
+    await assertSucceeds(watch('cat', solo));
+    await assertFails(watch('cat', daily));
+    await assertFails(getDoc(at('cat', daily)));
+  });
+
   it('lets nobody watch a game that has not started', async () => {
     await env.withSecurityRulesDisabled(async context => {
       const db = context.firestore();

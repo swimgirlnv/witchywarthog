@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { NO_GLANCE, turnKey, type Glance } from '../../follow';
+import { useTable } from '../../services/soloShare';
 import { listenToGlance, sendGlance } from '../../services/glances';
 
 // Each one is a write to the database, so someone flicking through the cards sends only where they stop.
 const SEND_EVERY_MS = 1500;
 const SETTLE_MS = 350;
 
-// Shows the others what you are looking at during your turn in an online game.
+// Shows the others what you are looking at during your turn in an online game, or in a solo game that someone watches.
 export const useShareGlance = ({ action, cardId }: Glance) => {
-  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn } = useGameState();
+  const { gameState, viewerPlayerId, isMyTurn } = useGameState();
+  const { code, uid, isWatched } = useTable();
   const turn = turnKey(gameState);
-  const isSharing = Boolean(activeRoomCode) && viewerPlayerId !== null && isMyTurn && gameState.players.length > 1 && !gameState.gameEnded;
+  const isSharing = isWatched && viewerPlayerId !== null && isMyTurn && gameState.players.length > 1 && !gameState.gameEnded;
   const last = useRef({ text: '', at: 0, isRefused: false });
 
   useEffect(() => {
@@ -23,18 +25,18 @@ export const useShareGlance = ({ action, cardId }: Glance) => {
     const wait = Math.max(SETTLE_MS, last.current.at + SEND_EVERY_MS - Date.now());
     const timer = setTimeout(() => {
       last.current = { ...last.current, text, at: Date.now() };
-      sendGlance(activeRoomCode!, viewerPlayerId!, turn, { action, cardId }).catch(error => {
+      sendGlance(code!, uid!, turn, { action, cardId }).catch(error => {
         if (error?.code === 'permission-denied') last.current.isRefused = true;
       });
     }, wait);
     return () => clearTimeout(timer);
-  }, [isSharing, turn, action, cardId, activeRoomCode, viewerPlayerId]);
+  }, [isSharing, turn, action, cardId, code, uid]);
 
   // Leaving the board closes the window too.
   const takeBack = useRef(() => {});
   takeBack.current = () => {
     const isOpen = last.current.text !== '' && last.current.text !== `${turn}  `;
-    if (isSharing && isOpen && !last.current.isRefused) sendGlance(activeRoomCode!, viewerPlayerId!, turn, NO_GLANCE).catch(() => {});
+    if (isSharing && isOpen && !last.current.isRefused) sendGlance(code!, uid!, turn, NO_GLANCE).catch(() => {});
   };
   useEffect(() => () => takeBack.current(), []);
 };
