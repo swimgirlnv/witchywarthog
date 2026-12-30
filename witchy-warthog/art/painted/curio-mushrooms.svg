@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="300" unit="78">
+  <g id="still">
+    <path t="cel" fill="#fff4dc" a="60" ink="1.1" lit="0" dark="1.6" far="#c8909c" d="M11.7 66.0Q9.6 51.3 12.8 45.0L23.2 45.0Q26.4 51.3 24.3 66.0Q18.0 69.2 11.7 66.0Z" />
+    <path t="cel" fill="#a070ff" a="70" ink="1.3" lit="1.5" sun="-60" glint="#fff0f0" cool="#58d8ff" coolsun="190" coolwide="1.3" dark="1.6" far="#381c80" d="M3.3 48.1Q4.3 29.2 18.0 29.2Q31.6 29.2 32.7 48.1Q18.0 54.5 3.3 48.1Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M11.7 37.019999999999996a2.7300000000000004 2.7300000000000004 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M21.15 33.239999999999995a2.3100000000000005 2.3100000000000005 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M26.4 41.43a2.52 2.52 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M15.06 53.295a1.1550000000000002 1.1550000000000002 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M20.94 53.295a1.1550000000000002 1.1550000000000002 0 1 0 .1 0Z" />
+    <path t="cel" fill="#c02c60" ink="0.8" lit="0" dark="0" far="#500c30" d="M18 58.230000000000004a1.9949999999999999 1.9949999999999999 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fff4dc" a="60" ink="1.1" lit="0" dark="1.6" far="#c8909c" d="M50.6 66.0Q48.8 53.4 51.5 48.0L60.5 48.0Q63.2 53.4 61.4 66.0Q56.0 68.7 50.6 66.0Z" />
+    <path t="cel" fill="#50d8c0" a="70" ink="1.3" lit="1.5" sun="-60" glint="#fff0f0" cool="#58d8ff" coolsun="190" coolwide="1.3" dark="1.6" far="#145c78" d="M43.4 50.7Q44.3 34.5 56.0 34.5Q67.7 34.5 68.6 50.7Q56.0 56.1 43.4 50.7Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M50.6 41.16a2.3400000000000003 2.3400000000000003 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M58.7 37.92a1.9800000000000002 1.9800000000000002 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M63.2 44.94a2.16 2.16 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M53.48 55.11a0.9900000000000001 0.9900000000000001 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M58.52 55.11a0.9900000000000001 0.9900000000000001 0 1 0 .1 0Z" />
+    <path t="cel" fill="#c02c60" ink="0.8" lit="0" dark="0" far="#500c30" d="M56 58.62a2.43 2.43 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fff4dc" a="60" ink="1.1" lit="0" dark="1.6" far="#c8909c" d="M29.2 67.0Q26.6 48.8 30.5 41.0L43.5 41.0Q47.4 48.8 44.8 67.0Q37.0 70.9 29.2 67.0Z" />
+    <path t="cel" fill="#ff7090" a="70" ink="1.3" lit="1.5" sun="-60" glint="#fff0f0" cool="#58d8ff" coolsun="190" coolwide="1.3" dark="1.6" far="#8c1450" d="M18.8 44.9Q20.1 21.5 37.0 21.5Q53.9 21.5 55.2 44.9Q37.0 52.7 18.8 44.9Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M29.2 31.12a3.3800000000000003 3.3800000000000003 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M40.9 26.439999999999998a2.8600000000000003 2.8600000000000003 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fff8e8" ink="0.6" lit="0" dark="0" far="#e8c0d0" d="M47.4 36.580000000000005a3.12 3.12 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M33.36 51.27a1.4300000000000002 1.4300000000000002 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M40.64 51.27a1.4300000000000002 1.4300000000000002 0 1 0 .1 0Z" />
+    <path t="cel" fill="#c02c60" ink="0.8" lit="0" dark="0" far="#500c30" d="M37 56.730000000000004a3.12 3.12 0 1 0 .1 0Z" />
+    <path t="cel" fill="#7cd860" ink="1.2" lit="1.1" sun="-90" glint="#e8ffb0" far="#1c6048" d="M4 65Q36 59 68 65L66 70Q36 74 6 70Z" />
+  </g>
+  <g id="moving">
+    <path t="glow" fill="#ffe468" ink="0.8" d="M57 3Q65 6 64 14Q62 9.500 59 9L59 16A3 2.600 0 1 1 57 13.800Z" />
+    <path t="glow" fill="#a0f0ff" ink="0.8" d="M9 12L20 8.500L20 20A2.800 2.400 0 1 1 18 17.800L18 12.500L11 14.700L11 23A2.800 2.400 0 1 1 9 20.800Z" />
+  </g>
+</svg>

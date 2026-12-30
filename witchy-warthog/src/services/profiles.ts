@@ -2,6 +2,7 @@ import { arrayUnion, collection, doc, limit, orderBy, query, runTransaction, upd
 import { db } from '../firebaseConfig';
 import { gamesCollection } from './gameRooms';
 import { listenToDoc, listenToQuery } from './live';
+import type { CurioShelf } from '../merchant';
 import { companionOf, type CompanionId } from '../profile/familiars';
 import { growFamiliar, growthOf } from '../profile/growth';
 import { earnedBadges, renownOf } from '../profile/rewards';
@@ -32,6 +33,8 @@ export interface Profile extends ProfileEdits {
   secrets?: string[];
   // Ids from potions.ts. Missing until the first one is brewed.
   potions?: string[];
+  // The merchant's gifts, from merchant.ts. Missing until the first one.
+  curios?: CurioShelf;
 }
 
 export interface GameReward {
@@ -104,6 +107,9 @@ export const saveSecret = (uid: string, secretId: string) =>
 
 export const savePotion = (uid: string, potionId: string) =>
   updateDoc(profileRef(uid), { potions: arrayUnion(potionId), updatedAt: Date.now() });
+
+export const saveCurio = (uid: string, curioId: string, day: string) =>
+  updateDoc(profileRef(uid), { [`curios.${curioId}`]: day, updatedAt: Date.now() });
 
 export const subscribeToRecentGames = (uid: string, callback: (games: SavedGame[]) => void) =>
   listenToQuery(
