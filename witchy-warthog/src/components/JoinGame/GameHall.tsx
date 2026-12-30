@@ -8,6 +8,7 @@ import DailyPanel from '../Daily/DailyPanel';
 import HolidayBanner from '../Holiday/HolidayBanner';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
+import BrewCorner from '../Potions/BrewCorner';
 import Cauldron from '../Village/Cauldron';
 import VillageSquare from '../Village/VillageSquare';
 import FirstGameInvite from '../../firstGame/FirstGameInvite';
@@ -123,6 +124,7 @@ const GameHall: React.FC<GameHallProps> = ({
             <h2 id="hall-create-heading">Create a game</h2>
             <Cauldron label={`Create ${newVisibility} game`} disabled={busy || !uid} isStill={isSlow} onPress={onCreate} />
             <VisibilityPicker value={newVisibility} onChange={onVisibilityChange} disabled={busy} />
+            {uid && <BrewCorner uid={uid} isStill={isSlow} />}
           </section>
 
           <DailyPanel uid={uid} />

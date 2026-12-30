@@ -30,6 +30,8 @@ export interface Profile extends ProfileEdits {
   updatedAt: number;
   // Ids from profile/secrets.ts. Missing until the first one is found.
   secrets?: string[];
+  // Ids from potions.ts. Missing until the first one is brewed.
+  potions?: string[];
 }
 
 export interface GameReward {
@@ -99,6 +101,9 @@ export const saveProfile = (uid: string, edits: ProfileEdits) =>
 
 export const saveSecret = (uid: string, secretId: string) =>
   updateDoc(profileRef(uid), { secrets: arrayUnion(secretId), updatedAt: Date.now() });
+
+export const savePotion = (uid: string, potionId: string) =>
+  updateDoc(profileRef(uid), { potions: arrayUnion(potionId), updatedAt: Date.now() });
 
 export const subscribeToRecentGames = (uid: string, callback: (games: SavedGame[]) => void) =>
   listenToQuery(

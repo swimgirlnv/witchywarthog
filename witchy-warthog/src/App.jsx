@@ -18,6 +18,7 @@ import SpellbookKeeper from './components/Spellbook/SpellbookKeeper';
 import SpellbookPage from './components/Spellbook/SpellbookPage';
 import StatusKeeper from './components/Profile/StatusKeeper';
 import SparkleTrail from './components/SparkleTrail/SparkleTrail';
+import PotionEffects from './components/Potions/PotionEffects';
 import SoloShare from './components/Watch/SoloShare';
 import WatchPage from './components/Watch/WatchPage';
 import FirstGamePage from './firstGame/FirstGamePage';
@@ -51,6 +52,7 @@ const App = () => {
         <OwlPost />
         <StatusKeeper />
         <SparkleTrail />
+        <PotionEffects />
       </Router>
     </GameStateProvider>
   );

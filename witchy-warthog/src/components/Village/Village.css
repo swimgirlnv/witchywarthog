@@ -223,7 +223,7 @@
 }
 @keyframes cauldron-flame { from { transform: scale(1, 0.86) skewX(-3deg); } to { transform: scale(0.94, 1.1) skewX(4deg); } }
 
-.cauldron-sparks { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+.cauldron-sparks { position: fixed; inset: 0; z-index: 1400; overflow: hidden; pointer-events: none; }
 .cauldron-sparks i { position: absolute; border-radius: 50%; }
 
 @media (max-width: 860px) {

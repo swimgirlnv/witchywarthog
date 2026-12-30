@@ -1,0 +1,119 @@
+/* Brewing on the join page, and what the potions do everywhere. Colors that start with --ww- come from GameBoard.css. */
+
+.hall .brew-open { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; margin: 14px 0 0; padding: 6px 16px; }
+.hall .brew-open:hover:not(:disabled) { border-color: var(--ww-gold); }
+.brew-open img { height: 40px; }
+.brew-open span { text-align: left; line-height: 1.25; }
+.brew-open small { display: block; color: var(--ww-text-soft); font-size: 0.8rem; font-weight: 500; }
+
+/* ── The window ── */
+.brew { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.brew-side { min-width: 0; }
+.brew-pot { position: relative; width: min(300px, 78%); margin: 34px auto 0; }
+.brew-pot .cauldron-art { width: 100%; margin: 0; filter: drop-shadow(0 8px 14px rgba(4, 8, 24, 0.7)); }
+.brew-pot .cauldron-bubbles g { animation-play-state: running; }
+.brew-pot.stirring .cauldron-art { animation: brew-stir 0.25s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.brew-pot.stirring .cauldron-bubbles g { animation-duration: 0.6s; }
+.brew-pot.stirring .cauldron-glow { opacity: 1; }
+@keyframes brew-stir { from { transform: rotate(-1.6deg) scale(1.01, 0.99); } to { transform: rotate(1.6deg) scale(0.99, 1.02); } }
+
+.brew-risen { position: absolute; left: 50%; bottom: 66%; width: 27%; margin-left: -13.5%; filter: drop-shadow(0 0 14px rgba(255, 240, 170, 0.95)); animation: brew-rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+@keyframes brew-rise { from { transform: translateY(70%) scale(0.2) rotate(-40deg); opacity: 0; } 30% { opacity: 1; } }
+.ww-dialog .brew-mutter { position: absolute; left: 50%; bottom: 82%; width: max-content; max-width: 116%; padding: 9px 16px; border: 2px solid var(--ww-gold); border-radius: 14px; background: linear-gradient(var(--ww-parchment), var(--ww-parchment-deep)); color: var(--ww-ink); font-family: var(--ww-serif); font-size: 1.02rem; font-style: italic; text-align: center; translate: -50% 0; box-shadow: 0 6px 20px rgba(10, 4, 28, 0.5); animation: brew-mutter 0.4s ease-out; }
+@keyframes brew-mutter { from { opacity: 0; transform: translateY(24px) scale(0.7); } }
+
+.brew-slots { display: flex; justify-content: center; gap: 12px; margin: 10px 0 14px; }
+.brew-slots > * { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 2px dashed rgba(255, 236, 190, 0.7); border-radius: 50%; background: rgba(14, 16, 38, 0.6); }
+.brew-slots > button { border: 2px solid var(--ww-gold); background: var(--ww-parchment); cursor: pointer; }
+.brew-slots img { width: 34px; height: 34px; object-fit: contain; }
+
+.brew-reagents { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.brew-reagents button { display: flex; flex: 0 0 calc(25% - 6px); flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 2px 7px; border: 2px solid rgba(100, 74, 46, 0.45); border-radius: 10px; background: linear-gradient(#fffaf0, var(--ww-parchment-deep)); color: var(--ww-ink); font-size: 0.8rem; font-weight: 600; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); transition: transform 0.12s; }
+.brew-reagents button:hover:not(:disabled) { border-color: var(--ww-action); transform: translateY(-2px); }
+.brew-reagents button:disabled { cursor: wait; }
+.brew-reagents img { width: 40px; height: 40px; object-fit: contain; }
+
+.brew-details { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 196px; padding: 14px 18px; border: 2px solid var(--ww-gold); border-radius: 14px; background: linear-gradient(var(--ww-parchment), var(--ww-parchment-deep)); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); }
+.brew-details > img { width: 100%; animation: brew-mutter 0.35s ease-out; }
+.brew-details h3 { font-family: var(--ww-serif); font-size: 1.35rem; }
+.ww-dialog .brew-details p { margin: 5px 0 0; font-size: 1rem; }
+.ww-dialog .brew-riddle { font-family: var(--ww-serif); font-style: italic; }
+.ww-dialog .brew-details .brew-recipe { display: flex; gap: 6px; margin: 8px 0 12px; }
+.brew-recipe img { width: 28px; height: 28px; object-fit: contain; }
+.brew-details small { margin-left: 12px; color: var(--ww-ink-soft); font-size: 0.875rem; white-space: nowrap; }
+
+.ww-dialog .brew-count { width: max-content; margin: 14px 0 8px; padding: 3px 12px; border-radius: 99px; background: rgba(14, 16, 38, 0.84); color: #fff8e6; font-size: 0.9rem; }
+.brew-shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 4px; }
+/* Each row stands on a plank. */
+.brew-shelf button { padding: 6px 4px 0; border: none; border-bottom: 9px solid #8a5a30; border-radius: 0; background: none; box-shadow: 0 2px 0 #3a2010, 0 7px 10px rgba(0, 0, 0, 0.5); cursor: pointer; }
+.brew-shelf img { display: block; width: min(100%, 62px); margin: 0 auto -1px; transition: transform 0.15s; transform-origin: 50% 100%; }
+.brew-shelf button:hover img { transform: scale(1.08) rotate(-3deg); }
+.brew-shelf [aria-pressed='true'] img { transform: scale(1.12); filter: drop-shadow(0 0 7px #ffe9a8); }
+.brew-shelf .working { border-bottom-color: var(--ww-gold); }
+.brew-details img.unknown, .brew-shelf .unknown img { filter: brightness(0) invert(0.13) sepia(1) hue-rotate(210deg) saturate(2.4) drop-shadow(0 0 1px #cdb6ff); }
+.brew-shelf .unknown[aria-pressed='true'] img { filter: brightness(0) invert(0.13) sepia(1) hue-rotate(210deg) saturate(2.4) drop-shadow(0 0 2px #ffe9a8) drop-shadow(0 0 6px #ffe9a8); }
+
+.brew-tossed { position: fixed; left: 0; top: 0; z-index: 1400; width: 44px; height: 44px; object-fit: contain; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .brew { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .brew-pot { width: min(220px, 62%); margin-top: 26px; }
+  .ww-dialog .brew-mutter { max-width: 150%; }
+  .brew-slots { margin: 6px 0 10px; }
+  .brew-slots > * { width: 46px; height: 46px; }
+  .brew-reagents button { font-size: 0.75rem; }
+  .brew-details { grid-template-columns: 84px minmax(0, 1fr); min-height: 0; }
+}
+.brew.still :is(.cauldron-art, .cauldron-art *) { animation: none; }
+
+/* ── What the potions do ── */
+.potion-effects { position: fixed; inset: 0; z-index: 2190; overflow: hidden; contain: strict; pointer-events: none; }
+.potion-effects > * { position: absolute; inset: 0; }
+.potion-bits > * { position: absolute; font: italic 700 1.5rem var(--ww-serif, Georgia, serif); color: #ffd84d; -webkit-text-stroke: 5px #3a1408; paint-order: stroke fill; }
+
+.potion-trail i { position: absolute; left: 0; top: 0; opacity: 0; }
+.potion-trail-paws i { width: 26px; height: 26px; margin: -13px; }
+/* The toes point the way the cursor goes. */
+.potion-trail-paws i::before { content: ''; position: absolute; inset: 0; background: url('../../assets/painted/paw-print.webp') center / contain; transform: rotate(90deg); }
+.potion-trail-rainbow i { width: 13px; height: 24px; margin: -12px -6.5px; background: linear-gradient(#ff5a5a 0 17%, #ff9d3c 0 34%, #ffe14d 0 50%, #6fe070 0 67%, #4cc3ff 0 84%, #a77bff 0); }
+
+.potion-followers > span { position: absolute; left: 0; top: 0; }
+.potion-followers b { display: block; }
+.potion-followers img { display: block; width: 100%; }
+.facing-left img { scale: -1 1; }
+.potion-ghost b { width: 42px; margin: -74px 0 0 22px; opacity: 0.92; animation: potion-bob 2.6s ease-in-out infinite alternate; }
+@keyframes potion-bob { from { transform: translateY(-7px) rotate(-5deg); } to { transform: translateY(9px) rotate(6deg); } }
+.potion-butterflies b { width: 38px; margin: -19px; animation: potion-flutter 5.2s ease-in-out infinite; }
+.potion-butterflies span:nth-child(2) b { width: 31px; animation-duration: 6.7s; animation-delay: -2s; }
+.potion-butterflies span:nth-child(3) b { width: 26px; animation-duration: 4.3s; animation-delay: -3s; animation-direction: reverse; }
+.potion-butterflies img { animation: potion-flap 0.24s ease-in-out infinite alternate; }
+@keyframes potion-flutter {
+  0%, to { transform: translate(38px, -30px) rotate(20deg); }
+  25% { transform: translate(6px, -52px) rotate(-12deg); }
+  50% { transform: translate(-42px, -22px) rotate(-24deg); }
+  75% { transform: translate(-8px, 40px) rotate(14deg); }
+}
+@keyframes potion-flap { from { transform: scaleX(1); } to { transform: scaleX(0.5); } }
+
+/* The nose of the frog points, or the tip of its tongue at things that can be pressed. Writing keeps its usual cursor. */
+[data-potion='frog'] :is(body, body *) { cursor: image-set(url('../../assets/painted/frog-cursor.webp') 2x) 10 10, auto !important; }
+[data-potion='frog'] :is(button:not(:disabled), a, label, select, summary, [role='button']), [data-potion='frog'] :is(button:not(:disabled), a, label) * { cursor: image-set(url('../../assets/painted/frog-tongue.webp') 2x) 2 2, pointer !important; }
+[data-potion='frog'] :is(input:not([type='radio'], [type='checkbox'], [type='range']), textarea) { cursor: text !important; }
+
+/* scale and rotate add to what an element already does with transform. */
+[data-potion='bigwig'] :is(.avatar-picture, .ww-portrait, .ww-rival-emblem, .story-face, .hall-brand img) { scale: 1.45; animation: potion-bobble 1.7s ease-in-out infinite alternate; }
+[data-potion='bigwig'] :is(.profile-avatar, .camp-avatar) { overflow: visible; }
+@keyframes potion-bobble { from { rotate: -7deg; } to { rotate: 7deg; } }
+
+[data-potion='topsy'] :is(.avatar-picture, .ww-portrait, .ww-rival-emblem, .story-face, .hall-brand img) { rotate: 180deg; transition: rotate 0.8s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+[data-potion='jelly'] :is(.hall-btn, .hall-quiet-btn, .copy-btn, .ww-confirm, .ww-secondary, .ww-card, .ww-action, .ww-help, .hall-back, .brew-reagents button, .cauldron):is(:hover, :focus-visible):not(:disabled) { animation: potion-jelly 0.9s ease-out; }
+@keyframes potion-jelly { 15% { scale: 1.08 0.86; } 32% { scale: 0.93 1.1; } 50% { scale: 1.05 0.94; } 68% { scale: 0.97 1.04; } 84% { scale: 1.015 0.985; } }
+
+/* Only the scenery, so that cards and kingdoms keep the colors that tell them apart. */
+[data-potion='vintage'] .backdrop::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse, transparent 50%, rgba(40, 20, 4, 0.75)), #a5804e; mix-blend-mode: color; }
+[data-potion='vintage'] .backdrop::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse, rgba(255, 226, 170, 0.16) 40%, rgba(40, 20, 4, 0.7)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .brew *, .potion-followers *, [data-potion='bigwig'] *, [data-potion='jelly'] * { animation: none !important; }
+}
