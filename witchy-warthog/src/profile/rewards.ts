@@ -1,3 +1,4 @@
+import { HOLIDAYS, holidayDates } from '../holidays';
 import type { PlayerStats } from './stats';
 
 // Lasting rewards. "Badges" belong to a player's profile. "Achievements" are the 10 VP tiles inside one game.
@@ -36,6 +37,13 @@ export const BADGES: Badge[] = [
   { id: 'tiles-20', name: 'Overachiever', description: 'Claim 20 achievement tiles during games.', goal: 20, progress: s => s.totals.achievementTiles },
   { id: 'all-kingdoms', name: 'Six Crowns', description: 'Finish a game as each of the 6 kingdoms.', goal: 6, progress: s => Object.keys(s.kingdoms).length },
   { id: 'campaign', name: 'Hat Trick', description: 'Win all 10 chapters of the story.', goal: 10, progress: s => Object.keys(s.campaign ?? {}).length },
+  ...HOLIDAYS.map((holiday): Badge => ({
+    id: `holiday-${holiday.id}`,
+    name: holiday.badge,
+    description: `Win the ${holiday.name} challenge, ${holidayDates(holiday)}.`,
+    goal: 1,
+    progress: s => s.holidays?.[holiday.id] ?? 0,
+  })),
 ];
 
 export const earnedBadges = (stats: PlayerStats) => BADGES.filter(badge => badge.progress(stats) >= badge.goal);

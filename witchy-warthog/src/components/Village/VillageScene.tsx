@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import { Painted, painted } from '../ui/painted';
+import Fireworks from '../Holiday/Fireworks';
+import { useHoliday } from '../Holiday/hooks';
 import { usePartOfDay } from './hour';
 import { SEASON, type Season } from './season';
 import './VillageScene.css';
@@ -69,6 +71,7 @@ const newFalling = () => {
 const VillageScene: React.FC = () => {
   const part = usePartOfDay();
   const isSlow = useSlowComputer();
+  const isNewYear = useHoliday()?.id === 'new-year';
   const [falling] = useState(newFalling);
   return (
     <div className={`village village-${part} ${isSlow ? 'still' : ''}`}>
@@ -79,6 +82,7 @@ const VillageScene: React.FC = () => {
             <div key={name} className={`village-sky-${name} ${name === part ? 'now' : ''}`}><i /></div>
           ))}
         </div>
+        {isNewYear && (part === 'dusk' || part === 'night') && <div className="village-fireworks"><Fireworks count={5} /></div>}
         {CHIMNEYS.map(([x, y]) => (
           <div key={x} className="village-smoke" style={at(x, y, 40, 60)}>
             {PUFFS.map(puff => <i key={puff} style={{ animationDelay: `${puff * -2.2 - x / 500}s` }} />)}

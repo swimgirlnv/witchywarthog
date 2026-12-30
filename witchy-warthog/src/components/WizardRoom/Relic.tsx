@@ -28,6 +28,11 @@ export const RELIC_GLOWS: Record<string, string> = {
   'secret-snow': '#a9dcff', // Winter under glass.
   'secret-pumpkin': '#ff9a3c', // A pumpkin with a candle in it.
   'secret-blossom': '#ff9fcb', // The first branch of spring.
+  'holiday-new-year': '#ffd34d', // Mr. Grimm's watch, just before midnight.
+  'holiday-valentine': '#ff7ab0', // Love, bottled.
+  'holiday-midsummer': '#ffd84a', // A sunflower that smiles.
+  'holiday-halloween': '#8cff6c', // A candle on a skull.
+  'holiday-yule': '#ff8a7a', // A present.
 };
 
 // How the part that moves does so, for the relics that have one.
@@ -39,6 +44,9 @@ const MOTIONS: Record<string, string> = {
   'wizards-50': 'twinkle',
   'secret-firefly': 'twinkle',
   campaign: 'twinkle',
+  'holiday-new-year': 'twinkle',
+  'holiday-valentine': 'bubble',
+  'holiday-halloween': 'flame',
 };
 
 const BOX: Box = [-6, -4, 84, 78];
