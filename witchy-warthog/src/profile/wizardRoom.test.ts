@@ -3,6 +3,8 @@ import { painted } from '../components/ui/painted';
 import { RELIC_GLOWS } from '../components/WizardRoom/Relic';
 import { COMPANIONS, companionOf } from './familiars';
 import { BADGES, RANKS } from './rewards';
+import rules from '../../firestore.rules?raw';
+import { SECRETS } from './secrets';
 import { towerFor } from './tower';
 
 describe('towerFor', () => {
@@ -37,10 +39,14 @@ describe('companionOf', () => {
 
 describe('painted parts', () => {
   it('has a relic for every badge', () => {
-    BADGES.forEach(({ id }) => {
+    [...BADGES, ...SECRETS].forEach(({ id }) => {
       expect(painted(`relic-${id}-still`), id).toBeTruthy();
       expect(RELIC_GLOWS[id], id).toBeTruthy();
     });
+  });
+
+  it('lets every hidden trophy be saved', () => {
+    SECRETS.forEach(({ id }) => expect(rules).toContain(`'${id}'`));
   });
 
   it('has every part of every familiar', () => {

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 190" width="390" unit="150">
+  <g id="back">
+    <path t="stone" round="5" fill="#4a4560" ink="0" d="M0 0h130v190H0z" />
+    <path t="stone" round="4" fill="#6d6684" ink="1" d="M3 3h38v26H3zM45 3h40v18H45zM89 3h38v26H89zM3 33h20v34H3zM107 33h20v34h-20zM3 71h16v36H3zM111 71h16v36h-16zM3 111h16v36H3zM111 111h16v36h-16zM3 151h16v36H3zM111 151h16v36h-16z" />
+    <path t="stone" round="5" fill="#857c9e" d="M20 187V82q2-52 45-54 43 2 45 54v105H96V84q-2-38-31-40-29 2-31 40v103z" />
+    <path t="wood" a="90" round="5" fill="#5e3826" d="M34 187V84q2-38 31-40 29 2 31 40v103z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="1.300" d="M49 50v137M65 44v143M81 50v137" />
+    <path t="metal" round="3" fill="#77718c" ink="1" d="M34 88h62v9H34zM34 158h62v9H34z" />
+    <path t="metal" round="2" fill="#c9c0dc" ink=".8" d="M40 92.500a2.500 2.500 0 1 0 5 0 2.500 2.500 0 1 0-5 0zM85 92.500a2.500 2.500 0 1 0 5 0 2.500 2.500 0 1 0-5 0zM40 162.500a2.500 2.500 0 1 0 5 0 2.500 2.500 0 1 0-5 0zM85 162.500a2.500 2.500 0 1 0 5 0 2.500 2.500 0 1 0-5 0z" />
+    <path t="metal" round="5" fill="#d6a43c" d="M65 104q16 2 17 20-2 18-17 26-15-8-17-26 1-18 17-20z" />
+    <path t="glow" fill="#ff7a2a" ink="1" d="M65 113a7 7 0 0 1 4 13l3 13H58l3-13a7 7 0 0 1 4-13z" />
+  </g>
+</svg>

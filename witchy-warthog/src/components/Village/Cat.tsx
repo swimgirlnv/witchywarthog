@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Painted, type Box } from '../ui/painted';
+import { glitter } from './sparks';
 
 const BOX: Box = [-4, -4, 98, 66];
+const PURR_COLORS = ['#ff9ad0', '#ffd0ea', '#c9a4ff'];
 
 const CatHead: React.FC = () => (
   <>
@@ -27,24 +29,34 @@ const Leg: React.FC<{ x: number; isFar?: boolean }> = ({ x, isFar }) => (
 );
 
 // Climbs up behind the notice board, strolls along the top, and disappears again. Whatever comes after it is the ground.
-const Cat: React.FC = () => (
-  <div className="cat-walk" aria-hidden="true">
-    <div className="cat">
-      <svg viewBox="0 0 90 60" className="cat-walking">
-        <Painted className="cat-tail" name="stroller-tail" box={BOX} />
-        <Leg x={-3} isFar />
-        <Leg x={36} isFar />
-        <Leg x={4} />
-        <Leg x={30} />
-        <Painted name="stroller-body" box={BOX} />
-        <CatHead />
-      </svg>
-      <svg viewBox="0 0 90 60" className="cat-sitting">
-        <Painted name="stroller-sitting" box={BOX} />
-        <CatHead />
-      </svg>
+const Cat: React.FC<{ onPet: () => void }> = ({ onPet }) => {
+  const [pets, setPets] = useState(0);
+  const pet = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setPets(pets + 1);
+    glitter(event.currentTarget.getBoundingClientRect(), PURR_COLORS);
+    onPet();
+  };
+  return (
+    <div className="cat-walk">
+      <button type="button" className="cat" onClick={pet} aria-label="Pet the cat">
+        <span key={pets} className={pets > 0 ? 'cat-purr' : undefined}>
+          <svg viewBox="0 0 90 60" className="cat-walking">
+            <Painted className="cat-tail" name="stroller-tail" box={BOX} />
+            <Leg x={-3} isFar />
+            <Leg x={36} isFar />
+            <Leg x={4} />
+            <Leg x={30} />
+            <Painted name="stroller-body" box={BOX} />
+            <CatHead />
+          </svg>
+          <svg viewBox="0 0 90 60" className="cat-sitting">
+            <Painted name="stroller-sitting" box={BOX} />
+            <CatHead />
+          </svg>
+        </span>
+      </button>
     </div>
-  </div>
-);
+  );
+};
 
 export default Cat;

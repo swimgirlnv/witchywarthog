@@ -66,6 +66,7 @@
 .relic.earned .twinkle, .familiar-drawing .twinkle { animation: relic-twinkle 2.6s ease-in-out infinite; }
 /* Still to be earned: a shape in the shadows. */
 .relic.dusty { opacity: 0.5; filter: grayscale(1) brightness(0.62) sepia(0.35); }
+.relic.covered { opacity: 0.75; }
 .trophy:is(:hover, :focus) .relic { animation: relic-wobble 0.75s ease-out; }
 
 @keyframes relic-wobble { 20% { transform: rotate(-11deg); } 40% { transform: rotate(9deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }

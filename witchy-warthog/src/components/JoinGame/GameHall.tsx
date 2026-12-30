@@ -5,10 +5,8 @@ import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
-import Cat from '../Village/Cat';
 import Cauldron from '../Village/Cauldron';
-import CrystalBall from '../Village/CrystalBall';
-import '../Village/Village.css';
+import VillageSquare from '../Village/VillageSquare';
 import HallPage from './HallPage';
 import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
@@ -74,10 +72,7 @@ const GameHall: React.FC<GameHallProps> = ({
       )}
       {uid && <LetterPile uid={uid} />}
 
-      <div className={`village-square ${isSlow ? 'still' : ''}`}>
-        <Cat />
-        <CrystalBall />
-      </div>
+      <VillageSquare uid={uid} isStill={isSlow} />
 
       <div className="hall-columns">
         <section className="hall-panel hall-join notice-board" aria-labelledby="hall-join-heading">

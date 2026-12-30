@@ -73,15 +73,27 @@
   to { opacity: 0; transform: translate(130%, -420%) scale(3.4); }
 }
 
+/* ── Snow, petals and leaves ── */
+.village-falling { position: absolute; inset: 0; overflow: hidden; }
+.village-falling i { position: absolute; top: -30px; aspect-ratio: 1; animation: village-fall var(--fall-time) linear var(--fall-start) infinite; }
+.village-falling b { display: block; width: 100%; height: 100%; background: center / contain no-repeat; animation: village-tumble var(--sway-time) ease-in-out var(--fall-start) infinite alternate; }
+.village-falling .falling-snow b { border-radius: 50%; background: radial-gradient(circle, #fff 25%, rgba(235, 243, 255, 0.75) 50%, transparent 72%); animation-name: village-sway; }
+.village-night .village-falling, .village-dusk .village-falling { opacity: 0.72; }
+@keyframes village-fall { to { transform: translate(var(--drift), calc(100lvh + 60px)); } }
+@keyframes village-sway { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@keyframes village-tumble { from { transform: translateX(-24px) rotate(-70deg); } to { transform: translateX(24px) rotate(110deg); } }
+
 /* Everybody is home and nothing moves. */
 .village.still :is(b, i) { animation: none; }
 .village.still .village-window b { opacity: 0; }
 .village.still .village-smoke i:nth-of-type(n + 2) { display: none; }
 .village.still .village-smoke i { opacity: 0.8; }
+.village.still .village-falling { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .village-sky > div, .village-shade, .village-chimney { transition: none; }
   .village :is(b, i) { animation: none; }
   .village-window b { opacity: 0; }
   .village-smoke i:nth-of-type(n + 2) { display: none; }
   .village-smoke i { opacity: 0.8; }
+  .village-falling { display: none; }
 }
