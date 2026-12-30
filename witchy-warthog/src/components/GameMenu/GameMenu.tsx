@@ -99,6 +99,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
         >
           <p className="ww-game-menu-note">
             You can&rsquo;t continue it later, and it won&rsquo;t count for stats, badges or Renown.
+            {gameState.daily && ' It is your only try at this daily challenge.'}
           </p>
           {error && <p className="ww-game-menu-note" role="alert">{error}</p>}
           <div className="ww-game-menu">
