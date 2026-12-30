@@ -5,7 +5,7 @@ import ErrorModal from '../ErrorModal/ErrorModal';
 import { ConfirmButton, Stepper } from '../PlayerActions/controls';
 import Dialog from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
-import DuelPlayers from './DuelPlayers';
+import DuelPlayers, { type BidLine } from './DuelPlayers';
 
 const BidForm: React.FC<{ duel: Duel; bidder: Player; onError: (message: string) => void }> = ({ duel, bidder, onError }) => {
   const { takeTurn } = useGameState();
@@ -39,7 +39,7 @@ const BidForm: React.FC<{ duel: Duel; bidder: Player; onError: (message: string)
   );
 };
 
-const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; onClose: () => void }> = ({ duel, secondsLeft, onClose }) => {
+const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: BidLine; onClose: () => void }> = ({ duel, secondsLeft, bidLine, onClose }) => {
   const { gameState, viewerPlayerId } = useGameState();
   const [error, setError] = useState<string | null>(null);
   const { players } = gameState;
@@ -64,7 +64,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; onClose: ()
       <div className="ww-split">
         <div className="ww-duel">
           <GameCard kind="wizard" card={wizard} size="large" />
-          <DuelPlayers duel={duel} />
+          <DuelPlayers duel={duel} bidLine={bidLine} />
         </div>
         <aside className="ww-summary">
           <h3>{isMyBid ? `${viewerPlayerId ? 'Your' : `${bidder.name}'s`} turn to bid` : `Waiting for ${bidder.name}`}</h3>

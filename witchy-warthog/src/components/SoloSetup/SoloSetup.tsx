@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   AI_DIFFICULTIES, AI_DIFFICULTY_HINTS, AI_DIFFICULTY_LABELS, MAX_AI_PLAYERS, MIN_AI_PLAYERS, type AiDifficulty,
 } from '../../ai/difficulty';
-import { CHARACTERS } from '../../ai/characters';
-import { shuffleArray } from '../../cardLists/shuffle';
+import { inviteGuests } from '../../ai/characters';
 import { useGameState } from '../../contexts/GameStateContext';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { PORTRAITS } from '../Kingdom/portrait';
@@ -20,8 +19,8 @@ const SoloSetup: React.FC = () => {
   const [aiCount, setAiCount] = useState(MIN_AI_PLAYERS);
   // One entry per possible opponent, so lowering the count and raising it again keeps the choices.
   const [difficulties, setDifficulties] = useState<AiDifficulty[]>(() => Array(MAX_AI_PLAYERS).fill('medium'));
-  // Who shows up, in random order. The one from your own kingdom stays home.
-  const [guests, setGuests] = useState(() => shuffleArray(CHARACTERS));
+  // Who shows up, one from each kingdom. Whoever is from your own kingdom stays home.
+  const [guests, setGuests] = useState(inviteGuests);
   const { startSoloGame } = useGameState();
   const navigate = useNavigate();
 
@@ -86,9 +85,7 @@ const SoloSetup: React.FC = () => {
 
           <div className="solo-guests-heading">
             <h3>Playing against</h3>
-            {aiCount < MAX_AI_PLAYERS && (
-              <button type="button" className="solo-shuffle" onClick={() => setGuests(shuffleArray(CHARACTERS))}>Shuffle rivals</button>
-            )}
+            <button type="button" className="solo-shuffle" onClick={() => setGuests(inviteGuests())}>Shuffle rivals</button>
           </div>
           <div className="lobby-player-list" aria-live="polite">
             {rivals.map((rival, index) => (

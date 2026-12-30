@@ -211,8 +211,8 @@ describe('difficulty levels', () => {
     let wins = 0;
     const games = 18;
     for (let game = 0; game < games; game += 1) {
-      const strong = { uid: 'strong', name: CHARACTERS[game % 6].name, aiDifficulty: stronger };
-      const weak = { uid: 'weak', name: CHARACTERS[(game + 1 + Math.floor(game / 6)) % 6].name, aiDifficulty: weaker };
+      const strong = { uid: 'strong', name: CHARACTERS[game % CHARACTERS.length].name, aiDifficulty: stronger };
+      const weak = { uid: 'weak', name: CHARACTERS[(game + 1 + Math.floor(game / CHARACTERS.length)) % CHARACTERS.length].name, aiDifficulty: weaker };
       const winner = calculateFinalScores(playToEnd(buildInitialGameState(game % 2 === 0 ? [strong, weak] : [weak, strong])))[0];
       if (winner.player.id === 'strong') wins += 1;
     }

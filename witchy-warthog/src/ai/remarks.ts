@@ -61,16 +61,7 @@ const onTurnEnd = (before: GameState, after: GameState): Remark | null => {
   if (after.aiMoves?.find(move => move.playerId === id)?.message.includes('was defeated')) return say(before, is, 'defeat');
   if (!isInTheMood(before, is)) return null;
   if (is.dungeonTreasures.length > was.dungeonTreasures.length) return say(before, is, 'treasure');
-
-  const didFavorite = {
-    grumbleroot: is.reagentsConverted > was.reagentsConverted || is.resourceCards.some(card => !was.resourceCards.some(old => old.id === card.id)),
-    croak: is.wizards.length > was.wizards.length,
-    wisp: is.spells.length > was.spells.length,
-    snaggle: is.resources.gold > was.resources.gold,
-    nocturne: is.familiars.length > was.familiars.length,
-    grimm: is.towers.length > was.towers.length,
-  }[character.id];
-  return didFavorite ? say(before, is, 'pride') : null;
+  return character.isProud(was, is) ? say(before, is, 'pride') : null;
 };
 
 // What one of the rivals has to say about the last change to the game, if anything. The most special event wins.
