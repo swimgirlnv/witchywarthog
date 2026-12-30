@@ -6,6 +6,7 @@ import { REAGENTS, TRACK_MAX, noReagents } from '../cardLists/reagents';
 import { TRAP_HITS } from '../cardLists/dungeon';
 import { variableCost } from '../cardLists/spells';
 import { castCount, hasCast, hitsToDefeat, payReagents, reagentTotal } from '../rules';
+import type { Achievement } from '../components/Achievements/achievementsData';
 import { achievementProgress, largestSchoolCount, ownedCards, scorePlayer } from '../scoring';
 
 // How an AI player judges a position, in VP. The numbers are rules of thumb, not rules of the game.
@@ -128,33 +129,58 @@ const uncastWorth = (state: GameState, player: Player, spell: Spell, turnsLeft: 
   return Math.max(0, onceCast - 0.5 * (cost - held)) * (0.35 + 0.3 * (held / cost));
 };
 
-// What a position is worth to the active player: the VP it scores today, plus a guess at what the rest will turn into.
-export const evaluate = (state: View, turnsLeft: number) => {
+// The pieces that a position's worth is made of, in VP.
+export interface WorthParts {
+  // What it scores today, and points that the cards don't show yet.
+  score: number;
+  mana: number;
+  reagents: number;
+  pairs: number;
+  harvest: number;
+  // Per spell, cast or not.
+  spells: { spell: Spell; worth: number }[];
+  // Per achievement tile still on offer.
+  tiles: { tile: Achievement; worth: number }[];
+}
+
+export const worthParts = (state: View, turnsLeft: number): WorthParts => {
   const player = state.players[state.currentPlayerIndex];
   const scoreNow = scorePlayer(player, state.players).total;
-  const current = scoreNow + (state.extraVp ?? 0);
-  const future = Math.min(1, turnsLeft / 4);
-  if (future <= 0) return current + player.resources.mana * 0.001;
-
+  const score = scoreNow + (state.extraVp ?? 0);
   const { mana } = player.resources;
+  const future = Math.min(1, turnsLeft / 4);
+  if (future <= 0) return { score, mana: mana * 0.001, reagents: 0, pairs: 0, harvest: 0, spells: [], tiles: [] };
+
   const reagents = reagentTotal(player.resources);
   const manaWorth = (state.manaWeight ?? 1) * (0.3 * Math.min(mana, 15) + 0.12 * Math.min(Math.max(mana - 15, 0), 25));
   const reagentWorth = (0.6 * Math.min(reagents, 6) + 0.2 * Math.min(Math.max(reagents - 6, 0), 6) +
     0.03 * REAGENTS.reduce((sum, reagent) => sum + player.resources[reagent] * state.resources[reagent], 0));
   // A lone wizard or tower is halfway to a pair.
   const loneCards = Math.abs(player.wizards.length - player.towers.length);
-  const pairWorth = 2.5 * Math.min(loneCards, 2);
-  // Each wizard brings a reagent on every gather.
-  const harvestWorth = 0.1 * Math.min(turnsLeft, 10) * player.wizards.length;
-  const spellWorth = player.spells.reduce((sum, spell) => {
-    if (!spell.isCast) return sum + uncastWorth(state, player, spell, turnsLeft, scoreNow);
-    return sum + (spell.duration === 'ongoing' || spell.effect === 'spellShield' ? ongoingWorth(spell, state.players.length, turnsLeft) : 0);
-  }, 0);
+  const spells = player.spells.map(spell => ({
+    spell,
+    worth: !spell.isCast ? uncastWorth(state, player, spell, turnsLeft, scoreNow)
+      : spell.duration === 'ongoing' || spell.effect === 'spellShield' ? ongoingWorth(spell, state.players.length, turnsLeft) : 0,
+  }));
+  return {
+    score,
+    mana: future * manaWorth,
+    reagents: future * reagentWorth,
+    pairs: future * 2.5 * Math.min(loneCards, 2),
+    // Each wizard brings a reagent on every gather.
+    harvest: future * 0.1 * Math.min(turnsLeft, 10) * player.wizards.length,
+    spells,
+    // The last steps toward a tile count for most, because someone else may get there first.
+    tiles: state.achievementsOnOffer.map(tile => ({ tile, worth: future * TILE_WORTH * achievementProgress(tile, player) ** 3 })),
+  };
+};
 
-  // The last steps toward a tile count for most, because someone else may get there first.
-  const tileWorth = TILE_WORTH * state.achievementsOnOffer.reduce((sum, tile) => sum + achievementProgress(tile, player) ** 3, 0);
+const sumOf = (parts: { worth: number }[]) => parts.reduce((sum, { worth }) => sum + worth, 0);
 
-  return current + spellWorth + future * (tileWorth + manaWorth + reagentWorth + pairWorth + harvestWorth);
+// What a position is worth to the active player: the VP it scores today, plus a guess at what the rest will turn into.
+export const evaluate = (state: View, turnsLeft: number) => {
+  const { score, mana, reagents, pairs, harvest, spells, tiles } = worthParts(state, turnsLeft);
+  return score + mana + reagents + pairs + harvest + sumOf(spells) + sumOf(tiles);
 };
 
 // How far a rival is, without looking at their mana.
@@ -205,11 +231,15 @@ export const expectedDungeonVp = (player: Player, deck: DungeonCard[]) => {
   return explore(0, 0);
 };
 
-// Whether one more card is likelier to add to the loot than to lose it.
-export const isWorthDrawing = (player: Player, deck: DungeonCard[]) => {
+// The VP that one more card adds on average: what it may bring, less the loot that may be lost.
+export const worthOfDrawing = (player: Player, deck: DungeonCard[]) => {
+  if (deck.length === 0) return 0;
   const { loot, monsters, traps } = dungeonOdds(player, deck);
   const hitsLeft = hitsToDefeat(player) - player.dungeonHits;
   const deadly = (hitsLeft <= 1 ? monsters : 0) + (hitsLeft <= TRAP_HITS ? traps : 0);
   const atRisk = player.dungeonDrawnThisExpedition.reduce((sum, card) => sum + (card.type === 'monster' && lootOf(player, card) === 1 ? 0 : lootOf(player, card)), 0);
-  return loot > deadly * atRisk;
+  return (loot - deadly * atRisk) / deck.length;
 };
+
+// Whether one more card is likelier to add to the loot than to lose it.
+export const isWorthDrawing = (player: Player, deck: DungeonCard[]) => worthOfDrawing(player, deck) > 0;
