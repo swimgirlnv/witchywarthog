@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { callName } from '../../names';
 import { createPortal } from 'react-dom';
 import { endTurnState, useGameState } from '../../contexts/GameStateContext';
 import { kingdomTint } from '../Kingdom/kingdom';
@@ -24,12 +25,12 @@ const TurnDone: React.FC<{ message: string }> = ({ message }) => {
   }, [ms]);
 
   const after = endTurnState(gameState);
-  const next = after.gameEnded ? 'On to the final scores' : players.length > 1 ? `Next: ${players[after.currentPlayerIndex].name}` : 'On to the next round';
+  const next = after.gameEnded ? 'On to the final scores' : players.length > 1 ? `Next: ${callName(players[after.currentPlayerIndex])}` : 'On to the next round';
 
   return createPortal(
     <button type="button" className="ww-turn-over" onClick={() => endTurn()} {...kingdomTint(active.name)}>
       <span role="status">
-        <strong>{viewerPlayerId ? 'Your turn is done' : `${active.name}'s turn is done`}</strong>
+        <strong>{viewerPlayerId ? 'Your turn is done' : `${callName(active)}'s turn is done`}</strong>
         <span>{message}</span>
       </span>
       <span className="ww-turn-over-next">{next} <span aria-hidden="true">➜</span></span>

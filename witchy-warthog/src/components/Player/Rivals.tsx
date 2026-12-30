@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { callName } from '../../names';
 import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
 import { Player, useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, turnsAfterThis } from '../../progress';
@@ -11,7 +12,7 @@ import Reagents from '../ui/Reagents';
 import { CARD_BACKS, icon } from '../ui/art';
 import { useFlairs } from '../Flair/FlairContext';
 import { characterOf } from '../../ai/characters';
-import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
+import { fullName, kingdomTint } from '../Kingdom/kingdom';
 import TossButton from '../Reactions/TossButton';
 import { playerPicture } from '../Kingdom/portrait';
 import Tooltip from '../ui/Tooltip';
@@ -74,7 +75,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
             key={rival.id}
             content={(
               <>
-                <ScoreDetails name={rival.name} score={score} />
+                <ScoreDetails name={fullName(rival)} score={score} />
                 {flair && <p className="ww-details-more">Title: {flair.title}</p>}
                 {character && <p className="ww-details-more"><strong>{character.title}</strong> of {character.kingdom}. {character.style}.</p>}
                 {rival.aiDifficulty && <p className="ww-details-more">AI player, {AI_DIFFICULTY_LABELS[rival.aiDifficulty]} level.</p>}
@@ -94,7 +95,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
             >
               <span className="ww-rival-top">
                 {picture && <img className={`ww-rival-emblem ${picture.className}`} src={picture.src} alt="" />}
-                <strong>{character?.shortName ?? (kingdomOf(rival.name) ? shortName(rival.name) : rival.name)}</strong>
+                <strong>{character?.shortName ?? shortName(callName(rival))}</strong>
                 <span className="ww-vp">{score.total} VP</span>
               </span>
               <span className="ww-rival-stats">
@@ -118,14 +119,14 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
         return (
           <div key={rival.id} className="ww-rival-seat">
             {card}
-            <TossButton name={rival.name} isResting={isResting} onToss={kind => toss(rival.id, kind)} />
+            <TossButton name={callName(rival)} isResting={isResting} onToss={kind => toss(rival.id, kind)} />
           </div>
         );
       })}
       {tossError && <p className="ww-toss-error" role="alert">{tossError}</p>}
       {open && (
         <Dialog
-          title={`${open.name}'s cards`}
+          title={`${callName(open)}'s cards`}
           hint={`${open.resources.mana} mana, ${open.resources.gold} gold, ${reagentTotal({ ...open.resources })} of ${storageLimit(open)} reagents`}
           kingdom={open.name}
           onClose={() => setOpenId(null)}

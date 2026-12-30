@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
-import { kingdomTint } from '../Kingdom/kingdom';
+import { fullName, kingdomTint } from '../Kingdom/kingdom';
 import '../Progress/Magic.css';
 import Quote from '../Rival/Quote';
 import type { Duel } from '../../duel';
@@ -27,13 +27,13 @@ const DuelPlayers: React.FC<{ duel: Duel; isOver?: boolean; bidLine?: BidLine }>
   const starterSeat = players.findIndex(player => player.id === duel.starterId);
   return (
     <ol className="ww-duel-players" aria-live="polite">
-      {[...players.slice(starterSeat), ...players.slice(0, starterSeat)].map(player => ({ player, id: player.id, name: player.name })).map(({ player, id, name }) => (
+      {[...players.slice(starterSeat), ...players.slice(0, starterSeat)].map(player => ({ player, id: player.id })).map(({ player, id }) => (
         <li
           key={id}
-          {...kingdomTint(name)}
+          {...kingdomTint(player.name)}
           className={`${id === duel.leaderId ? 'leader' : ''} ${!isOver && id === duel.bidderId ? 'bidding' : ''} ${duel.passedIds.includes(id) ? 'passed' : ''}`}
         >
-          <strong>{name}{id === viewerPlayerId ? ' (you)' : ''}</strong>
+          <strong>{fullName(player)}{id === viewerPlayerId ? ' (you)' : ''}</strong>
           <span key={duel.bids[id] ?? 0} className={duel.bids[id] ? 'ww-bid' : ''}>{bidStatus(duel, id, isOver)}</span>
           {bidLine?.playerId === id && <Quote player={player} line={bidLine.line} onNext={bidLine.onNext} />}
         </li>

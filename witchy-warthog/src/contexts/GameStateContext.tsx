@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
+import { callName } from '../names';
 import { allTowers } from '../cardLists/towers';
 import { allWizards } from '../cardLists/wizards';
 import { allFamiliars } from '../cardLists/familiars';
@@ -100,7 +101,10 @@ export interface ResourceCard {
 
 export interface Player {
   id: string;
+  // The kingdom, or the character for an AI rival. Show players with callName or fullName instead.
   name: string;
+  // A person's own name, from their profile. Games started before this existed don't have it.
+  displayName?: string;
   resources: Resources;
   spells: Spell[];
   wizards: Wizard[];
@@ -196,6 +200,7 @@ export interface ActionResult {
 interface InitializePlayer {
   uid: string;
   name: string;
+  displayName?: string;
   aiDifficulty?: AiDifficulty;
 }
 
@@ -276,10 +281,11 @@ export const isDeckDepleted = (state: GameState) =>
   state.spellDeck.length + state.spellsOnOffer.length === 0 ||
   state.familiarDeck.length + state.familiarsOnOffer.length === 0;
 
-const createPlayer = ({ uid, name, aiDifficulty }: InitializePlayer, resourceCards: ResourceCard[]): Player => ({
+const createPlayer = ({ uid, name, displayName, aiDifficulty }: InitializePlayer, resourceCards: ResourceCard[]): Player => ({
   id: uid,
   name,
-  // Firestore rejects undefined values, so leave the field out for humans.
+  // Firestore rejects undefined values, so leave out what a player doesn't have.
+  ...(displayName ? { displayName } : {}),
   ...(aiDifficulty ? { aiDifficulty } : {}),
   resources: { ...noReagents(), gold: 0, mana: 20 },
   spells: [],
@@ -360,9 +366,9 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
 };
 
 // The human takes a random seat, because the rulebook picks the start player at random (page 8).
-export const buildSoloGameState = (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]): GameState => ({
+export const buildSoloGameState = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string): GameState => ({
   ...buildInitialGameState(shuffleArray([
-    { uid: SOLO_PLAYER_ID, name: humanName },
+    { uid: SOLO_PLAYER_ID, name: kingdom, displayName },
     ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
   ])),
   aiMoves: [],
@@ -422,7 +428,7 @@ const continueDuel = (state: GameState, current: Duel) => {
     winnerId: winner.id,
     amount: duel.highestBid,
     turnNumber: state.turnNumber,
-    message: `${winner.name} won ${wizard.name} for ${duel.highestBid} mana.${claimedMessage}`,
+    message: `${callName(winner)} won ${wizard.name} for ${duel.highestBid} mana.${claimedMessage}`,
     wizard,
     duel,
   };
@@ -770,7 +776,7 @@ const GameStateContext = createContext<{
   // Makes a move in an online game for a player who isn't there. The server refuses it if they are.
   playForOther: (update: (state: GameState) => GameState) => Promise<void>;
   initializeGame: (players: InitializePlayer[]) => GameState;
-  startSoloGame: (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => void;
+  startSoloGame: (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string) => void;
   // Goes back to the solo game saved in this browser.
   resumeSoloGame: () => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
@@ -909,12 +915,12 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     return state;
   };
 
-  const startSoloGame = (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => {
+  const startSoloGame = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string) => {
     rememberRoom();
     leaveRoom();
     setViewerUid(SOLO_PLAYER_ID);
     localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
-    const state = buildSoloGameState(humanName, opponents);
+    const state = buildSoloGameState(kingdom, opponents, displayName);
     setGameState(state);
     localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(state));
   };

@@ -1,4 +1,6 @@
 import { useLayoutEffect } from 'react';
+import type { Player } from '../../contexts/GameStateContext';
+import { callName } from '../../names';
 import type React from 'react';
 import { characterNamed } from '../../ai/characters';
 import { KINGDOMS } from '../JoinGame/kingdoms';
@@ -9,6 +11,17 @@ export const kingdomOf = (name?: string) => {
   const kingdomName = characterNamed(name)?.kingdom ?? name;
   return KINGDOMS.find(kingdom => kingdom.name === kingdomName);
 };
+
+type Named = Pick<Player, 'name' | 'displayName'>;
+
+// The kingdom to show beside a player's name. Undefined when the player goes by the kingdom's name already.
+export const kingdomBeside = (player: Named) => {
+  const kingdom = kingdomOf(player.name)?.name;
+  return kingdom === callName(player) ? undefined : kingdom;
+};
+
+// How lists show a player: "Bonk · The Emerald Enclave".
+export const fullName = (player: Named) => [callName(player), kingdomBeside(player)].filter(Boolean).join(' · ');
 
 type Kingdom = (typeof KINGDOMS)[number];
 

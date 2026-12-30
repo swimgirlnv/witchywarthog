@@ -1,4 +1,5 @@
 import type { GameState, ResourceOptions } from './contexts/GameStateContext';
+import { callName } from './names';
 import { applyPlayerAction } from './contexts/GameStateContext';
 import type { ActionType } from './components/PlayerActions/actions';
 import { REAGENTS, REAGENT_LABELS } from './cardLists/reagents';
@@ -95,7 +96,7 @@ export const checkPlan = (state: GameState, playerId: string, plan: Plan): PlanC
   if (card && !offerFor(state, action).some(({ id }) => id === card.id)) {
     const taker = state.players.find(player =>
       [...player.wizards, ...player.spells, ...player.towers, ...player.familiars].some(({ id }) => id === card.id));
-    return { text, problem: taker ? `${taker.name} took ${card.name}.` : `${card.name} is no longer on offer.` };
+    return { text, problem: taker ? `${callName(taker)} took ${card.name}.` : `${card.name} is no longer on offer.` };
   }
   if (!result.ok) return { text, problem: result.message };
   if (plan.mana !== undefined && mana !== plan.mana) return { text, change: `The values have changed. It was ${plan.mana} mana when you planned it.` };
