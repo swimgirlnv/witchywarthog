@@ -45,19 +45,40 @@
 @keyframes dragon-flap { 50% { transform: rotate(16deg) scaleY(0.8); } }
 @keyframes dragon-fire { 0%, 72%, 100% { transform: scale(0); } 78%, 92% { transform: scale(1); } 85% { transform: scale(1.18, 0.9); } }
 
-/* ── Trophy shelf ── */
-.hall-panel.trophy-shelf {
+/* ── The shelf with everything collected ── */
+.hall-panel.shelf {
+  --row: 66px;
+  position: relative;
+  padding: 10px 14px 14px;
   border: 3px solid #a8702f;
   background: linear-gradient(rgba(24, 12, 20, 0.5), rgba(24, 12, 20, 0.62)), repeating-linear-gradient(90deg, #4a2c18 0 74px, #3a2010 74px 76px);
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
 }
-.profile-page .trophy-shelf ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 12px; margin-top: 14px; }
-.trophy-shelf li { display: flex; min-width: 0; }
-.trophy { display: flex; flex: 1; flex-direction: column; align-items: center; min-width: 0; cursor: default; }
-.trophy-plank { align-self: stretch; height: 13px; border-top: 2px solid #d99f58; background: linear-gradient(#a8702f, #6b4119); box-shadow: 0 8px 10px -4px rgba(0, 0, 0, 0.6); }
-.trophy-label { display: flex; flex-direction: column; margin-top: 8px; padding: 0 4px; color: #e6d3b8; font-size: 0.85rem; line-height: 1.25; text-align: center; }
-.trophy-label strong { font-family: var(--ww-serif); font-size: 0.95rem; }
-.trophy:has(.earned) .trophy-label strong { color: #ffe08a; }
+.shelf-counts { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 28px; margin: 0 0 4px; font-size: 0.9rem; }
+.shelf-counts div { display: flex; align-items: baseline; gap: 8px; }
+.shelf-counts dt { color: #ffe08a; font-family: var(--ww-serif); font-size: 1.1rem; font-weight: 700; }
+.shelf-counts dd { margin: 0; color: #e6d3b8; }
+/* The planks are painted behind the rows, so that they reach the end where a row isn't full. */
+.profile-page .shelf ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(57px, 1fr));
+  grid-auto-rows: var(--row);
+  min-height: calc(4 * var(--row));
+  background: repeating-linear-gradient(transparent 0 calc(var(--row) - 11px), #d99f58 0 calc(var(--row) - 9px), #a8702f 0, #6b4119 calc(var(--row) - 1px), #1b0d08 0 var(--row));
+}
+.shelf li { display: flex; min-width: 0; }
+.shelf-thing { display: flex; flex: 1; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 0 10px; border: 0; background: none; color: inherit; font: inherit; cursor: default; }
+.shelf button.shelf-thing { cursor: pointer; }
+.shelf .relic { width: 58px; height: 54px; margin: 0; }
+.shelf .curio { width: 60px; }
+.shelf-thing > img { width: 46px; transform-origin: 50% 97%; filter: drop-shadow(0 0 7px rgba(255, 236, 170, 0.45)); }
+.shelf-thing:is(:hover, :focus) > :is(.relic, img) { animation: relic-wobble 0.75s ease-out; }
+
+/* The spellbook has a corner to itself, two rows high. */
+.shelf .shelf-book { grid-area: 1 / 1 / span 2 / span 2; margin: 4px 8px 11px 0; border-radius: 50% 50% 4px 4px / 22% 22% 4px 4px; background: radial-gradient(circle at 50% 45%, #5b3a7c, #1d0f22 78%); box-shadow: inset 0 0 0 3px #8a5a26, inset 0 4px 16px rgba(0, 0, 0, 0.7); }
+.profile-page .shelf-book a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; padding-bottom: 6px; color: #ffe08a; font-size: 0.85rem; font-weight: 700; line-height: 1.4; }
+.shelf-book img { width: 64px; height: auto; transform: rotate(-4deg); filter: drop-shadow(0 5px 7px rgba(8, 3, 26, 0.7)); transition: transform 0.25s ease-out; }
+.shelf-book a:is(:hover, :focus-visible) img { transform: rotate(2deg) scale(1.07); }
 
 .relic { display: block; width: 78px; height: 72px; margin-top: 8px; transform-origin: 50% 97%; overflow: visible; }
 .relic.earned { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 75%, transparent)); }
@@ -67,7 +88,6 @@
 /* Still to be earned: a shape in the shadows. */
 .relic.dusty { opacity: 0.5; filter: grayscale(1) brightness(0.62) sepia(0.35); }
 .relic.covered { opacity: 0.75; }
-.trophy:is(:hover, :focus) .relic { animation: relic-wobble 0.75s ease-out; }
 
 @keyframes relic-wobble { 20% { transform: rotate(-11deg); } 40% { transform: rotate(9deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
 @keyframes relic-flame { 50% { transform: scale(0.92, 1.08) skewX(3deg); } }
@@ -135,22 +155,29 @@
 .trick-prop { position: absolute; top: 50%; left: 50%; max-width: none; height: auto; }
 .trick-circle { border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, currentcolor 40%, transparent), transparent); }
 
-.familiar-growth { margin-bottom: 18px; }
-.familiar-growth progress { display: block; width: 100%; height: 10px; margin: 6px 0 0; overflow: hidden; appearance: none; border: 0; border-radius: 99px; background: rgba(60, 30, 10, 0.2); }
+.familiar-growth { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 16px; }
+.familiar-growth ul { grid-column: 1 / -1; }
+.familiar-growth progress { display: block; width: 100%; height: 10px; overflow: hidden; appearance: none; border: 0; border-radius: 99px; background: rgba(60, 30, 10, 0.2); }
 .familiar-growth progress::-webkit-progress-bar { background: rgba(60, 30, 10, 0.2); }
 .familiar-growth progress::-webkit-progress-value { border-radius: 99px; background: #7a4bc4; }
 .familiar-growth progress::-moz-progress-bar { background: #7a4bc4; }
-.profile-page .familiar-growth ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.profile-page .familiar-growth ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.profile-page .familiar-trick { min-height: 34px; padding: 3px 11px; font-size: 0.88rem; }
 .familiar-trick { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px; border: 2px solid #7a4bc4; border-radius: 99px; background: #4b2a86; color: #fff; font: inherit; font-weight: 600; }
 button.familiar-trick { cursor: pointer; }
 button.familiar-trick:hover { background: #6338ab; }
 .familiar-trick.locked { border-color: rgba(60, 30, 10, 0.3); border-style: dashed; background: none; color: inherit; font-weight: 400; opacity: 0.75; }
 
-.wardrobe-door { display: block; margin-bottom: 18px; }
-.wardrobe { margin-bottom: 18px; }
-.wardrobe-slots { display: flex; flex-wrap: wrap; gap: 8px; }
-.wardrobe-slots .familiar-trick:not([aria-pressed='true']) { background: none; color: inherit; }
-.wardrobe-slots .familiar-trick:not([aria-pressed='true']):hover { background: rgba(122, 75, 196, 0.18); }
+/* In a window. The familiar stands beside its clothes, and stays in view while they scroll. */
+.wardrobe { --companion-size: 250px; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 28px; min-height: min(480px, 60vh); }
+.wardrobe > .companion { position: sticky; top: 0; align-self: center; justify-self: center; cursor: pointer; }
+.wardrobe .companion-cushion { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.wardrobe .companion-cushion.golden { filter: sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.12) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.window-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ww-dialog .window-tabs .familiar-trick { color: #fff; }
+.window-tabs .familiar-trick[aria-pressed='true'] { border-color: var(--ww-gold); }
+.window-tabs .familiar-trick:not([aria-pressed='true']) { background: rgba(14, 16, 38, 0.84); }
+.window-tabs .familiar-trick:not([aria-pressed='true']):hover { background: #4b2a86; }
 .wearable-picture { display: block; width: 78px; height: 78px; overflow: visible; }
 .flair-option .wearable-picture { filter: drop-shadow(0 0 5px rgba(190, 160, 255, 0.55)); }
 .flair-option:disabled .wearable-picture { opacity: 0.55; }
@@ -176,6 +203,10 @@ button.familiar-trick:hover { background: #6338ab; }
 @keyframes familiar-snore { 0% { opacity: 0; transform: translate(-16px, 14px) scale(0.6); } 30% { opacity: 0.85; } 100% { opacity: 0; transform: translate(12px, -26px); } }
 @keyframes familiar-heart { 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -52px) scale(1.2); } }
 
+@media (max-width: 760px) {
+  .wardrobe { --companion-size: 130px; display: block; }
+  .wardrobe > .companion { position: relative; display: block; margin: 0 auto 14px; }
+}
 @media (max-width: 860px) {
   /* Tricks fly past the edge of a narrow screen. */
   .profile-page { overflow-x: clip; }
@@ -183,7 +214,6 @@ button.familiar-trick:hover { background: #6338ab; }
   .tower-panel .profile-rank { padding: 14px 16px 18px; }
 }
 @media (max-width: 560px) {
-  .profile-page .trophy-shelf ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* The familiar sits beside the emblem, with the name below them. */
   .profile-header { justify-content: space-between; }
   .profile-emblem { width: 130px; height: 130px; }
@@ -191,9 +221,13 @@ button.familiar-trick:hover { background: #6338ab; }
   .companion-empty { width: 150px; }
   .companion-empty .companion-cushion { width: 140px; }
   .profile-about { flex-basis: 100%; order: 1; }
+  .profile-page .shelf ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .shelf .relic, .shelf .curio { width: 52px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shelf-book img { transition: none; }
+  .shelf-thing > img { animation: none !important; }
   .tower-view *, .relic, .relic *, .trophy-won, .companion, .companion * { animation: none !important; transition: none !important; }
   .dragon-fire { display: none; }
 }

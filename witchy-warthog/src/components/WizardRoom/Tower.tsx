@@ -148,7 +148,7 @@ const Tower: React.FC<TowerProps> = ({ renown, color = '#7a45b8', ownerUid }) =>
   return (
     <div className="tower-view">
       <img src={valleyArt} alt="" />
-      <svg viewBox={`${CENTER - width / 2} ${500 - height} ${width} ${height}`} role="img" aria-label={describe(renown)}>
+      <svg viewBox={`${CENTER - width / 2} ${500 - height} ${width} ${height}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label={describe(renown)}>
         <defs><RoofColors color={color} /></defs>
         <Painted name="tower-hill-grass" box={[-100, 436, 600, 70]} />
         {has.crystals && <Crystals y={(roofY + GROUND) / 2 - 20} />}

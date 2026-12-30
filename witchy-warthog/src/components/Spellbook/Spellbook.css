@@ -1,4 +1,4 @@
-/* The album of played cards, its closed book on the profile page and the note on the game over screen.
+/* The album of played cards, and the note on the game over screen.
    Everything inside the open book is measured in cqw, so that a page looks the same at every size. */
 
 .spellbook { width: min(100%, 1080px, max(560px, (100vh - 210px) * 1.47)); margin: 0 auto; }
@@ -130,17 +130,11 @@
   .single .book-card-effect { padding: 5cqw; font-size: 4.6cqw; }
 }
 
-/* ── On the profile page and the game over screen ── */
-.profile-page a.spellbook-panel { display: flex; align-items: center; gap: 20px; padding: 16px 24px; color: var(--ww-text-soft); }
-.spellbook-panel img { width: 96px; height: auto; transform: rotate(-4deg); filter: drop-shadow(0 6px 8px rgba(8, 3, 26, 0.6)); transition: transform 0.25s ease-out; }
-.spellbook-panel:hover { border-color: var(--ww-gold); }
-.spellbook-panel:is(:hover, :focus-visible) img { transform: rotate(2deg) scale(1.06); }
-.spellbook-panel > span { display: grid; gap: 4px; }
-.spellbook-panel strong { color: #fff; font-family: var(--ww-serif); font-size: 1.4rem; line-height: 1.2; }
+/* ── On the game over screen ── */
 .game-rewards a.spellbook-added { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; color: var(--ww-gold); font-weight: 700; }
 .spellbook-added img { width: 38px; height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .book-slot.new { animation: none; }
-  .book-card, .book-tabs button, .spellbook-panel img, .book-turn i { transition: none; }
+  .book-card, .book-tabs button, .book-turn i { transition: none; }
 }
