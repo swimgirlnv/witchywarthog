@@ -10,7 +10,7 @@
   min-height: clamp(100px, calc(100vh - 710px), 260px);
 }
 /* A game that is waiting is more important than the view. */
-.hall-return ~ .village-square, .owl-pile ~ .village-square { min-height: 0; }
+.hall-returns:not(:empty) ~ .village-square, .owl-pile ~ .village-square { min-height: 0; }
 
 /* ── Cat ── */
 .cat-walk { --cat-end: 100px; height: 64px; overflow: hidden; container-type: inline-size; }
@@ -197,8 +197,8 @@
 .hall .notice-board .notice-empty { margin: 12px auto 4px; padding: 26px 20px; max-width: 320px; transform: rotate(-0.8deg); display: block; color: var(--ww-ink-soft); font-family: var(--ww-serif); font-size: 1.05rem; font-style: italic; text-align: center; }
 
 .hall-header p { text-shadow: 0 1px 4px rgba(20, 9, 48, 0.9); }
-.hall-start:has(.cauldron) { gap: 18px; }
-.hall-start:has(.cauldron) .hall-panel { padding: 18px 22px 20px; }
+.join-columns .hall-start { gap: 18px; }
+.join-columns > .cauldron-corner, .join-columns .hall-start .hall-panel { padding: 18px 22px 20px; }
 
 /* ── Cauldron ── */
 .hall-panel.cauldron-corner { background: radial-gradient(ellipse at 50% 72%, rgba(255, 150, 50, 0.24), transparent 62%), var(--ww-panel); border: 2px solid var(--ww-gold); }

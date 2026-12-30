@@ -62,6 +62,13 @@ export const withLength = (rules: HouseRuleId[], quick: boolean): HouseRuleId[] 
 export const rulesOnOffer = (chosen: HouseRuleId[]) =>
   HOUSE_RULES.filter(({ id }) => !isQuick(chosen) || !PART_OF_QUICK.includes(id));
 
+// Kept in the order of the list, so that the same choice is always saved the same way.
+export const withRuleToggled = (rules: HouseRuleId[], id: HouseRuleId): HouseRuleId[] =>
+  withLength(
+    rulesOnOffer(rules).map(rule => rule.id).filter(other => (other === id ? !rules.includes(id) : rules.includes(other))),
+    isQuick(rules),
+  );
+
 // How many rounds fit in about 10 minutes. A person takes some 25 seconds for a turn, or a little less at a full table,
 // where there is time to plan ahead. An AI player takes 2 or 3.
 export const quickRounds = (people: number, aiPlayers: number) =>

@@ -12,6 +12,25 @@
 .hall .hall-parchment .visibility-option:focus-within { outline: 3px solid #2f6fd0; }
 
 .hall-content { width: 100%; max-width: 1080px; }
+.hall-wide .hall-content { max-width: 1400px; }
+
+@media (min-width: 861px) {
+  .join-game.hall-wide { padding: 16px 24px 20px; }
+  .hall-wide .hall-header { margin-bottom: 14px; }
+  .hall-wide .hall-brand img { height: 72px; }
+  .hall-wide .hall-brand h1 { font-size: 2.1rem; }
+  .hall-wide .hall-returns:not(:empty) { margin-bottom: 14px; }
+  .hall-wide .holiday-banner { margin-bottom: 16px; padding: 6px 10px 6px 18px; }
+  .hall-wide .holiday-banner .relic { width: 66px; height: 61px; }
+  .hall-wide .cauldron-art { width: 162px; }
+
+  /* The board is as tall as the panels beside it, however many games are on it. */
+  .join-columns > .notice-board { display: flex; flex-direction: column; height: 0; min-height: 100%; padding: 14px 22px; }
+  .notice-board .hall-code { margin-top: 8px; }
+  .hall .notice-board .public-games { display: flex; flex: 1; flex-direction: column; min-height: 0; margin-top: 14px; padding-top: 12px; }
+  .notice-board .public-games h2 { margin-bottom: 4px; }
+  .notice-board .notices { flex: 1; align-content: start; min-height: 0; max-height: none; }
+}
 
 /* ── Title and profile ── */
 .hall-header {
@@ -72,6 +91,13 @@
   gap: 24px;
 }
 .hall-start { display: grid; align-content: start; gap: 24px; }
+.join-columns { grid-template-columns: minmax(0, 1fr) 380px 340px; gap: 20px; }
+.solo-ways { display: grid; gap: 10px; }
+.join-columns .hall-start { grid-auto-rows: auto 1fr; align-content: stretch; }
+@media (min-width: 861px) and (max-width: 1239px) {
+  .join-columns { grid-template-columns: minmax(0, 1fr) 380px; }
+  .join-columns .hall-start { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+}
 
 .hall-panel {
   padding: 22px 24px 24px;
@@ -119,6 +145,9 @@
 .hall-btn-wide { width: 100%; }
 
 /* ── Game in progress ── */
+.hall-returns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px 20px; }
+.hall-returns:not(:empty) { margin-bottom: 20px; }
+.hall .hall-returns .hall-return { margin: 0; padding: 8px 8px 8px 20px; }
 .hall .hall-return {
   display: flex;
   align-items: center;
@@ -131,8 +160,6 @@
   background: var(--ww-panel);
 }
 .hall .hall-return p { font-family: var(--ww-serif); font-size: 1.15rem; font-weight: 700; color: var(--ww-gold); }
-
-/* ── Invites ── */
 
 /* ── Game code ── */
 .hall-code { margin-top: 14px; }
@@ -229,20 +256,14 @@
 .hall .lobby-player-list .lobby-player-row { padding: 8px 10px; }
 .hall .host-badge { margin-left: 8px; padding: 1px 8px; border: none; background: var(--ww-gold); color: var(--ww-ink); font-size: 0.75rem; letter-spacing: normal; text-transform: none; vertical-align: 1px; }
 .hall .lobby-waiting-slot { padding: 16px; border: 2px dashed var(--ww-line); border-radius: 10px; color: var(--ww-text-soft); font-size: 0.9rem; font-style: normal; }
-.hall .lobby-players { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--ww-line); }
-.hall .lobby-players h3 { margin: 0 0 10px; font-family: var(--ww-serif); font-size: 1.1rem; letter-spacing: normal; text-transform: none; color: #fff; }
 .hall .public-games-empty { margin: 0; font-size: 0.9rem; color: var(--ww-text-soft); }
 
 .hall .join-error { margin-bottom: 10px; padding: 10px 12px; border: none; border-radius: 8px; background: #f7cfc4; color: #7a1c12; }
 
 /* ── Lobby chat ── */
-.lobby-columns { grid-template-rows: auto 1fr; }
-.lobby-columns > .hall-parchment { grid-row: 1 / 3; }
-.lobby-columns > :not(.hall-parchment) { grid-column: 2; }
 .lobby-chat {
   display: flex;
   flex-direction: column;
-  height: 290px;
   overflow: hidden;
   border: 2px solid var(--ww-gold);
   border-radius: 14px;
@@ -257,6 +278,66 @@
 .hall .lobby-chat .chat-form button { min-height: 44px; }
 /* Keeps the box clear of the start button, which stays in view at the bottom. */
 .hall .lobby-chat .chat-form input { scroll-margin-bottom: 100px; }
+
+/* ── Choices in little room: a row of names, with the words for the chosen one on the line under it ── */
+:is(.lobby-settings, .cauldron-corner) .visibility-picker { position: relative; }
+:is(.lobby-settings, .cauldron-corner) .visibility-picker:has(.visibility-hint) { padding-bottom: 22px; }
+:is(.lobby-settings, .cauldron-corner) .visibility-option { position: static; justify-content: center; min-height: 44px; padding: 3px 10px; }
+:is(.lobby-settings, .cauldron-corner) .visibility-option:hover { border-color: var(--ww-line); }
+:is(.lobby-settings, .cauldron-corner) .visibility-option.selected { border-color: var(--ww-gold); }
+:is(.lobby-settings, .cauldron-corner) :disabled .visibility-option { cursor: default; }
+:is(.lobby-settings, .cauldron-corner) .visibility-label { display: flex; align-items: center; gap: 7px; line-height: 1.2; }
+:is(.lobby-settings, .cauldron-corner) .visibility-hint { position: absolute; left: 2px; bottom: 0; font-size: 0.78rem; white-space: nowrap; }
+/* Still read aloud. */
+:is(.lobby-settings, .cauldron-corner) .visibility-option:not(.selected) .visibility-hint { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ── Lobby columns ── */
+.lobby-columns { display: grid; grid-template-columns: minmax(0, 1fr) 330px 300px; gap: 16px; }
+.lobby-main { display: grid; gap: 16px; }
+/* Both grow with the settings beside them. */
+.lobby-main > .hall-parchment { display: flex; flex-direction: column; align-self: stretch; }
+.lobby-main .hall-panel { padding: 14px 16px 16px; }
+.hall .lobby-main .kingdom-grid { flex: 1; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; margin-top: 10px; }
+.lobby-main .kingdom-tile { min-height: 90px; padding: 6px 8px; column-gap: 10px; }
+.lobby-main .kingdom-emblem { width: 46px; height: 46px; }
+.lobby-main .kingdom-emblem img { width: 36px; height: 36px; }
+.lobby-main .kingdom-name { font-size: 1rem; }
+.lobby-main .kingdom-desc { font-size: 0.8rem; line-height: 1.3; }
+
+.lobby-setup { display: flex; flex-direction: column; gap: 14px; }
+.lobby-settings { flex: 1; display: grid; align-content: start; gap: 11px; }
+.hall .lobby-settings { padding: 14px 18px 16px; }
+.hall .lobby-settings .visibility-picker { margin: 0; }
+.hall .lobby-settings .queen-moods { grid-template-columns: repeat(3, 1fr); }
+.lobby-settings .queen-moods .visibility-option { align-items: center; }
+/* The queen above it says enough. Still read aloud. */
+.lobby-settings .queen-moods legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* In view at the bottom, also when the window is low. */
+.join-game:has(.lobby-footer) { overflow: visible; }
+.lobby-footer { display: contents; }
+.lobby-footer > :first-child { position: sticky; bottom: 16px; z-index: 1; }
+.lobby-footer .hall-start-btn { min-width: 0; line-height: 1.25; }
+.lobby-footer .hall-quiet-btn { min-height: 44px; margin: 0; }
+.hall .lobby-footer p { padding: 14px 18px; border: 1px solid var(--ww-gold); border-radius: 10px; background: #2a1650; font-size: 1rem; text-align: center; }
+
+/* As tall as the columns beside it, however long the list and the chat are. */
+.lobby-social { display: flex; flex-direction: column; gap: 16px; height: 0; min-height: 100%; }
+.hall .lobby-friends { display: flex; flex-direction: column; flex: 0 1 auto; gap: 12px; max-height: 48%; padding: 16px 12px 12px 18px; }
+.hall .lobby-friends .public-games-list { flex: 1; min-height: 0; max-height: none; padding-right: 6px; }
+.hall .lobby-friends .lobby-player-row { min-height: 52px; padding: 4px 4px 4px 14px; }
+.lobby-social .lobby-chat { flex: 1; min-height: 0; }
+
+@media (min-width: 861px) and (max-width: 1399px) {
+  .lobby-main .kingdom-tile { min-height: 64px; }
+  .lobby-main .kingdom-tile:not(:disabled) .kingdom-desc { display: none; }
+  .lobby-main .kingdom-tile:not(:disabled) .kingdom-name { grid-row: 1 / 3; align-self: center; }
+}
+@media (min-width: 861px) and (max-width: 1239px) {
+  .lobby-columns { grid-template-columns: minmax(0, 1fr) 330px; }
+  .lobby-social { grid-column: 1 / -1; flex-direction: row; height: 300px; min-height: 0; }
+  .hall .lobby-friends { flex: 1; max-height: none; }
+}
 
 /* ── Bottom of the page ── */
 .hall-footer { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 24px; }
@@ -275,12 +356,27 @@
   .hall-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .hall-header { margin-bottom: 16px; }
   .hall-start { gap: 16px; }
-  .lobby-columns > .hall-parchment { grid-row: auto; }
-  .lobby-columns > :not(.hall-parchment) { grid-column: auto; }
-  /* Right below the campfire, so that new messages are seen. */
-  .lobby-columns > .lobby-chat { order: -1; height: 330px; }
+  /* In one column, with the chat right below the campfire, so that new messages are seen. */
+  .lobby-columns { display: flex; flex-direction: column; gap: 16px; }
+  .lobby-main, .lobby-setup, .lobby-social { display: contents; }
+  .lobby-columns > *, .lobby-main > *, .lobby-setup > *, .lobby-social > * { order: 1; }
+  .lobby-main > .camp { order: 0; }
+  .lobby-social > .lobby-chat { order: 0; flex: none; height: 300px; }
+  .hall .lobby-friends { order: 2; max-height: 330px; }
+  .lobby-setup > .lobby-footer { display: grid; gap: 10px; order: 3; }
+  .lobby-footer > :first-child { position: static; }
+  .hall .lobby-code { flex-wrap: nowrap; }
+  .hall .lobby-code:has(.share-link-fallback) { flex-wrap: wrap; }
+  .hall .lobby-code .copy-btn { padding: 6px 10px; font-size: 0.85rem; }
+  .lobby-code-actions { flex-wrap: nowrap; }
+  .hall .lobby-code .room-code { font-size: 1.5rem; letter-spacing: 0.08em; }
   .hall-brand img { height: 68px; }
   .hall-panel { padding: 18px 16px; }
+  .solo-ways { grid-template-columns: 1fr 1fr; }
+  .solo-ways .hall-btn { padding: 6px 8px; font-size: 0.92rem; }
+  .hall-returns .hall-btn { padding: 8px 14px; }
+  .hall-wide .cauldron-art { width: 150px; }
+  .hall-wide .notices { max-height: 236px; }
   .hall .public-games-list { max-height: 296px; }
   .hall .hall-return { margin-bottom: 16px; padding-left: 16px; }
   .kingdom-grid { gap: 10px; }
@@ -294,4 +390,8 @@
   .kingdom-grid { grid-template-columns: minmax(0, 1fr); }
   .kingdom-tile { min-height: 0; padding: 10px 12px; }
   .kingdom-emblem { width: 48px; height: 48px; }
+  .hall .lobby-main .kingdom-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lobby-main .kingdom-tile { min-height: 60px; }
+  .lobby-main .kingdom-tile:not(:disabled) .kingdom-desc { display: none; }
+  .lobby-main .kingdom-tile:not(:disabled) .kingdom-name { grid-row: 1 / 3; align-self: center; }
 }

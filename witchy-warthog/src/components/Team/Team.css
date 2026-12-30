@@ -50,11 +50,8 @@
 .gifts li span img { width: 18px; height: 18px; vertical-align: -3px; }
 
 /* In the lobby. */
-.queen-picker { margin-bottom: 24px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; }
-.queen-picker .visibility-picker:last-child { margin-bottom: 0; }
-.queen-portrait { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; filter: grayscale(0.8) brightness(0.6); transition: filter 400ms, box-shadow 400ms; }
-.queen-picker.team .queen-portrait { filter: none; box-shadow: 0 0 0 3px #a8327f, 0 0 26px #ff7ac8; }
-.queen-picker .queen-moods { grid-template-columns: repeat(3, 1fr); }
+.queen-portrait { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; filter: grayscale(0.8) brightness(0.7); transition: filter 400ms, box-shadow 400ms; }
+.selected .queen-portrait { filter: none; box-shadow: 0 0 0 2px #a8327f, 0 0 14px #ff7ac8; }
 
 .team-total th, .team-total td { border-top: 2px solid rgba(255, 217, 102, 0.6); }
 
@@ -63,8 +60,5 @@
   .team-side > img { width: 32px; height: 32px; }
   .team-side strong { font-size: 0.72rem; }
   .team-side.queen strong { max-width: 74px; }
-  .queen-picker { grid-template-columns: 1fr; justify-items: center; }
-  .queen-picker > div { width: 100%; }
-  .queen-moods .visibility-option { padding: 10px 8px; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .team-rope img { transition: none; } }
