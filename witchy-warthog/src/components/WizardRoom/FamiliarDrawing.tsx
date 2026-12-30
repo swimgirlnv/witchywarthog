@@ -4,38 +4,48 @@ import { Painted, type Box } from '../ui/painted';
 import { POSES, type Pose } from './poses';
 import './WizardRoom.css';
 
-// These stay out of the painting, because the pupils follow the cursor through --look-x and --look-y, which Companion.tsx sets.
-const Eyes: React.FC<Pose['eyes']> = ({ places, iris, lid, isSlit }) => {
+// The dark line around an eye, drawn out to a point at both corners.
+const socket = (rx: number, ry: number) =>
+  `M${-1.75 * rx} ${-0.6 * ry}C${-0.9 * rx} ${-1.7 * ry} ${0.5 * rx} ${-1.8 * ry} ${1.15 * rx} ${-0.4 * ry}Q${1.45 * rx} ${0.5 * ry} ${1.8 * rx} ${1.45 * ry}`
+  + `Q${0.9 * rx} ${1.4 * ry} ${-0.1 * rx} ${1.3 * ry}Q${-rx} ${0.8 * ry} ${-1.75 * rx} ${-0.6 * ry}Z`;
+const almond = (rx: number, ry: number) =>
+  `M${-rx} ${-0.45 * ry}C${-0.5 * rx} ${-1.25 * ry} ${0.5 * rx} ${-1.2 * ry} ${0.9 * rx} ${-0.2 * ry}Q${1.1 * rx} ${0.4 * ry} ${rx} ${0.85 * ry}`
+  + `Q${0.2 * rx} ${1.15 * ry} ${-0.4 * rx} ${0.75 * ry}Q${-0.9 * rx} ${0.35 * ry} ${-rx} ${-0.45 * ry}Z`;
+const circle = (r: number) => `M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0Z`;
+
+// These stay out of the painting, because their light follows the cursor through --look-x and --look-y, which Companion.tsx sets.
+const Eyes: React.FC<Pose['eyes']> = ({ places, iris, lid, look }) => {
   const id = useId();
   return (
     <>
       <g className="familiar-eyes" style={{ '--iris': iris } as React.CSSProperties}>
-        {places.map(({ at: [x, y], size: [rx, ry], tilt = 0 }, index) => {
-          const upper = `M${-rx} ${ry * 0.15}C${-rx * 0.65} ${-ry * 1.3} ${rx * 0.6} ${-ry * 1.3} ${rx} ${ry * 0.3}`;
-          const shape = `${upper}C${rx * 0.5} ${ry * 1.25} ${-rx * 0.6} ${ry * 1.25} ${-rx} ${ry * 0.15}Z`;
+        {places.map(({ at: [x, y], size: [rx, ry], tilt = 0, isMirrored }, index) => {
+          const side = isMirrored ? -rx : rx;
+          const shape = look === 'round' ? circle(rx) : almond(side, ry);
           return (
-            <g key={x} transform={`translate(${x} ${y}) rotate(${tilt})`}>
+            <g key={x} transform={`translate(${x} ${y}) rotate(${tilt})`} style={{ '--roam': `${rx * 0.36}px` } as React.CSSProperties}>
               <clipPath id={`${id}${index}`}><path d={shape} /></clipPath>
-              <ellipse className="familiar-eye-glow" rx={rx * 1.35} ry={ry * 1.45} />
+              <path className="familiar-socket" d={look === 'round' ? circle(rx * 1.6) : socket(side, ry)} />
+              <path className="familiar-eye-glow" strokeWidth={ry * 0.5} d={shape} />
               <g clipPath={`url(#${id}${index})`}>
-                <path className="familiar-iris-edge" d={shape} />
-                <ellipse className="familiar-iris" cy={ry * 0.2} rx={rx * 0.9} ry={ry * 0.88} />
-                <ellipse className="familiar-iris-light" cy={ry * 0.55} rx={rx * 0.62} ry={ry * 0.42} />
+                <path className="familiar-iris" d={shape} />
+                <ellipse className="familiar-iris-light" cy={ry * 0.5} rx={rx * 0.8} ry={ry * 0.55} />
                 <g className="familiar-pupil">
-                  <ellipse rx={rx * (isSlit ? 0.17 : 0.42)} ry={ry * (isSlit ? 0.86 : 0.62)} />
-                  <ellipse className="familiar-shine" cx={rx * -0.3} cy={ry * -0.42} rx={Math.min(rx, ry) * 0.24} ry={Math.min(rx, ry) * 0.2} />
+                  {look === 'slit' ? (
+                    <>
+                      <ellipse className="familiar-slit" rx={rx * 0.17} ry={ry * 0.86} />
+                      <ellipse className="familiar-core" cx={rx * -0.32} cy={ry * -0.4} rx={ry * 0.24} ry={ry * 0.2} />
+                    </>
+                  ) : <><ellipse className="familiar-halo" rx={ry * 0.8} ry={ry * 0.75} /><ellipse className="familiar-core" rx={ry * 0.5} ry={ry * 0.48} /></>}
                 </g>
-                <path className="familiar-lid-shade" d={`${upper}Q0 ${-ry * 0.75} ${-rx} ${ry * 0.15}Z`} />
               </g>
-              <path className="familiar-eye-line" strokeWidth={ry * 0.18} d={shape} />
-              <path className="familiar-eye-line" strokeWidth={ry * 0.36} d={upper} />
             </g>
           );
         })}
       </g>
       <g className="familiar-lids" stroke={lid}>
         {places.map(({ at: [x, y], size: [rx, ry], tilt = 0 }) => (
-          <path key={x} strokeWidth={ry * 0.36} transform={`translate(${x} ${y}) rotate(${tilt})`} d={`M${-rx} 0Q0 ${ry * 1.5} ${rx} ${ry * 0.2}`} />
+          <path key={x} strokeWidth={Math.max(0.9, ry * 0.4)} transform={`translate(${x} ${y}) rotate(${tilt})`} d={`M${-rx * 1.3} 0Q0 ${ry * 1.5} ${rx * 1.3} ${ry * 0.2}`} />
         ))}
       </g>
     </>

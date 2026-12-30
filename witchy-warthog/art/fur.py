@@ -8,6 +8,10 @@ A drawing whose <g>s hold these two materials gets them:
                strand how long the hairs are, round how far in from the edge it curves.
     t="stroke" A line along d that swells and ends in points. size is its width.
 A `cool` color on the drawing itself changes the blue light on its left.
+    t="cel"    A clean shape, as on the cards: a smooth change of color, one crisp shadow and one crisp line of light.
+               The color goes from fill, over mid if there is one, to far, in the direction a (0 is right, 90 is down).
+               sun is where the light comes from, lit how wide its line is and glint its color. dark is how wide the
+               shadow on the other side is. cool is a second line of light, coolwide how wide, coolsun from where.
 All take fill, ink (the width of the outline), tone (lighter or darker, from -1 to 1) and rim="0" for no light on the edge.
 """
 import math
@@ -208,6 +212,59 @@ class Fur:
             shade = 1 if plain else 1.1 - 0.3 * k[i] - 0.15 * step(0.6, 1, k[i])
             draw.polygon([tuple(p) for p in points], fill=(*(np.clip(base * shade, 0, 1) * 255).astype(int), 255))
         canvas[...] = np.asarray(picture) / 255
+
+    def cel(self, canvas, node, rng):
+        u = self.u
+        whole = self.p.raster(node)[..., 3]
+        rows, cols = np.nonzero(whole > 0.5)
+        pad = int(6 * u)
+        top, left = max(0, rows.min() - pad), max(0, cols.min() - pad)
+        cut = np.s_[top:rows.max() + pad, left:cols.max() + pad]
+        mask = whole[cut]
+        solid = mask > 0.5
+        get = lambda name, usual: float(node.get(name, usual))
+
+        way = math.radians(get('a', 90))
+        yy, xx = np.mgrid[:mask.shape[0], :mask.shape[1]]
+        along = xx * math.cos(way) + yy * math.sin(way)
+        low, high = along[solid].min(), along[solid].max()
+        k = np.clip((along - low) / max(1, high - low), 0, 1)
+        near, far = self.p.color(node.get('fill')), self.p.color(node.get('far', node.get('fill')))
+        if node.get('mid'):
+            mid = self.p.color(node.get('mid'))
+            color = np.where(k[..., None] < 0.5, mix(near, mid, step(0, 0.5, k)), mix(mid, far, step(0.5, 1, k)))
+        else:
+            color = mix(near, far, step(0.05, 0.95, k))
+
+        inside = nd.distance_transform_edt(solid)
+        color = np.clip(color * (0.96 + 0.1 * step(0, 3.5 * u, inside))[..., None], 0, 1)
+        color = color + (nd.gaussian_filter(rng.normal(0, 1, mask.shape), 0.25 * u) * 0.022)[..., None]
+
+        def crescent(angle, wide):
+            """The part along one side of the shape, thick in the middle and gone at the ends."""
+            angle = math.radians(angle)
+            moved = nd.shift(mask, (-math.sin(angle) * wide * u, -math.cos(angle) * wide * u), order=1)
+            return nd.gaussian_filter(np.clip(mask - moved, 0, 1), 0.14 * u)
+
+        sun = get('sun', -60)
+        dark, lit = get('dark', 1.6), get('lit', 1.3)
+        if dark:
+            # Darker and stronger, so that gold turns to amber and not to gray.
+            shade = np.clip(color, 0, 1) ** 1.7 * np.array([0.86, 0.62, 0.82]) + np.array([0.03, 0, 0.05])
+            color = mix(color, np.clip(shade, 0, 1), 0.88 * crescent(sun + 180, dark))
+        if node.get('cool'):
+            glow = self.p.color(node.get('cool'))
+            color = mix(color, glow, 0.95 * crescent(get('coolsun', 180), get('coolwide', 1.5)))
+        if lit:
+            color = mix(color, self.p.color(node.get('glint', '#fff4d8')), 0.95 * crescent(sun, lit))
+
+        part = canvas[cut]
+        self.p.over(part, np.clip(color, 0, 1), mask * get('opacity', 1))
+        ink = get('ink', 1.15) * u
+        if ink:
+            away = np.where(solid, inside, nd.distance_transform_edt(~solid))
+            weight = ink * (0.5 + 0.12 * self.p.noise(rng, 20 * u)[cut])
+            self.p.over(part, np.broadcast_to(INK, color.shape), step(weight + 0.8, weight - 0.8, away))
 
     def form(self, canvas, node, rng):
         base, u = self.p.color(node.get('fill')), self.u

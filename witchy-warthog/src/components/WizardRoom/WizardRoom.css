@@ -80,15 +80,13 @@
 /* ── Familiar ── */
 .familiar-drawing { display: block; width: 100%; overflow: visible; }
 .familiar-drawing path { stroke-linejoin: round; stroke-linecap: round; }
-.familiar-eye-glow { fill: var(--iris); opacity: 0.16; }
-.familiar-iris-edge { fill: color-mix(in srgb, var(--iris) 55%, #14202c); }
+.familiar-socket { fill: #140b20; }
+.familiar-eye-glow { fill: none; stroke: var(--iris); opacity: 0.35; }
 .familiar-iris { fill: var(--iris); }
-.familiar-iris-light { fill: color-mix(in srgb, var(--iris) 45%, #fffbe0); opacity: 0.8; }
-.familiar-pupil { fill: #0e0716; }
-.familiar-shine { fill: #fffdf0; }
-/* The shadow of the lid, over the top of the eye. */
-.familiar-lid-shade { fill: #140b20; opacity: 0.4; }
-.familiar-eye-line { fill: none; stroke: #140b20; }
+.familiar-iris-light { fill: color-mix(in srgb, var(--iris) 60%, #fffbe0); opacity: 0.7; }
+.familiar-slit { fill: #0e0716; }
+.familiar-halo { fill: color-mix(in srgb, var(--iris) 45%, #ffffff); opacity: 0.75; }
+.familiar-core { fill: #fffff4; }
 .familiar-shadow { fill: #1b0a2c; opacity: 0.3; }
 .familiar-lids { fill: none; opacity: 0; }
 .flair-option .familiar-drawing { width: 84px; }
@@ -101,7 +99,7 @@
 .companion .familiar-body { transform-origin: 64px 118px; animation: familiar-breathe 3.6s ease-in-out infinite; }
 .companion .familiar-limb { animation: familiar-sway 4.4s ease-in-out infinite; }
 .companion .familiar-head { transform: translate(calc(var(--look-x) * 1.5px), calc(var(--look-y) * 1.5px)) rotate(calc(var(--look-x) * 3deg)); transition: transform 0.25s ease-out; }
-.companion .familiar-pupil { transform: translate(calc(var(--look-x) * 1.6px), calc(var(--look-y) * 1.1px)); transition: transform 0.12s ease-out; }
+.companion .familiar-pupil { transform: translate(calc(var(--look-x) * var(--roam)), calc(var(--look-y) * var(--roam) * 0.7)); transition: transform 0.12s ease-out; }
 .companion .familiar-eyes { transform-box: fill-box; transform-origin: center; animation: familiar-blink 5.3s linear infinite; }
 
 .companion.napping .familiar-eyes { opacity: 0; }
