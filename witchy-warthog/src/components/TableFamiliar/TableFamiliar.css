@@ -1,0 +1,33 @@
+/* Familiars at the table. How they breathe, sway and nap is in WizardRoom.css, and only their size and place are set here. */
+
+.table-familiar.companion { width: var(--familiar-w); padding: 0 0 calc(var(--familiar-w) * 0.13); font-size: calc(var(--familiar-w) * 0.13); }
+.table-familiar .companion-familiar { width: 88%; transform-origin: 50% 92%; }
+.table-familiar .companion-cushion { right: -2%; bottom: -2%; left: -2%; }
+.table-familiar .companion-snore { top: 0; right: 8%; }
+
+/* Yours sits in the corner of your own area, next to your name and points. */
+.table-familiar.own { --familiar-w: 104px; align-self: start; cursor: pointer; }
+.ww-mat:has(> .table-familiar) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 14px; }
+/* Leaves room for the familiar, so that the points and reagents still fit on one line. */
+@media (min-width: 1181px) {
+  .ww-mat:has(> .table-familiar) :is(.ww-stats, .ww-stat-reagents) { gap: 6px 4px; }
+  .ww-mat:has(> .table-familiar) .ww-stat { padding: 4px 7px; }
+}
+.ww-mat > .table-familiar { grid-column: 1; grid-row: 1 / span 2; }
+.ww-mat:has(> .table-familiar) > :not(.table-familiar) { grid-column: 2; }
+.ww-mat:has(> .table-familiar) > .ww-tableau { grid-column: 1 / -1; }
+
+/* A rival's sits next to their tile. */
+.ww-rival-seat .table-familiar { --familiar-w: 62px; align-self: end; margin: 0 6px 2px 2px; background: radial-gradient(closest-side, rgba(214, 190, 255, 0.55), transparent); color: #fff; }
+.ww-rival-seat:has(.table-familiar) { max-width: 340px; }
+
+@media (max-width: 1180px) {
+  .ww-rival-seat:has(.table-familiar) { flex-basis: 268px; }
+}
+
+@media (max-width: 760px) {
+  .ww-mat:has(> .table-familiar) { position: relative; display: flex; }
+  .table-familiar.own { --familiar-w: 72px; position: absolute; top: 6px; right: 10px; }
+  .ww-mat:has(> .table-familiar) h2 { width: 100%; min-height: 76px; padding-right: 84px; }
+  .ww-rival-seat .table-familiar { --familiar-w: 52px; }
+}

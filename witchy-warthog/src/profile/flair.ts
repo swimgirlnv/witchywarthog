@@ -1,3 +1,4 @@
+import { companionOf, type Companion } from './familiars';
 import type { PlayerStats } from './stats';
 import { shownTitle, isUnlocked, type Unlockable } from './rewards';
 
@@ -52,14 +53,17 @@ export interface Flair {
   circle: CircleStyle;
   // Empty for players without a profile, such as AI players.
   title: string;
+  // The one they picked on their profile, if any.
+  familiar?: Companion;
 }
 
 export const PLAIN_FLAIR: Flair = { cardBack: CARD_BACK_STYLES[0], circle: CIRCLE_STYLES[0], title: '' };
 
-export const flairOf = (profile: { title: string; cardBack?: string; circle?: string }, stats: PlayerStats): Flair => ({
+export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string }, stats: PlayerStats): Flair => ({
   cardBack: shown(CARD_BACK_STYLES, profile.cardBack, stats),
   circle: shown(CIRCLE_STYLES, profile.circle, stats),
   title: shownTitle(profile.title, stats),
+  familiar: companionOf(profile.familiar),
 });
 
 // What a new badge or rank gives, in words.
