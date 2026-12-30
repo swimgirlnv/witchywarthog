@@ -10,6 +10,7 @@ import {
 } from '../ui/gameInfo';
 import { noReagents } from '../../cardLists/reagents';
 import { variableCost } from '../../cardLists/spells';
+import { whyWasted } from '../../spellEffects';
 import { castCount, gatherLimit, hasCast, researchCost, shownReagents, towerPrice, wizardReagents } from '../../rules';
 import { ACTIONS, type ActionType, type ChosenAction } from './actions';
 import { ActionWindow, useLook } from './ActionWindow';
@@ -320,14 +321,16 @@ const RecruitBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve
 const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve, startId }) => {
   const { gameState, player } = useTurn();
   const [spellId, setSpellId] = useState(firstChoice(gameState.spellsOnOffer, startId));
-  const [wantsCast, setWantsCast] = useState(true);
+  // Until the player decides, a spell is cast right away if that does something.
+  const [wantsCast, setWantsCast] = useState<boolean | null>(null);
   useLook(spellId);
   const spell = gameState.spellsOnOffer.find(card => card.id === spellId);
   const { mana } = player.resources;
   const price = researchCost(gameState);
   const anyNumberOf = spell ? variableCost(spell) : null;
   const missing = spell ? missingToCast(player, spell) : '';
-  const castNow = wantsCast && !missing;
+  const waste = spell ? whyWasted(gameState, player, spell) : '';
+  const castNow = (wantsCast ?? !waste) && !missing;
 
   return (
     <div className="ww-split">
@@ -345,6 +348,7 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
               <input type="checkbox" checked={castNow} disabled={Boolean(missing)} onChange={event => setWantsCast(event.target.checked)} />
               <span>{missing ? `Can't cast now. You need ${missing} more.` : 'Cast it now'}</span>
             </label>
+            {waste && <p className="ww-warning">{waste}.</p>}
             {mana < price && <p className="ww-warning">You need {price - mana} more mana.</p>}
             <ConfirmButton disabled={mana < price} onClick={() => resolve('researchSpell', { spellId, castNow })}>
               {castNow ? 'Research and cast' : 'Research'} {price > 0 ? `for ${price} mana` : 'for free'}

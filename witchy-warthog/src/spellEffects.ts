@@ -41,6 +41,8 @@ export interface Choice {
   id: string;
   label: string;
   detail?: string;
+  // Why picking it would be a waste.
+  warning?: string;
   card?: ChoiceCard;
   // Carries out the choice and says what happened.
   run: () => string;
@@ -67,8 +69,11 @@ const rivalsOf = (state: GameState, player: Player) => state.players.filter(othe
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 // A Spell Shield takes the blow for its owner and leaves the game.
+const shieldOf = (rival: Player) => rival.spells.find(spell => spell.isCast && spell.effect === 'spellShield');
+// Cast shields lie open on the table, so whoever picks a target may know.
+const shieldWarning = (rival: Player) => (shieldOf(rival) ? { warning: 'Has a Spell Shield' } : {});
 const attack = (rival: Player, effect: () => string) => {
-  const shield = rival.spells.find(spell => spell.isCast && spell.effect === 'spellShield');
+  const shield = shieldOf(rival);
   if (!shield) return effect();
   rival.spells = rival.spells.filter(spell => spell !== shield);
   return `${callName(rival)}'s Spell Shield blocked it.`;
@@ -114,6 +119,7 @@ const rivalCardChoices = (
     id: `${rival.id}:${item.card.id}`,
     label: item.card.name,
     detail: `${callName(rival)}'s ${item.kind}`,
+    ...shieldWarning(rival),
     card: item,
     run: () => attack(rival, () => hit(rival, item)),
   })));
@@ -238,6 +244,7 @@ const DESTROY_CARD: CastEffect = {
       id: `${rival.id}:${item.id}`,
       label: item.description,
       detail: `${callName(rival)}'s dungeon item`,
+      ...shieldWarning(rival),
       run: () => attack(rival, () => {
         rival.dungeonTreasures = without(rival.dungeonTreasures, item);
         return `Destroyed ${callName(rival)}'s ${item.description}.`;
@@ -348,6 +355,7 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
         id: `${rival.id}:${paid}`,
         label: `Steal ${Math.min(paid, rival.resources.gold)} gold from ${callName(rival)}`,
         detail: `Pay ${paid} Eye of Newt`,
+        ...shieldWarning(rival),
         run: () => {
           player.resources.eyeOfNewt -= paid;
           return attack(rival, () => {
@@ -366,6 +374,7 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
       id: rival.id,
       label: callName(rival),
       detail: 'Steal up to 15 mana',
+      ...shieldWarning(rival),
       run: () => attack(rival, () => {
         const stolen = Math.min(15, rival.resources.mana);
         rival.resources.mana -= stolen;
@@ -379,6 +388,7 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
     choices: (state, player) => rivalsOf(state, player).map(rival => ({
       id: rival.id,
       label: callName(rival),
+      ...shieldWarning(rival),
       run: () => attack(rival, () => {
         rival.obscured = true;
         return `${callName(rival)}'s next trip into the dungeon will fail.`;
@@ -499,12 +509,42 @@ const notingGold = (player: Player, spell: Spell | undefined, run: () => string)
   return message;
 };
 
+// Why casting a spell now would do nothing, or an empty string when it would do something.
+// It can still be cast, because a cast spell counts for points and achievements.
+export const whyWasted = (state: GameState, player: Player, spell: Pick<Spell, 'effect'>): string => {
+  const rivals = rivalsOf(state, player);
+  const noRival = (has: (rival: Player) => boolean, what: string) => (rivals.some(has) ? '' : `No rival has ${what}`);
+  switch (spell.effect) {
+    case 'charm': return noRival(({ wizards }) => wizards.length > 0, 'a wizard');
+    case 'demonicPossession': return noRival(({ familiars }) => familiars.length > 0, 'a familiar');
+    case 'earthquake': return noRival(({ towers }) => towers.length > 0, 'a tower');
+    case 'destroyCard':
+      return noRival(rival => cardsOf(rival).length > 0 || rival.dungeonTreasures.some(({ type }) => type === 'item'), 'a card');
+    case 'invisibilityPotion': return noRival(({ resources }) => resources.gold > 0, 'any gold');
+    case 'manaDrain': return noRival(({ resources }) => resources.mana > 0, 'any mana');
+    case 'swapo':
+      if (player.wizards.length + player.towers.length === 0) return 'You have no wizard or tower to swap';
+      return noRival(
+        ({ wizards, towers }) => (player.wizards.length > 0 && wizards.length > 0) || (player.towers.length > 0 && towers.length > 0),
+        'a card of the same kind to swap',
+      );
+    case 'energyPulse':
+      return state.players.some(({ spells }) => spells.some(({ effect }) => effect === 'spellShield')) ? '' : 'Nobody has a Spell Shield';
+    case 'evolve':
+    case 'rise': return player.familiars.length > 0 ? '' : 'You have no familiar';
+    default: return '';
+  }
+};
+
 const takeEffect = (state: GameState, player: Player, spell: Spell): string => {
   const effect = CAST_EFFECTS[spell.effect];
   if (!effect) return '';
   if (effect.onCast) return notingGold(player, spell, () => effect.onCast!(state, player));
   const canChoose = effect.choices ? effect.choices(state, player).length > 0 : Boolean(effect.pick?.(state, player));
-  if (!canChoose) return 'It had no effect.';
+  if (!canChoose) {
+    const reason = whyWasted(state, player, spell);
+    return reason ? `${reason}, so it had no effect.` : 'It had no effect.';
+  }
   ask(state, { kind: 'spell', effect: spell.effect, name: spell.name });
   return '';
 };
@@ -576,6 +616,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
           ...castable.map(card => ({
             id: card.id,
             label: card.name,
+            warning: whyWasted(state, player, card) || undefined,
             card: { kind: 'spell' as const, card },
             run: () => {
               if (prompt.many) ask(state, prompt);
