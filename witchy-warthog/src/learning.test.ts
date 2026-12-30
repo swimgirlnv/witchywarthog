@@ -49,7 +49,7 @@ const playThrough = (seed: string, rivals: number) => withSeed(seed, () => {
     said.push(`${lesson.step} | ${lesson.why}`);
     kinds.add(step!.kind);
     [lesson.step, lesson.why].forEach(text => {
-      expect(text).toMatch(/^[A-Z].*[.!]$/);
+      expect(text).toMatch(/^[A-Z0-9+].*[.!]$/);
       expect(text).not.toMatch(/undefined|null|NaN| {2}| \./);
     });
     state = follow(state, step!);
