@@ -1,21 +1,39 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Painted, type Box } from '../ui/painted';
 import './Merchant.css';
 
 const BOX: Box = [0, 0, 330, 210];
 const ROLL_MS = 9000;
+const LEAVE_MS = 7000;
 
 // Rolls in once, and then stays parked while the player goes from page to page.
 let hasArrived = false;
 
-const Cart: React.FC<{ hasGift: boolean; onVisit: () => void }> = ({ hasGift, onVisit }) => {
+interface CartProps {
+  hasGift: boolean;
+  // The merchant's work here is done, and the cart rolls out of the village.
+  isDone: boolean;
+  onVisit: () => void;
+  onGone: () => void;
+}
+
+const Cart: React.FC<CartProps> = ({ hasGift, isDone, onVisit, onGone }) => {
   const [isRolling, setIsRolling] = useState(!hasArrived);
   useEffect(() => {
     const timer = setTimeout(() => { hasArrived = true; setIsRolling(false); }, ROLL_MS);
     return () => clearTimeout(timer);
   }, []);
+  // A cart that is still on its way in stops first.
+  const isLeaving = isDone && !isRolling;
+  const handleGone = useRef(onGone);
+  handleGone.current = onGone;
+  useEffect(() => {
+    if (!isLeaving) return undefined;
+    const timer = setTimeout(() => handleGone.current(), LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [isLeaving]);
   return (
-    <button type="button" className={`cart ${isRolling ? 'rolling' : ''}`} onClick={onVisit} aria-label="Visit the traveling merchant">
+    <button type="button" className={`cart ${isRolling ? 'rolling' : ''} ${isLeaving ? 'leaving' : ''}`} onClick={onVisit} disabled={isDone} aria-label="Visit the traveling merchant">
       <svg viewBox={BOX.join(' ')} aria-hidden="true">
         <g className="cart-wagon">
           <Painted name="cart-back" box={BOX} />
