@@ -16,6 +16,8 @@ import { subscribeToRoom, type GameRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { noteDecision, noteState } from '../replay/recorder';
+import { GIFT_MANA, GIFT_REAGENTS, QUEEN_ID, TEAM_ROUNDS, actionsPerTurn, areTeammates, canGive, cleanGift, giftSize, isQueen, isTeamGame, moodOf, type Gift, type QueenMood } from '../team';
+import { QUEEN } from '../ai/characters';
 import { claimAchievements } from '../scoring';
 import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, QUICK_START_MANA, SHORT_GAME_ROUNDS, hasRule, isQuick, quickRounds, strikeMarket, type HouseRuleId } from '../houseRules';
 import { dealSecretQuests } from '../secretQuests';
@@ -23,7 +25,7 @@ import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from
 import {
   bestTake, canDelve, canPay, dungeonGold, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
   onFamiliarSummoned, onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, researchCost,
-  shownReagents, towerPrice, wizardReagents,
+  shownReagents, storageLimit, towerPrice, wizardReagents,
 } from '../rules';
 import {
   FAMILIAR_POWERS, answerPrompt, applyFamiliarPower, askForStart, castSpell, divineDungeon, familiarPowerIsOpen, isInDungeon,
@@ -217,6 +219,12 @@ export interface GameState {
   startedAt?: number;
   // Played without the harmful spells.
   friendly?: boolean;
+  // Set when everyone plays together against Queen Glitterhoof. See team.ts.
+  queen?: QueenMood;
+  // Whether the active player has given a teammate something this turn.
+  hasGiven?: boolean;
+  // What teammates have been given and haven't had a turn with yet.
+  gifts?: Gift[];
   pendingResearch?: PendingResearch | null;
   // Choices that the active player still has to make. The last one comes first.
   prompts?: Prompt[];
@@ -251,6 +259,8 @@ export interface GameOptions {
   houseRules?: HouseRuleId[];
   // The game ends after this round, if no deck runs out first.
   roundLimit?: number;
+  // Online games only: everyone plays together against Queen Glitterhoof, who is in this mood.
+  queen?: QueenMood;
   // Solo games only: the chapter of the story, and what the AI rivals start with on top of the usual.
   campaign?: string;
   // Solo games only: the holiday whose challenge it is.
@@ -380,19 +390,24 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
-const lastRound = (players: InitializePlayer[], houseRules: HouseRuleId[]) => {
+const lastRound = (players: InitializePlayer[], houseRules: HouseRuleId[], queen?: QueenMood) => {
   if (isQuick(houseRules)) {
     const aiPlayers = players.filter(player => player.aiDifficulty).length;
     return quickRounds(players.length - aiPlayers, aiPlayers);
   }
-  return houseRules.includes('shortGame') ? SHORT_GAME_ROUNDS : undefined;
+  if (houseRules.includes('shortGame')) return SHORT_GAME_ROUNDS;
+  return queen ? TEAM_ROUNDS : undefined;
 };
 
 export const buildInitialGameState = (
   players: InitializePlayer[],
-  { friendly, houseRules = [], roundLimit = lastRound(players, houseRules) }: GameOptions = {},
+  { friendly, houseRules = [], queen, roundLimit = lastRound(players, houseRules, queen) }: GameOptions = {},
 ): GameState => {
-  const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
+  const mood = moodOf(queen);
+  const seats = markSharedNames([
+    ...(players.length > 0 ? players : DEFAULT_PLAYERS),
+    ...(mood ? [{ uid: QUEEN_ID, name: QUEEN.name, aiDifficulty: mood.difficulty }] : []),
+  ]);
   const gatherCards = shuffleArray(resourceDeck);
   const { wizardsPerSchool, towerCosts, familiarCosts } = deckRules(seats.length);
   const towers = dealOffer(stackByCost(dealTowers(), towerCosts), 1);
@@ -427,6 +442,7 @@ export const buildInitialGameState = (
     ...(friendly ? { friendly } : {}),
     ...(houseRules.length > 0 ? { houseRules } : {}),
     ...(roundLimit ? { roundLimit } : {}),
+    ...(mood ? { queen: mood.id, hasGiven: false, gifts: [], aiMoves: [] } : {}),
     pendingResearch: null,
     prompts: [],
     hasActed: false,
@@ -434,6 +450,10 @@ export const buildInitialGameState = (
     duel: null,
     lastDuel: null,
   });
+  const headStart = mood?.headStart[players.length] ?? 0;
+  if (mood) {
+    state.players.forEach(player => { player.resources.mana += isQueen(player) ? Math.max(0, -headStart) : Math.max(0, headStart); });
+  }
   if (hasRule(state, 'richHarvest') || isQuick(houseRules)) {
     state.players.forEach(player => REAGENTS.forEach(reagent => { player.resources[reagent] += 1; }));
   }
@@ -465,7 +485,7 @@ export const buildDailyGameState = (day: string, uid: string, displayName?: stri
   return { ...state, daily: { day, uid } };
 };
 
-export const isSoloGame = (state: GameState) => state.players.some(player => player.aiDifficulty);
+export const isSoloGame = (state: GameState) => !isTeamGame(state) && state.players.some(player => player.aiDifficulty);
 
 export const endEarly = (state: GameState): GameState => ({ ...state, gameEnded: true, endedEarly: true, isPaused: false });
 
@@ -528,7 +548,7 @@ const defaultState = askForStart(buildInitialGameState(DEFAULT_PLAYERS));
 
 // Passes the bidding on. When nobody is left to outbid the leader, they pay and take the wizard. Mutates the given state.
 const continueDuel = (state: GameState, current: Duel) => {
-  const { duel, isOver } = nextBidder(current, state.players);
+  const { duel, isOver } = nextBidder(current, state.players, (one, other) => areTeammates(state, one, other));
   state.duel = isOver ? null : duel;
   if (!isOver) return;
 
@@ -615,6 +635,27 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
   const player = nextState.players[playerIndex];
   const refuse = (message: string) => ({ nextState: state, result: { ok: false, message } as ActionResult });
   let result: ActionResult = { ok: false, message: 'That action could not be completed.' };
+  // Payload: toId, reagents and mana. It leaves the action free.
+  if (action === 'giveToFriend') {
+    const friend = nextState.players.find(other => other.id === payload.toId);
+    const { reagents, mana } = cleanGift(payload);
+    const size = giftSize({ reagents });
+    if (!canGive(state, player) || !friend || !areTeammates(state, player, friend)) return refuse('You can\'t give anything now.');
+    if ([...REAGENTS.map(reagent => reagents[reagent]), mana].some(amount => !Number.isInteger(amount) || amount < 0) || size + mana === 0) {
+      return refuse('Choose what to give.');
+    }
+    if (size > GIFT_REAGENTS || mana > GIFT_MANA) return refuse(`You can give up to ${GIFT_REAGENTS} reagents and ${GIFT_MANA} mana.`);
+    if (!canPay(player.resources, reagents) || player.resources.mana < mana) return refuse('You don\'t have that much.');
+    if (reagentTotal(friend.resources) + size > storageLimit(friend)) return refuse(`${callName(friend)} has no room for that many reagents.`);
+    payReagents(player.resources, reagents);
+    REAGENTS.forEach(reagent => { friend.resources[reagent] += reagents[reagent]; });
+    player.resources.mana -= mana;
+    friend.resources.mana += mana;
+    nextState.hasGiven = true;
+    nextState.gifts = [...(state.gifts ?? []), { fromId: player.id, toId: friend.id, reagents, mana }];
+    const given = [...(size > 0 ? [formatBundle(reagents)] : []), ...(mana > 0 ? [`${mana} mana`] : [])].join(' and ');
+    return { nextState, result: { ok: true, message: `Gave ${callName(friend)} ${given}.` } };
+  }
   // A duel ends the turn by itself, and losing one costs nothing.
   const isAnswer = ['choose', 'keepResearchedSpell'].includes(action);
   if (!isAnswer && nextState.hasActed && !nextState.bonusActions) return refuse('You have already used your action this turn.');
@@ -909,7 +950,8 @@ export const endTurnState = (state: GameState): GameState => {
   const ended = {
     ...nextState,
     hasActed: false,
-    bonusActions: 0,
+    bonusActions: actionsPerTurn(state, state.players[nextPlayerIndex]) - 1,
+    ...(isTeamGame(state) ? { hasGiven: false, gifts: (state.gifts ?? []).filter(({ toId }) => toId !== state.players[state.currentPlayerIndex].id) } : {}),
     currentPlayerIndex: nextPlayerIndex,
     turnNumber: nextTurnNumber,
     // Finish the round first, so that every player gets the same number of turns.

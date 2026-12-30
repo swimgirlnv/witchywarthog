@@ -84,7 +84,10 @@ export const placeBid = (duel: Duel, amount: number): Duel => ({
 export const passBid = (duel: Duel): Duel => ({ ...duel, passedIds: [...duel.passedIds, duel.bidderId] });
 
 // Moves the bidding on to the next player who can bid. It is over when only the leader is left.
-export const nextBidder = (duel: Duel, players: Player[]): { duel: Duel; isOver: boolean } => {
+// Teammates don't bid against each other. They can still bid later, if someone else takes the lead.
+export const nextBidder = (
+  duel: Duel, players: Player[], areTeammates: (one: Pick<Player, 'id'>, other: Pick<Player, 'id'>) => boolean = () => false,
+): { duel: Duel; isOver: boolean } => {
   const seat = players.findIndex(player => player.id === duel.bidderId);
   const passedIds = [...duel.passedIds];
   // Duels saved before this field existed don't have it.
@@ -92,7 +95,7 @@ export const nextBidder = (duel: Duel, players: Player[]): { duel: Duel; isOver:
   for (let step = 1; step <= players.length; step += 1) {
     const { id, resources } = players[(seat + step) % players.length];
     if (id === duel.leaderId) break;
-    if (passedIds.includes(id)) continue;
+    if (passedIds.includes(id) || areTeammates({ id }, { id: duel.leaderId })) continue;
     // With two players, the one who starts the duel may only bid once.
     const usedOnlyBid = players.length === 2 && id === duel.starterId;
     // A bid can't be higher than the mana you have, so passing is all that is left.

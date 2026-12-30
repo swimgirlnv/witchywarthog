@@ -5,7 +5,7 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
 import {
   checkInLobby, closeRoom, createRoom, joinRoom, removeFromLobby, selectKingdom,
-  setHouseRules, setRoomFriendly, setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
+  setHouseRules, setRoomFriendly, setRoomQueen, setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
 } from '../../services/gameRooms';
 import Campfire from './Campfire';
 import FriendlyPicker from './FriendlyPicker';
@@ -18,6 +18,8 @@ import HouseRulePicker from '../HouseRules/HouseRulePicker';
 import LengthPicker from '../HouseRules/LengthPicker';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
+import QueenPicker from '../Team/QueenPicker';
+import { FEWEST_FRIENDS, type QueenMood } from '../../team';
 import { KINGDOMS } from './kingdoms';
 import { LOBBY_KEY } from './lobby';
 import { ensureProfile } from '../../services/profiles';
@@ -205,6 +207,15 @@ const JoinGame: React.FC = () => {
     }
   };
 
+  const handleQueenChange = async (queen: QueenMood | null) => {
+    try {
+      setJoinError('');
+      await setRoomQueen(roomCode, queen);
+    } catch (error: any) {
+      setJoinError(error?.message ?? 'Could not change who you play against.');
+    }
+  };
+
   const handleRemovePlayer = async (playerUid: string) => {
     try {
       setJoinError('');
@@ -258,7 +269,7 @@ const JoinGame: React.FC = () => {
           name: player.kingdomName ?? player.displayName,
           displayName: player.displayName,
         })),
-        { friendly: room.friendly, houseRules: room.houseRules },
+        { friendly: room.friendly, houseRules: room.houseRules, queen: room.queen ?? undefined },
       );
       await startGame(roomCode, uid, initialState);
       // Navigation is handled by the onSnapshot listener above
@@ -280,7 +291,8 @@ const JoinGame: React.FC = () => {
   const myKingdom  = uid ? room?.players.find(p => p.uid === uid)?.kingdomId ?? null : null;
   const isHost     = room?.hostUid === uid;
   const allPicked  = room?.players.every(p => p.kingdomId !== null) ?? false;
-  const hostReady  = myKingdom !== null && allPicked;
+  const needsFriend = Boolean(room?.queen) && room!.players.length < FEWEST_FRIENDS;
+  const hostReady  = myKingdom !== null && allPicked && !needsFriend;
   const takenIds   = room?.players
     .filter(p => p.uid !== uid && p.kingdomId)
     .map(p => p.kingdomId!) ?? [];
@@ -314,7 +326,7 @@ const JoinGame: React.FC = () => {
   return (
     <HallPage
       title="Game lobby"
-      subtitle="Pick a kingdom while your rivals gather"
+      subtitle={room?.queen ? 'Pick a kingdom while your friends gather' : 'Pick a kingdom while your rivals gather'}
       aside={(
         <section className="hall-panel lobby-code" aria-label="Invite code">
           <p>
@@ -334,6 +346,8 @@ const JoinGame: React.FC = () => {
 
       <Campfire room={room} uid={uid} onRemove={isHost ? handleRemovePlayer : undefined} />
 
+      <QueenPicker value={room?.queen ?? null} onChange={isHost ? handleQueenChange : undefined} />
+
       <div className="hall-columns lobby-columns">
         <KingdomPicker selectedId={myKingdom} takenIds={takenIds} onSelect={handleKingdomSelect} />
 
@@ -343,7 +357,7 @@ const JoinGame: React.FC = () => {
           {isHost && (
             <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
           )}
-          <LengthPicker rules={room?.houseRules ?? []} onChange={handleHouseRulesChange} disabled={!isHost} />
+          <LengthPicker rules={room?.houseRules ?? []} onChange={handleHouseRulesChange} disabled={!isHost} isTeam={Boolean(room?.queen)} />
           <FriendlyPicker value={room?.friendly ?? false} onChange={handleFriendlyChange} disabled={!isHost} />
 
           {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
@@ -358,7 +372,7 @@ const JoinGame: React.FC = () => {
         </button>
         {isHost ? (
           <button type="button" className="hall-btn hall-start-btn" onClick={handleStart} disabled={!hostReady}>
-            {hostReady ? 'Begin the journey!' : 'Waiting for everyone to pick a kingdom'}
+            {hostReady ? 'Begin the journey!' : needsFriend && allPicked ? 'Waiting for a friend to join' : 'Waiting for everyone to pick a kingdom'}
           </button>
         ) : (
           <p role="status">

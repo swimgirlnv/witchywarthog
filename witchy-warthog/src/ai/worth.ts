@@ -9,6 +9,7 @@ import { castCount, hasCast, hitsToDefeat, payReagents, reagentTotal } from '../
 import type { Achievement } from '../components/Achievements/achievementsData';
 import { SECRET_QUEST_VP, secretQuestOf, secretQuestProgress } from '../secretQuests';
 import { achievementProgress, largestSchoolCount, ownedCards, scorePlayer } from '../scoring';
+import { foesOf } from '../team';
 
 // How an AI player judges a position, in VP. The numbers are rules of thumb, not rules of the game.
 
@@ -46,7 +47,7 @@ const ongoingWorth = ({ effect }: Spell, playerCount: number, turnsLeft: number)
   return Math.min(MAX_ONGOING_VP, turnsLeft * ((WORTH_PER_TURN[effect] ?? 0) + playerCount * (WORTH_PER_PLAYER_TURN[effect] ?? 0)));
 };
 
-const rivalsOf = (state: GameState, player: Player) => state.players.filter(other => other.id !== player.id);
+const rivalsOf = foesOf;
 
 const dungeonLootVp = (card: DungeonCard) => (card.type === 'treasure' ? card.value ?? 0 : card.type === 'item' ? ITEM_VP : 0);
 

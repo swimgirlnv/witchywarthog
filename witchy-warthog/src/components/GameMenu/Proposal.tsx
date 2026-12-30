@@ -14,7 +14,7 @@ const DECLINED_SHOW_MS = 8 * 1000;
 const Proposal: React.FC = () => {
   const { gameState, activeRoomCode, viewerPlayerId, table, isPaused } = useGameState();
   const proposal = (activeRoomCode && viewerPlayerId && table.proposal) || null;
-  const others = gameState.players.filter(player => player.id !== viewerPlayerId);
+  const others = gameState.players.filter(player => player.id !== viewerPlayerId && !player.aiDifficulty);
   const absent = useAbsentPlayers(proposal ? activeRoomCode : null, others.map(player => player.id));
   const [error, setError] = useState('');
   const [declined, setDeclined] = useState<OpenProposal['kind'] | null>(null);

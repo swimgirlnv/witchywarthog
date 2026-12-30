@@ -17,6 +17,7 @@ import {
 } from 'firebase/firestore';
 import type { GameState } from '../contexts/GameStateContext';
 import type { HouseRuleId } from '../houseRules';
+import type { QueenMood } from '../team';
 import { onWake, reconnect } from './connection';
 import { listenToConnection, listenToDoc, listenToQuery } from './live';
 
@@ -45,6 +46,8 @@ export interface GameRoom {
   houseRules?: HouseRuleId[];
   // Played without the harmful spells. The host decides.
   friendly?: boolean;
+  // Set when the players take on Queen Glitterhoof together. The host decides.
+  queen?: QueenMood | null;
   createdAt: number;
   updatedAt?: number;
   startedAt?: number;
@@ -178,6 +181,9 @@ export const setHouseRules = (code: string, houseRules: HouseRuleId[]): Promise<
 
 export const setRoomFriendly = (code: string, friendly: boolean): Promise<void> =>
   updateDoc(roomRef(code), { friendly, updatedAt: Date.now() });
+
+export const setRoomQueen = (code: string, queen: QueenMood | null): Promise<void> =>
+  updateDoc(roomRef(code), { queen, updatedAt: Date.now() });
 
 export const checkInLobby = (code: string): Promise<void> =>
   updateDoc(roomRef(code), { updatedAt: Date.now() });

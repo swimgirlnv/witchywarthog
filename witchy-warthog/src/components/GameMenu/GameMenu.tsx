@@ -27,7 +27,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const isOnline = Boolean(activeRoomCode);
-  const others = gameState.players.filter(player => player.id !== viewerPlayerId);
+  const others = gameState.players.filter(player => player.id !== viewerPlayerId && !player.aiDifficulty);
   const absent = useAbsentPlayers(isOpen ? activeRoomCode : null, others.map(player => player.id));
   const absentNames = listNames(others.filter(player => absent.includes(player.id)).map(callName));
   const isAlone = others.length === absent.length;

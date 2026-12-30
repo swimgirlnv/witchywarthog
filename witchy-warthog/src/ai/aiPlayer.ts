@@ -25,6 +25,7 @@ import type { AiDifficulty } from './difficulty';
 import {
   ASSUMED_RIVAL_MANA, UNKNOWN_SPELL_VP, evaluate, expectedDungeonVp, isWorthDrawing, neededReagents, pickReagents, planCast, rivalStanding, type View,
 } from './worth';
+import { actionsPerTurn, areTeammates, foesOf, isQueen, isTeamGame } from '../team';
 
 // How many of a turn's best moves the look-ahead follows up on.
 const SEARCH_WIDTH = 8;
@@ -83,7 +84,8 @@ export const estimateTurnsLeft = (state: GameState) => {
     state.familiarDeck.length + state.familiarsOnOffer.length,
   );
   // Roughly two of every five turns take a card from the pile that runs out first.
-  const rounds = Math.max(1, Math.round(smallestPile / (state.players.length * 0.4)));
+  const actions = state.players.reduce((sum, player) => sum + actionsPerTurn(state, player), 0);
+  const rounds = Math.max(1, Math.round(smallestPile / (actions * 0.4)));
   return Math.min(rounds, 1 + roundsUntilTimeIsUp(state));
 };
 
@@ -129,7 +131,7 @@ const highestWorthwhileBid = (view: View, wizard: Wizard, alternative: number, j
 const expectedPrices = (view: View, turnsLeft: number): Record<string, number> =>
   Object.fromEntries(view.wizardsOnOffer.map(wizard => {
     const rivalLimits = view.players.map((rival, seat) => {
-      if (seat === view.currentPlayerIndex) return 0;
+      if (seat === view.currentPlayerIndex || areTeammates(view, rival, activePlayer(view))) return 0;
       const guess = { ...rival, resources: { ...rival.resources, mana: ASSUMED_RIVAL_MANA } };
       const rivalView = {
         ...view, currentPlayerIndex: seat, players: view.players.map(player => (player === rival ? guess : player)),
@@ -197,7 +199,9 @@ export const listLegalActions = (state: GameState): AiAction[] => {
 
   // chooseAiAction works out the real opening bid. After losing a duel, the AI does something else with its turn,
   // so that it can't keep everyone bidding. A duel would also cut a bonus action from Haste short.
-  if (mana >= 1 && !lostOwnDuel(state) && !state.bonusActions) {
+  // The Queen has several actions, and duels with the last one.
+  const isLastAction = !state.bonusActions || (isTeamGame(state) && isQueen(player) && Boolean(state.hasActed) && state.bonusActions === 1);
+  if (mana >= 1 && !lostOwnDuel(state) && isLastAction) {
     state.wizardsOnOffer.forEach(wizard => {
       actions.push({ action: 'recruitWizard', payload: { wizardId: wizard.id, bidAmount: 1 } });
     });
@@ -281,7 +285,7 @@ const without = (player: Player, given: ResourceOptions): Player => {
 const LEADER_WEIGHT = 0.5;
 const RIVAL_WEIGHT = 0.1;
 const rivalsWorth = (state: GameState) => {
-  const standings = state.players.filter((_, seat) => seat !== state.currentPlayerIndex).map(rival => rivalStanding(state, rival));
+  const standings = foesOf(state, activePlayer(state)).map(rival => rivalStanding(state, rival));
   return standings.length === 0 ? 0 : LEADER_WEIGHT * Math.max(...standings) + RIVAL_WEIGHT * standings.reduce((sum, vp) => sum + vp, 0);
 };
 
@@ -314,7 +318,7 @@ export const rankAnswers = (state: View, turnsLeft: number, outlook: Outlook): A
   const player = activePlayer(state);
   const { prompt } = question;
   const leader = prompt.kind === 'spell' && AIMED_AT_LEADER.includes(prompt.effect)
-    ? state.players.filter(other => other !== player).reduce((best, rival) => (rivalStanding(state, rival) > rivalStanding(state, best) ? rival : best))
+    ? foesOf(state, player).reduce((best, rival) => (rivalStanding(state, rival) > rivalStanding(state, best) ? rival : best))
     : null;
 
   const answers: Answer[] = [];

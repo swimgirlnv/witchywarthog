@@ -3,6 +3,7 @@ import { REAGENTS } from './cardLists/reagents';
 import { schools, WILD } from './cardLists/schools';
 import { secretQuestVp } from './secretQuests';
 import type { Achievement } from './components/Achievements/achievementsData';
+import { isQueen, isTeamGame } from './team';
 
 // Page numbers in this file refer to the official Lizard Wizard rulebook:
 // https://gamers-hq.de/media/pdf/85/81/62/LizardWizard-Rulebook-na.pdf
@@ -172,6 +173,25 @@ const rankScores = (entries: { player: Player; score: ScoreBreakdown }[]): Final
   }));
 };
 
+// The points of both sides, from the scores of each player.
+export const pointsOf = (scores: { player: Player; score: ScoreBreakdown }[]) => {
+  const points = (isHers: boolean) => sum(scores.filter(({ player }) => isQueen(player) === isHers).map(({ score }) => score.total));
+  return { team: points(false), queen: points(true) };
+};
+
+// The points of both sides while a team game goes on. Secret quests stay out of it, or they wouldn't be secret.
+export const sidePoints = (state: GameState) => pointsOf(state.players.map(player => ({ player, score: scorePlayer(player, state.players) })));
+
+// Teammates win or lose together. A tie goes to them.
+export const isTeamAhead = ({ team, queen }: ReturnType<typeof sidePoints>) => team >= queen;
+
+const rankSides = (scores: FinalScore[]): FinalScore[] => {
+  const teamWins = isTeamAhead(pointsOf(scores));
+  return scores
+    .map(entry => ({ ...entry, rank: isQueen(entry.player) === teamWins ? 2 : 1 }))
+    .sort((a, b) => a.rank - b.rank || b.score.total - a.score.total);
+};
+
 // Only for a game that is over, because this counts secret quests.
 export const calculateFinalScores = (state: GameState): FinalScore[] => {
   const ranked = rankScores(state.players.map(player => {
@@ -182,6 +202,7 @@ export const calculateFinalScores = (state: GameState): FinalScore[] => {
 
   // Last Stand depends on who won, so it can only be awarded once the other scores are known.
   const lastStand = state.achievementsOnOffer.find(achievement => achievement.id === LAST_STAND_ID);
+  if (isTeamGame(state)) return rankSides(ranked);
   if (!lastStand) return ranked;
   return ranked.map(entry => {
     if (entry.rank !== 1 || entry.player.resources.gold !== 0) return entry;
