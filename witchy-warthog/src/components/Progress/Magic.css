@@ -40,18 +40,15 @@
 @keyframes ww-rays { 0% { opacity: 0; transform: scale(0.6); } 15%, 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35) rotate(80deg); } }
 
 /* ── Dungeon ── */
-.ww-dungeon-card:last-child { animation: ww-deal 0.5s ease-out; }
-.ww-dungeon-card.monster:last-child { animation: ww-deal 0.5s ease-out, ww-shake 0.4s 0.45s; }
-.ww-dungeon-status .hit { animation: ww-hit 0.5s 0.4s; }
+.ww-dungeon-status .hit { animation: ww-hit 0.5s 0.5s; }
 .ww-defeat { animation: ww-shake 0.5s; }
 .ww-defeat img { animation: ww-hit 0.7s; }
-@keyframes ww-deal { 0% { opacity: 0; transform: perspective(600px) translateY(-60px) rotateY(180deg); } 100% { opacity: 1; transform: perspective(600px); } }
 @keyframes ww-shake { 20%, 60% { transform: translateX(-9px) rotate(-1.5deg); } 40%, 80% { transform: translateX(9px) rotate(1.5deg); } }
 @keyframes ww-hit { 40% { transform: scale(1.35); } }
 
 @media (prefers-reduced-motion: reduce) {
   .ww-change { animation-name: ww-fade; }
-  .ww-bid, .ww-prize, .ww-dungeon-card:last-child, .ww-dungeon-card.monster:last-child,
+  .ww-bid, .ww-prize,
   .ww-dungeon-status .hit, .ww-defeat, .ww-defeat img { animation: none; }
   .ww-prize::before { display: none; }
 }

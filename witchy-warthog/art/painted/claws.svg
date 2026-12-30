@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" unit="100">
+  <g id="marks">
+    <path t="glow" fill="#e8281e" ink="1.200" d="M34 6Q36 56 10 104 24 54 34 6zM62 4q4 56-24 112 14-56 24-112zM90 8q4 54-24 104 14-52 24-104zM112 22q0 40-20 76 10-36 20-76z" />
+  </g>
+</svg>

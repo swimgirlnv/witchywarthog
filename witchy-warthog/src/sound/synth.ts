@@ -5,7 +5,7 @@ export type SoundName =
   | 'conjuring' | 'sorcery' | 'alchemy' | 'enchantment' | 'druidry' | 'thaumaturgy' | 'necromancy' | 'wild'
   | 'turn' | 'nudge' | 'take' | 'confirm' | 'achievement' | 'finalRound'
   | 'duel' | 'bid' | 'duelWon' | 'duelOver'
-  | 'dungeon' | 'treasure' | 'hit' | 'defeat'
+  | 'dungeon' | 'torch' | 'growl' | 'treasure' | 'hit' | 'defeat'
   | 'gameOver' | 'victory';
 
 interface Tone {
@@ -225,6 +225,17 @@ export const SOUNDS: Record<SoundName, (kit: Kit, at: number) => void> = {
     wind({ at, length: 1.7, volume: 0.5, from: 130, to: 420, focus: 2 });
     tone({ at, pitch: 62, to: 48, length: 1.6, volume: 0.35, type: 'triangle', attack: 0.3 });
     tone({ at: at + 0.2, pitch: 330, to: 410, length: 0.7, volume: 0.05, type: 'sawtooth', attack: 0.3, soften: 900, vibrato: 14 });
+  },
+  // A torch that sweeps past and crackles.
+  torch: ({ wind }, at) => {
+    wind({ at, length: 0.6, volume: 0.4, from: 260, to: 900, attack: 0.2, focus: 0.8 });
+    for (let spark = 0; spark < 7; spark += 1) {
+      wind({ at: at + 0.15 + Math.random() * 0.8, length: 0.03, volume: 0.25, from: 3200, to: 2000, attack: 0.003, focus: 3 });
+    }
+  },
+  growl: ({ tone, wind }, at) => {
+    [0, 0.5].forEach(steps => tone({ at, pitch: note(steps - 15), to: note(steps - 24), length: 1, volume: 0.3, type: 'sawtooth', attack: 0.3, soften: 520, vibrato: 16 }));
+    wind({ at: at + 0.2, length: 0.75, volume: 0.45, from: 380, to: 1100, attack: 0.3, focus: 2 });
   },
   treasure: ({ bell }, at) => {
     [31, 36, 34, 41].forEach((steps, index) => bell(at + index * 0.07, note(steps), 0.13, 0.7));

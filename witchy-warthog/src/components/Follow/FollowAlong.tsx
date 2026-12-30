@@ -2,9 +2,11 @@ import React from 'react';
 import { callName } from '../../names';
 import { useGameState, type DungeonCard, type Player } from '../../contexts/GameStateContext';
 import type { Sight } from '../../follow';
+import { hitsToDefeat } from '../../rules';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { playerPicture } from '../Kingdom/portrait';
-import { art } from '../ui/art';
+import DungeonStage, { Hearts } from '../Dungeon/DungeonStage';
+import { useRun } from '../Dungeon/useRun';
 import GameCard from '../ui/GameCard';
 import type { LoggedTurn } from './useTurnLog';
 import './Follow.css';
@@ -20,31 +22,30 @@ const outcome = ({ type, value, hits = 0 }: DungeonCard) => {
   return hits > 0 ? `${hits} hit${hits === 1 ? '' : 's'}` : 'Blocked';
 };
 
+const RIVAL_VOLUME = 0.45;
+
+// Their trip through the dungeon, up to the monster that ends it.
+const DungeonRun: React.FC<{ player: Player }> = ({ player }) => {
+  const run = useRun(player, RIVAL_VOLUME);
+  return (
+    <>
+      <Hearts hits={run.hits} maxHits={hitsToDefeat(player)} />
+      <DungeonStage run={run} outcome={outcome} isSmall />
+    </>
+  );
+};
+
 // Shows the turn of whoever is playing, as it happens.
 const FollowAlong: React.FC<{ player: Player; sight: Sight; ending: string | null }> = ({ player, sight, ending }) => {
-  const { card, dungeon } = sight;
+  const { card } = sight;
+  const isBeaten = Boolean(player.beatenBy);
+  const dungeon = Boolean(sight.dungeon) || isBeaten;
   return (
     <section className={`ww-follow ${dungeon ? 'in-dungeon' : ''}`} aria-label={`${callName(player)}'s turn`} {...kingdomTint(player.name)}>
       <Picture player={player} />
-      <p role="status"><strong>{callName(player)}</strong> {ending ?? sight.text}{!ending && !dungeon && <span className="ww-follow-dots" aria-hidden="true"><i /><i /><i /></span>}</p>
+      <p key={isBeaten ? 'beaten' : 'turn'} className={isBeaten ? 'late' : ''} role="status"><strong>{callName(player)}</strong> {ending ?? sight.text}{!ending && !dungeon && <span className="ww-follow-dots" aria-hidden="true"><i /><i /><i /></span>}</p>
       {!ending && card && <div key={card.card.id} className="ww-follow-card"><GameCard {...card} size="mini" owned /></div>}
-      {!ending && dungeon && (
-        <>
-          <span className="ww-follow-hits" role="img" aria-label={`${dungeon.hits} of ${dungeon.maxHits} hits taken`}>
-            {Array.from({ length: dungeon.maxHits }, (_, index) => <i key={index} className={index < dungeon.hits ? 'hit' : ''}>{index < dungeon.hits ? '💥' : '🤍'}</i>)}
-          </span>
-          {dungeon.cards.length > 0 && (
-            <ul className="ww-follow-dungeon">
-              {dungeon.cards.map(drawn => (
-                <li key={drawn.id} className={(drawn.hits ?? 0) > 0 ? 'monster' : ''} title={drawn.description}>
-                  <img src={art(drawn.image)} alt={drawn.description} />
-                  <strong>{outcome(drawn)}</strong>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
+      {dungeon && <DungeonRun key={player.id} player={player} />}
     </section>
   );
 };

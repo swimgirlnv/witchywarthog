@@ -1,0 +1,164 @@
+/* The dark dungeon: a torch, eyes, cards that turn over and monsters that lunge. The times go with useRun.ts. */
+
+/* Registered, so that the torch and its light can glide. */
+@property --torch-x { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --torch-y { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+.ww-dungeon-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: 330px;
+  background: radial-gradient(farthest-side, transparent 40%, rgba(6, 3, 14, 0.6));
+  transition: --torch-x 0.4s ease-in-out, --torch-y 0.4s ease-in-out;
+}
+.ww-dialog-body:has(> .ww-dungeon-stage) { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; }
+.ww-dialog-body > .ww-dungeon-stage { padding: 18px 20px 26px; }
+
+/* The walls, where the torch shines on them. */
+.ww-torch-light { position: absolute; inset: 0; z-index: -1; transition: opacity 0.5s; }
+.ww-torch-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/art/979JTqn.webp') center / cover;
+  mask-image: radial-gradient(circle 270px at var(--torch-x) var(--torch-y), rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.3) 50%, transparent);
+}
+.ww-torch-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 280px at var(--torch-x) var(--torch-y), rgba(255, 170, 70, 0.42), rgba(255, 120, 40, 0.14) 50%, transparent);
+  animation: ww-torch-glow 2.3s ease-in-out infinite alternate;
+}
+.ww-dungeon-stage.dark .ww-torch-light { opacity: 0; }
+@keyframes ww-torch-glow { 0% { opacity: 0.65; } 30% { opacity: 0.95; } 45% { opacity: 0.75; } 100% { opacity: 1; } }
+
+/* ── Eyes ── */
+.ww-eyes { position: absolute; inset: 0; z-index: -1; }
+.ww-eyes span { position: absolute; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.5s; }
+.ww-eyes .awake { opacity: 0.85; }
+.dark .ww-eyes .awake { opacity: 1; }
+.ww-eyes img { display: block; width: 100%; filter: drop-shadow(0 0 6px rgba(255, 220, 150, 0.45)); animation: ww-blink 5s infinite; }
+.dark .ww-eyes img { animation-name: ww-stare; animation-duration: 0.5s !important; animation-delay: 0s !important; }
+@keyframes ww-blink {
+  0%, 40%, 45%, 48%, 53%, 100% { transform: none; }
+  42.5%, 50% { transform: scaleY(0.04); }
+  60%, 78% { transform: translateX(5px); }
+}
+@keyframes ww-stare { from { transform: scaleY(0.04); } to { transform: scale(1); } }
+
+/* ── Torch ── */
+.ww-torch { position: absolute; z-index: 2; left: var(--torch-x); top: var(--torch-y); width: 62px; aspect-ratio: 70 / 170; margin: -26px 0 0 -25px; transform: rotate(8deg); pointer-events: none; }
+.ww-torch img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.6)); }
+.ww-torch .flame { transform-origin: 50% 37%; filter: drop-shadow(0 0 10px rgba(255, 130, 40, 0.9)); animation: ww-torch-flame 0.8s ease-in-out infinite alternate; transition: scale 0.35s, opacity 0.35s; }
+.ww-torch .heart { filter: drop-shadow(0 0 5px #ffd76a); animation-duration: 0.55s; animation-delay: -0.3s; }
+@keyframes ww-torch-flame { from { transform: scale(1, 0.93) skewX(-3deg); } to { transform: scale(0.94, 1.07) skewX(4deg); } }
+/* A puff of smoke is all that is left. */
+.ww-torch i { position: absolute; left: 50%; top: 22%; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(215, 208, 230, 0.75), rgba(180, 172, 200, 0.35) 60%, transparent); opacity: 0; }
+.dark .ww-torch .flame { scale: 0.05; opacity: 0; }
+.dark .ww-torch i { animation: ww-torch-smoke 1.4s 0.15s ease-out; }
+@keyframes ww-torch-smoke { 0% { opacity: 0; transform: scale(0.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-10px, -90px) scale(1.7); } }
+
+/* ── Cards ── */
+.ww-dungeon-cards { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ww-dungeon-cards li { position: relative; display: flex; scroll-margin: 26px; }
+.ww-dungeon-cards li.lit { z-index: 1; }
+.ww-dungeon-turn { position: relative; display: flex; transform-style: preserve-3d; }
+.ww-dungeon-card { width: 130px; display: flex; flex-direction: column; padding-bottom: 8px; overflow: hidden; border: 2px solid var(--ww-gold); border-radius: 10px; background: #241a30; text-align: center; font-size: 0.85rem; filter: brightness(0.72); transition: filter 0.5s; }
+.ww-dungeon-cards .lit .ww-dungeon-card { filter: brightness(1.08); }
+.dark .ww-dungeon-cards .ww-dungeon-card { filter: brightness(0.35); }
+.ww-dungeon-card.monster { border-color: #e0604f; }
+.ww-dungeon-card img { width: 100%; height: 130px; object-fit: cover; }
+.ww-dungeon-card strong { padding-top: 6px; font-size: 1.05rem; color: var(--ww-gold); }
+.ww-dungeon-card.monster strong { color: #ff9c8d; }
+
+/* Face down in the dark, until the torch is there. */
+.ww-dungeon-back { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; box-shadow: 0 0 0 1px #160c22; transform: rotateY(180deg); backface-visibility: hidden; animation: ww-door-lit 0.4s both; }
+.fresh .ww-dungeon-card { backface-visibility: hidden; }
+.fresh { animation: ww-door-in 0.3s ease-out; }
+.fresh .ww-dungeon-turn { animation: ww-door-open 0.45s 0.4s ease-in-out both; }
+@keyframes ww-door-lit { from { filter: brightness(0.25); } }
+@keyframes ww-door-in { from { opacity: 0; } }
+@keyframes ww-door-open { from { transform: perspective(700px) rotateY(180deg); } 50% { transform: perspective(700px) rotateY(90deg) scale(1.12); } to { transform: perspective(700px); } }
+
+/* ── Monsters ── */
+.ww-beast { position: absolute; left: 0; right: 0; top: 0; height: 134px; pointer-events: none; }
+.ww-beast img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 12px rgba(255, 60, 40, 0.75)); animation: ww-pounce 0.95s ease-in; }
+.ww-beast .rise { animation: ww-rise 1.15s ease-in; filter: drop-shadow(0 0 16px rgba(190, 90, 255, 0.95)); }
+.ww-beast .stomp { animation: ww-stomp 1.05s ease-in; }
+.ww-beast .swoop { animation: ww-swoop 1.05s ease-in-out; filter: drop-shadow(0 0 16px rgba(120, 220, 255, 0.9)); }
+@keyframes ww-pounce {
+  0% { opacity: 1; transform: none; }
+  25% { opacity: 1; transform: translateY(10px) scale(1.1, 0.8); }
+  50%, 68% { opacity: 1; transform: translateY(-6px) scale(2.15) rotate(-5deg); }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes ww-rise {
+  0% { opacity: 0; transform: translateY(40px) scale(0.9); }
+  35% { opacity: 0.85; transform: translateY(-12px) scale(1.25); }
+  55%, 72% { opacity: 1; transform: translateY(6px) scale(2.2); }
+  100% { opacity: 0; transform: translateY(-30px) scale(2.5); }
+}
+@keyframes ww-stomp {
+  0% { opacity: 1; transform: none; }
+  38% { opacity: 1; transform: translateY(-55px) scale(1.7); }
+  52%, 72% { opacity: 1; transform: translateY(10px) scale(2.45); }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes ww-swoop {
+  0% { opacity: 1; transform: none; }
+  30% { opacity: 1; transform: translate(-60px, -34px) scale(1.4) rotate(-18deg); }
+  55%, 70% { opacity: 1; transform: translate(4px, 4px) scale(2.2) rotate(8deg); }
+  100% { opacity: 0; transform: translate(60px, -30px) scale(1.3) rotate(18deg); }
+}
+.ww-beast .ww-claws { inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); clip-path: inset(0 0 100% 0); filter: drop-shadow(0 0 8px rgba(255, 60, 40, 0.8)); animation: ww-claws 0.75s 0.5s ease-out; }
+@keyframes ww-claws { 0% { opacity: 1; clip-path: inset(0 0 100% 0); } 30%, 60% { opacity: 1; clip-path: inset(0); } 100% { opacity: 0; clip-path: inset(0); } }
+
+/* A blocked monster runs into the spell that stops it. */
+.ww-beast.blocked img { animation: ww-bounce-off 0.8s ease-in; }
+@keyframes ww-bounce-off {
+  0% { opacity: 1; transform: none; }
+  40% { opacity: 1; transform: scale(1.45); }
+  60% { opacity: 1; transform: scale(0.85) rotate(7deg); }
+  100% { opacity: 0; transform: none; }
+}
+.ww-ward { position: absolute; inset: -14px -18px; border-radius: 50%; background: radial-gradient(closest-side, transparent 55%, rgba(120, 220, 255, 0.35) 72%, rgba(210, 245, 255, 0.95) 90%, transparent); opacity: 0; animation: ww-ward 0.7s 0.28s ease-out; }
+@keyframes ww-ward { 0% { opacity: 0; transform: scale(0.7); } 25% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1.25); } }
+
+.ww-dungeon-cards.struck { animation: ww-shake 0.4s 0.5s; }
+
+/* ── Hearts ── */
+.ww-hearts { display: inline-flex; gap: 4px; vertical-align: middle; }
+.ww-hearts img { width: 24px; height: auto; }
+.ww-hearts .hit { animation: ww-hit 0.5s 0.5s backwards; }
+
+/* ── Beside a rival's turn ── */
+.ww-dungeon-stage.small { flex: 1 0 100%; min-height: 150px; margin: 0 -14px -8px; padding: 14px 40px 14px 18px; border-radius: 0 0 8px 8px; }
+.small .ww-dungeon-cards { justify-content: flex-start; gap: 8px; }
+.small .ww-dungeon-card { width: 84px; padding-bottom: 2px; border-radius: 8px; font-size: 0.8rem; }
+.small .ww-dungeon-card img { height: 72px; }
+.small .ww-dungeon-card strong { padding: 2px; font-size: 0.8rem; }
+.small .ww-beast { height: 76px; }
+.small .ww-torch { width: 40px; margin: -18px 0 0 -14px; }
+.small .ww-eyes img { scale: 0.7; }
+
+@media (max-width: 760px) {
+  .ww-dialog-body > .ww-dungeon-stage { padding-inline: 14px 22px; }
+  .ww-dungeon-stage:not(.small) .ww-dungeon-cards { gap: 8px; }
+  .ww-dungeon-stage:not(.small) .ww-dungeon-card { width: 98px; font-size: 0.8rem; }
+  .ww-dungeon-stage:not(.small) .ww-dungeon-card img { height: 92px; }
+  .ww-dungeon-stage:not(.small) .ww-beast { height: 96px; }
+  .ww-dungeon-stage:not(.small) .ww-torch { width: 50px; margin: -22px 0 0 -20px; }
+  .ww-eyes img { scale: 0.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-dungeon-stage { transition: none; }
+  .ww-beast { display: none; }
+  .fresh, .ww-torch-light::after, .ww-torch .flame, .ww-torch i, .ww-eyes img, .dark .ww-eyes img, .dark .ww-torch i, .fresh .ww-dungeon-turn, .ww-dungeon-back,
+  .ww-dungeon-cards.struck, .ww-hearts .hit { animation: none; }
+}

@@ -145,6 +145,7 @@ const enterDungeon = (state: GameState, player: Player) => {
   }
   const bonus = hasCast(player, 'treasure') ? 2 : 0;
   gainGold(player, bonus);
+  delete player.beatenBy;
   player.dungeonHits = 0;
   player.dungeonDrawnThisExpedition = [];
   ask(state, { kind: 'dungeon' });
