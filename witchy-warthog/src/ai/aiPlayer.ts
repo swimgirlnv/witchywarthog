@@ -56,9 +56,11 @@ const activePlayer = (state: GameState) => state.players[state.currentPlayerInde
 
 // The AI plans with this copy, so it never sees face-down cards that the human can't see either.
 // The dungeon keeps its cards, because which ones are left is public, but they are sorted.
-const hideDecks = (state: GameState): View => ({
+// When a move is worked out for a person, level says how well to play for them.
+export const hideDecks = (state: GameState, level?: AiDifficulty): View => ({
   ...state,
-  manaWeight: PROFILES[activePlayer(state).aiDifficulty ?? 'advanced'].manaWeight,
+  manaWeight: level ? PROFILES[level].manaWeight
+    : (state as View).manaWeight ?? PROFILES[activePlayer(state).aiDifficulty ?? 'advanced'].manaWeight,
   resourceDeck: [],
   resourceDiscard: [],
   towerDeck: [],
@@ -69,7 +71,7 @@ const hideDecks = (state: GameState): View => ({
 });
 
 // How many more turns each player is likely to get. Only uses deck sizes, which everyone can see.
-const estimateTurnsLeft = (state: GameState) => {
+export const estimateTurnsLeft = (state: GameState) => {
   // The game ends with this round.
   if (isFinalRound(state)) return 1;
   const smallestPile = Math.min(
@@ -84,7 +86,7 @@ const estimateTurnsLeft = (state: GameState) => {
 };
 
 // The position after the active player of the view wins a wizard at this price.
-const winWizard = (view: View, wizard: Wizard, price: number): View => {
+export const winWizard = (view: View, wizard: Wizard, price: number): View => {
   const before = activePlayer(view);
   const winner = {
     ...before,
@@ -227,7 +229,7 @@ export const listLegalActions = (state: GameState): AiAction[] => {
 };
 
 // Averages for what the AI can't know, worked out once per move.
-interface Outlook {
+export interface Outlook {
   dungeonVp: number;
   wizardPrices: Record<string, number>;
 }
@@ -284,7 +286,7 @@ const rivalsWorth = (state: GameState) => {
 // These hit something that the AI can't see or measure, so it aims them at the rival with the most points.
 const AIMED_AT_LEADER = ['manaDrain', 'obscure'];
 
-interface Answer {
+export interface Answer {
   payload: { choiceId?: string; reagents?: ResourceOptions };
   worth: number;
   after: View;
@@ -301,16 +303,19 @@ const answersTo = (state: GameState, { choices, pick }: PromptView): Answer['pay
 };
 
 // Tries every answer to the current question. Which cards a spell reveals is only known once it has been cast.
-const bestAnswer = (state: View, turnsLeft: number, outlook: Outlook): Answer | null => {
+const bestAnswer = (state: View, turnsLeft: number, outlook: Outlook): Answer | null =>
+  rankAnswers(state, turnsLeft, outlook)[0] ?? null;
+
+export const rankAnswers = (state: View, turnsLeft: number, outlook: Outlook): Answer[] => {
   const question = promptFor(state);
-  if (!question) return null;
+  if (!question) return [];
   const player = activePlayer(state);
   const { prompt } = question;
   const leader = prompt.kind === 'spell' && AIMED_AT_LEADER.includes(prompt.effect)
     ? state.players.filter(other => other !== player).reduce((best, rival) => (rivalStanding(state, rival) > rivalStanding(state, best) ? rival : best))
     : null;
 
-  let best: Answer | null = null;
+  const answers: Answer[] = [];
   answersTo(state, question).forEach(payload => {
     if (leader && payload.choiceId !== leader.id) return;
     let next: View;
@@ -326,19 +331,20 @@ const bestAnswer = (state: View, turnsLeft: number, outlook: Outlook): Answer | 
     }
     const after = settlePlan(next, turnsLeft, outlook);
     const worth = evaluate(after, turnsLeft) - rivalsWorth(after);
-    if (!best || worth > best.worth) best = { payload, worth, after };
+    answers.push({ payload, worth, after });
   });
-  return best;
+  // The first one wins a tie.
+  return answers.sort((a, b) => b.worth - a.worth);
 };
 
-interface Plan {
+export interface Plan {
   move: AiAction;
   worth: number;
   after: View;
 }
 
 // Tries one move on the planning copy. Hidden outcomes count as their average.
-const tryMove = (view: View, move: AiAction, outlook: Outlook, turnsLeft: number): Plan | null => {
+export const tryMove = (view: View, move: AiAction, outlook: Outlook, turnsLeft: number): Plan | null => {
   if (move.action === 'recruitWizard') {
     const wizard = view.wizardsOnOffer.find(card => card.id === move.payload.wizardId);
     const price = wizard && outlook.wizardPrices[wizard.id];
@@ -357,7 +363,7 @@ const tryMove = (view: View, move: AiAction, outlook: Outlook, turnsLeft: number
   return { move, after, worth: evaluate(after, turnsLeft) };
 };
 
-const rankMoves = (view: View, moves: AiAction[], turnsAhead: number, turnsLeft: number, outlook: Outlook): Plan[] => {
+export const rankMoves = (view: View, moves: AiAction[], turnsAhead: number, turnsLeft: number, outlook: Outlook): Plan[] => {
   const plans = moves
     .map(move => tryMove(view, move, outlook, turnsLeft - 1))
     .filter((plan): plan is Plan => plan !== null)
@@ -369,16 +375,18 @@ const rankMoves = (view: View, moves: AiAction[], turnsAhead: number, turnsLeft:
     .sort((a, b) => b.worth - a.worth);
 };
 
+export const startNextTurn = (after: View): View => ({
+  ...after,
+  turnNumber: after.turnNumber + 1,
+  hasActed: false,
+  bonusActions: 0,
+  players: after.players.map(player => ({ ...player, goldEarnedThisTurn: 0 })),
+});
+
 // Judges a position by the best that the active player's next turns can make of it.
-const lookAhead = (after: View, worthNow: number, turnsAhead: number, turnsLeft: number, outlook: Outlook): number => {
+export const lookAhead = (after: View, worthNow: number, turnsAhead: number, turnsLeft: number, outlook: Outlook): number => {
   if (turnsAhead < 1 || turnsLeft < 1) return worthNow;
-  const nextTurn: View = {
-    ...after,
-    turnNumber: after.turnNumber + 1,
-    hasActed: false,
-    bonusActions: 0,
-    players: after.players.map(player => ({ ...player, goldEarnedThisTurn: 0 })),
-  };
+  const nextTurn = startNextTurn(after);
   const [best] = rankMoves(nextTurn, listLegalActions(nextTurn), turnsAhead, turnsLeft, outlook);
   // Keep a little weight on points in hand, because a rival may take the card the plan relies on.
   return best ? 0.8 * best.worth + 0.2 * worthNow : worthNow;
@@ -396,6 +404,42 @@ const WHIM_CHANCE = 0.2;
 const randomBid = (lowest: number, mana: number, random: Random) =>
   Math.min(mana, lowest + Math.floor(random() * 3));
 
+export interface Target {
+  move: AiAction;
+  wizard: Wizard;
+  // What the wizard will probably cost, and the most that is worth paying.
+  price: number;
+  limit: number;
+}
+
+// Everything the active player could do, weighed by how a player of this level thinks.
+export const weighMoves = (state: GameState, legalActions: AiAction[], difficulty: AiDifficulty) => {
+  const { turnsAhead } = PROFILES[difficulty];
+  const player = activePlayer(state);
+  const view = hideDecks(state, difficulty);
+  const turnsLeft = estimateTurnsLeft(state);
+  const wizardPrices = expectedPrices(view, turnsLeft);
+  const outlook: Outlook = { dungeonVp: expectedDungeonVp(player, state.dungeonDeck), wizardPrices };
+  const others = rankMoves(
+    view, legalActions.filter(move => move.action !== 'recruitWizard'), turnsAhead, turnsLeft, outlook,
+  ).map(plan => ({ ...plan, worth: plan.worth + tasteFor(player, plan.move) })).sort((a, b) => b.worth - a.worth);
+  const bestOther = others[0];
+  // What a position is worth once this turn is over.
+  const judge = (after: View) =>
+    lookAhead(after, evaluate(after, turnsLeft - 1), turnsAhead - 1, turnsLeft - 1, outlook);
+
+  // Losing a duel still leaves the turn free, so it is worth starting one for any wizard that beats the best other move.
+  const targets: Target[] = legalActions
+    .filter(move => move.action === 'recruitWizard')
+    .map(move => {
+      const wizard = view.wizardsOnOffer.find(card => card.id === move.payload.wizardId)!;
+      return { move, wizard, price: wizardPrices[wizard.id], limit: highestWorthwhileBid(view, wizard, bestOther.worth, judge) };
+    })
+    .filter(({ limit }) => limit >= 1)
+    .sort((a, b) => (b.limit - b.price) - (a.limit - a.price));
+  return { view, turnsLeft, outlook, bestOther, targets, judge };
+};
+
 export const chooseAiAction = (state: GameState, difficulty: AiDifficulty, random: Random = luck): AiAction => {
   const profile = PROFILES[difficulty];
   const legalActions = listLegalActions(state);
@@ -409,26 +453,7 @@ export const chooseAiAction = (state: GameState, difficulty: AiDifficulty, rando
     return { ...move, payload: { ...move.payload, bidAmount: randomBid(1, activePlayer(state).resources.mana, random) } };
   }
 
-  const view = hideDecks(state);
-  const turnsLeft = estimateTurnsLeft(state);
-  const wizardPrices = expectedPrices(view, turnsLeft);
-  const outlook = { dungeonVp: expectedDungeonVp(activePlayer(state), state.dungeonDeck), wizardPrices };
-  const player = activePlayer(state);
-  const [bestOther] = rankMoves(
-    view, legalActions.filter(move => move.action !== 'recruitWizard'), profile.turnsAhead, turnsLeft, outlook,
-  ).map(plan => ({ ...plan, worth: plan.worth + tasteFor(player, plan.move) })).sort((a, b) => b.worth - a.worth);
-  const judge = (after: View) =>
-    lookAhead(after, evaluate(after, turnsLeft - 1), profile.turnsAhead - 1, turnsLeft - 1, outlook);
-
-  // Losing a duel still leaves the turn free, so it is worth starting one for any wizard that beats the best other move.
-  const [target] = legalActions
-    .filter(move => move.action === 'recruitWizard')
-    .map(move => {
-      const wizard = view.wizardsOnOffer.find(card => card.id === move.payload.wizardId)!;
-      return { move, price: wizardPrices[wizard.id], limit: highestWorthwhileBid(view, wizard, bestOther.worth, judge) };
-    })
-    .filter(({ limit }) => limit >= 1)
-    .sort((a, b) => (b.limit - b.price) - (a.limit - a.price));
+  const { bestOther, targets: [target] } = weighMoves(state, legalActions, difficulty);
   if (!target) return bestOther.move;
 
   const goal = Math.min(target.limit, target.price);
@@ -458,23 +483,15 @@ export const chooseStart = (state: GameState, difficulty: AiDifficulty, random: 
   return best.pair;
 };
 
-// Decides on the bid of the AI whose turn it is in a duel. Returns null to pass.
-export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: Random = luck): number | null => {
+// The most that whoever is up in a duel should pay, by how a player of this level thinks.
+export const weighBid = (state: GameState, difficulty: AiDifficulty) => {
   const wizard = duelWizard(state);
   const { duel } = state;
   if (!duel || !wizard) return null;
   const seat = state.players.findIndex(player => player.id === duel.bidderId);
-  const { mana } = state.players[seat].resources;
-  const lowest = duel.highestBid + 1;
-
-  if (random() < PROFILES[difficulty].slipChance) {
-    // A careless bidder still keeps half of its mana.
-    return lowest <= mana / 2 && random() < 0.75 ? randomBid(lowest, Math.floor(mana / 2), random) : null;
-  }
-
   // Everyone minds their mana in a duel, or the short-sighted levels would spend it all on one wizard.
   const manaWeight = Math.max(1, PROFILES[difficulty].manaWeight);
-  const view = { ...hideDecks(state), manaWeight, duel: null, currentPlayerIndex: seat };
+  const view: View = { ...hideDecks(state), manaWeight, duel: null, currentPlayerIndex: seat };
   const isStarter = duel.bidderId === duel.starterId;
   const { turnsAhead } = PROFILES[difficulty];
   const turnsLeft = estimateTurnsLeft(state);
@@ -492,6 +509,24 @@ export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: 
     : judge(view);
   const taste = characterOf(state.players[seat])?.likes({ action: 'recruitWizard', payload: {} }) ? BIDDING_TASTE_VP : 0;
   const limit = highestWorthwhileBid(view, wizard, alternative - taste, judge);
+  return { view, wizard, seat, limit, alternative, judge };
+};
+
+// Decides on the bid of the AI whose turn it is in a duel. Returns null to pass.
+export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: Random = luck): number | null => {
+  const wizard = duelWizard(state);
+  const { duel } = state;
+  if (!duel || !wizard) return null;
+  const seat = state.players.findIndex(player => player.id === duel.bidderId);
+  const { mana } = state.players[seat].resources;
+  const lowest = duel.highestBid + 1;
+
+  if (random() < PROFILES[difficulty].slipChance) {
+    // A careless bidder still keeps half of its mana.
+    return lowest <= mana / 2 && random() < 0.75 ? randomBid(lowest, Math.floor(mana / 2), random) : null;
+  }
+
+  const { limit } = weighBid(state, difficulty)!;
   if (limit < lowest) return null;
   // The starter of a two-player duel can't answer, so there is no need to go higher.
   if (state.players.length === 2) return lowest;
