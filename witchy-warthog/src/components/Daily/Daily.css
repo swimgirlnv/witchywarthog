@@ -1,0 +1,19 @@
+/* The page frame and panels are in GameHall.css, and the rows of rivals in SoloSetup.css. */
+.daily-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.daily-days { display: flex; gap: 6px; }
+.daily-days .solo-option { min-height: 44px; padding: 4px 14px; font-size: 0.9rem; }
+.daily-emblem { flex: 0 0 auto; width: 48px; height: 48px; object-fit: contain; }
+.daily-level { font-size: 0.9rem; font-weight: 600; color: var(--ww-gold); }
+
+.hall .daily-note { margin-top: 14px; color: var(--ww-text-soft); }
+.hall .public-games-empty.daily-empty { margin-top: 14px; padding: 28px 20px; border: 2px dashed var(--ww-line); border-radius: 10px; text-align: center; }
+.hall .daily-row { padding: 8px 14px 8px 10px; }
+.hall .daily-row.me { border-color: var(--ww-gold); background: rgba(240, 192, 64, 0.16); }
+.daily-row .friend-link { flex: 1; }
+.daily-place { flex: 0 0 28px; font-family: var(--ww-serif); font-size: 1.1rem; font-weight: 700; text-align: center; color: var(--ww-text-soft); }
+.daily-place .ww-icon { width: 26px; height: 26px; }
+.daily-score { font-size: 1.1rem; white-space: nowrap; color: var(--ww-gold); }
+.daily-add { display: inline-block; margin-top: 14px; padding: 10px 0; color: var(--ww-gold); font-weight: 600; }
+
+.daily-result { max-width: 560px; margin: 20px auto; background: #1a0a3a; color: #fff; text-align: left; }
+.daily-result .daily-note { margin-top: 2px; }

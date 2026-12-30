@@ -28,10 +28,15 @@ const CHARACTERS = [
 ];
 
 const WIZARD_COUNT = 28;
-const schools = dealSchools(WIZARD_COUNT);
 
-export const allWizards: Wizard[] = Array.from({ length: WIZARD_COUNT }, (_, index) => ({
-  ...CHARACTERS[index % CHARACTERS.length],
-  id: `wizard${index + 1}`,
-  power: schools[index],
-}));
+// Every game deals the schools anew, so that chance alone, and never the last page load, decides who gets which.
+export const dealWizards = (): Wizard[] => {
+  const schools = dealSchools(WIZARD_COUNT);
+  return schools.map((power, index) => ({
+    ...CHARACTERS[index % CHARACTERS.length],
+    id: `wizard${index + 1}`,
+    power,
+  }));
+};
+
+export const allWizards: Wizard[] = dealWizards();

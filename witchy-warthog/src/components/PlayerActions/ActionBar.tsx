@@ -21,7 +21,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon, isPlan 
         key={type}
         content={<div className="ww-details"><strong className="ww-details-name">{label}</strong><p>{help}</p></div>}
       >
-        <button type="button" className="ww-action" onClick={() => onChoose(type)}>
+        <button type="button" className="ww-action" data-guide={`action-${type}`} onClick={() => onChoose(type)}>
           <img className="ww-action-icon" src={icon} alt="" />
           <strong>{label}</strong>
           <span className="ww-action-cost">{cost}</span>

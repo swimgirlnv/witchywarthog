@@ -158,6 +158,7 @@ const GameCard: React.FC<GameCardProps> = ({
       {onClick ? (
         <button
           type="button"
+          data-guide={`card-${card.id}`}
           className={className}
           style={style}
           onClick={disabled ? undefined : onClick}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -177,6 +177,9 @@ const LoginPage: React.FC = () => {
             <button type="button" className="login-link-btn login-back-btn" onClick={() => switchMode('signIn')}>
               Back to sign in
             </button>
+          )}
+          {mode !== 'reset' && returnPath === '/join' && (
+            <Link to="/first-game" className="login-first-game"><img src="/witchy-warthog-face-right.png" alt="" />Try your first game</Link>
           )}
         </>}
       </div>

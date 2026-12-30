@@ -5,6 +5,7 @@ import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { calculateFinalScores } from '../../scoring';
 import { chapterOf } from '../../campaign';
 import ChapterEnd from '../Campaign/ChapterEnd';
+import DailyResult from '../Daily/DailyResult';
 import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
 import GameRecap from '../Recap/GameRecap';
@@ -81,8 +82,9 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
           </table>
         </div>
         {!endedEarly && <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />}
+        {gameState.daily && <DailyResult />}
         <GameRewards />
-        {isSoloGame(gameState) && !chapter && (
+        {isSoloGame(gameState) && !chapter && !gameState.daily && (
           <button type="button" className="ww-confirm" onClick={() => navigate('/solo')}>New Solo Game</button>
         )}
         <Link to="/join" className="ww-back-to-games">Back to games</Link>

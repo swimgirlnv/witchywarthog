@@ -4,10 +4,12 @@ import { loadLeftRoom, loadSoloGame, useGameState } from '../../contexts/GameSta
 import { chapterOf } from '../../campaign';
 import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
+import DailyPanel from '../Daily/DailyPanel';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
 import Cauldron from '../Village/Cauldron';
 import VillageSquare from '../Village/VillageSquare';
+import FirstGameInvite from '../../firstGame/FirstGameInvite';
 import HallPage from './HallPage';
 import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
@@ -71,6 +73,7 @@ const GameHall: React.FC<GameHallProps> = ({
           <button type="button" className="hall-btn" onClick={returnToSolo}>Return to solo game</button>
         </section>
       )}
+      {uid && <FirstGameInvite uid={uid} />}
       {uid && <LetterPile uid={uid} />}
 
       <VillageSquare uid={uid} isStill={isSlow} />
@@ -105,6 +108,8 @@ const GameHall: React.FC<GameHallProps> = ({
             <Cauldron label={`Create ${newVisibility} game`} disabled={busy || !uid} isStill={isSlow} onPress={onCreate} />
             <VisibilityPicker value={newVisibility} onChange={onVisibilityChange} disabled={busy} />
           </section>
+
+          <DailyPanel uid={uid} />
 
           <section className="hall-panel hall-parchment" aria-labelledby="hall-solo-heading">
             <h2 id="hall-solo-heading">Play solo</h2>
