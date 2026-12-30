@@ -199,10 +199,13 @@ class Fur:
         if ink:
             draw.polygon([tuple(p) for p in self.ring(spine, wide + ink)], fill=(*(INK * 255).astype(int), 255))
         base = self.p.color(node.get('fill'))
+        plain = node.get('rim') == '0'
+        aside = self.sides(spine) * wide[:, None]
         for i in range(89):
-            aside = self.sides(spine[i:i + 2])
-            points = np.concatenate([spine[i:i + 2] + aside * wide[i:i + 2, None], (spine[i:i + 2] - aside * wide[i:i + 2, None])[::-1]])
-            shade = 0.8 + 0.3 * step(1, 0, k[i]) - 0.25 * step(0.6, 1, k[i])
+            # Each piece reaches under the next one, so that no gaps show.
+            far = min(i + 2, 89)
+            points = [spine[i] + aside[i], spine[far] + aside[far], spine[far] - aside[far], spine[i] - aside[i]]
+            shade = 1 if plain else 1.1 - 0.3 * k[i] - 0.15 * step(0.6, 1, k[i])
             draw.polygon([tuple(p) for p in points], fill=(*(np.clip(base * shade, 0, 1) * 255).astype(int), 255))
         canvas[...] = np.asarray(picture) / 255
 

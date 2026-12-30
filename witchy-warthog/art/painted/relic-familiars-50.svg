@@ -1,12 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="280" unit="78">
   <g id="still">
-    <path t="stone" round="8" ink="1.1" fill="#6d9fd0" d="M16 8q8 6 20 5 12 1 20-5 0 12-1 20 6 34-19 34T17 28q-1-8-1-20z" />
-    <path t="stone" round="8" ink=".5" fill="#cfe5f7" d="M26 40q10-7 20 0 0 18-10 20-10-2-10-20z" />
-    <circle round="8" ink="1.1" cx="27" cy="25" r="8" fill="#fff7d6" />
-    <circle round="8" ink="1.1" cx="45" cy="25" r="8" fill="#fff7d6" />
-    <circle t="flat" cx="28" cy="25" r="3.500" fill="#2b1538" />
-    <circle t="flat" cx="44" cy="25" r="3.500" fill="#2b1538" />
-    <path round="8" ink="1.1" fill="#f0a93a" d="M32 31h8l-4 8z" />
-    <path t="stone" round="8" ink="1.1" fill="#837c98" d="M14 60h44v9H14z" />
+    <path t="wood" a="0" round="5" ink="1.1" fill="#8a5730" d="M13 60Q36 57 59 60L60 68Q36 71 12 68Z" />
+    <path t="form" ink="1" strand="0" round="14" fill="#7c98d8" d="M36 12Q17 14 16 34Q16 56 36 63Q56 56 56 34Q55 14 36 12Z" />
+    <path t="locks" fill="#4a7cc8" n="5" size="6" bend="-.12" wild=".12" quill="1" blunt="1.600" plump=".5" order="back" d="M24 30L24 48" to="M12 42L20 62" />
+    <path t="locks" fill="#4a7cc8" n="5" size="6" bend=".12" wild=".12" quill="1" blunt="1.600" plump=".5" order="back" d="M48 30L48 48" to="M60 42L52 62" />
+    <path t="locks" fill="#c9d2f2" n="5" size="5" bend=".05" wild=".12" plump=".75" blunt="2" ink=".45" d="M26 48L46 48" to="M27 58L45 58" />
+    <path t="locks" fill="#dfe4fa" n="4" size="5.500" bend=".05" wild=".12" plump=".75" blunt="2" ink=".45" d="M28 42L44 42" to="M29 52L43 52" />
+    <path t="locks" fill="#c9d2f2" n="5" size="5" bend=".05" wild=".12" plump=".75" blunt="2" ink=".45" d="M26 36L46 36" to="M26 46L46 46" />
+    <path t="locks" fill="#cfd8f6" n="3" size="6" bend="-.14" wild=".15" blunt="1.300" d="M31 24Q28 20 24 18" to="M22 18Q18 10 17 2" />
+    <path t="locks" fill="#cfd8f6" n="3" size="6" bend=".14" wild=".15" blunt="1.300" d="M41 24Q44 20 48 18" to="M50 18Q54 10 55 2" />
+    <path t="metal" round="3" ink=".9" fill="#e0a83c" rim="none" d="M27.500 19a8 8 0 1 0 .1 0ZM44.500 19a8 8 0 1 0 .1 0Z" />
+    <path t="glow" ink=".6" fill="#3fc8ff" d="M27.500 21.500a5.500 5.500 0 1 0 .1 0ZM44.500 21.500a5.500 5.500 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" d="M28 24a3 3 0 1 0 .1 0ZM44 24a3 3 0 1 0 .1 0Z" /><path t="flat" fill="#ffffff" d="M26.800 24.500a1 1 0 1 0 .1 0ZM42.800 24.500a1 1 0 1 0 .1 0Z" />
+    <path round="3" ink=".9" fill="#f0a93a" rim="none" d="M33 29Q36 27 39 29Q38.500 34 36 38Q33.500 34 33 29Z" />
+    <path t="glow" ink=".5" fill="#4ab8f4" d="M36 14L38 18L36 22L34 18Z" />
+    <path t="metal" round="2" ink=".7" fill="#e0a83c" rim="none" d="M27 58Q30 56 33 58L33 63Q30 65 27 63ZM39 58Q42 56 45 58L45 63Q42 65 39 63Z" />
   </g>
 </svg>
