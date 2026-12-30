@@ -1,0 +1,84 @@
+/* The story: its map, the chapter beside it and how a chapter ends.
+   Colors that start with --ww- come from GameBoard.css, and the panels from GameHall.css. */
+.hall-content:has(.story) { max-width: 1360px; }
+.story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: start; gap: 24px; }
+
+/* ── Map ── */
+.story-map { position: relative; border: 3px solid var(--ww-gold); border-radius: 16px; overflow: hidden; box-shadow: 0 14px 40px rgba(8, 2, 24, 0.6); }
+.story-map > img { display: block; width: 100%; height: auto; }
+.story-map::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 70px rgba(20, 6, 50, 0.75); pointer-events: none; }
+.story-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.story-map polyline { fill: none; stroke: rgba(255, 246, 216, 0.75); stroke-width: 3px; stroke-dasharray: 2 10; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.story-map polyline.walked { stroke: #ffd34d; stroke-width: 5px; stroke-dasharray: none; filter: drop-shadow(0 0 3px #7a3a00); }
+.story-map ol { margin: 0; padding: 0; list-style: none; }
+.story-map li { position: absolute; z-index: 1; transform: translate(-50%, -50%); }
+
+.story-stop { position: relative; display: flex; padding: 0; border: none; border-radius: 99px; background: none; cursor: pointer; }
+.story-face { width: clamp(38px, 5.4vw, 66px); aspect-ratio: 1; border: 3px solid #fff3d0; border-radius: 50%; background: #fff6e2; object-fit: cover; box-shadow: 0 4px 12px rgba(10, 2, 30, 0.7); }
+.story-face + .story-face { margin-left: -16px; }
+.story-stop.last .story-face { width: clamp(46px, 6.8vw, 84px); border-color: #ff9fe6; }
+.story-stop:hover:not(:disabled) .story-face { filter: brightness(1.1); }
+.story-stop[aria-pressed='true'] .story-face { border-color: var(--ww-gold); box-shadow: 0 0 0 4px rgba(240, 192, 64, 0.55), 0 4px 16px rgba(10, 2, 30, 0.8); }
+.story-stop.next::before { content: ''; position: absolute; inset: -8px; border-radius: inherit; background: rgba(255, 226, 120, 0.75); filter: blur(8px); animation: story-glow 1.6s ease-in-out infinite alternate; }
+.story-stop.next .story-face { position: relative; }
+.story-stop.locked { cursor: not-allowed; }
+.story-stop.locked .story-face { border-color: #8d82ab; filter: brightness(0.32) saturate(0.4); }
+.story-mark { position: absolute; right: -8px; bottom: -8px; width: clamp(24px, 3vw, 36px); filter: drop-shadow(0 2px 3px rgba(20, 4, 40, 0.8)); }
+span.story-mark { inset: 0; display: grid; place-items: center; width: auto; font-size: clamp(16px, 2vw, 24px); }
+@keyframes story-glow { from { opacity: 0.35; } to { opacity: 1; transform: scale(1.06); } }
+
+.hall .story-stars { position: absolute; z-index: 1; top: 12px; left: 12px; display: flex; gap: 2px; padding: 5px 10px; border-radius: 99px; background: rgba(24, 10, 56, 0.78); }
+.story-stars img { width: clamp(16px, 2.1vw, 26px); }
+.story-stars img.missing { filter: grayscale(1) brightness(0.55); opacity: 0.7; }
+
+/* ── Chapter ── */
+.story-number { color: #7a3f10; font-weight: 700; font-size: 0.9rem; }
+.hall .story-chapter h2 { font-size: 1.7rem; }
+.story-chapter blockquote, .ww-chapter-end blockquote { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 16px; }
+.story-chapter blockquote img, .ww-chapter-end blockquote img { flex: 0 0 auto; width: 60px; height: 60px; border-radius: 50%; background: #e7c98c; box-shadow: 0 0 0 2px #a86a12; object-fit: cover; }
+.hall .story-chapter blockquote p, .ww-chapter-end blockquote p { margin: 0; color: var(--ww-ink); font-family: var(--ww-serif); font-size: 1.02rem; font-style: italic; line-height: 1.45; }
+.story-rivals { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.story-rivals li { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 12px; background: linear-gradient(100deg, var(--kingdom-action), var(--kingdom-deep) 80%); color: #fff; }
+.story-rivals .ww-portrait { flex: 0 0 auto; width: 48px; height: 48px; }
+.story-rivals span { flex: 1; min-width: 0; font-size: 0.85rem; line-height: 1.3; }
+.story-rivals strong { display: block; font-family: var(--ww-serif); font-size: 1.1rem; }
+.story-rivals em { font-size: 0.85rem; font-style: normal; font-weight: 600; }
+.story-twist { margin: 14px 0; padding: 12px 14px; border: 2px dashed #a86a12; border-radius: 12px; background: rgba(255, 255, 255, 0.45); }
+.hall .story-twist p { color: var(--ww-ink); font-size: 0.95rem; }
+.hall .story-twist p + p { margin-top: 6px; }
+.story-twist strong { display: block; font-family: var(--ww-serif); font-size: 1.05rem; }
+.story-kingdoms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.story-kingdoms button { width: 46px; height: 46px; padding: 5px; border: 2px solid transparent; border-radius: 50%; background: color-mix(in srgb, var(--kingdom) 22%, #fff); }
+.story-kingdoms button:hover { border-color: color-mix(in srgb, var(--kingdom) 50%, transparent); }
+.story-kingdoms button[aria-pressed='true'] { border-color: var(--kingdom); box-shadow: 0 0 0 2px var(--kingdom); }
+.story-kingdoms img { width: 100%; height: 100%; object-fit: contain; }
+.story-kingdoms span { flex-basis: 100%; color: var(--ww-ink); font-family: var(--ww-serif); font-weight: 700; }
+.hall .story-warning { margin-top: 12px; color: #8a1c10; font-weight: 700; }
+.story-buttons { display: grid; gap: 8px; margin-top: 16px; }
+.story-buttons .story-quiet { background: none; box-shadow: inset 0 0 0 2px rgba(100, 74, 46, 0.5); color: var(--ww-ink); }
+.hall-parchment .hall-btn + .hall-btn { margin-top: 0; }
+.hall-parchment > .hall-btn-wide + .hall-btn-wide { margin-top: 10px; }
+
+/* ── The end of a chapter, on the game over screen ── */
+.ww-chapter-end { display: flex; align-items: center; gap: 20px; max-width: 640px; padding: 16px 24px; border: 2px solid var(--ww-gold); border-radius: 16px; background: rgba(255, 252, 240, 0.75); color: var(--ww-ink); }
+.ww-chapter-end > img { flex: 0 0 auto; width: 130px; }
+.ww-chapter-end h2 { margin: 0; font-family: var(--ww-serif); font-size: 1.5rem; }
+.ww-chapter-end blockquote { margin: 10px 0 14px; }
+.ww-chapter-prize { filter: drop-shadow(0 0 14px rgba(255, 190, 40, 0.9)); animation: story-prize 2.4s ease-in-out infinite alternate; }
+@keyframes story-prize { from { transform: rotate(-6deg) scale(0.96); } to { transform: rotate(6deg) scale(1.05); } }
+.ww-chapter-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.ww-chapter-map { min-height: 44px; padding: 8px 18px; border: 2px solid rgba(100, 74, 46, 0.5); border-radius: 10px; background: none; color: var(--ww-ink); font-weight: 700; }
+
+@media (max-width: 980px) {
+  .story { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 560px) {
+  .story-face { border-width: 2px; }
+  .story-face + .story-face { margin-left: -14px; }
+  .story-stars { top: 6px; left: 6px; }
+  .ww-chapter-end { flex-direction: column; padding: 14px 16px; }
+  .ww-chapter-end > img { width: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-stop.next::before, .ww-chapter-prize { animation: none; }
+}

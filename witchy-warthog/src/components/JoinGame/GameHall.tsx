@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { loadLeftRoom, loadSoloGame, useGameState } from '../../contexts/GameStateContext';
+import { chapterOf } from '../../campaign';
 import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import LetterPile from '../OwlPost/LetterPile';
@@ -66,7 +67,7 @@ const GameHall: React.FC<GameHallProps> = ({
       )}
       {soloGame && !soloGame.gameEnded && (
         <section className="hall-return" aria-label="Your solo game">
-          <p>Your solo game is waiting in round {soloGame.turnNumber}</p>
+          <p>{chapterOf(soloGame)?.title ?? 'Your solo game'} is waiting in round {soloGame.turnNumber}</p>
           <button type="button" className="hall-btn" onClick={returnToSolo}>Return to solo game</button>
         </section>
       )}
@@ -108,6 +109,7 @@ const GameHall: React.FC<GameHallProps> = ({
           <section className="hall-panel hall-parchment" aria-labelledby="hall-solo-heading">
             <h2 id="hall-solo-heading">Play solo</h2>
             <p>Face 1 to 5 AI players, from beginner to expert.</p>
+            <Link to="/story" className="hall-btn hall-btn-wide">Play the story</Link>
             <Link to="/solo" className="hall-btn hall-btn-wide">Set up a solo game</Link>
           </section>
         </div>

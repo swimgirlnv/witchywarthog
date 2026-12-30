@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { callName } from '../../names';
 import { useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } from '../../progress';
+import { REAGENT_LABELS } from '../../cardLists/reagents';
+import { hasRule, hatRule, houseRule, struckReagent } from '../../houseRules';
 import { isFinalRound } from '../../rules';
 import { remarkOn } from '../../ai/remarks';
 import { readingTime } from '../../ai/useRivalTalk';
@@ -58,6 +60,15 @@ const showRival = (playerId: string) => {
   if (rival && row) row.scrollLeft += rival.getBoundingClientRect().left - row.getBoundingClientRect().left;
 };
 
+// What a twist brings this round.
+const twistNews = (state: GameState) => {
+  const { houseRules, startedAt = 0, turnNumber } = state;
+  const hatNews = houseRules?.includes('wildHat') && (turnNumber === 1 || hatRule(turnNumber) !== hatRule(turnNumber - 1))
+    ? `The hat brings ${houseRule(hatRule(turnNumber)).name}` : '';
+  const strike = hasRule(state, 'storm') ? `Lightning strikes ${REAGENT_LABELS[struckReagent(startedAt, turnNumber)]}` : '';
+  return [hatNews, strike].filter(Boolean).join('. ');
+};
+
 const describeBanner = (state: GameState, progress: Progress, viewerId: string | null): Omit<Banner, 'id'> | null => {
   const active = state.players[state.currentPlayerIndex];
   const isViewer = active.id === viewerId;
@@ -83,7 +94,7 @@ const describeBanner = (state: GameState, progress: Progress, viewerId: string |
   if (!progress.turn || (viewerId && !isViewer) || state.players.length === 1) return null;
   return {
     title: isViewer ? 'Your turn' : `${callName(active)}'s turn`,
-    text: isFinal ? 'This is your last turn of the game' : `Round ${state.turnNumber}`,
+    text: isFinal ? 'This is your last turn of the game' : [`Round ${state.turnNumber}`, twistNews(state)].filter(Boolean).join('. '),
     tone: isFinal ? 'final' : 'turn',
     kingdom: active.name,
   };

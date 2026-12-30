@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" unit="40">
+  <g id="star">
+    <path t="metal" round="9" ink="1.4" fill="#ffc93a" d="M32 3l8.500 18 19.500 2.500-14.500 13.500 4 19.500L32 47l-17.500 9.500 4-19.500L4 23.500 23.500 21z" />
+    <path t="glow" ink="0" fill="#fff3b0" d="M32 17l4 9.500 10 1-7.500 7 2 10L32 39.500 23.500 44.500l2-10-7.500-7 10-1z" />
+  </g>
+</svg>

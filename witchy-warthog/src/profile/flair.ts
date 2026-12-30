@@ -41,6 +41,7 @@ export const CIRCLE_STYLES: CircleStyle[] = [
   { id: 'flame', name: 'Hellfire', colors: ['#ff7a45', '#ffc04a'], unlockedBy: 'Tusk and Triumph' },
   { id: 'gold', name: 'Sunstone', colors: ['#ffd34d'], unlockedBy: 'Top Hog' },
   { id: 'violet', name: 'Twilight', colors: ['#c79bff', '#7fb2ff'], unlockedBy: 'Arcane Glory' },
+  { id: 'royal', name: 'Royal Glitter', colors: ['#ff8ae2', '#ffd34d'], unlockedBy: 'Hat Trick' },
   // One line for each school of magic.
   { id: 'prism', name: 'Seven Schools', colors: ['#5aa9ff', '#ff6a5e', '#ffc83d', '#ff72c6', '#5fe07c', '#3fe0dc', '#a98bff'], unlockedBy: 'Outfoxed the Expert' },
 ];

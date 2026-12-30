@@ -14,7 +14,7 @@ import { subscribeToRoom, type GameRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements } from '../scoring';
-import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
+import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, SHORT_GAME_ROUNDS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
   bestTake, canDelve, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
@@ -184,6 +184,10 @@ export interface GameState {
   isPaused?: boolean;
   // Twists on the printed rules, see houseRules.ts. Missing in a normal game.
   houseRules?: HouseRuleId[];
+  // The last round, in a game that doesn't wait for a deck to run out.
+  roundLimit?: number;
+  // The id of the chapter in campaign.ts. Only set on games of the story.
+  campaign?: string;
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   pendingResearch?: PendingResearch | null;
@@ -215,6 +219,13 @@ interface InitializePlayer {
 
 export interface GameOptions {
   houseRules?: HouseRuleId[];
+  // The game ends after this round, if no deck runs out first.
+  roundLimit?: number;
+  // Solo games only: the chapter of the story, and what the AI rivals start with on top of the usual.
+  campaign?: string;
+  headStart?: { mana?: number; gold?: number };
+  // The mana that the person starts with on top of the usual.
+  gift?: number;
 }
 
 const EMPTY_BUNDLE = noReagents();
@@ -335,7 +346,10 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
-export const buildInitialGameState = (players: InitializePlayer[], { houseRules = [] }: GameOptions = {}): GameState => {
+export const buildInitialGameState = (
+  players: InitializePlayer[],
+  { houseRules = [], roundLimit = houseRules.includes('shortGame') ? SHORT_GAME_ROUNDS : undefined }: GameOptions = {},
+): GameState => {
   const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
   const gatherCards = shuffleArray(resourceDeck);
   const { wizardsPerSchool, towerCosts, familiarCosts } = deckRules(seats.length);
@@ -365,6 +379,7 @@ export const buildInitialGameState = (players: InitializePlayer[], { houseRules 
     startedAt: Date.now(),
     // Firestore rejects undefined values.
     ...(houseRules.length > 0 ? { houseRules } : {}),
+    ...(roundLimit ? { roundLimit } : {}),
     pendingResearch: null,
     prompts: [],
     hasActed: false,
@@ -380,13 +395,18 @@ export const buildInitialGameState = (players: InitializePlayer[], { houseRules 
 };
 
 // The human takes a random seat, because the rulebook picks the start player at random (page 8).
-export const buildSoloGameState = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions): GameState => ({
-  ...buildInitialGameState(shuffleArray([
+export const buildSoloGameState = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options: GameOptions = {}): GameState => {
+  const state = buildInitialGameState(shuffleArray([
     { uid: SOLO_PLAYER_ID, name: kingdom, displayName },
     ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
-  ]), options),
-  aiMoves: [],
-});
+  ]), options);
+  const { campaign, headStart, gift = 0 } = options;
+  state.players.forEach(({ aiDifficulty, resources }) => {
+    resources.mana += aiDifficulty ? headStart?.mana ?? 0 : gift;
+    resources.gold += aiDifficulty ? headStart?.gold ?? 0 : 0;
+  });
+  return { ...state, ...(campaign ? { campaign } : {}), aiMoves: [] };
+};
 
 export const isSoloGame = (state: GameState) => state.players.some(player => player.aiDifficulty);
 
