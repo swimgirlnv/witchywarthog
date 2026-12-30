@@ -49,16 +49,18 @@ const GiftDialog: React.FC<{ player: Player; onDone: (message: string) => void; 
           <button key={other.id} type="button" className={`ww-choice gift-friend ${other === friend ? 'selected' : ''}`} aria-pressed={other === friend} onClick={() => setToId(other.id)}>
             {playerPicture(other) && <img className={playerPicture(other)!.className} src={playerPicture(other)!.src} alt="" />}
             <strong>{callName(other)}</strong>
-            <span><img src={MANA_ICON} alt="mana" /> {other.resources.mana}, room for {roomFor(other)} reagents</span>
+            <span><img src={MANA_ICON} alt="mana" /> {other.resources.mana}, room for {roomFor(other)} {roomFor(other) === 1 ? 'reagent' : 'reagents'}</span>
           </button>
         ))}
       </div>
-      <h3>Up to {limit} reagents</h3>
-      {reagentTotal({ ...player.resources }) > 0
-        ? <ReagentPicker from={player.resources} value={reagents} limit={limit} onChange={setReagents} />
-        : <p>You have no reagents.</p>}
+      {reagentTotal({ ...player.resources }) > 0 && (limit > 0 || size > 0) && (
+        <>
+          <h3 className="gift-limit">Up to {limit} {limit === 1 ? 'reagent' : 'reagents'}</h3>
+          <ReagentPicker from={player.resources} value={reagents} limit={limit} onChange={setReagents} />
+        </>
+      )}
       {size > limit && <p className="ww-warning">{callName(friend)} only has room for {limit}.</p>}
-      {mostMana > 0 && <Stepper label="Mana" value={mana} min={0} max={mostMana} onChange={setMana} />}
+      {mostMana > 0 && <div className="gift-mana"><Stepper label="Mana" value={mana} min={0} max={mostMana} onChange={setMana} /></div>}
       {error && <p className="ww-warning" role="alert">{error}</p>}
     </Dialog>
   );

@@ -33,7 +33,7 @@ export const moodOf = (id?: string) => QUEEN_MOODS.find(mood => mood.id === id);
 export const TEAM_ROUNDS = 15;
 export const FEWEST_FRIENDS = 2;
 
-type Table = Pick<GameState, 'queen' | 'players'>;
+type Table = Pick<GameState, 'queen' | 'players' | 'houseRules'>;
 
 export const isTeamGame = ({ queen }: Pick<GameState, 'queen'>) => Boolean(queen);
 
@@ -53,9 +53,15 @@ export const friendsIn = ({ players }: Pick<GameState, 'players'>) => players.fi
 // One player with many cards scores more than several with few, so she doesn't get an action for every friend.
 const QUEEN_ACTIONS: Record<number, number> = { 2: 2, 3: 2, 4: 3 };
 
+// A big team is further ahead of her in the few rounds of a quick game.
+const QUICK_QUEEN_ACTIONS: Record<number, number> = { 2: 2, 3: 3, 4: 4 };
+
+// Doesn't use isQuick, because houseRules.ts imports this file by way of scoring.ts.
+const queenActions = (state: Table) => (state.houseRules?.includes('quickGame') ? QUICK_QUEEN_ACTIONS : QUEEN_ACTIONS)[friendsIn(state).length] ?? 1;
+
 // How many actions a player gets in a turn, before any spells.
 export const actionsPerTurn = (state: Table, player: Player) =>
-  (isTeamGame(state) && isQueen(player) ? QUEEN_ACTIONS[friendsIn(state).length] ?? 1 : 1);
+  (isTeamGame(state) && isQueen(player) ? queenActions(state) : 1);
 
 // Once a turn, before their action, a player can give a teammate a few things. It doesn't use up the action.
 export const GIFT_REAGENTS = 3;

@@ -97,7 +97,7 @@ const teamSection = (lastRound: number): (typeof RULES_SECTIONS)[number] => ({
   heading: 'Together against Queen Glitterhoof',
   items: [
     'You win if all your points together are at least as many as hers. You win or lose as a team.',
-    'She plays after all of you, with 2 actions in a turn. Against 4 friends she has 3.',
+    'She plays after all of you, with 2 actions in a turn. Against 4 friends she has 3. In a quick game she has as many as there are friends.',
     `Once a turn, before your action, you can give a friend up to ${GIFT_REAGENTS} reagents and ${GIFT_MANA} mana.`,
     'Friends don\'t bid against each other, and harmful spells only hit the Queen.',
     `The game ends after round ${lastRound}, or earlier if a deck runs out.`,

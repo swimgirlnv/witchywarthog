@@ -7,9 +7,10 @@ import { allSpells } from './cardLists/spells';
 import { applyPlayerAction, buildInitialGameState, endTurnState, isSoloGame, type GameState } from './contexts/GameStateContext';
 import { earnedBadges } from './profile/rewards';
 import { applyResult, emptyStats, resultForPlayer } from './profile/stats';
-import { calculateFinalScores, isTeamAhead, sidePoints } from './scoring';
+import type { HouseRuleId } from './houseRules';
+import { calculateFinalScores, isTeamAhead, pointsOf, sidePoints } from './scoring';
 import { askForStart, promptFor } from './spellEffects';
-import { QUEEN_ID, QUEEN_MOODS, type QueenMood } from './team';
+import { QUEEN_ID, QUEEN_MOODS, actionsPerTurn, isQueen, type QueenMood } from './team';
 import { winnersLine } from './winners';
 
 const teamGame = (friends = 2, queen: QueenMood = 'grumpy') =>
@@ -125,4 +126,25 @@ describe('team games', () => {
     expect(state.gameEnded).toBe(true);
     expect(new Set(calculateFinalScores(state).map(({ rank }) => rank))).toEqual(new Set([1, 2]));
   }, 30000);
+
+  it('goes on for fewer rounds as a quick game, with a busier Queen', () => {
+    const seats = (count: number) => Array.from({ length: count }, (_, i) => ({ uid: `p${i}`, name: `Friend ${i}` }));
+    const rounds = (houseRules: HouseRuleId[]) => buildInitialGameState(seats(3), { queen: 'grumpy', houseRules }).roundLimit;
+    expect([rounds([]), rounds(['shortGame']), rounds(['quickGame'])]).toEqual([15, 12, 7]);
+    const actions = (count: number) => {
+      const state = buildInitialGameState(seats(count), { queen: 'grumpy', houseRules: ['quickGame'] });
+      return actionsPerTurn(state, state.players.find(isQueen)!);
+    };
+    expect([2, 3, 4].map(actions)).toEqual([2, 3, 4]);
+  });
+
+  it('counts secret quests for the side of their owner, once the game is over', () => {
+    const state = buildInitialGameState([{ uid: 'a', name: 'A' }, { uid: 'b', name: 'B' }], { queen: 'sleepy', houseRules: ['secretQuests'] });
+    state.players[0].secretQuest = 'deep-well';
+    state.players[0].resources.mana = 60;
+    state.players[1].secretQuest = 'dragon-hoard';
+    state.players[2].secretQuest = 'dragon-hoard';
+    expect(pointsOf(calculateFinalScores(state)).team - sidePoints(state).team).toBe(10);
+    expect(pointsOf(calculateFinalScores(state)).queen).toBe(sidePoints(state).queen);
+  });
 });

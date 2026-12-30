@@ -92,8 +92,8 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
               ))}
               {isTeamGame(gameState) && (
                 <tr className="ww-revealed team-total" style={wait(winnerWait)}>
-                  <th scope="row" colSpan={columns.length + 1}>Your team together</th>
-                  <td><strong>{pointsOf(scores).team} VP</strong></td>
+                  {/* In one cell, so that a phone shows it without scrolling the table. */}
+                  <th scope="row" colSpan={columns.length + 2}>Your team together: {pointsOf(scores).team} VP</th>
                 </tr>
               )}
             </tbody>
