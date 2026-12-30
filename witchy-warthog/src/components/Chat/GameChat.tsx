@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { callName } from '../../names';
-import { useGameState } from '../../contexts/GameStateContext';
+import { SOLO_PLAYER_ID, useGameState } from '../../contexts/GameStateContext';
+import { useTable } from '../../services/soloShare';
 import { readReaction } from '../../reactions';
 import { useReactionEffects } from '../Reactions/useReactionEffects';
 import { useWatchers } from '../Watch/useWatchers';
@@ -8,17 +9,18 @@ import Icon from '../ui/Icon';
 import ChatBox, { useRoomChat } from './ChatBox';
 
 const GameChat: React.FC = () => {
-  const { gameState, activeRoomCode, viewerPlayerId, watcherUid } = useGameState();
-  const watchers = useWatchers(activeRoomCode);
-  const uid = viewerPlayerId ?? watcherUid;
-  if (!activeRoomCode || !uid || (gameState.players.length < 2 && watchers.length === 0)) return null;
+  const { gameState } = useGameState();
+  const { code, uid } = useTable();
+  const watchers = useWatchers(code);
+  const people = gameState.players.filter(({ aiDifficulty }) => !aiDifficulty);
+  if (!code || !uid || (people.length < 2 && watchers.length === 0)) return null;
 
   const names = Object.fromEntries([
     ...watchers.map(({ uid: id, name }) => [id, name]),
-    ...gameState.players.map(player => [player.id, callName(player)]),
+    ...people.map(player => [player.id === SOLO_PLAYER_ID ? uid : player.id, callName(player)]),
   ]);
   const watcherIds = watchers.map(({ uid: id }) => id);
-  return <ChatPanel key={activeRoomCode} roomCode={activeRoomCode} uid={uid} names={names} watcherIds={watcherIds} />;
+  return <ChatPanel key={code} roomCode={code} uid={uid} names={names} watcherIds={watcherIds} />;
 };
 
 const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string, string>; watcherIds: string[] }> = ({ roomCode, uid, names, watcherIds }) => {

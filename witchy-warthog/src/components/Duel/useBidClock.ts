@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useGameState } from '../../contexts/GameStateContext';
+import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { BID_SECONDS } from '../../duel';
 
 const RETRY_SECONDS = 5;
@@ -10,7 +10,7 @@ const RETRY_SECONDS = 5;
 export const useBidClock = (): number | null => {
   const { gameState, activeRoomCode, viewerPlayerId, watcherUid, takeTurn, isPaused } = useGameState();
   const { duel } = gameState;
-  const bidKey = !isPaused && activeRoomCode && (viewerPlayerId || watcherUid) && duel ? `${duel.wizardId} ${duel.bidderId} ${duel.highestBid}` : null;
+  const bidKey = !isPaused && activeRoomCode && (viewerPlayerId || watcherUid) && !isSoloGame(gameState) && duel ? `${duel.wizardId} ${duel.bidderId} ${duel.highestBid}` : null;
   const [clock, setClock] = useState({ bidKey, elapsed: 0 });
   const passForBidder = useRef(() => {});
   passForBidder.current = () => {

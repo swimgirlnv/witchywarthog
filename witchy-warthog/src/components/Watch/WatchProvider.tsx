@@ -18,7 +18,7 @@ const RETRY_MS = 3 * 1000;
 
 const cannotMove = async () => { throw new Error('Watchers can\'t play.'); };
 
-// Puts a friend's online game in place of the player's own, for the pages inside it. Nothing in here can change that game,
+// Puts a friend's game in place of the player's own, for the pages inside it. Nothing in here can change that game,
 // and the player's own game stays as it was.
 const WatchProvider: React.FC<WatchProviderProps> = ({ code, uid, friendId, name, children }) => {
   const own = useGameState();
@@ -102,7 +102,7 @@ const WatchProvider: React.FC<WatchProviderProps> = ({ code, uid, friendId, name
     roomStatus: gameState || roomStatus === 'gone' ? roomStatus : 'loading' as const,
     hasUnsavedMoves: false,
     refusedMoves: 0,
-    isPaused: Boolean(gameState && !gameState.gameEnded && table.paused),
+    isPaused: Boolean(gameState && !gameState.gameEnded && (table.paused || gameState.isPaused)),
     table,
   }), [own, gameState, code, uid, roomStatus, table]);
 

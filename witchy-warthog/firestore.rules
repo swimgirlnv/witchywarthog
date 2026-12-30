@@ -244,6 +244,18 @@ service cloud.firestore {
       return signedIn() && room.status == 'lobby' && room.hostUid == request.auth.uid;
     }
 
+    // A game against AI players that its player shows to friends, see src/services/soloShare.ts. It never counts for stats.
+    function isOwnSoloRoom(roomCode) {
+      let room = request.resource.data;
+      return roomCode.matches('(solo|daily-[0-9]{4}-[0-9]{2}-[0-9]{2})-' + request.auth.uid + '-[0-9]+') &&
+        room.keys().hasOnly(['code', 'hostUid', 'status', 'createdAt', 'updatedAt', 'players', 'gameState', 'moveNumber']) &&
+        room.code == roomCode &&
+        room.hostUid == request.auth.uid &&
+        room.status == 'solo' &&
+        room.players.size() == 1 &&
+        room.players[0].uid == request.auth.uid;
+    }
+
     match /{gameCollection}/{roomCode} {
       // Anyone signed in can open a lobby whose code they know, but only public
       // lobbies can be listed, so private codes stay private.
@@ -263,6 +275,8 @@ service cloud.firestore {
         roomVisibility(request.resource.data) in ['public', 'private'] &&
         hasValidHouseRules(request.resource.data) &&
         request.resource.data.gameState == null;
+
+      allow create, update: if isGameCollection(gameCollection) && signedIn() && isOwnSoloRoom(roomCode);
 
       allow update: if isGameCollection(gameCollection) &&
         signedIn() &&
@@ -294,7 +308,10 @@ service cloud.firestore {
       match /watchers/{uid} {
         function isFriendWatching(watcher) {
           let room = get(/databases/$(database)/documents/$(gameCollection)/$(roomCode)).data;
-          return room.status == 'playing' &&
+          return room.status in ['playing', 'solo'] &&
+            // Everyone gets the same cards in a daily challenge, so only those who have finished it can look.
+            (!roomCode.matches('daily-.*') ||
+              'finishedAt' in get(/databases/$(database)/documents/dailyScores/$(roomCode[6:16])/players/$(request.auth.uid)).data) &&
             !isParticipant(room) &&
             room.players.size() <= 4 &&
             (room.players[0].uid == watcher.friendId ||

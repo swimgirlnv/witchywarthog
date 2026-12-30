@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { callName } from '../../names';
 import { useGameState } from '../../contexts/GameStateContext';
 import { duelWizard } from '../../duel';
+import { useFriendStatus } from '../../profile/playerStatus';
 import { sightOf } from '../../follow';
 import { nightfall } from '../../progress';
 import { scorePlayer } from '../../scoring';
@@ -39,7 +40,12 @@ const cannotPick = () => {};
 
 // A friend's game as it is being played, with the friend in the seat at the bottom. Nothing on it can be played.
 const WatchBoard: React.FC<{ friendId: string }> = ({ friendId }) => {
-  const { gameState, roomStatus, isPaused } = useGameState();
+  const { gameState, roomStatus: status, isPaused, activeRoomCode } = useGameState();
+  const friend = useFriendStatus(friendId);
+  // Nobody plays on in a solo game that its player has left.
+  const isSolo = /^(solo|daily)-/.test(activeRoomCode ?? '');
+  const hasLeft = isSolo && friend !== null && friend.gameCode !== activeRoomCode;
+  const roomStatus = status === 'loading' && hasLeft ? 'gone' : status;
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   const isLoading = roomStatus === 'loading' || roomStatus === 'gone';
   const { banner, notes, justEnded } = useProgressEffects(useFlairs());
@@ -99,7 +105,7 @@ const WatchBoard: React.FC<{ friendId: string }> = ({ friendId }) => {
         </div>
 
         {roomStatus === 'reconnecting' && <p className="ww-waiting" role="status">Connection lost. Reconnecting…</p>}
-        {isPaused ? <p className="ww-waiting" role="status">The game is paused.</p> : duel ? (
+        {hasLeft ? <p className="ww-waiting" role="status">{callName(seated)} has left the game.</p> : isPaused ? <p className="ww-waiting" role="status">The game is paused.</p> : duel ? (
           <div className="ww-turn-done ww-duel-bar" role="status">
             <p>Duel for {duelWizard(gameState)?.name}: {duel.highestBid} mana is the bid to beat.</p>
             <button type="button" className="ww-confirm" onClick={() => setHiddenDuel(null)}>Show the duel</button>
