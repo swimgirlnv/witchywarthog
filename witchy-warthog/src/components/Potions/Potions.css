@@ -68,10 +68,6 @@
 .brew.still :is(.cauldron-art, .cauldron-art *) { animation: none; }
 
 /* ── On the profile page ── */
-.potion-shelf .trophy > img { width: 62px; margin-top: 10px; transform-origin: 50% 97%; filter: drop-shadow(0 0 7px rgba(255, 236, 170, 0.45)); }
-.potion-shelf .trophy .trophy-label strong { color: #ffe08a; }
-.potion-shelf .trophy:is(:hover, :focus) > img { animation: relic-wobble 0.75s ease-out; }
-@media (prefers-reduced-motion: reduce) { .potion-shelf .trophy > img { animation: none !important; } }
 
 /* ── What the potions do ── */
 .potion-effects { position: fixed; inset: 0; z-index: 2190; overflow: hidden; contain: strict; pointer-events: none; }
