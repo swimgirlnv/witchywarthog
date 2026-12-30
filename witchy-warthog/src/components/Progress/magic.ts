@@ -176,8 +176,8 @@ const flyCard = (moment: Extract<Moment, { kind: 'take' }>, isOwn: boolean, { ca
 const castSpell = ({ playerId, spell }: Extract<Moment, { kind: 'cast' }>, isOwn: boolean, { circle: { colors } }: Flair, delay: number) => {
   const at = middleOfPlayer(playerId);
   if (!at) return;
-  // Your own appears over your area, with room for the whole circle.
-  const center = isOwn ? { x: at.x, y: Math.min(at.y + 90, window.innerHeight - 170) } : { x: at.x, y: Math.max(at.y, 100) };
+  // Your own appears over your area, above the notice that your turn is done.
+  const center = isOwn ? { x: at.x, y: Math.max(170, Math.min(at.y + 90, window.innerHeight - 350)) } : { x: at.x, y: Math.max(at.y, 100) };
   const school = spell.power.name;
   const color = schoolColor(school);
   const size = isOwn ? STAGE_SIZE : 190;
