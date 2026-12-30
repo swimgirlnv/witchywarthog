@@ -407,7 +407,7 @@ service cloud.firestore {
     function isValidProfile(profile) {
       return profile.keys().hasOnly([
           'displayName', 'avatar', 'title', 'bio', 'favoriteKingdom', 'friendCode', 'createdAt', 'updatedAt',
-          'cardBack', 'circle', 'familiar', 'secrets', 'outfit', 'curios'
+          'cardBack', 'circle', 'familiar', 'secrets', 'outfit', 'potions', 'curios'
         ]) &&
         profile.displayName is string &&
         profile.displayName.size() >= 1 &&
@@ -424,6 +424,9 @@ service cloud.firestore {
         // The hidden trophies in src/profile/secrets.ts.
         profile.get('secrets', []) is list && profile.get('secrets', []).size() <= 20 &&
         profile.get('secrets', []).hasOnly(['secret-cat', 'secret-firefly', 'secret-snow', 'secret-pumpkin', 'secret-blossom']) &&
+        // The potions in src/potions.ts.
+        profile.get('potions', []) is list && profile.get('potions', []).size() <= 40 &&
+        profile.get('potions', []).hasOnly(['frog', 'bubbles', 'paws', 'ghost', 'butterflies', 'rainbow', 'hiccup', 'coins', 'bigwig', 'topsy', 'jelly', 'vintage']) &&
         // What the familiar wears, from src/profile/outfit.ts.
         profile.get('outfit', {}) is map &&
         profile.get('outfit', {}).keys().hasOnly(['hat', 'specs', 'neck']) &&

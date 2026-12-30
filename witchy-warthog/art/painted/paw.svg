@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="80" unit="40">
+  <g id="print">
+    <path t="cel" fill="#ffc4dc" far="#c05a94" lit="1" ink="1.4" dark="1.6" d="M24 21Q37 25 36 35Q33 42 24 38Q15 42 12 35Q11 25 24 21Z" />
+    <path t="cel" fill="#ffc4dc" far="#c05a94" lit="0" ink="1.4" d="M8.5 15.6a4.4 4.4 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffc4dc" far="#c05a94" lit="0" ink="1.4" d="M18 6.2a4.8 4.8 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffc4dc" far="#c05a94" lit="0" ink="1.4" d="M30 6.2a4.8 4.8 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffc4dc" far="#c05a94" lit="0" ink="1.4" d="M39.5 15.6a4.4 4.4 0 1 0 .1 0Z" />
+  </g>
+</svg>
