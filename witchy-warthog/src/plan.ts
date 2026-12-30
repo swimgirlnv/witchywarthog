@@ -69,6 +69,7 @@ const describe = ({ action, payload, card }: Plan, mana: number): string => {
   switch (action) {
     case 'gatherResources': return `Gather ${listed(payload.take)}`;
     case 'convertResourcesToMana': {
+      if (payload.mix) return `Convert ${listed(payload.mix)} into ${mana} mana`;
       const sales = [payload, ...(payload.second ? [payload.second] : [])] as { resource: keyof typeof REAGENT_LABELS; quantity: number }[];
       return `Convert ${sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_LABELS[resource]}`).join(' and ')} into ${mana} mana`;
     }

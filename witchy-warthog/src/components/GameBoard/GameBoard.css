@@ -662,3 +662,27 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .ww-card { transition: none; }
 }
+
+/* ── The pick before the first turn, and the two ways to convert ── */
+.ww-start-reagents { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.ww-start-reagents .ww-choice { align-items: center; gap: 6px; padding: 12px 6px; text-align: center; }
+.ww-start-reagents img { width: 52px; height: 52px; object-fit: contain; }
+.ww-start-plans { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 32px; margin-top: 20px; }
+.ww-dialog .ww-start-plans h3 { width: max-content; margin: 0 auto 10px; padding: 3px 14px; border-radius: 99px; background: rgba(14, 16, 38, 0.84); color: #fff8e6; font-family: var(--ww-serif); font-size: 1.05rem; }
+.ww-start-spells, .ww-start-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.ww-start-spells > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ww-start-spells .ww-card-large { --card-w: 132px; font-size: 0.72rem; }
+.ww-start-spells > div > .ww-reagents { padding: 4px 10px; border-radius: 99px; background: #fffaf0; font-weight: 700; }
+.ww-start-hand .ww-gather-card { width: 118px; padding: 8px; cursor: default; }
+.ww-start-hand .ww-gather-label { padding: 2px 6px; font-size: 0.75rem; white-space: nowrap; }
+.ww-dialog .ww-start-hand .ww-gather-card:hover { border-color: rgba(100, 74, 46, 0.35); }
+.ww-convert-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ww-convert-mix { padding: 12px; border-radius: 12px; background: #fffaf0; }
+@media (max-width: 760px) {
+  .ww-start-reagents { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ww-start-reagents img { width: 40px; height: 40px; }
+  .ww-start-reagents .ww-choice { padding: 8px 2px; }
+  .ww-start-reagents strong { font-size: 0.8rem; }
+  .ww-start-hand { gap: 8px; }
+  .ww-start-hand .ww-gather-card { width: 102px; padding: 5px; }
+}

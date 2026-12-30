@@ -59,7 +59,7 @@ export const noteBid = (player: Player, wizard: Wizard, mana: number, rivals: nu
   keepBest(player, 'bid', { mana, wizard: wizard.name, image: wizard.image, rivals });
 
 export const noteTrade = (player: Player, mana: number, sales: { resource: Reagent; quantity: number }[]) =>
-  keepBest(player, 'trade', { mana, sold: sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_LABELS[resource]}`).join(' and ') });
+  keepBest(player, 'trade', { mana, sold: sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_LABELS[resource]}`).join(', ').replace(/, ([^,]*)$/, ' and $1') });
 
 // Call with the state in which the turn ends, before it is the next player's turn.
 export const noteTurnEnd = (state: GameState, nextPlayerIndex: number) => {

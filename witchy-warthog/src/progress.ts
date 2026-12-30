@@ -1,6 +1,7 @@
 import type { Familiar, GameState, Player, Spell, Tower, Wizard } from './contexts/GameStateContext';
 import { reagentTotal } from './rules';
 import { scorePlayer } from './scoring';
+import { isPickingStart } from './spellEffects';
 
 // How far along a game is, and what changed since the last look. The board turns this into effects.
 
@@ -129,7 +130,8 @@ export interface Progress {
   ended: boolean;
 }
 
-const turnCount = (state: GameState) => state.turnNumber * state.players.length + state.currentPlayerIndex;
+// The picks before the first turn count as one step, however many players there are.
+const turnCount = (state: GameState) => state.turnNumber * state.players.length + (isPickingStart(state) ? -1 : state.currentPlayerIndex);
 
 const lookAt = (gameKey: string, state: GameState): Seen => ({
   gameKey,
@@ -164,7 +166,7 @@ export const noticeProgress = (seen: Seen | null, gameKey: string, state: GameSt
       toId: state.players[state.currentPlayerIndex].id,
       isNewRound: state.turnNumber > seen.turnStart.turnNumber,
       // After a gap there is no telling which of the turns did what.
-      recap: turnsPassed === 1 ? turnRecap(seen.turnStart, state, from.id) : [],
+      recap: turnsPassed === 1 && !isPickingStart(seen.turnStart) ? turnRecap(seen.turnStart, state, from.id) : [],
     };
   }
   return {
