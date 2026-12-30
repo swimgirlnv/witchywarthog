@@ -9,6 +9,7 @@ import Backdrop from './components/Backdrop/Backdrop';
 import LiveNotices from './components/LiveNotices';
 import ProfilePage from './components/Profile/ProfilePage';
 import FriendLinkPage from './components/Profile/FriendLinkPage';
+import OwlPost from './components/OwlPost/OwlPost';
 import SpellbookKeeper from './components/Spellbook/SpellbookKeeper';
 import SpellbookPage from './components/Spellbook/SpellbookPage';
 import SparkleTrail from './components/SparkleTrail/SparkleTrail';
@@ -33,6 +34,7 @@ const App = () => {
             <Route path="/" element={<LoginPage />} />
           </Routes>
         </Backdrop>
+        <OwlPost />
         <SparkleTrail />
       </Router>
     </GameStateProvider>

@@ -10,7 +10,7 @@
   min-height: clamp(100px, calc(100vh - 710px), 260px);
 }
 /* A game that is waiting is more important than the view. */
-.hall-return ~ .village-square, .game-invites ~ .village-square { min-height: 0; }
+.hall-return ~ .village-square, .owl-pile ~ .village-square { min-height: 0; }
 
 /* ── Cat ── */
 .cat-walk { --cat-end: 100px; height: 64px; overflow: hidden; container-type: inline-size; }

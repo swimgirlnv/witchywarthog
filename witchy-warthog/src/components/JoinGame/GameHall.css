@@ -73,15 +73,13 @@
 }
 .hall-start { display: grid; align-content: start; gap: 24px; }
 
-.hall-panel,
-.hall .game-invites {
+.hall-panel {
   padding: 22px 24px 24px;
   border: 1px solid var(--ww-line);
   border-radius: 14px;
   background: var(--ww-panel);
 }
-.hall-panel h2,
-.hall .game-invites h2 {
+.hall-panel h2 {
   margin: 0;
   font-family: var(--ww-serif);
   font-size: 1.4rem;
@@ -135,8 +133,6 @@
 .hall .hall-return p { font-family: var(--ww-serif); font-size: 1.15rem; font-weight: 700; color: var(--ww-gold); }
 
 /* ── Invites ── */
-.hall .game-invites { margin-bottom: 24px; border: 2px solid var(--ww-gold); padding: 16px 24px; }
-.hall .game-invites h2 { margin-bottom: 10px; font-size: 1.15rem; color: var(--ww-gold); }
 
 /* ── Game code ── */
 .hall-code { margin-top: 14px; }
@@ -260,7 +256,6 @@
   .hall-panel { padding: 18px 16px; }
   .hall .public-games-list { max-height: 296px; }
   .hall .hall-return { margin-bottom: 16px; padding-left: 16px; }
-  .hall .game-invites { margin-bottom: 16px; padding: 14px 16px; }
   .kingdom-grid { gap: 10px; }
   .hall-back { justify-self: start; }
   .hall-footer { flex-direction: column-reverse; align-items: stretch; margin-top: 16px; }

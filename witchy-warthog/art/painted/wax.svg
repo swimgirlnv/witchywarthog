@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" unit="72">
+  <!-- One seal for each kingdom, with room for its emblem, and a plain one with a star. -->
+  <g id="plain">
+    <path round="7" fill="#c2332c" d="M31 5q9-2 15 3 4 4 9 7 6 5 4 14-1 5 1 11-1 9-9 12-5 2-9 6-8 5-15 1-5-3-11-3-9-3-10-11 0-5-3-10-2-9 5-14 4-3 6-8 6-8 17-8z" />
+    <path round="3" fill="#c2332c" ink="1" rim="none" d="M32 14a18 18 0 1 0 .1 0z" />
+    <path round="3" fill="#e8685a" ink=".7" rim="none" d="M32 20l3.500 8 8.700.8-6.500 5.800 1.900 8.500L32 38.700l-7.600 4.400 1.900-8.500-6.500-5.800 8.700-.8z" />
+  </g>
+  <g id="emerald-enclave">
+    <path round="7" fill="#3f9a4c" d="M31 5q9-2 15 3 4 4 9 7 6 5 4 14-1 5 1 11-1 9-9 12-5 2-9 6-8 5-15 1-5-3-11-3-9-3-10-11 0-5-3-10-2-9 5-14 4-3 6-8 6-8 17-8z" />
+    <path round="3" fill="#3f9a4c" ink="1" rim="none" d="M32 14a18 18 0 1 0 .1 0z" />
+  </g>
+  <g id="crimson-citadel">
+    <path round="7" fill="#cf3a2a" d="M31 5q9-2 15 3 4 4 9 7 6 5 4 14-1 5 1 11-1 9-9 12-5 2-9 6-8 5-15 1-5-3-11-3-9-3-10-11 0-5-3-10-2-9 5-14 4-3 6-8 6-8 17-8z" />
+    <path round="3" fill="#cf3a2a" ink="1" rim="none" d="M32 14a18 18 0 1 0 .1 0z" />
+  </g>
+  <g id="azure-arcanum">
+    <path round="7" fill="#2f86c4" d="M31 5q9-2 15 3 4 4 9 7 6 5 4 14-1 5 1 11-1 9-9 12-5 2-9 6-8 5-15 1-5-3-11-3-9-3-10-11 0-5-3-10-2-9 5-14 4-3 6-8 6-8 17-8z" />
+    <path round="3" fill="#2f86c4" ink="1" rim="none" d="M32 14a18 18 0 1 0 .1 0z" />
+  </g>
+  <g id="golden-griffin">
+    <path round="7" fill="#d9a01c" d="M31 5q9-2 15 3 4 4 9 7 6 5 4 14-1 5 1 11-1 9-9 12-5 2-9 6-8 5-15 1-5-3-11-3-9-3-10-11 0-5-3-10-2-9 5-14 4-3 6-8 6-8 17-8z" />
+    <path round="3" fill="#d9a01c" ink="1" rim="none" d="M32 14a18 18 0 1 0 .1 0z" />
+  </g>
+  <g id="shadow-sanctum">
+    <path round="7" fill="#7a42b8" d="M31 5q9-2 15 3 4 4 9 7 6 5 4 14-1 5 1 11-1 9-9 12-5 2-9 6-8 5-15 1-5-3-11-3-9-3-10-11 0-5-3-10-2-9 5-14 4-3 6-8 6-8 17-8z" />
+    <path round="3" fill="#7a42b8" ink="1" rim="none" d="M32 14a18 18 0 1 0 .1 0z" />
+  </g>
+  <g id="ivory-spire">
+    <path round="7" fill="#8fa9b6" d="M31 5q9-2 15 3 4 4 9 7 6 5 4 14-1 5 1 11-1 9-9 12-5 2-9 6-8 5-15 1-5-3-11-3-9-3-10-11 0-5-3-10-2-9 5-14 4-3 6-8 6-8 17-8z" />
+    <path round="3" fill="#8fa9b6" ink="1" rim="none" d="M32 14a18 18 0 1 0 .1 0z" />
+  </g>
+</svg>
