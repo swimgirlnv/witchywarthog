@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { loadLeftRoom, loadSoloGame, useGameState } from '../../contexts/GameStateContext';
+import { loadLeftRoom, loadSoloGame, loadStoryGame, useGameState } from '../../contexts/GameStateContext';
 import { chapterOf } from '../../campaign';
 import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
@@ -30,16 +30,22 @@ const GameHall: React.FC<GameHallProps> = ({
   uid, busy, canReturnToGame, error, newVisibility, onVisibilityChange, onCreate, onJoin,
 }) => {
   const [codeInput, setCodeInput] = useState('');
-  const { activeRoomCode, resumeSoloGame } = useGameState();
+  const { activeRoomCode, resumeSoloGame, resumeStoryGame } = useGameState();
   const navigate = useNavigate();
   const isSlow = useSlowComputer();
   // Read again on every visit, because games come and go while this page is closed.
   const [soloGame] = useState(loadSoloGame);
+  const [storyGame] = useState(loadStoryGame);
   const [leftRoom] = useState(loadLeftRoom);
   const hasLeftRoom = leftRoom !== null && leftRoom.uid === uid && leftRoom.code !== activeRoomCode;
 
   const returnToSolo = () => {
     resumeSoloGame();
+    navigate('/game');
+  };
+
+  const returnToStory = () => {
+    resumeStoryGame();
     navigate('/game');
   };
 
@@ -69,11 +75,17 @@ const GameHall: React.FC<GameHallProps> = ({
       )}
       {soloGame && !soloGame.gameEnded && (
         <section className="hall-return" aria-label="Your solo game">
-          <p>{chapterOf(soloGame)?.title ?? 'Your solo game'} is waiting in round {soloGame.turnNumber}</p>
+          <p>Your solo game is waiting in round {soloGame.turnNumber}</p>
           <button type="button" className="hall-btn" onClick={returnToSolo}>Return to solo game</button>
         </section>
       )}
       {uid && <FirstGameInvite uid={uid} />}
+      {storyGame && !storyGame.gameEnded && (
+        <section className="hall-return" aria-label="Your story">
+          <p>{chapterOf(storyGame)?.title} is waiting in round {storyGame.turnNumber}</p>
+          <button type="button" className="hall-btn" onClick={returnToStory}>Return to the story</button>
+        </section>
+      )}
       {uid && <LetterPile uid={uid} />}
 
       <VillageSquare uid={uid} isStill={isSlow} />

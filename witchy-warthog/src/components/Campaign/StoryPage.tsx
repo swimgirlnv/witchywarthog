@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
 import { characterById } from '../../ai/characters';
 import { CHAPTERS, chapterOf, nextChapter, type Chapter } from '../../campaign';
-import { loadSoloGame, useGameState } from '../../contexts/GameStateContext';
+import { loadStoryGame, useGameState } from '../../contexts/GameStateContext';
 import { houseRule } from '../../houseRules';
 import { useAuthUser, useMyProfile } from '../../profile/hooks';
 import { KINGDOMS } from '../JoinGame/kingdoms';
@@ -22,11 +22,11 @@ const extrasOf = ({ rivals, headStart, gift }: Chapter) => [
 ];
 
 const ChapterPanel: React.FC<{ chapter: Chapter }> = ({ chapter }) => {
-  const { startSoloGame, resumeSoloGame } = useGameState();
+  const { startSoloGame, resumeStoryGame } = useGameState();
   const { profile } = useMyProfile(useAuthUser()?.uid ?? null);
   const navigate = useNavigate();
   const [chosenId, setChosenId] = useState<string | null>(null);
-  const [savedGame] = useState(loadSoloGame);
+  const [savedGame] = useState(loadStoryGame);
   const [isReplacing, setIsReplacing] = useState(false);
 
   const hasSavedGame = savedGame !== null && !savedGame.gameEnded;
@@ -38,7 +38,7 @@ const ChapterPanel: React.FC<{ chapter: Chapter }> = ({ chapter }) => {
   const kingdom = free.find(({ id }) => id === chosenId) ?? free.find(({ id }) => id === profile?.favoriteKingdom) ?? free[0];
 
   const handleStart = () => {
-    // Only one solo game is kept.
+    // Only one game of the story is kept.
     if (hasSavedGame && !isReplacing) {
       setIsReplacing(true);
       return;
@@ -47,13 +47,13 @@ const ChapterPanel: React.FC<{ chapter: Chapter }> = ({ chapter }) => {
     navigate('/game');
   };
   const handleReturn = () => {
-    resumeSoloGame();
+    resumeStoryGame();
     navigate('/game');
   };
 
   return (
     <section className="hall-panel hall-parchment story-chapter" aria-labelledby="chapter-title">
-      <span className="story-number">Chapter {number}</span>
+      <span className="story-number">Chapter {number} · {chapter.rounds} rounds</span>
       <h2 id="chapter-title">{chapter.title}</h2>
       <blockquote>
         <img src={avatarPicture('wise-warthog')} alt="The Witchy Warthog" />
@@ -87,7 +87,7 @@ const ChapterPanel: React.FC<{ chapter: Chapter }> = ({ chapter }) => {
         ))}
         <span>{kingdom.name}</span>
       </div>
-      {isReplacing && <p className="story-warning" role="alert">Your saved game in round {savedGame!.turnNumber} will be lost.</p>}
+      {isReplacing && <p className="story-warning" role="alert">{isUnderWay ? 'This game' : chapterOf(savedGame!)?.title} in round {savedGame!.turnNumber} will be lost.</p>}
       <div className="story-buttons">
         {isUnderWay && <button type="button" className="hall-btn" onClick={handleReturn}>Go on in round {savedGame.turnNumber}</button>}
         <button type="button" className={`hall-btn ${isUnderWay ? 'story-quiet' : ''}`} onClick={handleStart}>

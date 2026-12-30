@@ -33,8 +33,8 @@ const HAND_SIZE = 3;
 const ENERGIZE_BONUS = 3;
 const ACTIVE_ROOM_KEY = 'witchyWarthog.activeRoomCode';
 const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
-// Games on this computer. A daily challenge has its own place, so that it doesn't replace the player's solo game.
-const LOCAL_GAME_KEYS = { solo: 'witchyWarthog.soloGame', daily: 'witchyWarthog.dailyGame' };
+// Games on this computer. A daily challenge and the story have their own places, so that they don't replace the player's solo game.
+const LOCAL_GAME_KEYS = { solo: 'witchyWarthog.soloGame', daily: 'witchyWarthog.dailyGame', story: 'witchyWarthog.storyGame' };
 type LocalGameKind = keyof typeof LOCAL_GAME_KEYS;
 // Which of them was on the board last.
 const LOCAL_KIND_KEY = 'witchyWarthog.localGame';
@@ -457,8 +457,11 @@ const loadLocalGame = (kind: LocalGameKind): GameState | null => {
 
 export const loadSoloGame = () => loadLocalGame('solo');
 export const loadDailyGame = () => loadLocalGame('daily');
-const loadLastLocalGame = () => loadLocalGame(localStorage.getItem(LOCAL_KIND_KEY) === 'daily' ? 'daily' : 'solo');
-
+export const loadStoryGame = () => loadLocalGame('story');
+const loadLastLocalGame = () => {
+  const kind = localStorage.getItem(LOCAL_KIND_KEY) ?? '';
+  return loadLocalGame(kind in LOCAL_GAME_KEYS ? kind as LocalGameKind : 'solo');
+};
 
 const loadFirstGame = (): GameState | null => {
   try {
@@ -479,7 +482,7 @@ const saveLocalGame = (state: GameState) => {
     return;
   }
   sessionStorage.removeItem(FIRST_GAME_KEY);
-  const kind: LocalGameKind = state.daily ? 'daily' : 'solo';
+  const kind: LocalGameKind = state.daily ? 'daily' : state.campaign ? 'story' : 'solo';
   localStorage.setItem(LOCAL_GAME_KEYS[kind], JSON.stringify(state));
   localStorage.setItem(LOCAL_KIND_KEY, kind);
 };
@@ -875,6 +878,7 @@ const GameStateContext = createContext<{
   startLocalGame: (state: GameState) => void;
   // Goes back to the solo game saved in this browser.
   resumeSoloGame: () => void;
+  resumeStoryGame: () => void;
   startDailyGame: (day: string, uid: string, displayName?: string) => void;
   resumeDailyGame: () => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
@@ -903,6 +907,7 @@ const GameStateContext = createContext<{
   startSoloGame: () => {},
   startLocalGame: () => {},
   resumeSoloGame: () => {},
+  resumeStoryGame: () => {},
   startDailyGame: () => {},
   resumeDailyGame: () => {},
   attachToRoom: () => {},
@@ -1041,6 +1046,11 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     if (saved) startLocalGame(saved);
   };
 
+  const resumeStoryGame = () => {
+    const saved = loadStoryGame();
+    if (saved) startLocalGame(saved);
+  };
+
   const viewerPlayerId = useMemo(
     () => gameState.players.find(player => player.id === viewerUid)?.id ?? null,
     [gameState.players, viewerUid],
@@ -1102,6 +1112,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         startSoloGame,
         startLocalGame,
         resumeSoloGame,
+        resumeStoryGame,
         startDailyGame,
         resumeDailyGame,
         attachToRoom,

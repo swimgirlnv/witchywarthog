@@ -6,7 +6,7 @@ import { useStandIn } from '../../ai/useStandIn';
 import { useSayHere } from '../../services/useSayHere';
 import { playerToMove } from '../../ai/aiPlayer';
 import { turnIsDone, useGameState } from '../../contexts/GameStateContext';
-import { canDelve } from '../../rules';
+import { canDelve, researchCost } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import { isInDungeon, promptFor } from '../../spellEffects';
 import { nightfall } from '../../progress';
