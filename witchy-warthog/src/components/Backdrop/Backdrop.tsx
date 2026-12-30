@@ -4,6 +4,7 @@ import studyArt from '../../assets/art/sEbyX4w.webp';
 import valleyArt from '../../assets/art/Db4bw2e.webp';
 import villageArt from '../../assets/art/zkfbdv8.webp';
 import { Sky } from '../LivingBoard/LivingBoard';
+import VillageScene from '../Village/VillageScene';
 import './Backdrop.css';
 
 // Each scene can also have a shade over its picture, in Backdrop.css.
@@ -62,6 +63,7 @@ const Backdrop: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           <div key={id} className={`backdrop-layer backdrop-${scene} ${ready ? 'ready' : ''}`} onAnimationEnd={() => dropLayersUnder(id)}>
             <img src={SCENES[scene]} alt="" onLoad={event => handleLoad(id, event.currentTarget)} />
             {scene === 'board' && <Sky />}
+            {scene === 'village' && <VillageScene />}
           </div>
         ))}
       </div>

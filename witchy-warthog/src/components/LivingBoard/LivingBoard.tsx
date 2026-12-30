@@ -29,7 +29,7 @@ let isSlowComputer: boolean | null = null;
 export const isKnownSlow = () => isSlowComputer === true;
 
 // True when this computer can't keep up. The board then stands still instead of making the game feel slow.
-const useSlowComputer = () => {
+export const useSlowComputer = () => {
   const [isSlow, setIsSlow] = useState(isSlowComputer === true);
   useEffect(() => {
     if (isSlowComputer !== null) return;
