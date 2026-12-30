@@ -17,7 +17,7 @@ import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { noteDecision, noteState } from '../replay/recorder';
 import { claimAchievements } from '../scoring';
-import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, SHORT_GAME_ROUNDS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
+import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, QUICK_START_MANA, SHORT_GAME_ROUNDS, hasRule, isQuick, quickRounds, strikeMarket, type HouseRuleId } from '../houseRules';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
   bestTake, canDelve, canPay, dungeonGold, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
@@ -377,9 +377,17 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
+const lastRound = (players: InitializePlayer[], houseRules: HouseRuleId[]) => {
+  if (isQuick(houseRules)) {
+    const aiPlayers = players.filter(player => player.aiDifficulty).length;
+    return quickRounds(players.length - aiPlayers, aiPlayers);
+  }
+  return houseRules.includes('shortGame') ? SHORT_GAME_ROUNDS : undefined;
+};
+
 export const buildInitialGameState = (
   players: InitializePlayer[],
-  { friendly, houseRules = [], roundLimit = houseRules.includes('shortGame') ? SHORT_GAME_ROUNDS : undefined }: GameOptions = {},
+  { friendly, houseRules = [], roundLimit = lastRound(players, houseRules) }: GameOptions = {},
 ): GameState => {
   const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
   const gatherCards = shuffleArray(resourceDeck);
@@ -423,9 +431,10 @@ export const buildInitialGameState = (
     duel: null,
     lastDuel: null,
   });
-  if (hasRule(state, 'richHarvest')) {
+  if (hasRule(state, 'richHarvest') || isQuick(houseRules)) {
     state.players.forEach(player => REAGENTS.forEach(reagent => { player.resources[reagent] += 1; }));
   }
+  if (isQuick(houseRules)) state.players.forEach(player => { player.resources.mana += QUICK_START_MANA; });
   strikeMarket(state);
   return state;
 };

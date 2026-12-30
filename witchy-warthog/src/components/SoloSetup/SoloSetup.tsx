@@ -11,6 +11,7 @@ import { PORTRAITS } from '../Kingdom/portrait';
 import type { HouseRuleId } from '../../houseRules';
 import LearningPicker from './LearningPicker';
 import HouseRulePicker from '../HouseRules/HouseRulePicker';
+import LengthPicker from '../HouseRules/LengthPicker';
 import FriendlyPicker from '../JoinGame/FriendlyPicker';
 import HallPage from '../JoinGame/HallPage';
 import KingdomPicker from '../JoinGame/KingdomPicker';
@@ -107,6 +108,7 @@ const SoloSetup: React.FC = () => {
             ))}
           </div>
 
+          <LengthPicker rules={houseRules} onChange={setHouseRules} />
           <LearningPicker value={learning} onChange={setLearning} />
           <FriendlyPicker value={friendly} onChange={setFriendly} />
 

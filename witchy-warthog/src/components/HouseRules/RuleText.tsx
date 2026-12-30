@@ -16,6 +16,8 @@ const PICTURES: Record<HouseRuleId, string | undefined> = {
   manyMedals: iconPicture('medal'),
   shortGame: painted('cast-flame-tall'),
   wildHat: iconPicture('sparkle'),
+  fireworks: painted('firework-gold'),
+  quickGame: iconPicture('bolt'),
 };
 
 const RuleText: React.FC<{ rule: HouseRule }> = ({ rule }) => (
