@@ -29,7 +29,7 @@ exports.cleanupGameRooms = onSchedule("every 24 hours", async () => {
         room.gameState.gameEnded === true &&
         now - updatedAt > FINISHED_GAME_TTL_MS;
 
-      // Solo games are saved in the player's browser. This is only what friends watch.
+      // What friends watch of a solo game. The game itself is in a browser.
       const isOldSoloGame = room.status === "solo" &&
         now - updatedAt > FINISHED_GAME_TTL_MS;
 
