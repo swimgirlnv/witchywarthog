@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../services/gameRooms', () => ({ subscribeToRoom: vi.fn(), updateRoomGameState: vi.fn() }));
 
 import { buildInitialGameState, buildSoloGameState, endEarly, type GameState } from '../contexts/GameStateContext';
-import { BADGES, earnedBadges, rankOf, renownOf, shownAvatar, shownTitle, unlockedTitles, AVATARS } from './rewards';
+import { readdirSync } from 'node:fs';
+import { FORMER_AVATARS, BADGES, earnedBadges, rankOf, renownOf, shownAvatar, shownTitle, unlockedTitles, AVATARS } from './rewards';
 import { applyResult, emptyStats, gameIdFor, resultForPlayer, type GameResult } from './stats';
 
 const finished = (state: GameState, golds: number[]): GameState => ({
@@ -83,9 +84,20 @@ describe('rewards', () => {
   });
 
   it('never shows an avatar or title that is not unlocked', () => {
-    expect(shownAvatar('dragon', emptyStats())).toBe('🐗');
+    expect(shownAvatar('reaper', emptyStats()).id).toBe('warthog');
     expect(shownTitle('Top Hog', emptyStats())).toBe('Piglet Apprentice');
     expect(shownTitle('Top Hog', applyResult(emptyStats(), result()))).toBe('Top Hog');
+  });
+
+  it('turns the emoji of older profiles into a card', () => {
+    expect(shownAvatar('cat', emptyStats()).id).toBe('tiger-telekinetic');
+    expect(shownAvatar('dragon', emptyStats()).id).toBe('warthog');
+    Object.values(FORMER_AVATARS).forEach(id => expect(AVATARS.map(avatar => avatar.id)).toContain(id));
+  });
+
+  it('has a picture for every avatar', () => {
+    const pictures = readdirSync(new URL('../assets/avatars', import.meta.url)).map(file => file.replace('.webp', ''));
+    expect(pictures.sort()).toEqual(AVATARS.map(avatar => avatar.id).sort());
   });
 
   it('can unlock every avatar', () => {

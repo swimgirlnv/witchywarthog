@@ -9,12 +9,12 @@
 .ww-board .ww-toss-choices button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1); font-size: 0.75rem; }
 .ww-board .ww-toss-choices button:hover:enabled { background: rgba(255, 255, 255, 0.24); }
 .ww-board .ww-toss-choices button:disabled { opacity: 0.4; }
-.ww-toss-choices span { font-size: 1.4rem; line-height: 1.2; }
+.ww-toss-choices .ww-icon { width: 32px; height: 32px; }
 
 /* Moved by playReaction in magic.ts. In front of the details that show while the mouse is on a rival. */
 .ww-tossed, .ww-tossed-bit, .ww-reaction { z-index: 2100; }
-.ww-tossed { font-size: 44px; line-height: 1; }
-.ww-tossed-bit { font-size: 22px; line-height: 1; }
+.ww-tossed { width: 56px; height: 56px; }
+.ww-tossed-bit { width: 28px; height: 28px; }
 .ww-reaction { width: max-content; max-width: 230px; padding: 6px 14px; border: 2px solid var(--kingdom-glow, var(--ww-gold)); border-radius: 14px; background: var(--ww-parchment); color: var(--ww-ink); font-size: 0.85rem; line-height: 1.25; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); }
 .ww-reaction strong { display: block; font-family: var(--ww-serif); font-size: 1.1rem; }
 

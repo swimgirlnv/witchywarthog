@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '../components/ui/Icon';
 import { changeSound, useSoundSettings } from './sound';
 import './SoundButtons.css';
 
@@ -11,10 +12,10 @@ const SoundButtons: React.FC = () => {
   return (
     <div className="ww-sound">
       <button type="button" className={hasMusic ? '' : 'off'} onClick={() => changeSound({ music: !hasMusic, muted: false })} aria-label={musicLabel} title={musicLabel}>
-        <span aria-hidden="true">♫</span>
+        <Icon name="music" />
       </button>
       <button type="button" className={muted ? 'off' : ''} onClick={() => changeSound({ muted: !muted })} aria-label={muteLabel} title={muteLabel}>
-        <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
+        <Icon name={muted ? 'muted' : 'sound'} />
       </button>
     </div>
   );

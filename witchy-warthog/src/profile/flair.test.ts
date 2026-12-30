@@ -24,6 +24,6 @@ describe('flair', () => {
       expect(ALL_TITLES).toContain(unlockedBy);
       expect(howToUnlock(unlockedBy)).not.toBe('');
     });
-    expect(flairUnlockedBy('First Tracks')).toEqual(['Mossy card back', 'Starlight magic circle']);
+    expect(flairUnlockedBy('First Tracks')).toEqual(['Kangaroo Kinetist avatar', 'Mossy card back', 'Starlight magic circle']);
   });
 });

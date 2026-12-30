@@ -1,6 +1,6 @@
 import { companionOf, type Companion } from './familiars';
 import type { PlayerStats } from './stats';
-import { shownTitle, isUnlocked, type Unlockable } from './rewards';
+import { AVATARS, shownTitle, isUnlocked, type Unlockable } from './rewards';
 
 // Flair is what a player earns to show off in games: a card back, a magic circle color and a title.
 // Like avatars, each one is unlocked by the rank or badge in unlockedBy, and is checked again when shown.
@@ -68,6 +68,7 @@ export const flairOf = (profile: { title: string; cardBack?: string; circle?: st
 
 // What a new badge or rank gives, in words.
 export const flairUnlockedBy = (name: string): string[] => [
+  ...AVATARS.filter(avatar => avatar.unlockedBy === name).map(avatar => `${avatar.name} avatar`),
   ...CARD_BACK_STYLES.filter(style => style.unlockedBy === name).map(style => `${style.name} card back`),
   ...CIRCLE_STYLES.filter(style => style.unlockedBy === name).map(style => `${style.name} magic circle`),
 ];

@@ -1,9 +1,10 @@
 import React from 'react';
+import Icon, { type IconName } from '../ui/Icon';
 import type { RoomVisibility } from '../../services/gameRooms';
 
-const OPTIONS: { value: RoomVisibility; label: string; hint: string }[] = [
-  { value: 'private', label: '🔒 Private', hint: 'Only people with the code can join' },
-  { value: 'public', label: '🌍 Public', hint: 'Listed for anyone to join' },
+const OPTIONS: { value: RoomVisibility; icon: IconName; label: string; hint: string }[] = [
+  { value: 'private', icon: 'lock', label: 'Private', hint: 'Only people with the code can join' },
+  { value: 'public', icon: 'globe', label: 'Public', hint: 'Listed for anyone to join' },
 ];
 
 interface VisibilityPickerProps {
@@ -24,7 +25,7 @@ const VisibilityPicker: React.FC<VisibilityPickerProps> = ({ value, onChange, di
           checked={value === option.value}
           onChange={() => onChange(option.value)}
         />
-        <span className="visibility-label">{option.label}</span>
+        <span className="visibility-label"><Icon name={option.icon} /> {option.label}</span>
         <span className="visibility-hint">{option.hint}</span>
       </label>
     ))}

@@ -3,6 +3,7 @@ import { CARD_BACK_STYLES, CIRCLE_STYLES } from '../../profile/flair';
 import { howToUnlock, isUnlocked, type Unlockable } from '../../profile/rewards';
 import type { PlayerStats } from '../../profile/stats';
 import { CARD_BACKS } from '../ui/art';
+import Icon from '../ui/Icon';
 import MagicStar from './MagicStar';
 import './Flair.css';
 
@@ -36,7 +37,7 @@ const Options = <T extends Unlockable & { name: string }>({
             >
               {children(style)}
               <strong>{style.name}</strong>
-              {!unlocked && <span>🔒 {howToUnlock(style.unlockedBy!)}</span>}
+              {!unlocked && <span><Icon name="lock" /> {howToUnlock(style.unlockedBy!)}</span>}
             </button>
           );
         })}
