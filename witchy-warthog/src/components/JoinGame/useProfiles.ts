@@ -19,6 +19,3 @@ export const useProfiles = (uids: string[]): Record<string, Profile> => {
 
   return profiles;
 };
-
-export const usePlayerNames = (uids: string[]): Record<string, string> =>
-  Object.fromEntries(Object.entries(useProfiles(uids)).map(([uid, profile]) => [uid, profile.displayName]));

@@ -1,6 +1,6 @@
 import React from 'react';
 import { playSound } from '../../sound/sound';
-import { useProfiles } from '../JoinGame/usePlayerNames';
+import { useProfiles } from '../JoinGame/useProfiles';
 import Envelope from './Envelope';
 import { openLetter, useLetters, usePost } from './post';
 
