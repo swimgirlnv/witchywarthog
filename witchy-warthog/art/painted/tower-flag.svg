@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -34 42 28" width="168" unit="33.6">
+  <g id="cloth">
+    <path t="cloth" a="0" round="5" fill="#a4a4a4" rim="none" d="M1-25q9-5 17 0t15-1l-6 7 6 7q-7 5-15 1t-17 0z" transform="translate(0 1)" />
+    <path t="flat" fill="#f6f6f6" d="M13-22.500l1.600 3.200 3.500.4-2.600 2.400.7 3.500-3.200-1.700-3.200 1.700.7-3.500-2.600-2.400 3.500-.4z" />
+  </g>
+</svg>

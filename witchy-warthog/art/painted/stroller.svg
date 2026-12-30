@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 98 66" width="294" unit="76">
+  <g id="tail"><path t="fur" size="3.4" a="-90" fill="#4a3a6e" ink="1" d="M25 33Q2 34 5 11q1-9 8-6 3 3-1 6-4 14 13 13z" /></g>
+  <g id="leg"><path t="fur" size="3.4" a="90" fill="#43345f" ink="1" d="M23 34h9l-1 19q3 1 2 5h-9q-2-12-1-24z" /></g>
+  <g id="body"><path t="fur" size="3.4" a="170" fill="#4a3a6e" ink="1" d="M18 32q2-10 22-7 16 2 24-5 9 6 4 21-6 6-20 4l-22 1q-9-4-8-14z" /><path t="metal" round="2" fill="#a8325a" ink=".6" d="M62 26q9 6 18 2l-1 4q-9 4-18-2z" /></g>
+  <g id="head">
+    <path t="fur" from="71,24" size="3" fill="#4a3a6e" ink="1" d="M60.500 17L61.500 3l7 7q3-1 6 0l7-7 1 14q2 13-11 13t-11-13z" />
+    <path fill="#c77aa8" ink=".4" d="M63.500 7l4 4-3.500 2.500zM79.500 7l-4 4 3.500 2.500z" />
+    <path fill="#f08fb0" ink=".4" round="2" d="M70 22.500h4l-2 2.500z" />
+    <path t="flat" fill="none" stroke="#e8dcff" stroke-width=".6" d="M65 24l-8-1M65 26l-8 2M79 24l8-1M79 26l8 2" />
+  </g>
+  <g id="sitting"><path t="fur" size="3.4" a="180" fill="#4a3a6e" ink="1" d="M40 58Q14 62 12 46q0-8 7-7 4 3 0 5 1 9 20 6z" /><path t="fur" size="3.4" a="100" fill="#4a3a6e" ink="1" d="M31 58q-7-18 9-28 12-11 27-6 8 12 3 34z" /><path t="fur" size="3.4" a="90" fill="#54427a" ink=".8" d="M52 58q-1-6 5-6t6 6zM62 58q0-6 5-6t5 6z" /><path t="metal" round="2" fill="#a8325a" ink=".6" d="M60 26q9 6 20 2l-1 4q-10 4-20-2z" /><path t="glow" fill="#ffc94a" ink=".4" d="M71 30a2.500 2.500 0 1 0 .1 0z" /></g>
+</svg>

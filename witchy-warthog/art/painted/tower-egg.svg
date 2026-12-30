@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -40 40 44" width="160" unit="32">
+  <g id="egg">
+    <path t="scale" a="-90" size="4.500" round="11" fill="#4fd0a0" d="M0-34q11 6 11 18 0 9-11 9t-11-9q0-12 11-18z" />
+    <path t="glow" fill="#c8ffdc" ink=".4" d="M-5-23a2 2.500 0 1 0 .1 0zM5-20a1.800 2.200 0 1 0 .1 0zM1-13a1.600 1.900 0 1 0 .1 0z" />
+  </g>
+  <g id="nest">
+    <path t="wood" a="8" round="5" fill="#8f6236" d="M-17-8q17 11 34 0l-4 8h-26z" />
+  </g>
+</svg>

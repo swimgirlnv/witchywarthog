@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="metal" round="6" ink="1.1" fill="#f2b92f" d="M10 54L5 20l15 14L36 8l16 26 15-14-5 34z" />
+    <path t="metal" round="6" ink=".5" fill="#ffe28a" d="M36 14l10 22-10 12-10-12z" />
+    <path t="metal" round="6" ink="1.1" fill="#d99a20" d="M9 53h54v14H9z" />
+    <circle round="8" ink=".5" cx="16" cy="60" r="3.500" fill="#2fa348" />
+    <circle round="8" ink=".5" cx="24" cy="60" r="3.500" fill="#e04634" />
+    <circle round="8" ink=".5" cx="32" cy="60" r="3.500" fill="#2b8fd8" />
+    <circle round="8" ink=".5" cx="40" cy="60" r="3.500" fill="#fff0a0" />
+    <circle round="8" ink=".5" cx="48" cy="60" r="3.500" fill="#8a49d0" />
+    <circle round="8" ink=".5" cx="56" cy="60" r="3.500" fill="#fffdf4" />
+    <circle round="8" ink="1.1" cx="5" cy="19" r="3.500" fill="#ff5f7a" />
+    <circle round="8" ink="1.1" cx="36" cy="7" r="4.500" fill="#59e0ff" />
+    <circle round="8" ink="1.1" cx="67" cy="19" r="3.500" fill="#ff5f7a" />
+  </g>
+</svg>

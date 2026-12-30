@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="stone" round="8" ink="1.1" fill="#6d9fd0" d="M16 8q8 6 20 5 12 1 20-5 0 12-1 20 6 34-19 34T17 28q-1-8-1-20z" />
+    <path t="stone" round="8" ink=".5" fill="#cfe5f7" d="M26 40q10-7 20 0 0 18-10 20-10-2-10-20z" />
+    <circle round="8" ink="1.1" cx="27" cy="25" r="8" fill="#fff7d6" />
+    <circle round="8" ink="1.1" cx="45" cy="25" r="8" fill="#fff7d6" />
+    <circle t="flat" cx="28" cy="25" r="3.500" fill="#2b1538" />
+    <circle t="flat" cx="44" cy="25" r="3.500" fill="#2b1538" />
+    <path round="8" ink="1.1" fill="#f0a93a" d="M32 31h8l-4 8z" />
+    <path t="stone" round="8" ink="1.1" fill="#837c98" d="M14 60h44v9H14z" />
+  </g>
+</svg>

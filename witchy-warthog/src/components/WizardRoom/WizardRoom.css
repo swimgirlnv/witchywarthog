@@ -20,42 +20,21 @@
 .tower-view svg { position: relative; z-index: 2; display: block; width: 100%; height: 100%; }
 
 .tower-view svg path, .tower-view svg rect, .tower-view svg circle { stroke-linejoin: round; stroke-linecap: round; }
-.tower-hill { fill: #2c4a3d; stroke: #162a2a; stroke-width: 3; }
-.tower-stone { fill: #a097bd; stroke: #2b1538; stroke-width: 2.5; }
-.tower-shade { fill: #2b1538; opacity: 0.22; }
-.tower-ledge { fill: #756b96; stroke: #2b1538; stroke-width: 2; }
-.tower-bricks { fill: none; stroke: #6f6690; stroke-width: 2; }
-.tower-roof { fill: var(--tower); stroke: #2b1538; stroke-width: 2.5; }
-.tower-roof-shade { fill: #1b0a2c; opacity: 0.28; }
+.tower-sill { fill: #8d82b4; stroke: #1c1026; stroke-width: 1.3; }
 .tower-window { fill: #ffd76a; animation: tower-flicker 5s ease-in-out infinite; }
-.tower-frame { fill: none; stroke: #2b1538; stroke-width: 1.6; }
+.tower-frame { fill: none; stroke: #1c1026; stroke-width: 1.5; }
 .tower-glow { fill: #ffc84a; opacity: 0.2; animation: tower-flicker-glow 5s ease-in-out infinite; }
-.tower-door { fill: #6b4020; stroke: #2b1538; stroke-width: 2.5; }
-.tower-knob { fill: #ffd34d; }
-.tower-pole { fill: none; stroke: #e0b050; stroke-width: 2.5; }
-.tower-flag { fill: var(--tower); stroke: #2b1538; stroke-width: 2; transform-box: fill-box; transform-origin: left center; animation: tower-flag 2.4s ease-in-out infinite; }
-.tower-crystals path { stroke: #2b1538; stroke-width: 1.6; translate: 0 0; animation: tower-float 5s ease-in-out infinite; filter: drop-shadow(0 0 5px currentColor); }
-.tower-mushrooms .stem { fill: none; stroke: #f3e4c6; stroke-width: 5; }
-.tower-mushrooms .cap { fill: #c33a5e; stroke: #2b1538; stroke-width: 2; }
+.tower-pole { fill: none; stroke: #e0b050; stroke-width: 2.2; }
+.tower-pole-ink { fill: none; stroke: #1c1026; stroke-width: 4.6; }
+.tower-flag { transform-box: fill-box; transform-origin: left center; animation: tower-flag 2.4s ease-in-out infinite; }
+.tower-crystals image { translate: 0 0; animation: tower-float 5s ease-in-out infinite; filter: drop-shadow(0 0 5px currentcolor); }
 .tower-new { transform-box: fill-box; transform-origin: center bottom; animation: tower-build 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
 
-.nest { fill: #8a5a2c; stroke: #2b1538; stroke-width: 2; }
-.egg { fill: #5ed0a0; stroke: #2b1538; stroke-width: 2.5; }
-.egg-spots { stroke: #1f7a68; stroke-width: 5; }
-.dragon-egg .egg, .dragon-egg .egg-spots { transform-origin: 0 -7px; animation: egg-rock 4s ease-in-out infinite; }
+.dragon-egg .egg { transform-origin: 0 -7px; animation: egg-rock 4s ease-in-out infinite; }
 
 .dragon { filter: drop-shadow(0 0 6px rgba(80, 240, 170, 0.45)); }
-.dragon-body { fill: #35b07c; stroke: #2b1538; stroke-width: 2.5; }
-.dragon-belly { fill: #d8f2a0; }
-.dragon-wing { fill: #8a49c8; stroke: #2b1538; stroke-width: 2.5; transform-origin: 8px -26px; animation: dragon-flap 1.8s ease-in-out infinite; }
-.dragon-tail { fill: none; stroke: #2b8f66; stroke-width: 8; }
-.dragon-tip, .dragon-horn { fill: #ffd34d; stroke: #2b1538; stroke-width: 2; }
-.dragon-eye { fill: #fff3a0; stroke: #2b1538; stroke-width: 1.5; }
-.dragon-pupil { fill: #2b1538; }
-.dragon-line, .dragon-feet { fill: none; stroke: #2b1538; stroke-width: 2; }
-.dragon-feet { stroke: #1f7a56; stroke-width: 7; }
-.dragon-fire { fill: #ff7a2e; transform-origin: -40px -53px; animation: dragon-fire 7s ease-in-out infinite; }
-.dragon-fire .hot { fill: #ffe45e; }
+.dragon-wing { transform-origin: 8px -26px; animation: dragon-flap 1.8s ease-in-out infinite; }
+.dragon-fire { transform-origin: -40px -53px; animation: dragon-fire 7s ease-in-out infinite; }
 
 @keyframes tower-flicker { 0%, 100% { opacity: 1; } 45% { opacity: 0.82; } 55% { opacity: 1; } 70% { opacity: 0.7; } }
 @keyframes tower-flicker-glow { 0%, 100% { opacity: 0.24; } 70% { opacity: 0.1; } }
@@ -81,19 +60,12 @@
 .trophy:has(.earned) .trophy-label strong { color: #ffe08a; }
 
 .relic { display: block; width: 78px; height: 72px; margin-top: 8px; transform-origin: 50% 97%; overflow: visible; }
-.relic * { stroke-linejoin: round; stroke-linecap: round; }
-.relic .ink, .familiar-drawing .ink { stroke: #2b1538; stroke-width: 2.5; }
-.relic .shine { fill: none; stroke: #fff; stroke-width: 3; opacity: 0.8; }
-.relic .crease { fill: none; stroke: #5a2b1c; stroke-width: 1.8; opacity: 0.6; }
-.relic .dots { fill: none; stroke-width: 6; }
 .relic.earned { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 75%, transparent)); }
 .relic.earned .flame, .familiar-drawing .flame { transform-box: fill-box; transform-origin: center bottom; animation: relic-flame 1.4s ease-in-out infinite; }
 .relic.earned .bubble { animation: relic-bubble 2.4s ease-in-out infinite; }
-.relic.earned .bubble.late { animation-delay: -1.2s; }
 .relic.earned .twinkle, .familiar-drawing .twinkle { animation: relic-twinkle 2.6s ease-in-out infinite; }
-/* Still to be earned: only an outline in the dust. */
-.relic.dusty :not(.ink) { stroke: none; fill: none; }
-.relic.dusty .ink { fill: rgba(222, 202, 176, 0.09); stroke: rgba(232, 214, 190, 0.6); stroke-width: 2; stroke-dasharray: 5 5; }
+/* Still to be earned: a shape in the shadows. */
+.relic.dusty { opacity: 0.5; filter: grayscale(1) brightness(0.62) sepia(0.35); }
 .trophy:is(:hover, :focus) .relic { animation: relic-wobble 0.75s ease-out; }
 
 @keyframes relic-wobble { 20% { transform: rotate(-11deg); } 40% { transform: rotate(9deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
@@ -106,13 +78,12 @@
 
 /* ── Familiar ── */
 .familiar-drawing { display: block; width: 100%; overflow: visible; }
-.familiar-drawing * { stroke-linejoin: round; stroke-linecap: round; }
-.familiar-drawing .line { fill: none; stroke-width: 2; }
-.familiar-drawing .line:not([stroke]) { stroke: #2b1538; }
-.familiar-drawing .line.pale:not([stroke]) { stroke: #c9b8f0; }
-.familiar-drawing .dots { fill: none; stroke-width: 4.5; }
-.familiar-drawing .antler { fill: none; stroke: #f0bd45; stroke-width: 5; }
-.familiar-drawing .tongue { fill: none; stroke: #e8436a; stroke-width: 2; }
+.familiar-drawing path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.familiar-socket { fill: #160c22; }
+.familiar-iris-edge { fill: color-mix(in srgb, var(--iris) 45%, #1c0f3c); }
+.familiar-iris { fill: var(--iris); }
+.familiar-iris-light { fill: color-mix(in srgb, var(--iris) 45%, #fffbe0); opacity: 0.85; }
+.familiar-brow { stroke: #160c22; }
 .familiar-shadow { fill: #1b0a2c; opacity: 0.3; }
 .familiar-lids { fill: none; stroke-width: 3; opacity: 0; }
 .flair-option .familiar-drawing { width: 84px; }
@@ -121,7 +92,7 @@
 
 .companion { position: relative; flex: 0 0 auto; width: 158px; padding: 0 0 20px; border: 0; background: none; color: var(--ww-ink); font-size: 1rem; --look-x: 0; --look-y: 0; }
 .companion-familiar { position: relative; z-index: 1; display: block; width: 138px; margin: 0 auto; }
-.companion-cushion { position: absolute; right: 0; bottom: 4px; left: 0; height: 36px; border: 2.5px solid #2b1538; border-radius: 50% 50% 46% 46% / 46% 46% 54% 54%; background: radial-gradient(ellipse at 50% 20%, #c0406a, #8a2350 75%); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2), 0 5px 10px rgba(60, 30, 10, 0.4); }
+.companion-cushion { position: absolute; right: -4px; bottom: -4px; left: -4px; aspect-ratio: 170 / 54; background: url('../../assets/painted/cushion-velvet.webp') center / 100% 100%; filter: drop-shadow(0 4px 4px rgba(60, 30, 10, 0.4)); }
 .companion .familiar-body { transform-origin: 60px 112px; animation: familiar-breathe 3.6s ease-in-out infinite; }
 .companion .familiar-tail { transform-origin: 74px 100px; animation: familiar-sway 4.4s ease-in-out infinite; }
 .companion .familiar-head { transform: translate(calc(var(--look-x) * 3px), calc(var(--look-y) * 2px)) rotate(calc(var(--look-x) * 4deg)); transform-origin: 60px 76px; transition: transform 0.25s ease-out; }

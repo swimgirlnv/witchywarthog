@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path round="8" ink="1.1" fill="#fbeed0" d="M26 30q10-6 20 0v29H26z" />
+    <path round="8" ink=".5" fill="#e4cf9f" d="M26 32q3 0 3 8t4 0 3-6h10v-4q-10-6-20 0z" />
+    <path t="metal" round="6" ink="1.1" fill="#c08a2a" d="M14 58h44l-6 11H20z" />
+    <path fill="none" d="M57 60q9-2 7 5-3 4-10 2" stroke="#160c22" stroke-width="2.6" stroke-linecap="round" />
+  </g>
+  <g id="moving">
+    <path t="glow" ink="1.1" fill="#ff9d2e" d="M36 4q11 12 5 19-5 4-10 0-6-7 5-19z" />
+    <path t="glow" ink="0" fill="#fff0a8" d="M36 12q5 7 2 10h-4q-3-3 2-10z" />
+  </g>
+</svg>

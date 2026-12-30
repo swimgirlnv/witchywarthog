@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-11 -17 22 34" width="110" unit="22">
+  <g id="blue"><path t="glass" fill="#6fdcff" round="4" rim="none" d="M0-13L7 0 0 13-7 0z" /><path t="glow" fill="#6fdcff" ink="0" d="M0-9L3.500 0 0 9-3.500 0z" /><path t="flat" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".8" d="M-6 0L0-2 6 0M0-12V-2" />  </g>
+  <g id="pink"><path t="glass" fill="#ff8ad0" round="4" rim="none" d="M0-13L7 0 0 13-7 0z" /><path t="glow" fill="#ff8ad0" ink="0" d="M0-9L3.500 0 0 9-3.500 0z" /><path t="flat" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".8" d="M-6 0L0-2 6 0M0-12V-2" />  </g>
+  <g id="purple"><path t="glass" fill="#b98aff" round="4" rim="none" d="M0-13L7 0 0 13-7 0z" /><path t="glow" fill="#b98aff" ink="0" d="M0-9L3.500 0 0 9-3.500 0z" /><path t="flat" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".8" d="M-6 0L0-2 6 0M0-12V-2" />  </g>
+  <g id="green"><path t="glass" fill="#5ff0a0" round="4" rim="none" d="M0-13L7 0 0 13-7 0z" /><path t="glow" fill="#5ff0a0" ink="0" d="M0-9L3.500 0 0 9-3.500 0z" /><path t="flat" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".8" d="M-6 0L0-2 6 0M0-12V-2" />  </g>
+</svg>

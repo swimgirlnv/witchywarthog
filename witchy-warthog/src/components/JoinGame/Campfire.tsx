@@ -6,6 +6,7 @@ import { shownAvatar, shownTitle } from '../../profile/rewards';
 import { MAX_ROOM_PLAYERS, type GameRoom, type RoomPlayer } from '../../services/gameRooms';
 import MagicStar from '../Flair/MagicStar';
 import { kingdomTint } from '../Kingdom/kingdom';
+import { painted } from '../ui/painted';
 import AddFriendButton from '../Profile/AddFriendButton';
 import { KINGDOMS } from './kingdoms';
 import { clearLeavers, takeSeats, type Seats } from './seats';
@@ -71,7 +72,7 @@ const Fire: React.FC<{ players: RoomPlayer[]; isReady: boolean }> = ({ players, 
           {FLAMES}
         </div>
       )}
-      <div className="camp-logs"><i /><i /><i /></div>
+      <img className="camp-logs" src={painted('campfire-logs')} width="390" height="150" alt="" />
       {Array.from({ length: EMBERS }, (_, index) => <i key={index} className="camp-ember" />)}
     </div>
   );
