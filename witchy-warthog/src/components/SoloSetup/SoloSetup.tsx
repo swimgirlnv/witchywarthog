@@ -8,6 +8,7 @@ import { inviteGuests } from '../../ai/characters';
 import { loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { PORTRAITS } from '../Kingdom/portrait';
+import FriendlyPicker from '../JoinGame/FriendlyPicker';
 import HallPage from '../JoinGame/HallPage';
 import KingdomPicker from '../JoinGame/KingdomPicker';
 import { KINGDOMS } from '../JoinGame/kingdoms';
@@ -17,6 +18,7 @@ const AI_COUNTS = Array.from({ length: MAX_AI_PLAYERS - MIN_AI_PLAYERS + 1 }, (_
 
 const SoloSetup: React.FC = () => {
   const [kingdomId, setKingdomId] = useState(KINGDOMS[0].id);
+  const [friendly, setFriendly] = useState(false);
   const [aiCount, setAiCount] = useState(MIN_AI_PLAYERS);
   // One entry per possible opponent, so lowering the count and raising it again keeps the choices.
   const [difficulties, setDifficulties] = useState<AiDifficulty[]>(() => Array(MAX_AI_PLAYERS).fill('medium'));
@@ -51,6 +53,7 @@ const SoloSetup: React.FC = () => {
       ownKingdom,
       rivals.map((rival, index) => ({ name: rival.name, difficulty: difficulties[index] })),
       profile?.displayName,
+      { friendly },
     );
     navigate('/game');
   };
@@ -99,6 +102,8 @@ const SoloSetup: React.FC = () => {
             ))}
           </div>
 
+          <FriendlyPicker value={friendly} onChange={setFriendly} />
+
           <div className="solo-guests-heading">
             <h3>Playing against</h3>
             <button type="button" className="solo-shuffle" onClick={() => setGuests(inviteGuests())}>Shuffle rivals</button>
@@ -130,6 +135,7 @@ const SoloSetup: React.FC = () => {
       </div>
 
       <footer className="hall-footer">
+        <Link to="/first-game" className="hall-quiet-btn">Your first game</Link>
         {hasSavedGame && <button type="button" className="hall-quiet-btn" onClick={handleReturn}>Return to your saved game</button>}
         {isReplacing && <p role="alert">Your saved game in round {savedGame!.turnNumber} will be lost.</p>}
         <button type="button" className="hall-btn hall-start-btn" onClick={handleStart}>{isReplacing ? 'Replace it and begin' : 'Begin the journey!'}</button>

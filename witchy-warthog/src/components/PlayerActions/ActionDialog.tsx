@@ -6,11 +6,11 @@ import Dialog, { type DialogTone } from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
 import Reagents from '../ui/Reagents';
 import {
-  REAGENTS, REAGENT_INFO, RESEARCH_COST, Reagent, TRACK_MAX, addReagents, missingReagents, reagentTotal, storageLimit,
+  REAGENTS, REAGENT_INFO, Reagent, TRACK_MAX, addReagents, missingReagents, reagentTotal, storageLimit,
 } from '../ui/gameInfo';
 import { noReagents } from '../../cardLists/reagents';
 import { variableCost } from '../../cardLists/spells';
-import { castCount, gatherLimit, hasCast, towerPrice, wizardReagents } from '../../rules';
+import { castCount, gatherLimit, hasCast, researchCost, towerPrice, wizardReagents } from '../../rules';
 import { ACTIONS, type ActionType, type ChosenAction } from './actions';
 import { ActionWindow, useLook } from './ActionWindow';
 import CastPreview, { castOutlook, missingToCast } from './CastPreview';
@@ -81,6 +81,7 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
           <button
             key={candidate.id}
             type="button"
+            data-guide={`card-${candidate.id}`}
             className={`ww-gather-card ${candidate.id === cardId ? 'selected' : ''}`}
             aria-pressed={candidate.id === cardId}
             onClick={() => choose(candidate.id)}
@@ -149,6 +150,8 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const [from, setFrom] = useState<Reagent | ''>('');
   const [to, setTo] = useState<Reagent>(REAGENTS[0]);
   const [made, setMade] = useState(1);
+  const [isMix, setIsMix] = useState(false);
+  const [mix, setMix] = useState<ResourceOptions>(noReagents);
 
   const canTransform = hasCast(player, 'transform');
   const most = from ? Math.floor(player.resources[from] / 2) : 0;
@@ -170,9 +173,47 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const toggle = (reagent: Reagent) =>
     setPicked(picked.includes(reagent) ? picked.filter(other => other !== reagent) : [...picked, reagent].slice(-maxKinds));
 
+  const ways = (
+    <div className="ww-convert-ways" role="group" aria-label="Way to convert">
+      {[false, true].map(way => (
+        <button key={String(way)} type="button" data-guide={`convert-way-${way ? 'mix' : 'value'}`} className={`ww-choice ${isMix === way ? 'selected' : ''}`} aria-pressed={isMix === way} onClick={() => setIsMix(way)}>
+          <strong>{way ? 'Any mix' : maxKinds > 1 ? 'Up to 2 kinds' : 'One kind'}</strong>
+          <span>{way ? '1 mana each' : 'At its value'}</span>
+        </button>
+      ))}
+    </div>
+  );
+
+  if (isMix) {
+    const held = REAGENTS.reduce((all, reagent) => ({ ...all, [reagent]: player.resources[reagent] }), noReagents());
+    // Reagents can change while the player is still planning.
+    const given = REAGENTS.reduce((all, reagent) => ({ ...all, [reagent]: Math.min(mix[reagent], held[reagent]) }), noReagents());
+    const total = reagentTotal(given);
+    return (
+      <div className="ww-split">
+        <div className="ww-convert">
+          {ways}
+          <div className="ww-convert-mix"><ReagentPicker from={held} value={given} limit={reagentTotal(held)} onChange={setMix} /></div>
+        </div>
+        <Summary title="Your trade">
+          {reagentTotal(held) === 0 ? <p>You have no reagents yet.</p> : (
+            <>
+              <button type="button" className="ww-choice" disabled={total === reagentTotal(held)} onClick={() => setMix(held)}><strong>Pick all {reagentTotal(held)}</strong></button>
+              <p className="ww-big">+{total} mana</p>
+              <ConfirmButton disabled={total === 0} onClick={() => resolve('convertResourcesToMana', { mix: given })}>
+                {total === 0 ? 'Choose reagents' : `Convert ${total} reagent${total === 1 ? '' : 's'}`}
+              </ConfirmButton>
+            </>
+          )}
+        </Summary>
+      </div>
+    );
+  }
+
   return (
     <div className="ww-split">
       <div className="ww-convert">
+        {ways}
         {canTransform && (
           <div className="ww-field ww-transform">
             <span>First trade 2 for 1 (Transform)</span>
@@ -200,6 +241,7 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
           <button
             key={candidate}
             type="button"
+            data-guide={`reagent-${candidate}`}
             className={`ww-convert-row ${picked.includes(candidate) ? 'selected' : ''}`}
             aria-pressed={picked.includes(candidate)}
             disabled={have[candidate] === 0}
@@ -281,6 +323,7 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
   useLook(spellId);
   const spell = gameState.spellsOnOffer.find(card => card.id === spellId);
   const { mana } = player.resources;
+  const price = researchCost(gameState);
   const anyNumberOf = spell ? variableCost(spell) : null;
   const missing = spell ? missingToCast(player, spell) : '';
   const castNow = wantsCast && !missing;
@@ -301,9 +344,9 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
               <input type="checkbox" checked={castNow} disabled={Boolean(missing)} onChange={event => setWantsCast(event.target.checked)} />
               <span>{missing ? `Can't cast now. You need ${missing} more.` : 'Cast it now'}</span>
             </label>
-            {mana < RESEARCH_COST && <p className="ww-warning">You need {RESEARCH_COST - mana} more mana.</p>}
-            <ConfirmButton disabled={mana < RESEARCH_COST} onClick={() => resolve('researchSpell', { spellId, castNow })}>
-              {castNow ? 'Research and cast' : 'Research'} for {RESEARCH_COST} mana
+            {mana < price && <p className="ww-warning">You need {price - mana} more mana.</p>}
+            <ConfirmButton disabled={mana < price} onClick={() => resolve('researchSpell', { spellId, castNow })}>
+              {castNow ? 'Research and cast' : 'Research'} {price > 0 ? `for ${price} mana` : 'for free'}
             </ConfirmButton>
           </>
         ) : <p>{spellId ? `${GONE} Choose another spell.` : 'Choose a spell.'}</p>}

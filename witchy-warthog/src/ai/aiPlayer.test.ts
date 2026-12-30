@@ -118,6 +118,8 @@ describe('AI casting', () => {
   });
 
   it.each(['advanced', 'expert'] as const)('has %s cast several spells with a familiar', difficulty => {
+    // In about one shuffle in seven, keeping the second spell for later is the better move.
+    seeded.reseed(1);
     const state = ready(difficulty);
     const payload = { familiarId: state.familiarsOnOffer[0].id, action: 'gatherResourcesAndCastSpells' };
     expect(castAfter(state, 'summonFamiliar', payload)).toBe(2);

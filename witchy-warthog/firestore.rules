@@ -41,7 +41,8 @@ service cloud.firestore {
       return removed.size() <= 1 && added.size() <= 1 &&
         (removed.size() == 0 || removed[0].uid == request.auth.uid) &&
         (added.size() == 0 || added[0].uid == request.auth.uid) &&
-        roomVisibility(request.resource.data) == roomVisibility(resource.data);
+        roomVisibility(request.resource.data) == roomVisibility(resource.data) &&
+        request.resource.data.get('friendly', false) == resource.data.get('friendly', false);
     }
 
     function isLobbyUpdate() {
@@ -52,6 +53,7 @@ service cloud.firestore {
         request.resource.data.gameState == null &&
         request.resource.data.players.size() <= 4 &&
         roomVisibility(request.resource.data) in ['public', 'private'] &&
+        request.resource.data.get('friendly', false) is bool &&
         (request.auth.uid == resource.data.hostUid
           ? isParticipant(request.resource.data)
           : changesOnlyOwnEntry());
@@ -413,6 +415,32 @@ service cloud.firestore {
         isValidBook(request.resource.data) &&
         request.resource.data.cards.diff(resource.data.cards).affectedKeys()
           .hasOnly(request.resource.data.cards.diff(resource.data.cards).addedKeys());
+    }
+
+    // The daily challenge, src/daily.ts. A player starts it once a day, on the date of their own clock,
+    // and only their first result counts. Scores can be opened by player, but nobody can list them all.
+    match /dailyScores/{day}/players/{uid} {
+      function isToday() {
+        let start = timestamp.date(int(day.split('-')[0]), int(day.split('-')[1]), int(day.split('-')[2]));
+        // Clocks run from 14 hours ahead of the server's to 12 hours behind it. An hour more is for clocks that are off.
+        return day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') &&
+          request.time > start - duration.value(15, 'h') &&
+          request.time < start + duration.value(37, 'h');
+      }
+
+      allow get: if signedIn();
+      allow create: if isOwner(uid) &&
+        isToday() &&
+        request.resource.data.keys().hasOnly(['startedAt']) &&
+        request.resource.data.startedAt == request.time;
+      allow update: if isOwner(uid) &&
+        !('finishedAt' in resource.data) &&
+        request.resource.data.keys().hasOnly(['startedAt', 'finishedAt', 'score', 'rank']) &&
+        request.resource.data.startedAt == resource.data.startedAt &&
+        request.resource.data.finishedAt == request.time &&
+        (request.resource.data.score == null ||
+          (request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 500)) &&
+        request.resource.data.rank is int && request.resource.data.rank >= 0 && request.resource.data.rank <= 6;
     }
 
     match /friendCodes/{code} {

@@ -47,3 +47,4 @@
 .solo-guest-text { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; line-height: 1.3; }
 .solo-guest-text strong { font-family: var(--ww-serif); font-size: 1.05rem; color: #fff; }
 .solo-guest-text > span { font-size: 0.8rem; color: #f2ecff; }
+.solo-difficulties + .visibility-picker { margin-top: 18px; }

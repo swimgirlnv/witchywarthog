@@ -6,6 +6,7 @@ import { icon } from '../ui/art';
 import Dialog from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
 import { reagentTotal } from '../ui/gameInfo';
+import CastDialog from './CastDialog';
 import { ConfirmButton, ReagentPicker } from './controls';
 
 // A choice the game waits for, such as a spell's target. The player has to answer before the turn goes on.
@@ -44,6 +45,8 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
       </Dialog>
     );
   }
+
+  if (view.prompt.kind === 'cast' && view.prompt.many) return <CastDialog view={view} busy={busy} onAnswer={answer} />;
 
   const withCards = choices.filter(choice => choice.card);
   const plain = choices.filter(choice => !choice.card);

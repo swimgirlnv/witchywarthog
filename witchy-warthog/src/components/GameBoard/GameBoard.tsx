@@ -6,9 +6,9 @@ import { useStandIn } from '../../ai/useStandIn';
 import { useSayHere } from '../../services/useSayHere';
 import { playerToMove } from '../../ai/aiPlayer';
 import { turnIsDone, useGameState } from '../../contexts/GameStateContext';
-import { dungeonIsOpen, hasCast } from '../../rules';
+import { canDelve } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
-import { isInDungeon, promptFor } from '../../spellEffects';
+import { isInDungeon, isPickingStart, promptFor } from '../../spellEffects';
 import { nightfall } from '../../progress';
 import { wildMagic } from '../../wildMagic';
 import { NO_GLANCE, sightOf, type Glance } from '../../follow';
@@ -43,12 +43,14 @@ import { useFlair, useFlairs } from '../Flair/FlairContext';
 import { fullName, kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
 import TableFamiliar from '../TableFamiliar/TableFamiliar';
 import ActionBar from '../PlayerActions/ActionBar';
+import StartDialog from '../PlayerActions/StartDialog';
 import PromptDialog from '../PlayerActions/PromptDialog';
 import ActionDialog from '../PlayerActions/ActionDialog';
 import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
 import SoundButtons from '../../sound/SoundButtons';
 import { useForestMusic } from '../../sound/sound';
+import Guide from '../../firstGame/Guide';
 import GameOver from './GameOver';
 import RoomLoading from './RoomLoading';
 import './GameBoard.css';
@@ -137,7 +139,8 @@ const GameBoard: React.FC = () => {
   // Haste gives another action after the first. Using it is up to the player, so only then do they end the turn themselves.
   const hasBonusAction = !isDone && !isBusy && Boolean(gameState.hasActed && gameState.bonusActions);
   const canAct = isMyTurn && !isBusy && !duel && !isDone;
-  const canPlan = viewerPlayerId !== null && !hasTurn && !isPaused && !duel && hasTurnsLeft(gameState, viewerPlayerId);
+  const canPlan = viewerPlayerId !== null && !hasTurn && !isPaused && !duel && !gameState.isFirstGame && !isPickingStart(gameState) &&
+    hasTurnsLeft(gameState, viewerPlayerId);
   const planCheck = plan && viewerPlayerId && (canPlan || canAct) ? checkPlan(gameState, viewerPlayerId, plan) : null;
   const sight = sightOf(gameState, rivalGlance);
   const turnMessage = (wonOwnDuel(gameState) ? gameState.lastDuel?.message : report.join(' ')) || (isDone ? 'That was your action for this turn.' : 'Make your choice.');
@@ -163,7 +166,7 @@ const GameBoard: React.FC = () => {
     />
   );
 
-  // Only with the spell Divination.
+  // Only with the spell Divination, or when the rules of this game allow it.
   const enterDungeon = async () => finishAction((await takeTurn(activePlayer.id, 'enterDungeon')).message);
 
   return (
@@ -228,7 +231,7 @@ const GameBoard: React.FC = () => {
             {planBar}
             <ActionBar
               onChoose={type => openAction({ type })}
-              onEnterDungeon={hasCast(activePlayer, 'divination') && dungeonIsOpen(gameState) ? enterDungeon : undefined}
+              onEnterDungeon={canDelve(gameState, activePlayer) ? enterDungeon : undefined}
             />
             <TurnLog turns={turnLog} />
           </>
@@ -253,6 +256,7 @@ const GameBoard: React.FC = () => {
       <ProgressEffects banner={banner} notes={notes} held={isHeld && talk.last ? { line: talk.last.line, onNext: talk.skip } : undefined} />
       {playsAt !== null && <StillThere playsAt={playsAt} />}
       <DuelOutcome />
+      {gameState.isFirstGame && isMyTurn && !isDone && !duel && <Guide />}
       {duel && !isPaused && hiddenDuel !== duelView && (
         <DuelDialog duel={duel} secondsLeft={secondsLeft} bidLine={bidLine} onClose={() => setHiddenDuel(duelView)} />
       )}
@@ -272,7 +276,8 @@ const GameBoard: React.FC = () => {
       )}
       {mustKeepSpell && !action && <ResearchChoice onDone={finishAction} onLook={setLookingAt} />}
       {inDungeon && <DungeonModal onDone={message => { setDungeonOpen(false); finishAction(message); }} />}
-      {promptView && !action && (
+      {promptView && isPickingStart(gameState) && <StartDialog key={activePlayer.id} onAnswered={finishAction} />}
+      {promptView && !isPickingStart(gameState) && !action && (
         <PromptDialog key={JSON.stringify([gameState.prompts, promptView.choices.length])} view={promptView} onAnswered={finishAction} />
       )}
     </main>

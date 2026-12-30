@@ -79,6 +79,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
   const end = () => (isOnline ? ask('end') : setGameState(endEarly));
 
   const leaveText = () => {
+    if (gameState.isFirstGame) return 'You can start it again any time.';
     if (!isOnline) return isSoloGame(gameState) ? 'Your game is saved in this browser.' : 'This game is not saved.';
     return gameState.players.length > 1 ? 'An AI player takes your turns until you are back.' : 'You can come back later.';
   };
@@ -99,6 +100,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
         >
           <p className="ww-game-menu-note">
             You can&rsquo;t continue it later, and it won&rsquo;t count for stats, badges or Renown.
+            {gameState.daily && ' It is your only try at this daily challenge.'}
           </p>
           {error && <p className="ww-game-menu-note" role="alert">{error}</p>}
           <div className="ww-game-menu">

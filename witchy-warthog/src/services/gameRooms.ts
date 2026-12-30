@@ -34,6 +34,8 @@ export interface GameRoom {
   status: 'lobby' | 'playing';
   // Rooms created before this field existed count as private.
   visibility?: RoomVisibility;
+  // Played without the harmful spells. The host decides.
+  friendly?: boolean;
   createdAt: number;
   updatedAt?: number;
   startedAt?: number;
@@ -161,6 +163,9 @@ export const joinRoom = async (
 
 export const setRoomVisibility = (code: string, visibility: RoomVisibility): Promise<void> =>
   updateDoc(roomRef(code), { visibility, updatedAt: Date.now() });
+
+export const setRoomFriendly = (code: string, friendly: boolean): Promise<void> =>
+  updateDoc(roomRef(code), { friendly, updatedAt: Date.now() });
 
 export const checkInLobby = (code: string): Promise<void> =>
   updateDoc(roomRef(code), { updatedAt: Date.now() });

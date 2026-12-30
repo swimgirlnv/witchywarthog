@@ -4,6 +4,7 @@ import GameBoard from './components/GameBoard/GameBoard';
 import { FlairProvider } from './components/Flair/FlairContext';
 import GameChat from './components/Chat/GameChat';
 import JoinGame from './components/JoinGame/JoinGame';
+import DailyPage from './components/Daily/DailyPage';
 import SoloSetup from './components/SoloSetup/SoloSetup';
 import Backdrop from './components/Backdrop/Backdrop';
 import LiveNotices from './components/LiveNotices';
@@ -13,6 +14,7 @@ import OwlPost from './components/OwlPost/OwlPost';
 import SpellbookKeeper from './components/Spellbook/SpellbookKeeper';
 import SpellbookPage from './components/Spellbook/SpellbookPage';
 import SparkleTrail from './components/SparkleTrail/SparkleTrail';
+import FirstGamePage from './firstGame/FirstGamePage';
 import { GameStateProvider } from './contexts/GameStateContext';
 import './App.css'; // Import your global styles here
 
@@ -26,6 +28,8 @@ const App = () => {
             <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /><SpellbookKeeper /></FlairProvider>} />
             <Route path="/join/:code?" element={<JoinGame />} />
             <Route path="/solo" element={<SoloSetup />} />
+            <Route path="/first-game" element={<FirstGamePage />} />
+            <Route path="/daily" element={<DailyPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/:uid" element={<ProfilePage />} />
             <Route path="/spellbook" element={<SpellbookPage />} />

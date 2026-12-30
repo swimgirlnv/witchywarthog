@@ -23,7 +23,7 @@ You need [Node.js](https://nodejs.org/) with npm, and a Firebase project for acc
     npm run dev
     ```
 
-Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Open http://localhost:5173/solo to play against AI players. Signing in and online games need real values.
+Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Open http://localhost:5173/solo to play against AI players. Open http://localhost:5173/first-game for the guided first game. Signing in and online games need real values.
 
 ### Card art
 
@@ -113,6 +113,9 @@ Done:
 - [x] All six actions: gather reagents, convert to mana, recruit a wizard, research a spell, create a tower, summon a familiar
 - [x] All four familiar actions: enter the dungeon, score a school, research new spells, gather and cast
 - [x] Gathering takes one card choice, then a confirm
+- [x] Setup by the rulebook: everyone picks 2 starting reagents before the first turn
+- [x] Converting any mix of reagents for 1 mana each
+- [x] Friendly games without the harmful spells (the ones with a star on the printed card)
 - [x] All 65 spell cards with their effects, and every other deck at its printed size. Card facts come from the [rulebook](https://gamers-hq.de/media/pdf/85/81/62/LizardWizard-Rulebook-na.pdf) and from [this fan project](https://github.com/keithschaub/lizard-wizard-dashboard), which photographed the printed cards
 - [x] Recruited wizards show their image
 - [x] Email and password accounts, and game rooms with invite codes, instead of hardcoded players

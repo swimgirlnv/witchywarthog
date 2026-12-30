@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, type GameState } from '../../contexts/GameStateContext';
 import { dungeonEnding, publicRecap, turnKey } from '../../follow';
+import { isPickingStart } from '../../spellEffects';
 import { noticeProgress, type Seen } from '../../progress';
 
 export interface LoggedTurn {
@@ -42,7 +43,7 @@ export const useTurnLog = (isLoading: boolean) => {
     if (!turn) return;
     const { turnStart } = before;
     // After a gap there is no telling which of the turns did what.
-    const isOneTurn = noticed.seen.turn - before.turn === 1;
+    const isOneTurn = noticed.seen.turn - before.turn === 1 && !isPickingStart(turnStart);
     const pieces = isOneTurn ? publicRecap(turnStart, gameState, turn.fromId) : [];
     setLog(current => ({
       ...current,

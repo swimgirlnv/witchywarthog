@@ -3,8 +3,7 @@ import { callName } from './names';
 import { applyPlayerAction } from './contexts/GameStateContext';
 import type { ActionType } from './components/PlayerActions/actions';
 import { REAGENTS, REAGENT_LABELS } from './cardLists/reagents';
-import { emptyDeck } from './progress';
-import { canCastSpell } from './rules';
+import { canCastSpell, isFinalRound } from './rules';
 import type { FamiliarPowerId } from './spellEffects';
 
 // A move that a player lines up while they wait. It stays on their own screen until they play it.
@@ -69,6 +68,7 @@ const describe = ({ action, payload, card }: Plan, mana: number): string => {
   switch (action) {
     case 'gatherResources': return `Gather ${listed(payload.take)}`;
     case 'convertResourcesToMana': {
+      if (payload.mix) return `Convert ${listed(payload.mix)} into ${mana} mana`;
       const sales = [payload, ...(payload.second ? [payload.second] : [])] as { resource: keyof typeof REAGENT_LABELS; quantity: number }[];
       return `Convert ${sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_LABELS[resource]}`).join(' and ')} into ${mana} mana`;
     }
@@ -110,4 +110,4 @@ export const checkPlan = (state: GameState, playerId: string, plan: Plan): PlanC
 
 // Everyone gets the same number of turns, so once a deck is empty, those who already played this round are done.
 export const hasTurnsLeft = (state: GameState, playerId: string) =>
-  !state.gameEnded && (!emptyDeck(state) || state.players.findIndex(({ id }) => id === playerId) > state.currentPlayerIndex);
+  !state.gameEnded && (!isFinalRound(state) || state.players.findIndex(({ id }) => id === playerId) > state.currentPlayerIndex);

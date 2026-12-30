@@ -3,6 +3,7 @@ import { callName, ownName } from '../../names';
 import { Link, useNavigate } from 'react-router-dom';
 import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { calculateFinalScores } from '../../scoring';
+import DailyResult from '../Daily/DailyResult';
 import GameRewards from '../Profile/GameRewards';
 import { SCORE_LABELS } from '../Player/ScoreDetails';
 import GameRecap from '../Recap/GameRecap';
@@ -77,8 +78,9 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
           </table>
         </div>
         {!endedEarly && <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />}
+        {gameState.daily && <DailyResult />}
         <GameRewards />
-        {isSoloGame(gameState) && (
+        {isSoloGame(gameState) && !gameState.daily && (
           <button type="button" className="ww-confirm" onClick={() => navigate('/solo')}>New Solo Game</button>
         )}
         <Link to="/join" className="ww-back-to-games">Back to games</Link>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useGameState } from '../contexts/GameStateContext';
 import { playAiStep, playerToMove } from './aiPlayer';
+import { playFirstGameStep } from '../firstGame/firstGame';
 import { readingTime, type RivalTalk } from './useRivalTalk';
 
 // Long enough to read whose turn it is, short enough that five opponents don't drag.
@@ -33,7 +34,7 @@ export const useAiTurns = ({ last, isFresh, isSkipped }: RivalTalk, isReadingBac
     const pace = duel ? bidDelay : AI_TURN_DELAY_MS;
     const unread = isHeld && last ? saidAt.current.time + readingTime(last.line) - Date.now() : 0;
     const delay = isFresh && isSkipped ? SKIP_DELAY_MS : Math.max(pace, unread);
-    const timer = setTimeout(() => setGameState(current => playAiStep(current)), delay);
+    const timer = setTimeout(() => setGameState(current => (current.isFirstGame ? playFirstGameStep(current) : playAiStep(current))), delay);
     return () => clearTimeout(timer);
   }, [isAiMove, isReadingBack, gameState, duel, players, isHeld, last, isFresh, isSkipped, setGameState]);
 

@@ -47,6 +47,30 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
   beforeEach(() => env.clearFirestore());
   afterAll(() => env?.cleanup());
 
+  it('takes one daily challenge result a day from each player', async () => {
+    const at = (uid, day, by = uid) => doc(as(by), `dailyScores/${day}/players/${uid}`);
+    const day = offset => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+    const today = day(0);
+    const start = { startedAt: serverTimestamp() };
+    const result = { score: 48, rank: 1, finishedAt: serverTimestamp() };
+    await assertFails(setDoc(at('ann', today, 'bob'), start));
+    await assertFails(setDoc(at('ann', today), { ...start, ...result }));
+    await assertFails(setDoc(at('ann', day(-3)), start));
+    await assertFails(setDoc(at('ann', day(3)), start));
+    await assertFails(setDoc(at('ann', 'someday'), start));
+    await assertSucceeds(setDoc(at('ann', today), start));
+    await assertFails(updateDoc(at('ann', today, 'bob'), result));
+    await assertFails(updateDoc(at('ann', today), { ...result, score: 5000 }));
+    await assertFails(updateDoc(at('ann', today), { ...result, startedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(at('ann', today), result));
+    await assertFails(updateDoc(at('ann', today), { ...result, score: 60 }));
+    await assertFails(deleteDoc(at('ann', today)));
+    await assertSucceeds(getDoc(at('ann', today, 'bob')));
+    await assertFails(getDocs(collection(as('bob'), `dailyScores/${today}/players`)));
+    await assertSucceeds(setDoc(at('bob', today), start));
+    await assertSucceeds(updateDoc(at('bob', today), { ...result, score: null, rank: 0 }));
+  });
+
   it('lets a player create and edit only their own profile', async () => {
     await assertSucceeds(createProfile(as('ann'), 'ann'));
     await assertFails(createProfile(as('ann'), 'bob'));
@@ -193,12 +217,17 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for publi
     await assertFails(update('cat', 'PUB', { players: [player('ann'), player('cat')] }));
     await assertFails(update('cat', 'PUB', { players: [player('ann'), player('bob', 'k'), player('dee')] }));
     await assertFails(update('bob', 'PUB', { visibility: 'private' }));
+    await assertFails(update('bob', 'PUB', { friendly: true }));
     await assertSucceeds(update('bob', 'PUB', { players: [player('ann')] }));
   });
 
   it('lets only the host change who can join, remove players and close the lobby', async () => {
     await seed('games_test/OLD', room('OLD', undefined, [player('ann'), player('bob')]));
     await assertSucceeds(update('ann', 'OLD', { visibility: 'public' }));
+    await assertFails(update('ann', 'OLD', { friendly: 'yes' }));
+    await assertSucceeds(update('ann', 'OLD', { friendly: true }));
+    // Guests can still come and go once it is set.
+    await assertSucceeds(update('bob', 'OLD', { players: [player('ann'), player('bob', 'k')] }));
     await assertSucceeds(update('ann', 'OLD', { players: [player('ann')] }));
     await assertFails(deleteDoc(doc(as('bob'), 'games_test/OLD')));
     await assertSucceeds(deleteDoc(doc(as('ann'), 'games_test/OLD')));
