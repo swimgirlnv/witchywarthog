@@ -17,6 +17,7 @@ import {
 } from '../rules';
 import { DUEL_PRIZE_GOLD, hasRule } from '../houseRules';
 import { claimAchievements } from '../scoring';
+import { hideSecretQuests } from '../secretQuests';
 import { FAMILIAR_POWERS, familiarPowerIsOpen, isInDungeon, isPickingStart, promptFor, type PromptView } from '../spellEffects';
 import { random as luck } from '../random';
 import { characterOf } from './characters';
@@ -54,11 +55,12 @@ const pickRandom = <T,>(items: T[], random: Random): T => items[Math.floor(rando
 
 const activePlayer = (state: GameState) => state.players[state.currentPlayerIndex];
 
-// The AI plans with this copy, so it never sees face-down cards that the human can't see either.
+// The AI plans with this copy, so it never sees face-down cards or secret quests that the human can't see either.
 // The dungeon keeps its cards, because which ones are left is public, but they are sorted.
 // When a move is worked out for a person, level says how well to play for them.
-export const hideDecks = (state: GameState, level?: AiDifficulty): View => ({
+export const hideDecks = (state: GameState, level?: AiDifficulty, seat = state.currentPlayerIndex): View => ({
   ...state,
+  players: hideSecretQuests(state.players, state.players[seat].id),
   manaWeight: level ? PROFILES[level].manaWeight
     : (state as View).manaWeight ?? PROFILES[activePlayer(state).aiDifficulty ?? 'advanced'].manaWeight,
   resourceDeck: [],
@@ -491,7 +493,7 @@ export const weighBid = (state: GameState, difficulty: AiDifficulty) => {
   const seat = state.players.findIndex(player => player.id === duel.bidderId);
   // Everyone minds their mana in a duel, or the short-sighted levels would spend it all on one wizard.
   const manaWeight = Math.max(1, PROFILES[difficulty].manaWeight);
-  const view: View = { ...hideDecks(state), manaWeight, duel: null, currentPlayerIndex: seat };
+  const view: View = { ...hideDecks(state, undefined, seat), manaWeight, duel: null, currentPlayerIndex: seat };
   const isStarter = duel.bidderId === duel.starterId;
   const { turnsAhead } = PROFILES[difficulty];
   const turnsLeft = estimateTurnsLeft(state);

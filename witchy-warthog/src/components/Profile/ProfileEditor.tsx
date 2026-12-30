@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useRequest } from '../../profile/hooks';
+import { wornOutfit } from '../../profile/outfit';
 import { ALL_TITLES, howToUnlock, rankOf, shownAvatar, unlockedTitles } from '../../profile/rewards';
 import type { PlayerStats } from '../../profile/stats';
 import { MAX_BIO_LENGTH, MAX_NAME_LENGTH, saveProfile, type Profile, type ProfileEdits } from '../../services/profiles';
@@ -62,7 +63,7 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats, startAtFamiliar, 
         </select>
       </label>
 
-      <FamiliarPicker selectedId={draft.familiar ?? ''} stats={stats} autoFocus={startAtFamiliar} onSelect={id => change({ familiar: id })} />
+      <FamiliarPicker selectedId={draft.familiar ?? ''} stats={stats} outfit={wornOutfit(profile, stats)} autoFocus={startAtFamiliar} onSelect={id => change({ familiar: id })} />
 
       <FlairPicker cardBack={draft.cardBack ?? ''} circle={draft.circle ?? ''} stats={stats} onChange={change} />
 

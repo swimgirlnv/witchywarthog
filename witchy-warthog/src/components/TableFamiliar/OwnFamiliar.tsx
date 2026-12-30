@@ -4,6 +4,7 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { hintFor, isHintGame, needsHints, OUTGROWN, type Hint } from '../../familiarHints';
 import { COMPANIONS, type Companion as CompanionInfo } from '../../profile/familiars';
 import { useAuthUser } from '../../profile/hooks';
+import type { Outfit } from '../../profile/outfit';
 import type { PlayerStats } from '../../profile/stats';
 import { subscribeToStats } from '../../services/profiles';
 import { useFlairs } from '../Flair/FlairContext';
@@ -33,6 +34,7 @@ interface Props {
   // The one the player picked, if any.
   familiar?: CompanionInfo;
   level: number;
+  outfit?: Outfit;
   isAwake: boolean;
   points: number;
   // It is time for the player to choose an action.
@@ -40,7 +42,7 @@ interface Props {
 }
 
 // Your own familiar at the table. In games against AI players, it has a hint for whoever is still learning.
-const OwnFamiliar: React.FC<Props> = ({ familiar, level, isAwake, points, canAsk }) => {
+const OwnFamiliar: React.FC<Props> = ({ familiar, level, outfit, isAwake, points, canAsk }) => {
   const { gameState, activeRoomCode, viewerPlayerId } = useGameState();
   const user = useAuthUser();
   const flairs = useFlairs();
@@ -78,7 +80,7 @@ const OwnFamiliar: React.FC<Props> = ({ familiar, level, isAwake, points, canAsk
     : isLearning === false && farewell === 'due' ? () => setFarewell('now') : undefined;
 
   return (
-    <TableFamiliar key={companion.id} familiar={companion} level={level} isAwake={isAwake} points={points} isOwn onAsk={onAsk}>
+    <TableFamiliar key={companion.id} familiar={companion} level={level} outfit={outfit} isAwake={isAwake} points={points} isOwn onAsk={onAsk}>
       {(hint || farewell === 'now') && (
         <div className="familiar-says">
           <p role="status">{!hint ? OUTGROWN : isAnswered ? hint.answer : hint.nudge}</p>

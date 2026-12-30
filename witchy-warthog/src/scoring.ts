@@ -1,6 +1,7 @@
 import type { GameState, Player, Spell } from './contexts/GameStateContext';
 import { REAGENTS } from './cardLists/reagents';
 import { schools, WILD } from './cardLists/schools';
+import { secretQuestVp } from './secretQuests';
 import type { Achievement } from './components/Achievements/achievementsData';
 
 // Page numbers in this file refer to the official Lizard Wizard rulebook:
@@ -20,6 +21,8 @@ export interface ScoreBreakdown {
   spellEffects: number;
   items: number;
   achievements: number;
+  // Always 0 until the game is over, because the total would give the quest away.
+  secretQuest: number;
   total: number;
 }
 
@@ -152,6 +155,7 @@ export const scorePlayer = (player: Player, allPlayers: Player[]): ScoreBreakdow
     spellEffects: sum(castSpells.map(spell => effectVp(spell, player, allPlayers))),
     items: scoreItems(player, allPlayers),
     achievements: sum((player.achievements ?? []).map(achievement => achievement.points)),
+    secretQuest: 0,
   };
   return { ...score, total: sum(Object.values(score)) };
 };
@@ -168,8 +172,13 @@ const rankScores = (entries: { player: Player; score: ScoreBreakdown }[]): Final
   }));
 };
 
+// Only for a game that is over, because this counts secret quests.
 export const calculateFinalScores = (state: GameState): FinalScore[] => {
-  const ranked = rankScores(state.players.map(player => ({ player, score: scorePlayer(player, state.players) })));
+  const ranked = rankScores(state.players.map(player => {
+    const score = scorePlayer(player, state.players);
+    const secretQuest = secretQuestVp(player);
+    return { player, score: { ...score, secretQuest, total: score.total + secretQuest } };
+  }));
 
   // Last Stand depends on who won, so it can only be awarded once the other scores are known.
   const lastStand = state.achievementsOnOffer.find(achievement => achievement.id === LAST_STAND_ID);

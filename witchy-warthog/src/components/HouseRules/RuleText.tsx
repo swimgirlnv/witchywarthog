@@ -4,6 +4,7 @@ import { iconPicture } from '../ui/Icon';
 import { painted } from '../ui/painted';
 
 const PICTURES: Record<HouseRuleId, string | undefined> = {
+  secretQuests: painted('wax-plain'),
   wildNights: painted('moon-full'),
   cursedDungeon: painted('cast-skull-bone'),
   restlessMarket: painted('cast-swirl-pink'),

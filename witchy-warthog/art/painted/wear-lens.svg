@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" unit="24">
+  <g id="round">
+    <path t="flat" fill="#d8f4ff" opacity="0.22" d="M32 10a22 22 0 1 0 .1 0Z" />
+    <path t="flat" fill="#ffffff" opacity="0.75" d="M20 27Q22 20 29 18L31 21Q25 23 23 29Z" />
+    <path t="cel" fill="#ffdc70" a="70" fill-rule="evenodd" lit="0.5" sun="-60" glint="#fffce0" dark="0.6" ink="0.8" far="#c06c18" d="M32 10a22 22 0 1 0 .1 0ZM32 14.5a17.5 17.5 0 1 0 .1 0Z" />
+  </g>
+  <g id="monocle">
+    <path t="flat" fill="#d8fff0" opacity="0.24" d="M32 10a22 22 0 1 0 .1 0Z" />
+    <path t="flat" fill="#ffffff" opacity="0.75" d="M20 27Q22 20 29 18L31 21Q25 23 23 29Z" />
+    <path t="cel" fill="#ffe890" a="70" fill-rule="evenodd" lit="0.5" sun="-60" glint="#fffce0" dark="0.6" ink="0.8" far="#b85c18" d="M32 10a22 22 0 1 0 .1 0ZM32 15.5a16.5 16.5 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffe890" ink="0.6" lit="0.3" dark="0.3" far="#b85c18" d="M32 50.5a3.5 3.5 0 1 0 .1 0Z" />
+  </g>
+  <g id="hearts">
+    <path t="flat" fill="#ff9cc8" opacity="0.42" d="M32 55C-1.0 33 7.799999999999997 11 21.0 11Q29.8 11 32 22.0Q34.2 11 43.0 11C56.2 11 65.0 33 32 55Z" />
+    <path t="flat" fill="#ffffff" opacity="0.8" d="M17 24Q19 18 25 19Q21 22 20 27Z" />
+    <path t="cel" fill="#ff6ca4" a="70" fill-rule="evenodd" lit="0.5" sun="-60" glint="#ffd8e8" dark="0.6" ink="0.8" far="#a81858" d="M32 55C-1.0 33 7.799999999999997 11 21.0 11Q29.8 11 32 22.0Q34.2 11 43.0 11C56.2 11 65.0 33 32 55ZM32 49.5C7.25 33 13.849999999999998 16.5 23.75 16.5Q30.35 16.5 32 24.75Q33.65 16.5 40.25 16.5C50.150000000000006 16.5 56.75 33 32 49.5Z" />
+  </g>
+  <g id="stars">
+    <path t="flat" fill="#ffd8f8" opacity="0.36" d="M32.0 4.0L42.9 19.0L60.5 24.7L49.7 39.7L49.6 58.3L32.0 52.6L14.4 58.3L14.3 39.7L3.5 24.7L21.1 19.0Z" />
+    <path t="flat" fill="#ffffff" opacity="0.8" d="M25 28Q27 25 31 24Q28 28 27 32Z" />
+    <path t="cel" fill="#ffe070" a="70" fill-rule="evenodd" lit="0.5" sun="-60" glint="#fffce0" dark="0.6" ink="0.8" far="#e08020" d="M32.0 4.0L42.9 19.0L60.5 24.7L49.7 39.7L49.6 58.3L32.0 52.6L14.4 58.3L14.3 39.7L3.5 24.7L21.1 19.0ZM32.0 11.5L40.5 22.4L53.4 27.0L45.7 38.4L45.2 52.2L32.0 48.4L18.8 52.2L18.3 38.4L10.6 27.0L23.5 22.4Z" />
+  </g>
+  <g id="shades">
+    <path t="cel" fill="#3c3460" a="70" ink="1" lit="0.8" sun="-90" glint="#a898e0" dark="0" opacity="1" far="#0c0818" d="M8 22Q32 14 56 22Q58 48 38 50Q32 51 26 50Q6 48 8 22Z" />
+    <path t="flat" fill="#8cc8ff" opacity="0.55" d="M16 25L25 23.500L17 40Q13 34 16 25Z" />
+    <path t="flat" fill="#8cc8ff" opacity="0.4" d="M29 23.500L33 23L23 45L20 43Z" />
+  </g>
+  <g id="goggles">
+    <path t="flat" fill="#58ffd0" opacity="0.45" d="M32 7a25 25 0 1 0 .1 0Z" />
+    <path t="flat" fill="#ffffff" opacity="0.8" d="M21 28Q23 21 30 20L31 23Q26 24 24 30Z" />
+    <path t="cel" fill="#d89048" a="70" fill-rule="evenodd" lit="0.8" sun="-60" glint="#ffe0a0" dark="1" ink="0.8" far="#6c3018" d="M32 7a25 25 0 1 0 .1 0ZM32 16a16 16 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffe8a0" ink="0.35" lit="0" dark="0" far="#b06020" d="M46.50145951792759 44.489916212660006a2 2 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffe8a0" ink="0.35" lit="0" dark="0" far="#b06020" d="M17.507130529162687 44.498508009490905a2 2 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffe8a0" ink="0.35" lit="0" dark="0" far="#b06020" d="M17.50444410038413 15.50417787218981a2 2 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffe8a0" ink="0.35" lit="0" dark="0" far="#b06020" d="M46.49877418345615 15.507396811575035a2 2 0 1 0 .1 0Z" />
+  </g>
+</svg>

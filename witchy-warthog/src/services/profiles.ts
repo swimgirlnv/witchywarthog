@@ -5,6 +5,7 @@ import { listenToDoc, listenToQuery } from './live';
 import type { CurioShelf } from '../merchant';
 import { companionOf, type CompanionId } from '../profile/familiars';
 import { growFamiliar, growthOf } from '../profile/growth';
+import type { Outfit, Slot } from '../profile/outfit';
 import { earnedBadges, renownOf } from '../profile/rewards';
 import { applyResult, emptyStats, gameIdFor, type GameResult, type PlayerStats } from '../profile/stats';
 
@@ -33,6 +34,8 @@ export interface Profile extends ProfileEdits {
   secrets?: string[];
   // Ids from potions.ts. Missing until the first one is brewed.
   potions?: string[];
+  // What the familiar wears, see profile/outfit.ts. Missing until it was dressed up.
+  outfit?: Outfit;
   // The merchant's gifts, from merchant.ts. Missing until the first one.
   curios?: CurioShelf;
 }
@@ -107,6 +110,10 @@ export const saveSecret = (uid: string, secretId: string) =>
 
 export const savePotion = (uid: string, potionId: string) =>
   updateDoc(profileRef(uid), { potions: arrayUnion(potionId), updatedAt: Date.now() });
+
+// An empty id takes it off.
+export const saveOutfit = (uid: string, slot: Slot, id: string) =>
+  updateDoc(profileRef(uid), { [`outfit.${slot}`]: id, updatedAt: Date.now() });
 
 export const saveCurio = (uid: string, curioId: string, day: string) =>
   updateDoc(profileRef(uid), { [`curios.${curioId}`]: day, updatedAt: Date.now() });
