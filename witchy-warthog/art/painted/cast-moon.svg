@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="190" unit="80">
+  <g id="gold">
+    <path t="glow" ink="1.400" fill="#ffc24a" d="M50 4Q16 8 10 40q0 32 34 37 20 1 32-14-26 5-36-14Q32 24 50 4z" />
+    <path t="flat" fill="none" stroke="#8a4a18" stroke-width="1.500" stroke-linecap="round" d="M20 44q5 4 9 0M31 58q-2 5-8 4" />
+  </g>
+</svg>

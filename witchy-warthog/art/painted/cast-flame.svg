@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 90" width="170" unit="75">
+  <g id="tall">
+    <path t="glow" fill="#e2341c" d="M33 2q-4 16 8 28 5-3 4-11 13 17 12 40 0 28-27 29T3 60q0-15 9-26 1 9 6 11Q17 20 33 2z" />
+    <path t="glow" ink="0" fill="#ff8a24" d="M32 24q-1 13 8 21 4 0 6-5 5 9 4 21-1 20-20 21T11 62q0-9 4-15 3 7 8 7-1-17 9-30z" />
+    <path t="glow" ink="0" fill="#ffe25a" d="M30 48q0 8 6 12 3-1 4-4 4 21-10 22-13-1-11-15 2 3 5 2 0-9 6-17z" />
+  </g>
+</svg>

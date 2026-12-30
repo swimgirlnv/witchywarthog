@@ -8,6 +8,7 @@ import type { GameState, Player } from '../../contexts/GameStateContext';
 import { playMomentSounds, playTurnSound } from '../../sound/progressSounds';
 import type { Flairs } from '../Flair/FlairContext';
 import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
+import { loadSchoolEffects } from './schoolEffects';
 import { useBoardInView } from './useBoardInView';
 
 export interface Banner {
@@ -183,6 +184,8 @@ export const useProgressEffects = (flairs: Flairs) => {
       text: 'Taking the last one starts the final round.',
     }, DECK_NOTE_MS));
   }, [activeRoomCode, gameState, isLoading, viewerPlayerId, whenBoardInView]);
+
+  useEffect(loadSchoolEffects, []);
 
   useEffect(() => {
     const pending = timers.current;
