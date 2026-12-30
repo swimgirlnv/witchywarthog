@@ -1,29 +1,34 @@
 import React from 'react';
+import { COLLECTIONS, isComplete, type Belongings } from '../../profile/collections';
 import { BADGES, earnedBadges } from '../../profile/rewards';
 import { SECRETS } from '../../profile/secrets';
-import type { PlayerStats } from '../../profile/stats';
 import Tooltip from '../ui/Tooltip';
 import Relic, { CoveredRelic } from './Relic';
 import './WizardRoom.css';
 
-const TrophyShelf: React.FC<{ stats: PlayerStats; secrets?: string[] }> = ({ stats, secrets = [] }) => {
+const TrophyShelf: React.FC<{ belongings: Belongings; secrets?: string[] }> = ({ belongings, secrets = [] }) => {
+  const { stats } = belongings;
   const earned = earnedBadges(stats);
   const found = SECRETS.filter(({ id }) => secrets.includes(id));
+  // Both kinds look the same on the shelf. Only badges give Renown.
+  const trophies = [
+    ...BADGES.map(badge => ({ ...badge, count: badge.progress(stats), isEarned: earned.includes(badge) })),
+    ...COLLECTIONS.map(collection => ({ ...collection, count: collection.progress(belongings), isEarned: isComplete(collection, belongings) })),
+  ];
   return (
     <section className="hall-panel trophy-shelf">
-      <h2>Trophy shelf <span className="hall-count">{earned.length + found.length} of {BADGES.length + SECRETS.length}</span></h2>
+      <h2>Trophy shelf <span className="hall-count">{trophies.filter(({ isEarned }) => isEarned).length + found.length} of {trophies.length + SECRETS.length}</span></h2>
       <ul>
-        {BADGES.map(badge => {
-          const isEarned = earned.includes(badge);
-          const status = isEarned ? 'Earned' : `${Math.min(badge.progress(stats), badge.goal)} / ${badge.goal}`;
+        {trophies.map(({ id, name, description, goal, count, isEarned }) => {
+          const status = isEarned ? 'Earned' : `${Math.min(count, goal)} / ${goal}`;
           return (
-            <li key={badge.id}>
-              <Tooltip content={<><strong>{badge.name}</strong><p>{badge.description}</p></>}>
-                <div className="trophy" tabIndex={0} role="group" aria-label={`${badge.name}. ${badge.description} ${status}`}>
-                  <Relic badgeId={badge.id} isEarned={isEarned} />
+            <li key={id}>
+              <Tooltip content={<><strong>{name}</strong><p>{description}</p></>}>
+                <div className="trophy" tabIndex={0} role="group" aria-label={`${name}. ${description} ${status}`}>
+                  <Relic badgeId={id} isEarned={isEarned} />
                   <span className="trophy-plank" />
                   <span className="trophy-label" aria-hidden="true">
-                    <strong>{badge.name}</strong>
+                    <strong>{name}</strong>
                     {!isEarned && <span>{status}</span>}
                   </span>
                 </div>

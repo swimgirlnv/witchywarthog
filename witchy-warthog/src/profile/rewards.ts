@@ -38,6 +38,7 @@ export const BADGES: Badge[] = [
   { id: 'all-kingdoms', name: 'Six Crowns', description: 'Finish a game as each of the 6 kingdoms.', goal: 6, progress: s => Object.keys(s.kingdoms).length },
   { id: 'campaign', name: 'Hat Trick', description: 'Win all 10 chapters of the story.', goal: 10, progress: s => Object.keys(s.campaign ?? {}).length },
   { id: 'queen', name: 'Unhorsed', description: 'Beat Queen Glitterhoof together with friends.', goal: 1, progress: s => Object.values(s.queens ?? {}).reduce((sum, wins) => sum + wins, 0) },
+  { id: 'daily-win', name: 'Carpe Hog', description: 'Win a daily challenge.', goal: 1, progress: s => s.dailyWins ?? 0 },
   ...HOLIDAYS.map((holiday): Badge => ({
     id: `holiday-${holiday.id}`,
     name: holiday.badge,

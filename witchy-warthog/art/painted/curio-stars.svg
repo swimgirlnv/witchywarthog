@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="300" unit="78">
+  <g id="still">
+    <path t="cel" fill="#7c8cf0" ink="1.4" lit="1.4" sun="-80" glint="#e8f0ff" cool="#58d8ff" coolsun="185" coolwide="1.4" far="#2c1c70" d="M0 60Q4 53 17 53L55 53Q68 53 72 60Q70 70 36 71Q2 70 0 60Z" />
+    <path t="cel" fill="#5c60d8" a="75" ink="1.5" lit="0" dark="1.6" cool="#c8f4ff" coolsun="185" coolwide="1.8" far="#1c1050" d="M14 57Q22 24 30 5Q36 -4 45 1Q51 5 52 11Q46 8 44 11Q50 36 58 57Q36 65 14 57Z" />
+  </g>
+  <g id="moving">
+    <path fill="none" t="flat" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".85" d="M20 50Q26 26 33 9" />
+    <path fill="none" t="flat" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".85" d="M7 60Q9 57 15 57" />
+  </g>
+</svg>

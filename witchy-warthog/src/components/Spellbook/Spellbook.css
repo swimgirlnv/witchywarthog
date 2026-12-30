@@ -77,6 +77,10 @@
 .book-card-effect { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.5cqw; min-height: 0; padding: 0.7cqw 0.6cqw; font-size: max(1.02cqw, 10px); line-height: 1.22; }
 .book-card-effect img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .book-card-effect span { display: grid; place-items: center; min-height: 4.8em; }
+.book-card-quest { background: radial-gradient(circle at 50% 42%, #fff6d8, #e6c98c); }
+.book-card-seal { position: relative; flex: 1; min-height: 0; }
+.book-card-seal img { position: absolute; inset: 14% 16%; width: 68%; height: 72%; object-fit: contain; }
+.book-card-seal img + img { inset: auto 4% 4% auto; width: 34%; height: auto; filter: drop-shadow(0 0.2cqw 0.4cqw rgba(74, 40, 14, 0.6)); }
 .book-date { height: 2cqw; color: #6d4b26; font-family: var(--ww-serif); font-size: max(1.05cqw, 10px); font-style: italic; line-height: 2cqw; text-align: center; white-space: nowrap; }
 
 /* The one card of the last chapter has a page to itself. */

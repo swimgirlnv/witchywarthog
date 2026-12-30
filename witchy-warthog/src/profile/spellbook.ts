@@ -1,17 +1,19 @@
-import type { Player } from '../contexts/GameStateContext';
+import type { GameState, Player } from '../contexts/GameStateContext';
 import { dungeonCards } from '../cardLists/dungeon';
 import { allFamiliars } from '../cardLists/familiars';
 import { WILD, schools } from '../cardLists/schools';
 import { allSpells } from '../cardLists/spells';
 import { allTowers } from '../cardLists/towers';
 import { allWizards } from '../cardLists/wizards';
+import { fullQuestId, SECRET_QUESTS, secretQuestVp } from '../secretQuests';
 import type { AnyCard } from '../components/ui/GameCard';
 
-// The album of every card a player has played. The saved book only holds card ids and when each was first played.
+// The album of every card a player has played, with the secret quests they completed at the back. The saved book only holds card ids and when each was first played.
 
 export type BookEntry =
   | (AnyCard & { id: string })
-  | { id: string; kind: 'treasure'; card: { name: string; image: string } };
+  | { id: string; kind: 'treasure'; card: { name: string; image: string } }
+  | { id: string; kind: 'quest'; card: { name: string } };
 
 export interface Chapter {
   id: string;
@@ -62,6 +64,15 @@ export const CHAPTERS: Chapter[] = [
   { id: WILD.id, title: 'Wild magic', school: WILD.name, entries: spellsOf(WILD.name) },
 ];
 
+// Not cards, so they are counted apart. The full and the short version of a quest share one place.
+const questEntryId = (questId: string) => `quest-${fullQuestId(questId)}`;
+export const QUEST_CHAPTER: Chapter = {
+  id: 'quests',
+  title: 'Secret quests',
+  entries: SECRET_QUESTS.map(({ id, title }) => ({ id: questEntryId(id), kind: 'quest', card: { name: title } })),
+};
+export const ALL_CHAPTERS = [...CHAPTERS, QUEST_CHAPTER];
+
 const ENTRY_IDS = new Set(CHAPTERS.flatMap(chapter => chapter.entries.map(({ id }) => id)));
 export const BOOK_SIZE = ENTRY_IDS.size;
 
@@ -75,7 +86,7 @@ const cardPages = (chapter: Chapter): BookPage[] => {
 };
 
 // An even number of pages. Those with an even index are on the left.
-export const PAGES: BookPage[] = [{ kind: 'cover' }, { kind: 'title' }, ...CHAPTERS.flatMap(cardPages)];
+export const PAGES: BookPage[] = [{ kind: 'cover' }, { kind: 'title' }, ...ALL_CHAPTERS.flatMap(cardPages)];
 
 export const firstPageOf = (chapterId: string) =>
   PAGES.findIndex(page => page.kind === 'cards' && page.isFirst && page.chapter.id === chapterId);
@@ -93,6 +104,10 @@ export const playedCards = (player: Pick<Player, 'spells' | 'wizards' | 'towers'
   return [...new Set(ids)].filter(id => ENTRY_IDS.has(id));
 };
 
+// The quest that a finished game completed for this player, if any.
+export const wonQuests = (state: Pick<GameState, 'gameEnded' | 'endedEarly'>, player: Player): string[] =>
+  (state.gameEnded && !state.endedEarly && player.secretQuest && secretQuestVp(player) > 0 ? [questEntryId(player.secretQuest)] : []);
+
 export const isCollected = (book: Spellbook, id: string) => typeof book[id] === 'number';
 
 export const collectedIn = (book: Spellbook, entries: BookEntry[]) => entries.filter(({ id }) => isCollected(book, id)).length;
@@ -100,5 +115,5 @@ export const collectedIn = (book: Spellbook, entries: BookEntry[]) => entries.fi
 export const collectedTotal = (book: Spellbook) =>
   CHAPTERS.reduce((sum, { entries }) => sum + collectedIn(book, entries), 0);
 
-export const addedSince = (book: Spellbook, time: number) =>
-  Object.keys(book).filter(id => ENTRY_IDS.has(id) && book[id] > time).length;
+export const addedSince = (book: Spellbook, time: number, chapters = CHAPTERS) =>
+  chapters.flatMap(({ entries }) => entries).filter(({ id }) => isCollected(book, id) && book[id] > time).length;

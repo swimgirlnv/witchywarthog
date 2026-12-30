@@ -4,9 +4,11 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { useAuthUser } from '../../profile/hooks';
 import { flairUnlockedBy } from '../../profile/flair';
 import { companionOf } from '../../profile/familiars';
+import { KEEPSAKES } from '../../profile/keepsakes';
 import { BADGES } from '../../profile/rewards';
 import { resultForPlayer } from '../../profile/stats';
 import { recordGame, type GameReward } from '../../services/profiles';
+import CurioDrawing from '../Merchant/CurioDrawing';
 import { useMyFlair } from '../Flair/FlairContext';
 import NewPages from '../Spellbook/NewPages';
 import Icon from '../ui/Icon';
@@ -49,11 +51,12 @@ const GameRewards: React.FC = () => {
   if (!reward) return <p className="game-rewards">Saving this game to your profile…</p>;
 
   const badges = BADGES.filter(badge => reward.badgeIds.includes(badge.id));
+  const keepsakes = KEEPSAKES.filter(({ id }) => reward.keepsakeIds?.includes(id));
   const familiar = companionOf(reward.familiar?.id);
   return (
     <section className="game-rewards" aria-label="Your rewards">
       <strong>+{reward.renown} Renown</strong>
-      {badges.length > 0 && (
+      {badges.length + keepsakes.length > 0 && (
         <ul className="badge-grid">
           {badges.map(badge => (
             <li key={badge.id} className="badge earned">
@@ -61,6 +64,14 @@ const GameRewards: React.FC = () => {
               <strong>New badge: {badge.name}</strong>
               <span>{badge.description}</span>
               {flairUnlockedBy(badge.name).map(name => <span key={name}><Icon name="unlocked" /> {name}</span>)}
+            </li>
+          ))}
+          {keepsakes.map(({ id, name, description }) => (
+            <li key={id} className="badge earned">
+              {/* The hat comes with its first star. */}
+              <CurioDrawing id={id} stars={[true]} />
+              <strong>New curiosity: {name}</strong>
+              <span>{description}</span>
             </li>
           ))}
         </ul>

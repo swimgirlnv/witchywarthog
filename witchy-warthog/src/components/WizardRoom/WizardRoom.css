@@ -74,6 +74,12 @@
 @keyframes relic-bubble { 50% { transform: translateY(-4px); } }
 @keyframes relic-twinkle { 50% { opacity: 0.35; } }
 
+/* A trophy that was won just now. */
+.trophy-won { display: flex; align-items: center; gap: 16px; padding: 10px 18px 12px; border: 2px solid #f0c040; border-radius: 14px; background: rgba(26, 10, 58, 0.92); color: #fff; text-align: left; animation: trophy-won 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+.trophy-won .relic { flex: 0 0 auto; margin: 0; }
+.trophy-won strong { display: block; color: #ffe08a; font-family: var(--ww-serif); font-size: 1.1rem; }
+@keyframes trophy-won { from { opacity: 0; transform: scale(0.6); } }
+
 /* On the game over screen. */
 .badge .relic { margin: 0 0 6px; }
 
@@ -188,6 +194,6 @@ button.familiar-trick:hover { background: #6338ab; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tower-view *, .relic, .relic *, .companion, .companion * { animation: none !important; transition: none !important; }
+  .tower-view *, .relic, .relic *, .trophy-won, .companion, .companion * { animation: none !important; transition: none !important; }
   .dragon-fire { display: none; }
 }

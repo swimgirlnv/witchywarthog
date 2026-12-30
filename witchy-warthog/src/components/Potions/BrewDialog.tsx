@@ -10,6 +10,7 @@ import { erupt, glitter } from '../Village/sparks';
 import { drink, takeAntidote, useActivePotion } from './activePotion';
 import { toss } from './toss';
 import { useFoundPotions } from './useFoundPotions';
+import TrophyWon from '../WizardRoom/TrophyWon';
 
 const STIR_MS = 1500;
 
@@ -31,7 +32,7 @@ const BrewDialog: React.FC<Props> = ({ uid, isStill, onClose }) => {
   const [isStirring, setIsStirring] = useState(false);
   const [hue, setHue] = useState(0);
   // What came of the last brew. The count starts its animation again.
-  const [outcome, setOutcome] = useState<{ count: number; potionId?: string; line?: string } | null>(null);
+  const [outcome, setOutcome] = useState<{ count: number; potionId?: string; line?: string; isLastOne?: boolean } | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(active?.id ?? null);
   const surface = useRef<SVGEllipseElement>(null);
   const details = useRef<HTMLElement>(null);
@@ -56,7 +57,7 @@ const BrewDialog: React.FC<Props> = ({ uid, isStill, onClose }) => {
       setHue(0);
       playSound('hex');
     }
-    setOutcome({ count: (outcome?.count ?? 0) + 1, ...(potion ? { potionId: potion.id } : { line: mutter(reagents, found) }) });
+    setOutcome({ count: (outcome?.count ?? 0) + 1, ...(potion ? { potionId: potion.id, isLastOne: !found.includes(potion.id) && found.length === POTIONS.length - 1 } : { line: mutter(reagents, found) }) });
   };
 
   const add = (reagent: Reagent, from: HTMLElement) => {
@@ -132,6 +133,7 @@ const BrewDialog: React.FC<Props> = ({ uid, isStill, onClose }) => {
               {isActive && <small>{timeLeft(active.until - Date.now())}</small>}
             </div>
           </article>
+          {outcome?.isLastOne && <div className="brew-trophy"><TrophyWon id="all-potions" /></div>}
           <h3 className="brew-count">{found.length} of {POTIONS.length} discovered</h3>
           <div className="brew-shelf">
             {POTIONS.map(({ id, name }, index) => (

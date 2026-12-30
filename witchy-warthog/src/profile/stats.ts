@@ -42,6 +42,8 @@ export interface PlayerStats {
   holidays?: Record<string, number>;
   // Team games won against Queen Glitterhoof, by her mood. Missing until the first one.
   queens?: Record<string, number>;
+  // Daily challenges that were won. Missing until the first one.
+  dailyWins?: number;
   // What each familiar has learned from the games it was along for, see growth.ts. Missing until the first one.
   familiarXp?: Record<string, number>;
 }
@@ -62,6 +64,8 @@ export interface GameResult {
   chapter?: string;
   // The holiday whose challenge this game won.
   holiday?: string;
+  // Set when it was a daily challenge.
+  isDaily?: true;
 }
 
 const FULL_ONLINE_TABLE = 4;
@@ -101,6 +105,7 @@ export const resultForPlayer = (state: GameState, playerId: string | null, roomC
     ...(chapter ? { chapter: chapter.id } : {}),
     ...(holiday ? { holiday: holiday.id } : {}),
     ...(state.queen ? { queen: state.queen } : {}),
+    ...(state.daily ? { isDaily: true as const } : {}),
     roomCode: mode === 'online' ? roomCode : null,
     startedAt: state.startedAt ?? 0,
     kingdom: player.name,
@@ -148,6 +153,7 @@ export const applyResult = (stats: PlayerStats, result: GameResult): PlayerStats
       ? { ...stats.soloWinsByDifficulty, [result.hardestAi]: (stats.soloWinsByDifficulty[result.hardestAi] ?? 0) + 1 }
       : stats.soloWinsByDifficulty,
     kingdoms: { ...stats.kingdoms, [result.kingdom]: (stats.kingdoms[result.kingdom] ?? 0) + 1 },
+    ...(won && result.isDaily ? { dailyWins: (stats.dailyWins ?? 0) + 1 } : {}),
     ...(result.chapter ? { campaign: { ...stats.campaign, [result.chapter]: (stats.campaign?.[result.chapter] ?? 0) + 1 } } : {}),
     ...(won && result.queen ? { queens: { ...stats.queens, [result.queen]: (stats.queens?.[result.queen] ?? 0) + 1 } } : {}),
     ...(result.holiday ? { holidays: { ...stats.holidays, [result.holiday]: (stats.holidays?.[result.holiday] ?? 0) + 1 } } : {}),

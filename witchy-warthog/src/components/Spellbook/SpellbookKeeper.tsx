@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { useAuthUser, useSpellbook } from '../../profile/hooks';
-import { isCollected, playedCards } from '../../profile/spellbook';
+import { isCollected, playedCards, wonQuests } from '../../profile/spellbook';
 import { addToSpellbook } from '../../services/spellbook';
 
-// Writes the cards a player plays into their spellbook during the game, so that cards they lose again
+// Writes the cards a player plays, and the secret quest they complete, into their spellbook during the game, so that cards they lose again
 // and games that never finish count too. Shows nothing.
 const SpellbookKeeper: React.FC = () => {
   const { gameState, activeRoomCode, viewerPlayerId, hasUnsavedMoves } = useGameState();
@@ -21,7 +21,7 @@ const SpellbookKeeper: React.FC = () => {
     // A move that isn't saved yet can still be refused.
     if (!uid || !book || hasUnsavedMoves) return;
     const player = gameState.players.find(({ id }) => id === viewerPlayerId);
-    const ids = player ? playedCards(player).filter(id => !isCollected(book, id) && !sent.current.has(id)) : [];
+    const ids = player ? [...playedCards(player), ...wonQuests(gameState, player)].filter(id => !isCollected(book, id) && !sent.current.has(id)) : [];
     if (ids.length === 0) return;
     ids.forEach(id => sent.current.add(id));
     addToSpellbook(uid, ids).catch(() => {});

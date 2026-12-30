@@ -62,7 +62,7 @@ html:has(.cart.leaving) { overflow-x: hidden; }
 .merchant-gift { display: grid; justify-items: center; gap: 6px; color: #fff8e6; text-align: center; }
 .merchant-gift .curio { width: 190px; filter: drop-shadow(0 0 18px rgba(255, 224, 138, 0.65)); }
 .merchant-gift .curio { animation: curio-appear 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.merchant-gift > div { padding: 10px 18px 12px; border-radius: 14px; background: rgba(14, 16, 38, 0.84); }
+.merchant-gift > div:not(.trophy-won) { padding: 10px 18px 12px; border-radius: 14px; background: rgba(14, 16, 38, 0.84); }
 .merchant-gift h3 { margin: 0 0 4px; color: #ffe08a; font-family: var(--ww-serif); font-size: 1.5rem; }
 .merchant-gift p { margin: 0; font-size: 1.05rem; }
 @keyframes curio-appear { from { transform: scale(0.1) rotate(-25deg); opacity: 0; } }
@@ -71,11 +71,13 @@ html:has(.cart.leaving) { overflow-x: hidden; }
 .curio { display: block; width: 100%; overflow: visible; }
 .curio-rattle { transform-origin: 36px 30px; animation: curio-rattle 3.6s ease-in-out infinite; }
 .curio-twinkle { animation: relic-twinkle 2.6s ease-in-out infinite; }
+.curio-star { animation: curio-star 3.4s ease-in-out infinite; }
 .curio-rock { transform-origin: 36px 62px; animation: curio-rock 4s ease-in-out infinite; }
 .curio-float { animation: curio-float 3.8s ease-in-out infinite; }
 .curio-glance { animation: curio-glance 5s ease-in-out infinite; }
 .curio-seek { transform-origin: 36px 40px; animation: curio-seek 7s ease-in-out infinite; }
 .curio-flutter { transform-origin: 19px 14px; animation: curio-flutter 3s ease-in-out infinite; }
+@keyframes curio-star { 50% { opacity: 0.6; } }
 @keyframes curio-rattle { 0%, 60%, 100% { transform: none; } 66%, 78%, 90% { transform: translateY(-2px) rotate(-4deg); } 72%, 84% { transform: rotate(3deg); } }
 @keyframes curio-rock { 0%, 60%, 100% { transform: none; } 68%, 84% { transform: rotate(-6deg); } 76%, 92% { transform: rotate(6deg); } }
 @keyframes curio-float { 50% { transform: translateY(-2.5px); } }

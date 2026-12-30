@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M18 62L54 62L56 66L16 66Z" />
+    <path t="cel" fill="#a874f0" ink="1.2" lit="1" sun="-90" far="#40207c" d="M20 65L52 65L55 71Q36 74 17 71Z" />
+    <path t="cel" fill="#e8f6ff" ink="1.5" lit="0" dark="0" cool="#58d8ff" coolsun="185" coolwide="1.6" far="#a8b4f0" d="M29 8L43 8L42 19Q60 25 60 42Q59 63 36 64Q13 63 12 42Q12 25 30 19Z" />
+    <path t="cel" fill="#ff7898" ink="0.5" lit="0" dark="0" far="#e04070" d="M17.5 30Q26.8 27 36 30T54.5 30Q58.3 34.0 57.3 38L14.7 38Q13.7 34.0 17.5 30Z" />
+    <path t="cel" fill="#ffb850" ink="0.5" lit="0" dark="0" far="#f08030" d="M14.9 37Q25.4 34 36 37T57.1 37Q58.3 40.5 57.3 44L14.7 44Q13.7 40.5 14.9 37Z" />
+    <path t="cel" fill="#fff080" ink="0.5" lit="0" dark="0" far="#f0c038" d="M14.6 43Q25.3 40 36 43T57.4 43Q58.4 46.5 55.5 50L16.5 50Q13.6 46.5 14.6 43Z" />
+    <path t="cel" fill="#80e888" ink="0.5" lit="0" dark="0" far="#30a868" d="M16.0 49Q26.0 46 36 49T56.0 49Q57.0 52.2 51.9 55.5L20.1 55.5Q15.0 52.2 16.0 49Z" />
+    <path t="cel" fill="#78c8ff" ink="0.5" lit="0" dark="0" far="#3878e0" d="M19.3 54.5Q27.6 51.5 36 54.5T52.7 54.5Q53.7 57.0 47.0 59.5L25.0 59.5Q18.3 57.0 19.3 54.5Z" />
+    <path t="cel" fill="#c07a40" lit="1.2" sun="-90" glint="#f0b878" dark="1.6" ink="1.1" far="#5c2c18" d="M30 0Q36 -1.500 42 0L41.500 9L30.500 9Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.1" far="#c8741c" d="M27 7Q36 10 45 7L45 12Q36 15 27 12Z" />
+    <path fill="none" t="flat" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".85" d="M17 45Q15 33 23 26" />
+  </g>
+  <g id="moving">
+    <path t="glow" fill="#ffffff" ink="0.8" d="M36.00 34.00L37.97 39.28L43.61 39.53L39.20 43.04L40.70 48.47L36.00 45.36L31.30 48.47L32.80 43.04L28.39 39.53L34.03 39.28Z" />
+    <circle t="glow" cx="26" cy="34" r="1.6" fill="#ffffff" ink="0" rim="none" />
+    <circle t="glow" cx="47" cy="36" r="1.2" fill="#ffffff" ink="0" rim="none" />
+    <circle t="glow" cx="45" cy="53" r="1.6" fill="#ffffff" ink="0" rim="none" />
+  </g>
+</svg>

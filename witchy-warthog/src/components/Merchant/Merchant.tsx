@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { dayOf } from '../../daily';
-import { giftOf, greetingOn, isMerchantDay, parcelsFor, type Curio } from '../../merchant';
+import { CURIOS, giftOf, greetingOn, isMerchantDay, parcelsFor, type Curio } from '../../merchant';
 import { useMyProfile, useRequest } from '../../profile/hooks';
 import { saveCurio, type Profile } from '../../services/profiles';
 import { playSound } from '../../sound/sound';
 import Dialog from '../ui/Dialog';
 import { Painted } from '../ui/painted';
 import { glitter } from '../Village/sparks';
+import TrophyWon from '../WizardRoom/TrophyWon';
 import Cart from './Cart';
 import CurioDrawing, { BOX } from './CurioDrawing';
 
@@ -51,6 +52,7 @@ const Stall: React.FC<StallProps> = ({ uid, day, profile, onClose }) => {
             <h3>{gift.name}</h3>
             <p>{gift.description}</p>
           </div>
+          {CURIOS.every(({ id }) => id in shelf) && <TrophyWon id="all-curios" />}
         </div>
       </Dialog>
     );
