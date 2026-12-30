@@ -32,7 +32,10 @@ const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
 const SOLO_GAME_KEY = 'witchyWarthog.soloGame';
 // An unfinished online game that this player left for another one, so that they can go back.
 const LEFT_ROOM_KEY = 'witchyWarthog.leftRoom';
-const SOLO_PLAYER_ID = 'solo-player';
+// The guided first game. Kept apart, so that it never replaces a real solo game, and only until the tab is closed.
+const FIRST_GAME_KEY = 'witchyWarthog.firstGame';
+const FIRST_GAME_DONE_KEY = 'witchyWarthog.firstGameDone';
+export const SOLO_PLAYER_ID = 'solo-player';
 
 interface Resources extends ReagentBundle {
   gold: number;
@@ -180,6 +183,8 @@ export interface GameState {
   endedEarly?: boolean;
   // Solo games only. An online game keeps this in its room, because it isn't a move.
   isPaused?: boolean;
+  // The guided game for new players, see firstGame/firstGame.ts. It doesn't count toward player stats.
+  isFirstGame?: true;
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   pendingResearch?: PendingResearch | null;
@@ -404,6 +409,28 @@ export const loadSoloGame = (): GameState | null => {
   } catch {
     return null;
   }
+};
+
+const loadFirstGame = (): GameState | null => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(FIRST_GAME_KEY) ?? 'null');
+    return saved && upgradeGameState(saved);
+  } catch {
+    return null;
+  }
+};
+
+export const hasPlayedFirstGame = () => localStorage.getItem(FIRST_GAME_DONE_KEY) !== null;
+
+// Saves a game against AI players in this browser.
+const saveLocalGame = (state: GameState) => {
+  if (state.isFirstGame) {
+    sessionStorage.setItem(FIRST_GAME_KEY, JSON.stringify(state));
+    if (state.gameEnded && !state.endedEarly) localStorage.setItem(FIRST_GAME_DONE_KEY, 'yes');
+    return;
+  }
+  sessionStorage.removeItem(FIRST_GAME_KEY);
+  localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(state));
 };
 
 const defaultState = buildInitialGameState(DEFAULT_PLAYERS);
@@ -787,6 +814,8 @@ const GameStateContext = createContext<{
   playForOther: (update: (state: GameState) => GameState) => Promise<void>;
   initializeGame: (players: InitializePlayer[]) => GameState;
   startSoloGame: (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string) => void;
+  // Starts a game against AI players that was set up elsewhere.
+  startLocalGame: (state: GameState) => void;
   // Goes back to the solo game saved in this browser.
   resumeSoloGame: () => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
@@ -813,6 +842,7 @@ const GameStateContext = createContext<{
   playForOther: async () => {},
   initializeGame: () => defaultState,
   startSoloGame: () => {},
+  startLocalGame: () => {},
   resumeSoloGame: () => {},
   attachToRoom: () => {},
   leaveRoom: () => {},
@@ -830,7 +860,7 @@ export const useGameState = () => useContext(GameStateContext);
 
 export const GameStateProvider = ({ children }: { children: ReactNode }) => {
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(() => localStorage.getItem(ACTIVE_ROOM_KEY));
-  const [gameState, setRenderedState] = useState<GameState>(() => (activeRoomCode ? null : loadSoloGame()) ?? defaultState);
+  const [gameState, setRenderedState] = useState<GameState>(() => (activeRoomCode ? null : loadFirstGame() ?? loadSoloGame()) ?? defaultState);
   // Always the newest state, so a local move can return its result without waiting for a render.
   const latestState = useRef(gameState);
   const [viewerUid, setViewerUid] = useState<string | null>(() => localStorage.getItem(ACTIVE_UID_KEY));
@@ -843,7 +873,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
   // Saved after every move, so that reloading the page doesn't take one back.
   useEffect(() => {
     if (activeRoomCode || !isSoloGame(latestState.current)) return;
-    localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(latestState.current));
+    saveLocalGame(latestState.current);
   }, [activeRoomCode, gameState]);
 
   const onlineGame = useRef<OnlineGame | null>(null);
@@ -925,15 +955,17 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     return state;
   };
 
-  const startSoloGame = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string) => {
+  const startLocalGame = (state: GameState) => {
     rememberRoom();
     leaveRoom();
     setViewerUid(SOLO_PLAYER_ID);
     localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
-    const state = buildSoloGameState(kingdom, opponents, displayName);
     setGameState(state);
-    localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(state));
+    saveLocalGame(state);
   };
+
+  const startSoloGame = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string) =>
+    startLocalGame(buildSoloGameState(kingdom, opponents, displayName));
 
   const resumeSoloGame = () => {
     const saved = loadSoloGame();
@@ -1004,6 +1036,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         playForOther,
         initializeGame,
         startSoloGame,
+        startLocalGame,
         resumeSoloGame,
         attachToRoom,
         leaveRoom,

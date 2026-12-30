@@ -263,3 +263,7 @@
   .login-wizard,
   .circle-ring { animation: none; }
 }
+
+.login-first-game { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-top: 14px; border: 2px solid var(--ww-action); border-radius: 10px; color: var(--ww-ink); font-weight: 700; text-decoration: none; }
+.login-first-game:hover { background: rgba(255, 255, 255, 0.5); }
+.login-first-game img { width: 34px; height: 34px; object-fit: contain; }

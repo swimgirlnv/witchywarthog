@@ -547,6 +547,12 @@ const finishAiTurn = (state: GameState, message: string): GameState => {
   return { ...endTurnState(state), aiMoves: [...otherMoves, { playerId: player.id, playerName: player.name, message }] };
 };
 
+// Ends the turn of an AI player whose action was chosen elsewhere, once everything it left open is done.
+export const finishAiAction = (state: GameState, message: string): GameState => {
+  const finished = finishAction(state, 'advanced', Math.random);
+  return finishAiTurn(finished.state, [message, ...finished.messages].filter(Boolean).join(' '));
+};
+
 // Plays the next step of an AI player by the same rules as a human's: a bid, a pass, or a turn.
 // A turn that starts a duel goes on in later steps, once everyone has bid.
 // standInLevel is how well to play for a person who has left. Without it, only AI players are played.

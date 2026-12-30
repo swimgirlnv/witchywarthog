@@ -7,6 +7,7 @@ import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
 import Cauldron from '../Village/Cauldron';
 import VillageSquare from '../Village/VillageSquare';
+import FirstGameInvite from '../../firstGame/FirstGameInvite';
 import HallPage from './HallPage';
 import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
@@ -70,6 +71,7 @@ const GameHall: React.FC<GameHallProps> = ({
           <button type="button" className="hall-btn" onClick={returnToSolo}>Return to solo game</button>
         </section>
       )}
+      {uid && <FirstGameInvite uid={uid} />}
       {uid && <LetterPile uid={uid} />}
 
       <VillageSquare uid={uid} isStill={isSlow} />

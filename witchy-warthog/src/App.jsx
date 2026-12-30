@@ -13,6 +13,7 @@ import OwlPost from './components/OwlPost/OwlPost';
 import SpellbookKeeper from './components/Spellbook/SpellbookKeeper';
 import SpellbookPage from './components/Spellbook/SpellbookPage';
 import SparkleTrail from './components/SparkleTrail/SparkleTrail';
+import FirstGamePage from './firstGame/FirstGamePage';
 import { GameStateProvider } from './contexts/GameStateContext';
 import './App.css'; // Import your global styles here
 
@@ -26,6 +27,7 @@ const App = () => {
             <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /><SpellbookKeeper /></FlairProvider>} />
             <Route path="/join/:code?" element={<JoinGame />} />
             <Route path="/solo" element={<SoloSetup />} />
+            <Route path="/first-game" element={<FirstGamePage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/:uid" element={<ProfilePage />} />
             <Route path="/spellbook" element={<SpellbookPage />} />

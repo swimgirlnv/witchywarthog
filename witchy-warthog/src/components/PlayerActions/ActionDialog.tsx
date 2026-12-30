@@ -81,6 +81,7 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
           <button
             key={candidate.id}
             type="button"
+            data-guide={`card-${candidate.id}`}
             className={`ww-gather-card ${candidate.id === cardId ? 'selected' : ''}`}
             aria-pressed={candidate.id === cardId}
             onClick={() => choose(candidate.id)}
@@ -200,6 +201,7 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
           <button
             key={candidate}
             type="button"
+            data-guide={`reagent-${candidate}`}
             className={`ww-convert-row ${picked.includes(candidate) ? 'selected' : ''}`}
             aria-pressed={picked.includes(candidate)}
             disabled={have[candidate] === 0}
