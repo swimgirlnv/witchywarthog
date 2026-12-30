@@ -20,7 +20,7 @@ import { claimAchievements } from '../scoring';
 import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, SHORT_GAME_ROUNDS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
-  bestTake, canDelve, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
+  bestTake, canDelve, canPay, dungeonGold, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
   onFamiliarSummoned, onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, researchCost,
   shownReagents, towerPrice, wizardReagents,
 } from '../rules';
@@ -158,7 +158,7 @@ export interface DungeonCard {
   monsterKind?: MonsterKind;
   // How many hits the card gave the last time it was drawn.
   hits?: number;
-  // The gold that a Block spell paid for it the last time it was drawn. Unlike treasure, it is paid at once and never lost.
+  // The gold that a Block spell gave for it the last time it was drawn. Like treasure, it is only yours once you get out.
   bounty?: number;
 }
 
@@ -831,7 +831,6 @@ export const drawDungeonCardState = (state: GameState, playerId: string) => {
   const drawnCard = { ...card, hits, bounty };
   player.dungeonDrawnThisExpedition.push(drawnCard);
   player.dungeonHits += drawnCard.hits;
-  if (bounty > 0) gainGold(player, bounty);
 
   if (player.dungeonHits >= hitsToDefeat(player)) {
     noteDefeat(player, player.dungeonDrawnThisExpedition, card);
@@ -855,7 +854,9 @@ export const endDungeonExpeditionState = (state: GameState, playerId: string) =>
   const drawn = player.dungeonDrawnThisExpedition;
   noteRun(player, drawn);
   const undead = drawn.filter(card => controlsUndead(player, card));
-  keepTreasures(player, drawn.filter(card => card.type === 'treasure' || card.type === 'item'));
+  const treasures = drawn.filter(card => card.type === 'treasure' || card.type === 'item');
+  keepTreasures(player, treasures);
+  gainGold(player, dungeonGold(drawn) - dungeonGold(treasures));
   player.undead = [...(player.undead ?? []), ...undead];
   player.dungeonHits = 0;
   player.dungeonDrawnThisExpedition = [];

@@ -127,12 +127,9 @@ export const gainGold = (player: Player, amount: number) => {
   player.goldEarnedThisTurn += amount;
 };
 
-// The gold that blocked monsters paid on a trip through the dungeon.
-export const bountyOf = (cards: DungeonCard[]) => cards.reduce((sum, { bounty = 0 }) => sum + bounty, 0);
-
-// All gold of a trip: the treasure, and what blocked monsters paid.
+// All gold found on a trip through the dungeon: the treasure, and the gold for blocked monsters.
 export const dungeonGold = (cards: DungeonCard[]) =>
-  cards.reduce((sum, { type, value = 0 }) => sum + (type === 'treasure' ? value : 0), bountyOf(cards));
+  cards.reduce((sum, { type, value = 0, bounty = 0 }) => sum + (type === 'treasure' ? value : 0) + bounty, 0);
 
 // Pays everyone whose cast spell answers something that any player did.
 const payOwners = (state: GameState, effect: string) => {

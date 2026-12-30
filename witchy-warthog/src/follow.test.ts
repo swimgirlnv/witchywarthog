@@ -56,7 +56,7 @@ describe('following a turn', () => {
     expect(endTurnState(beaten).players[0]).not.toHaveProperty('beatenBy');
   });
 
-  it('counts the gold for blocked monsters, which a defeat doesn\'t take', () => {
+  it('counts the gold for blocked monsters, which a defeat takes too', () => {
     const lich = (id: string): DungeonCard => ({ ...monster(id), monsterKind: 'Undead' });
     const giant: DungeonCard = { ...monster('ogre'), monsterKind: 'Giant' };
     const delve = (...cards: DungeonCard[]) => {
@@ -68,9 +68,9 @@ describe('following a turn', () => {
     expect(leave(delve(giant)[1])).toBe('got out of the dungeon with 1 gold!');
     expect(leave(delve(giant, gold('g1'))[1])).toBe('got out of the dungeon with 5 gold!');
     const [before, after] = delve(giant, lich('l1'), lich('l2'));
-    expect(dungeonEnding(before, after)).toBe('was beaten in the dungeon but kept 1 gold!');
+    expect(dungeonEnding(before, after)).toBe('was beaten in the dungeon and lost 1 gold!');
     const [rich, robbed] = delve(giant, gold('g1'), lich('l1'), lich('l2'));
-    expect(dungeonEnding(rich, robbed)).toBe('was beaten in the dungeon and lost 4 gold!');
+    expect(dungeonEnding(rich, robbed)).toBe('was beaten in the dungeon and lost 5 gold!');
   });
 
   it('sums up a turn without mana or gold', () => {

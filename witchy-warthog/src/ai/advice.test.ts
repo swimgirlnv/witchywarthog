@@ -89,6 +89,10 @@ describe('expert advice', () => {
     state.players[0].dungeonHits = 1;
     state.players[0].dungeonDrawnThisExpedition = Array.from({ length: 9 }, (_, index) => ({ id: `${index}`, type: 'treasure', description: '', image: '', value: 9 }));
     expect(adviseDungeon(state)).toBeLessThan(0);
+    // Gold for blocked monsters is at risk too.
+    state.players[0].spells.push({ ...state.spellsOnOffer[0], effect: 'blockGoblin', duration: 'ongoing' as const, isCast: true });
+    state.players[0].dungeonDrawnThisExpedition = Array.from({ length: 15 }, (_, index) => ({ id: `${index}`, type: 'monster', monsterKind: 'Goblinoid', description: '', image: '', hits: 0, bounty: 1 }));
+    expect(adviseDungeon(state)).toBeLessThan(0);
     expect(adviseSpell(state)).toHaveLength(4);
     state.duel = { wizardId: state.wizardsOnOffer[0].id, starterId: 'ai', bidderId: 'me', leaderId: 'ai', highestBid: 1, passedIds: [], bids: { ai: 1 } } as unknown as GameState['duel'];
     const bid = adviseBid(state)!;

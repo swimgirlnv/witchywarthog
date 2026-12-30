@@ -237,7 +237,7 @@ export const worthOfDrawing = (player: Player, deck: DungeonCard[]) => {
   const { loot, monsters, traps } = dungeonOdds(player, deck);
   const hitsLeft = hitsToDefeat(player) - player.dungeonHits;
   const deadly = (hitsLeft <= 1 ? monsters : 0) + (hitsLeft <= TRAP_HITS ? traps : 0);
-  const atRisk = player.dungeonDrawnThisExpedition.reduce((sum, card) => sum + (card.type === 'monster' && lootOf(player, card) === 1 ? 0 : lootOf(player, card)), 0);
+  const atRisk = player.dungeonDrawnThisExpedition.reduce((sum, card) => sum + lootOf(player, card), 0);
   return (loot - deadly * atRisk) / deck.length;
 };
 

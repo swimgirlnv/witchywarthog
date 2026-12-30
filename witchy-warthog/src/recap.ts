@@ -41,12 +41,12 @@ const keepBest = <Name extends FeatName>(player: Player, name: Name, feat: NonNu
 };
 
 const lootOf = (cards: DungeonCard[]) => ({
-  gold: cards.reduce((sum, card) => sum + (card.value ?? 0), 0),
+  gold: dungeonGold(cards),
   items: cards.filter(card => card.type === 'item').length,
 });
 
 export const noteRun = (player: Player, drawn: DungeonCard[]) => {
-  if (drawn.length > 0) keepBest(player, 'run', { cards: drawn.length, hits: player.dungeonHits, ...lootOf(drawn), gold: dungeonGold(drawn) });
+  if (drawn.length > 0) keepBest(player, 'run', { cards: drawn.length, hits: player.dungeonHits, ...lootOf(drawn) });
 };
 
 export const noteDefeat = (player: Player, drawn: DungeonCard[], foe: DungeonCard) => {
