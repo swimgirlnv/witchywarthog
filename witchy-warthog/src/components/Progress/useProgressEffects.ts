@@ -50,7 +50,9 @@ const DECK_CARD = { towers: 'tower', wizards: 'wizard', familiars: 'familiar', s
 
 // On small screens the rivals don't all fit, so bring the one who is playing into view.
 const showRival = (playerId: string) => {
-  const rival = findAnchor(`player-${playerId}`);
+  const tile = findAnchor(`player-${playerId}`);
+  // With their familiar, if they have one.
+  const rival = tile?.closest('.ww-rival-seat') ?? tile;
   const row = rival?.closest('.ww-rivals');
   if (rival && row) row.scrollLeft += rival.getBoundingClientRect().left - row.getBoundingClientRect().left;
 };
