@@ -28,7 +28,7 @@ const Leg: React.FC<{ x: number; isFar?: boolean }> = ({ x, isFar }) => (
   </g>
 );
 
-// Climbs up behind the notice board, strolls along the top, and disappears again. Whatever comes after it is the ground.
+// Climbs into view, strolls across the square, and disappears again. Whatever comes after it is the ground.
 const Cat: React.FC<{ onPet: () => void }> = ({ onPet }) => {
   const [pets, setPets] = useState(0);
   const pet = (event: React.MouseEvent<HTMLButtonElement>) => {

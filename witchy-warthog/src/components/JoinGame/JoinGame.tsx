@@ -123,7 +123,7 @@ const JoinGame: React.FC = () => {
     return () => clearInterval(timer);
   }, [isPublicHost, roomCode]);
 
-  const handleCreate = async () => {
+  const handleCreate = async (visibility: RoomVisibility) => {
     if (!uid) {
       setJoinError('Please sign in before creating a game.');
       return;
@@ -132,8 +132,7 @@ const JoinGame: React.FC = () => {
     try {
       setJoinError('');
       setBusy(true);
-      // The host can make it public in the lobby.
-      const code = await createRoom(uid, await getPlayerName(uid), 'private');
+      const code = await createRoom(uid, await getPlayerName(uid), visibility);
       enterLobby(code);
     } catch (error: any) {
       setJoinError(error?.message ?? 'Could not create game.');
