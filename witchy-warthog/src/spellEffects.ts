@@ -1,6 +1,6 @@
 import type { DungeonCard, Familiar, GameState, Player, ResourceOptions, Spell, Tower, Wizard } from './contexts/GameStateContext';
 import { callName } from './names';
-import { REAGENTS, REAGENT_LABELS } from './cardLists/reagents';
+import { REAGENTS, REAGENT_LABELS, reagentBundle } from './cardLists/reagents';
 import { trapCards } from './cardLists/dungeon';
 import { shuffleArray } from './cardLists/shuffle';
 import {
@@ -13,6 +13,8 @@ import { familiarGold, largestSchoolCount, ownedCards } from './scoring';
 // Every function here changes the state it is given, so give it a copy.
 
 export type Prompt =
+  // Pick 2 different starting reagents (page 6). Everyone does this before the first turn.
+  | { kind: 'start' }
   // Cast one spell after gathering, or any number after a familiar's Gather and Cast (page 13).
   // After casting several at once, passedOver holds the spells the player could have added but didn't.
   | { kind: 'cast'; many: boolean; passedOver?: string[] }
@@ -211,6 +213,7 @@ const DECK_LABELS: Record<DeckKey, string> = {
 };
 
 const LOOK_AHEAD = 5;
+export const START_REAGENTS = 2;
 
 // Scry Wizard, Scry Tower and Scry Familiar. The cards that are not taken stay where they were.
 const scry = (kind: 'wizard' | 'tower' | 'familiar', deckKey: 'wizardDeck' | 'towerDeck' | 'familiarDeck'): CastEffect => ({
@@ -531,8 +534,37 @@ export const castSpell = (state: GameState, player: Player, spellId: string): st
   return `Cast ${spell.name}. ${takeEffect(state, player, spell)}`.trim();
 };
 
+// People pick first, so that nobody waits for the AI players.
+const startOrder = (state: GameState) => {
+  const seats = state.players.map((_, seat) => seat);
+  return [...seats.filter(seat => !state.players[seat].aiDifficulty), ...seats.filter(seat => state.players[seat].aiDifficulty)];
+};
+
+export const isPickingStart = (state: GameState) => currentPrompt(state)?.kind === 'start';
+
+// The last step of the setup. Whoever is picking counts as the active player, and then the first player begins.
+export const askForStart = (state: GameState): GameState =>
+  ({ ...state, currentPlayerIndex: startOrder(state)[0], prompts: [{ kind: 'start' }] });
+
+const takeStart = (state: GameState, player: Player, picked: ResourceOptions) => {
+  REAGENTS.forEach(reagent => { player.resources[reagent] += picked[reagent]; });
+  const order = startOrder(state);
+  const next = order[order.indexOf(state.currentPlayerIndex) + 1];
+  state.currentPlayerIndex = next ?? 0;
+  if (next !== undefined) ask(state, { kind: 'start' });
+  return '';
+};
+
 const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptView | null => {
   switch (prompt.kind) {
+    case 'start':
+      return {
+        prompt,
+        title: 'Pick 2 starting reagents',
+        hint: '',
+        choices: [],
+        pick: { from: reagentBundle(() => 1), exactly: START_REAGENTS, run: picked => takeStart(state, player, picked) },
+      };
     case 'cast': {
       const castable = player.spells.filter(spell => canCastSpell(player, spell));
       if (castable.every(({ id }) => prompt.passedOver?.includes(id))) return null;

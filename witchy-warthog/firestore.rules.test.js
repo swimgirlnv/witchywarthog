@@ -217,15 +217,29 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for publi
     await assertFails(update('cat', 'PUB', { players: [player('ann'), player('cat')] }));
     await assertFails(update('cat', 'PUB', { players: [player('ann'), player('bob', 'k'), player('dee')] }));
     await assertFails(update('bob', 'PUB', { visibility: 'private' }));
+    await assertFails(update('bob', 'PUB', { friendly: true }));
     await assertSucceeds(update('bob', 'PUB', { players: [player('ann')] }));
   });
 
   it('lets only the host change who can join, remove players and close the lobby', async () => {
     await seed('games_test/OLD', room('OLD', undefined, [player('ann'), player('bob')]));
     await assertSucceeds(update('ann', 'OLD', { visibility: 'public' }));
+    await assertFails(update('ann', 'OLD', { friendly: 'yes' }));
+    await assertSucceeds(update('ann', 'OLD', { friendly: true }));
+    // Guests can still come and go once it is set.
+    await assertSucceeds(update('bob', 'OLD', { players: [player('ann'), player('bob', 'k')] }));
     await assertSucceeds(update('ann', 'OLD', { players: [player('ann')] }));
     await assertFails(deleteDoc(doc(as('bob'), 'games_test/OLD')));
     await assertSucceeds(deleteDoc(doc(as('ann'), 'games_test/OLD')));
+  });
+
+  it('lets only the host choose the house rules', async () => {
+    await seed('games_test/PUB', room('PUB', 'public', [player('ann'), player('bob')]));
+    await assertFails(update('bob', 'PUB', { houseRules: ['wildNights'] }));
+    await assertFails(update('ann', 'PUB', { houseRules: 'wildNights' }));
+    await assertSucceeds(update('ann', 'PUB', { houseRules: ['wildNights'] }));
+    await assertFails(update('bob', 'PUB', { houseRules: [] }));
+    await assertSucceeds(update('bob', 'PUB', { players: [player('ann'), player('bob', 'k')] }));
   });
 
   it('keeps started games playable and undeletable', async () => {
@@ -276,6 +290,20 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for publi
     await assertFails(deleteDoc(doc(as('ann'), 'games_test/PRV/messages/m1')));
     await assertSucceeds(getDocs(collection(as('bob'), 'games_test/PRV/messages')));
     await assertFails(getDocs(collection(as('cat'), 'games_test/PRV/messages')));
+  });
+
+  it('opens the chat in the lobby, and lets only the host clear it', async () => {
+    await seed('games_test/PRV', room('PRV', 'private', [player('ann'), player('bob')]));
+    const message = (uid, id) => doc(as(uid), 'games_test/PRV/messages', id);
+    const send = (uid, id) => setDoc(message(uid, id), { uid, text: 'Hello', createdAt: serverTimestamp() });
+    await assertSucceeds(send('ann', 'm1'));
+    await assertSucceeds(send('bob', 'm2'));
+    await assertFails(send('cat', 'm3'));
+    await assertSucceeds(getDocs(collection(as('bob'), 'games_test/PRV/messages')));
+    await assertFails(getDocs(collection(as('cat'), 'games_test/PRV/messages')));
+    await assertFails(deleteDoc(message('bob', 'm2')));
+    await assertFails(deleteDoc(message('cat', 'm2')));
+    await assertSucceeds(deleteDoc(message('ann', 'm2')));
   });
 });
 

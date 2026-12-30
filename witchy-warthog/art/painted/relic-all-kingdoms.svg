@@ -1,16 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
   <g id="still">
-    <path t="metal" round="6" ink="1.1" fill="#f2b92f" d="M10 54L5 20l15 14L36 8l16 26 15-14-5 34z" />
-    <path t="metal" round="6" ink=".5" fill="#ffe28a" d="M36 14l10 22-10 12-10-12z" />
-    <path t="metal" round="6" ink="1.1" fill="#d99a20" d="M9 53h54v14H9z" />
-    <circle round="8" ink=".5" cx="16" cy="60" r="3.500" fill="#2fa348" />
-    <circle round="8" ink=".5" cx="24" cy="60" r="3.500" fill="#e04634" />
-    <circle round="8" ink=".5" cx="32" cy="60" r="3.500" fill="#2b8fd8" />
-    <circle round="8" ink=".5" cx="40" cy="60" r="3.500" fill="#fff0a0" />
-    <circle round="8" ink=".5" cx="48" cy="60" r="3.500" fill="#8a49d0" />
-    <circle round="8" ink=".5" cx="56" cy="60" r="3.500" fill="#fffdf4" />
-    <circle round="8" ink="1.1" cx="5" cy="19" r="3.500" fill="#ff5f7a" />
-    <circle round="8" ink="1.1" cx="36" cy="7" r="4.500" fill="#59e0ff" />
-    <circle round="8" ink="1.1" cx="67" cy="19" r="3.500" fill="#ff5f7a" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.1" a="70" far="#c8741c" d="M10 48L5 21Q12 32 20 33Q22 26 24 21Q27 32 36 34L36 50Z" />
+    <path t="cel" fill="#ff9cc0" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#c02860" d="M5 14.2a3.8 3.8 0 1 0 .1 0Z" />
+    <path t="cel" fill="#c8a8ff" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#6838c8" d="M24 14.8a3.2 3.2 0 1 0 .1 0Z" />
+    <path t="stroke" fill="#ffe48c" size="1.5" rim="0" ink="0.55" round="1" d="M12 44Q13 37 19 38Q22 41 18.500 43.500Q15.500 43 17 40.500" />
+    <path t="stroke" fill="#ffe48c" size="1.5" rim="0" ink="0.55" round="1" d="M28 44Q22 45 23 39Q25 36 27 38" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="250" glint="#fffbe0" dark="1.5" ink="1.1" a="110" far="#c8741c" d="M62.0 48.0L67.0 21.0Q60.0 32.0 52.0 33.0Q50.0 26.0 48.0 21.0Q45.0 32.0 36.0 34.0L36.0 50.0Z" />
+    <path t="cel" fill="#ff9cc0" lit="0.9" sun="290" glint="#ffffff" dark="1.2" ink="0.8" far="#c02860" d="M67 14.2a3.8 3.8 0 1 0 .1 0Z" />
+    <path t="cel" fill="#c8a8ff" lit="0.9" sun="290" glint="#ffffff" dark="1.2" ink="0.8" far="#6838c8" d="M48 14.8a3.2 3.2 0 1 0 .1 0Z" />
+    <path t="stroke" fill="#ffe48c" size="1.5" rim="0" ink="0.55" round="1" d="M60.0 44.0Q59.0 37.0 53.0 38.0Q50.0 41.0 53.5 43.5Q56.5 43.0 55.0 40.5" />
+    <path t="stroke" fill="#ffe48c" size="1.5" rim="0" ink="0.55" round="1" d="M44.0 44.0Q50.0 45.0 49.0 39.0Q47.0 36.0 45.0 38.0" />
+    <path t="cel" fill="#ffdc74" lit="1.5" sun="-30" glint="#fffbe0" dark="1.5" ink="1.1" a="80" far="#c8741c" d="M36 7Q41 20 47 34L45 49L27 49L25 34Q31 20 36 7Z" />
+    <path t="cel" fill="#a8f4ff" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#2878d8" d="M36 0.9000000000000004a4.6 4.6 0 1 0 .1 0Z" />
+    <path t="cel" fill="#a8fcff" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="1" far="#2060d0" d="M36 19L41.500 30L36 42L30.500 30Z" />
+    <path t="cel" fill="#3c90e8" ink="0" lit="0" dark="0" opacity="0.6" far="#2050b8" d="M36 19L36 42L41.500 30Z" />
+    <path t="flat" fill="#160c22" d="M9 47Q36 53 63 47L64 64Q36 70 8 64Z" />
+    <path t="cel" fill="#f0a83c" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.1" far="#8c4414" d="M10 48Q36 54 62 48L63 62Q36 68 9 62Z" />
+    <path t="cel" fill="#8cf08c" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#187838" d="M15 52.6L18.2 56L15 59.4L11.8 56Z" />
+    <path t="cel" fill="#ff9c9c" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#b01c34" d="M23.5 54.2L26.7 57.6L23.5 61.0L20.3 57.6Z" />
+    <path t="cel" fill="#9cd4ff" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#1c50c0" d="M32 55.1L35.2 58.5L32 61.9L28.8 58.5Z" />
+    <path t="cel" fill="#fff4a0" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#d08c18" d="M40.5 55.1L43.7 58.5L40.5 61.9L37.3 58.5Z" />
+    <path t="cel" fill="#d8a8ff" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#6028b8" d="M49 54.2L52.2 57.6L49 61.0L45.8 57.6Z" />
+    <path t="cel" fill="#ffffff" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="0.8" far="#8c98c0" d="M57 52.6L60.2 56L57 59.4L53.8 56Z" />
   </g>
 </svg>

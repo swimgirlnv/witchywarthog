@@ -7,7 +7,7 @@ import { mixed } from './wildMagic';
 
 export type HouseRuleId =
   | 'freeResearch' | 'openDungeon' | 'duelPrize' | 'familiarGifts' | 'storm' | 'richHarvest' | 'manyMedals' | 'shortGame'
-  | 'wildHat';
+  | 'wildNights' | 'cursedDungeon' | 'restlessMarket' | 'wildHat';
 
 export interface HouseRule {
   id: HouseRuleId;
@@ -21,6 +21,9 @@ export const SHORT_GAME_ROUNDS = 12;
 export const MANY_MEDALS = 8;
 
 export const HOUSE_RULES: HouseRule[] = [
+  { id: 'wildNights', name: 'Wild Magic Nights', description: 'Under a full moon, familiars cost half. In a meteor shower, your gather card gives everything on it twice.' },
+  { id: 'cursedDungeon', name: 'Cursed Dungeon', description: 'Gold in the dungeon is worth double, but a single hit defeats you.' },
+  { id: 'restlessMarket', name: 'Restless Market', description: 'The wizards and spells on offer change after every round.' },
   { id: 'freeResearch', name: 'Open Library', description: 'Researching a spell costs no mana.' },
   { id: 'openDungeon', name: 'Open Dungeon', description: 'Anyone can enter the dungeon as their action, without a familiar.' },
   { id: 'duelPrize', name: 'Prize Duels', description: `Whoever wins a duel also gets ${DUEL_PRIZE_GOLD} gold.` },

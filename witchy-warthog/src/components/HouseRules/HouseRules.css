@@ -1,0 +1,51 @@
+/* The panel and its colors are in GameHall.css. */
+.house-rules { margin-top: 24px; }
+.house-rules summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; cursor: pointer; list-style: none; }
+.house-rules summary::-webkit-details-marker { display: none; }
+.house-rules summary::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin: 0 6px 4px auto;
+  border: solid var(--ww-gold);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.house-rules[open] summary::after { margin-bottom: -6px; transform: rotate(225deg); }
+.house-rules-chosen { color: var(--ww-gold); font-weight: 600; }
+
+.house-rules-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.house-rules .house-rules-list { margin-top: 16px; }
+.house-rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+}
+button.house-rule { cursor: pointer; }
+button.house-rule:hover { border-color: var(--ww-line); }
+.house-rule[aria-pressed='true'] { border-color: var(--ww-gold); background: rgba(240, 192, 64, 0.16); }
+.house-rule[aria-pressed='true'] strong { color: var(--ww-gold); }
+.house-rule > img { flex: 0 0 auto; width: 44px; height: 44px; object-fit: contain; }
+.house-rule > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.house-rule strong { font-size: 1rem; }
+.house-rule span span { font-size: 0.85rem; line-height: 1.35; color: var(--ww-text-soft); }
+
+/* In a window on the board, over a picture. */
+.on-board .house-rule { background: rgba(255, 250, 240, 0.95); color: var(--ww-ink); }
+.on-board .house-rule span span { color: var(--ww-ink-soft); }

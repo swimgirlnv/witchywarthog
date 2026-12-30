@@ -10,7 +10,7 @@ import {
 } from '../ui/gameInfo';
 import { noReagents } from '../../cardLists/reagents';
 import { variableCost } from '../../cardLists/spells';
-import { castCount, gatherLimit, hasCast, researchCost, towerPrice, wizardReagents } from '../../rules';
+import { castCount, gatherLimit, hasCast, researchCost, shownReagents, towerPrice, wizardReagents } from '../../rules';
 import { ACTIONS, type ActionType, type ChosenAction } from './actions';
 import { ActionWindow, useLook } from './ActionWindow';
 import CastPreview, { castOutlook, missingToCast } from './CastPreview';
@@ -61,8 +61,9 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const canSwap = hasCast(player, 'miracle');
   const bonusCount = castCount(player, 'bloom');
 
-  const [shown, raised] = card && swapHalves ? [card.increase, card.gather] : [card?.gather ?? noReagents(), card?.increase ?? noReagents()];
-  const limit = gatherLimit(player, shown);
+  const [half, raised] = card && swapHalves ? [card.increase, card.gather] : [card?.gather ?? noReagents(), card?.increase ?? noReagents()];
+  const shown = shownReagents(gameState, half);
+  const limit = gatherLimit(gameState, player, shown);
   const mustPick = limit < reagentTotal(shown);
   const take = mustPick ? picked : shown;
   const isReady = reagentTotal(take) === limit;
@@ -86,8 +87,8 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
             aria-pressed={candidate.id === cardId}
             onClick={() => choose(candidate.id)}
           >
-            <span className="ww-gather-label">You gather{gatherLimit(player, candidate.gather) < reagentTotal(candidate.gather) ? ' 3 of' : ''}</span>
-            <Reagents bundle={candidate.gather} named />
+            <span className="ww-gather-label">You gather{gatherLimit(gameState, player, candidate.gather) < reagentTotal(candidate.gather) ? ' 3 of' : ''}</span>
+            <Reagents bundle={shownReagents(gameState, candidate.gather)} named />
             <span className="ww-gather-label up">Value goes up</span>
             <Reagents bundle={candidate.increase} named />
           </button>
@@ -150,6 +151,8 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const [from, setFrom] = useState<Reagent | ''>('');
   const [to, setTo] = useState<Reagent>(REAGENTS[0]);
   const [made, setMade] = useState(1);
+  const [isMix, setIsMix] = useState(false);
+  const [mix, setMix] = useState<ResourceOptions>(noReagents);
 
   const canTransform = hasCast(player, 'transform');
   const most = from ? Math.floor(player.resources[from] / 2) : 0;
@@ -171,9 +174,47 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const toggle = (reagent: Reagent) =>
     setPicked(picked.includes(reagent) ? picked.filter(other => other !== reagent) : [...picked, reagent].slice(-maxKinds));
 
+  const ways = (
+    <div className="ww-convert-ways" role="group" aria-label="Way to convert">
+      {[false, true].map(way => (
+        <button key={String(way)} type="button" data-guide={`convert-way-${way ? 'mix' : 'value'}`} className={`ww-choice ${isMix === way ? 'selected' : ''}`} aria-pressed={isMix === way} onClick={() => setIsMix(way)}>
+          <strong>{way ? 'Any mix' : maxKinds > 1 ? 'Up to 2 kinds' : 'One kind'}</strong>
+          <span>{way ? '1 mana each' : 'At its value'}</span>
+        </button>
+      ))}
+    </div>
+  );
+
+  if (isMix) {
+    const held = REAGENTS.reduce((all, reagent) => ({ ...all, [reagent]: player.resources[reagent] }), noReagents());
+    // Reagents can change while the player is still planning.
+    const given = REAGENTS.reduce((all, reagent) => ({ ...all, [reagent]: Math.min(mix[reagent], held[reagent]) }), noReagents());
+    const total = reagentTotal(given);
+    return (
+      <div className="ww-split">
+        <div className="ww-convert">
+          {ways}
+          <div className="ww-convert-mix"><ReagentPicker from={held} value={given} limit={reagentTotal(held)} onChange={setMix} /></div>
+        </div>
+        <Summary title="Your trade">
+          {reagentTotal(held) === 0 ? <p>You have no reagents yet.</p> : (
+            <>
+              <button type="button" className="ww-choice" disabled={total === reagentTotal(held)} onClick={() => setMix(held)}><strong>Pick all {reagentTotal(held)}</strong></button>
+              <p className="ww-big">+{total} mana</p>
+              <ConfirmButton disabled={total === 0} onClick={() => resolve('convertResourcesToMana', { mix: given })}>
+                {total === 0 ? 'Choose reagents' : `Convert ${total} reagent${total === 1 ? '' : 's'}`}
+              </ConfirmButton>
+            </>
+          )}
+        </Summary>
+      </div>
+    );
+  }
+
   return (
     <div className="ww-split">
       <div className="ww-convert">
+        {ways}
         {canTransform && (
           <div className="ww-field ww-transform">
             <span>First trade 2 for 1 (Transform)</span>

@@ -21,7 +21,7 @@ it('uses the kingdom alone for someone without a name', () => {
 });
 
 it('tells who won a duel by their own name', () => {
-  const state = buildSoloGameState(EMERALD, [], 'Bonk');
+  const state = { ...buildSoloGameState(EMERALD, [], 'Bonk'), prompts: [] };
   const { result } = applyPlayerAction(state, state.players[0].id, 'recruitWizard', { wizardId: state.wizardsOnOffer[0].id, bidAmount: 1 });
   expect(result.message).toContain('Bonk won ');
 });

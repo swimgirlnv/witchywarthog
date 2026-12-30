@@ -8,6 +8,9 @@ import { inviteGuests } from '../../ai/characters';
 import { loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { PORTRAITS } from '../Kingdom/portrait';
+import type { HouseRuleId } from '../../houseRules';
+import HouseRulePicker from '../HouseRules/HouseRulePicker';
+import FriendlyPicker from '../JoinGame/FriendlyPicker';
 import HallPage from '../JoinGame/HallPage';
 import KingdomPicker from '../JoinGame/KingdomPicker';
 import { KINGDOMS } from '../JoinGame/kingdoms';
@@ -17,11 +20,13 @@ const AI_COUNTS = Array.from({ length: MAX_AI_PLAYERS - MIN_AI_PLAYERS + 1 }, (_
 
 const SoloSetup: React.FC = () => {
   const [kingdomId, setKingdomId] = useState(KINGDOMS[0].id);
+  const [friendly, setFriendly] = useState(false);
   const [aiCount, setAiCount] = useState(MIN_AI_PLAYERS);
   // One entry per possible opponent, so lowering the count and raising it again keeps the choices.
   const [difficulties, setDifficulties] = useState<AiDifficulty[]>(() => Array(MAX_AI_PLAYERS).fill('medium'));
   // Who shows up, one from each kingdom. Whoever is from your own kingdom stays home.
   const [guests, setGuests] = useState(inviteGuests);
+  const [houseRules, setHouseRules] = useState<HouseRuleId[]>([]);
   const { startSoloGame, resumeSoloGame } = useGameState();
   const [savedGame] = useState(loadSoloGame);
   const hasSavedGame = savedGame !== null && !savedGame.gameEnded;
@@ -51,6 +56,7 @@ const SoloSetup: React.FC = () => {
       ownKingdom,
       rivals.map((rival, index) => ({ name: rival.name, difficulty: difficulties[index] })),
       profile?.displayName,
+      { friendly, houseRules },
     );
     navigate('/game');
   };
@@ -99,6 +105,8 @@ const SoloSetup: React.FC = () => {
             ))}
           </div>
 
+          <FriendlyPicker value={friendly} onChange={setFriendly} />
+
           <div className="solo-guests-heading">
             <h3>Playing against</h3>
             <button type="button" className="solo-shuffle" onClick={() => setGuests(inviteGuests())}>Shuffle rivals</button>
@@ -128,6 +136,8 @@ const SoloSetup: React.FC = () => {
           </div>
         </section>
       </div>
+
+      <HouseRulePicker value={houseRules} onChange={setHouseRules} />
 
       <footer className="hall-footer">
         <Link to="/first-game" className="hall-quiet-btn">Your first game</Link>

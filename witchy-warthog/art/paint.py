@@ -37,6 +37,10 @@ TEAL = np.array([92, 224, 244]) / 255
 LIGHT = np.array([0.42, -0.72, 0.55])
 
 
+# The materials that fur.py paints.
+FURRY = ('locks', 'form', 'stroke', 'cel')
+
+
 def rgb(text):
     text = text.lstrip('#')
     return np.array([int(text[i:i + 2], 16) for i in (0, 2, 4)]) / 255
@@ -71,7 +75,7 @@ class Painter:
     color = staticmethod(rgb)
 
     def raster(self, node):
-        plain = ET.Element(node.tag, {k: v for k, v in node.attrib.items() if k not in ('t', 'a', 'from', 'round', 'size', 'ink', 'rim', 'to', 'n', 'bend', 'wild', 'order', 'tone', 'flow', 'strand', 'hook', 'plump', 'blunt', 'quill')})
+        plain = ET.Element(node.tag, {k: v for k, v in node.attrib.items() if k not in ('t', 'a', 'from', 'round', 'size', 'ink', 'rim', 'to', 'n', 'bend', 'wild', 'order', 'tone', 'flow', 'strand', 'hook', 'plump', 'blunt', 'quill', 'far', 'mid', 'sun', 'lit', 'glint', 'dark', 'cool', 'coolwide', 'coolsun')})
         plain.extend(list(node))
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str, self.box))}" width="{self.w}" height="{self.h}">'
                f'{ET.tostring(plain, encoding="unicode")}</svg>')
@@ -183,7 +187,7 @@ class Painter:
 
     def paint(self, canvas, node, rng):
         kind = node.get('t', 'smooth')
-        if kind in ('locks', 'form', 'stroke'):
+        if kind in FURRY:
             return getattr(self.fur, kind)(canvas, node, rng)
         pixels = self.raster(node)
         mask = pixels[..., 3]
@@ -305,7 +309,7 @@ class Painter:
 
     def run(self):
         # Each row of locks has its own seed, so that changing one leaves the others as they were.
-        furry = [(node, self.seed(layer, f'-{at}')) for layer in self.layers for at, node in enumerate(layer) if node.get('t') in ('locks', 'form', 'stroke')]
+        furry = [(node, self.seed(layer, f'-{at}')) for layer in self.layers for at, node in enumerate(layer) if node.get('t') in FURRY]
         if furry:
             self.fur = Fur(self)
             self.fur.light(furry)
@@ -313,7 +317,7 @@ class Painter:
             rng = self.seed(layer)
             canvas = np.zeros((self.h, self.w, 4))
             for at, node in enumerate(layer):
-                self.paint(canvas, node, self.seed(layer, f'-{at}') if node.get('t') in ('locks', 'form', 'stroke') else rng)
+                self.paint(canvas, node, self.seed(layer, f'-{at}') if node.get('t') in FURRY else rng)
             alpha = canvas[..., 3:]
             straight = np.where(alpha > 0, canvas[..., :3] / np.maximum(alpha, 1e-6), 0)
             picture = Image.fromarray((np.clip(np.dstack([straight, alpha]), 0, 1) * 255).round().astype('uint8'))

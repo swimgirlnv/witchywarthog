@@ -5,12 +5,16 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
 import {
   checkInLobby, closeRoom, createRoom, joinRoom, removeFromLobby, selectKingdom,
-  setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
+  setHouseRules, setRoomFriendly, setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
 } from '../../services/gameRooms';
 import Campfire from './Campfire';
+import FriendlyPicker from './FriendlyPicker';
 import GameHall from './GameHall';
 import InviteFriends from './InviteFriends';
 import HallPage from './HallPage';
+import LobbyChat from './LobbyChat';
+import type { HouseRuleId } from '../../houseRules';
+import HouseRulePicker from '../HouseRules/HouseRulePicker';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
 import { KINGDOMS } from './kingdoms';
@@ -182,6 +186,24 @@ const JoinGame: React.FC = () => {
     }
   };
 
+  const handleHouseRulesChange = async (houseRules: HouseRuleId[]) => {
+    try {
+      setJoinError('');
+      await setHouseRules(roomCode, houseRules);
+    } catch (error: any) {
+      setJoinError(error?.message ?? 'Could not change the house rules.');
+    }
+  };
+
+  const handleFriendlyChange = async (friendly: boolean) => {
+    try {
+      setJoinError('');
+      await setRoomFriendly(roomCode, friendly);
+    } catch (error: any) {
+      setJoinError(error?.message ?? 'Could not change the spells.');
+    }
+  };
+
   const handleRemovePlayer = async (playerUid: string) => {
     try {
       setJoinError('');
@@ -235,6 +257,7 @@ const JoinGame: React.FC = () => {
           name: player.kingdomName ?? player.displayName,
           displayName: player.displayName,
         })),
+        { friendly: room.friendly, houseRules: room.houseRules },
       );
       await startGame(roomCode, uid, initialState);
       // Navigation is handled by the onSnapshot listener above
@@ -310,17 +333,22 @@ const JoinGame: React.FC = () => {
 
       <Campfire room={room} uid={uid} onRemove={isHost ? handleRemovePlayer : undefined} />
 
-      <div className="hall-columns">
+      <div className="hall-columns lobby-columns">
         <KingdomPicker selectedId={myKingdom} takenIds={takenIds} onSelect={handleKingdomSelect} />
 
-        <section className="hall-panel lobby-invites" aria-label="Who can join">
+        {uid && room && <LobbyChat key={roomCode} roomCode={roomCode} uid={uid} players={room.players} />}
+
+        <section className="hall-panel lobby-invites" aria-label="Game settings and invites">
           {isHost && (
             <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
           )}
+          <FriendlyPicker value={room?.friendly ?? false} onChange={handleFriendlyChange} disabled={!isHost} />
 
           {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
         </section>
       </div>
+
+      <HouseRulePicker value={room?.houseRules ?? []} onChange={isHost ? handleHouseRulesChange : undefined} />
 
       <footer className="hall-footer lobby-footer">
         <button type="button" className="hall-quiet-btn" onClick={handleLeave} disabled={busy}>
