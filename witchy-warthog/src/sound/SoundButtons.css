@@ -14,9 +14,9 @@
   line-height: 1;
 }
 .ww-board .ww-sound button:hover { border-color: #b79be8; }
-.ww-sound button.off span { opacity: 0.5; }
-/* A line through it, for the music note, which has no crossed out version of its own. */
-.ww-sound button.off::after { content: ''; position: absolute; width: 28px; height: 2px; border-radius: 2px; background: #ff8a70; transform: rotate(-45deg); }
+.ww-sound button.off .ww-icon { opacity: 0.5; }
+/* A line through the music note, which has no crossed out version of its own. */
+.ww-sound button.off:first-child::after { content: ''; position: absolute; width: 28px; height: 2px; border-radius: 2px; background: #ff8a70; transform: rotate(-45deg); }
 @media (min-width: 761px) {
   .ww-game-over .ww-sound { position: absolute; top: 14px; right: 14px; }
 }

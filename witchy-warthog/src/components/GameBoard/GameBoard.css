@@ -490,6 +490,9 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-rules h3 { font-family: var(--ww-serif); font-size: 1.1rem; }
 .ww-rules ul { margin: 4px 0 0; padding-left: 20px; }
 .ww-rules li { margin-bottom: 3px; }
+.ww-rules ul.with-icons { padding: 0; list-style: none; }
+.ww-rules .with-icons li { display: flex; gap: 10px; margin-bottom: 8px; }
+.ww-rules .with-icons .ww-icon { flex: 0 0 auto; width: 34px; height: 34px; }
 
 /* Wizard's Duel */
 .ww-duel { display: flex; align-items: flex-start; justify-content: center; gap: 20px; padding: 8px; }

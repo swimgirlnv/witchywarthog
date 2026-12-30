@@ -4,8 +4,9 @@ import { hitsToDefeat } from '../../rules';
 import { useOpeningSound } from '../../sound/sound';
 import { ConfirmButton } from '../PlayerActions/controls';
 import '../Progress/Magic.css';
-import { art, icon } from '../ui/art';
+import { art } from '../ui/art';
 import Dialog from '../ui/Dialog';
+import { iconPicture } from '../ui/Icon';
 import DungeonStage, { Eyes, Hearts } from './DungeonStage';
 import { useRun } from './useRun';
 
@@ -67,7 +68,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
   return (
     <Dialog
       title="Into the dungeon"
-      icon={icon('delve')}
+      icon={iconPicture('key')}
       hint={`At ${maxHits} hits you leave with nothing.`}
       tone="dungeon"
       footer={(

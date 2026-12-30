@@ -133,7 +133,8 @@
 
 /* ── Hearts ── */
 .ww-hearts { display: inline-flex; gap: 4px; vertical-align: middle; }
-.ww-hearts img { width: 24px; height: auto; }
+.ww-hearts i { display: grid; font-style: normal; }
+.ww-hearts .ww-icon { width: 26px; height: 26px; }
 .ww-hearts .hit { animation: ww-hit 0.5s 0.5s backwards; }
 
 /* ── Beside a rival's turn ── */

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" unit="34">
+  <g id="pause">
+    <path t="metal" round="5" fill="#f2b92f" d="M14 8h13q2 0 2 2v44q0 2-2 2H14q-2 0-2-2V10q0-2 2-2zM37 8h13q2 0 2 2v44q0 2-2 2H37q-2 0-2-2V10q0-2 2-2z" />
+  </g>
+  <g id="chat">
+    <path t="cloth" a="0" round="4" fill="#f3e3bd" d="M12 8h40q8 0 8 8v20q0 8-8 8H30L15 58l2-14h-5q-8 0-8-8V16q0-8 8-8z" />
+    <path t="flat" fill="#6b3fa8" d="M20 22a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM32 22a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM44 22a4 4 0 1 1 0 8 4 4 0 0 1 0-8z" />
+  </g>
+  <g id="sound">
+    <path t="metal" round="5" fill="#f2b92f" d="M6 23h12L34 9v46L18 41H6z" />
+    <path t="flat" fill="none" stroke="#8fe9ff" stroke-width="5" stroke-linecap="round" d="M42 23q6 9 0 18M50 14q12 18 0 36" />
+  </g>
+  <g id="muted">
+    <path t="metal" round="5" fill="#a99bc4" d="M6 23h12L34 9v46L18 41H6z" />
+    <path t="flat" fill="none" stroke="#ff8a70" stroke-width="6" stroke-linecap="round" d="M43 24l15 16M58 24L43 40" />
+  </g>
+  <g id="music">
+    <path t="metal" round="4" fill="#f2b92f" d="M22 13l34-8v37a9 8 0 1 1-6-8V19l-22 5v26a9 8 0 1 1-6-8z" />
+  </g>
+  <g id="lock">
+    <path t="metal" round="4" fill="#c9d3e6" d="M16 30V20q0-15 16-15t16 15v10h-8V21q0-8-8-8t-8 8v9z" />
+    <path t="metal" round="6" fill="#f2b92f" d="M13 27h38q4 0 4 4v24q0 4-4 4H13q-4 0-4-4V31q0-4 4-4z" />
+    <path t="flat" fill="#4a2a10" d="M32 35a5 5 0 0 1 3 9l2 9H27l2-9a5 5 0 0 1 3-9z" />
+  </g>
+  <g id="unlocked">
+    <path t="metal" round="4" fill="#c9d3e6" d="M36 30V18q0-14 13-14t13 14v6h-8v-6q0-6-5-6t-5 6v12z" />
+    <path t="metal" round="6" fill="#f2b92f" d="M7 27h36q4 0 4 4v24q0 4-4 4H7q-4 0-4-4V31q0-4 4-4z" />
+    <path t="flat" fill="#4a2a10" d="M25 35a5 5 0 0 1 3 9l2 9H20l2-9a5 5 0 0 1 3-9z" />
+  </g>
+  <g id="globe">
+    <circle t="glass" round="16" fill="#3f8fe0" cx="32" cy="32" r="27" />
+    <path t="scale" size="3" ink=".6" round="4" fill="#58bd5c" d="M12 18q8-10 20-10 4 5-2 8 4 6-4 9 1 7-7 7-9-2-7-14zM36 30q8-6 18-2 3 8-4 17-6 9-11 7-2-6-1-10-6-5-2-12z" />
+  </g>
+  <g id="key">
+    <path t="metal" round="4" fill="#f2b92f" fill-rule="evenodd" d="M19 5a15 15 0 0 1 14 20l26 26v9H48v-7h-7v-7h-7l-9-12A15 15 0 1 1 19 5zM18 13a6 6 0 1 0 0 12 6 6 0 0 0 0-12z" />
+  </g>
+  <g id="swords">
+    <path t="metal" round="4" fill="#cfdcee" d="M4 4l12 3 30 32-7 7L7 16z" />
+    <path t="metal" round="4" fill="#e6eefa" d="M60 4l-12 3-30 32 7 7 32-30z" />
+    <path t="metal" round="4" fill="#f2b92f" d="M10 34l5-4 20 20-4 5zM54 34l-5-4-20 20 4 5z" />
+    <path t="cloth" round="4" fill="#9c3fb8" d="M15 45l5 5-9 11-7-7zM49 45l-5 5 9 11 7-7z" />
+  </g>
+  <g id="heart">
+    <path t="glass" round="10" fill="#ff4f7b" d="M32 58Q5 40 5 22 6 7 19 7q9 0 13 9 4-9 13-9 13 0 14 15 0 18-27 36z" />
+  </g>
+  <g id="broken">
+    <path t="stone" round="9" fill="#8a7a96" d="M29 56Q3 38 4 21 5 7 18 7q8 0 11 7l-6 10 9 9-8 9z" />
+    <path t="stone" round="9" fill="#8a7a96" d="M34 57Q61 38 60 21 59 7 46 7q-9 0-13 8l-4 9 9 9-9 10z" />
+  </g>
+  <g id="sparkle">
+    <path t="glow" fill="#ffc93d" d="M26 6q3 20 21 25-18 5-21 27-3-22-21-27 18-5 21-25z" />
+    <path t="glow" ink=".7" fill="#ffd96b" d="M50 3q1 9 10 11-9 2-10 12-1-10-10-12 9-2 10-11zM51 40q1 7 8 9-7 2-8 10-1-8-8-10 7-2 8-9z" />
+  </g>
+  <g id="toad">
+    <path t="scale" size="4" round="8" fill="#5fa83c" d="M12 40Q2 44 4 56h16zM52 40q10 4 8 16H44z" />
+    <path t="scale" size="4" round="12" fill="#78c44a" d="M12 22Q9 8 20 8q7 0 9 7h6q2-7 9-7 11 0 8 14 8 8 7 18-3 16-27 16T5 40q-1-10 7-18z" />
+    <path round="8" ink=".7" fill="#e9efac" d="M13 41q19 9 38 0-2 13-19 13T13 41z" />
+    <circle t="glow" ink=".8" fill="#ffc93d" cx="20" cy="17" r="6.500" />
+    <circle t="glow" ink=".8" fill="#ffc93d" cx="44" cy="17" r="6.500" />
+    <path t="flat" fill="#1c0f26" d="M15 16h10v3H15zM39 16h10v3H39z" />
+    <path t="flat" fill="none" stroke="#1c3a14" stroke-width="2.500" stroke-linecap="round" d="M11 36q21 12 42 0" />
+  </g>
+  <g id="bolt">
+    <path t="glow" fill="#ffc22e" d="M37 2L10 36h16l-6 26 32-38H34z" />
+  </g>
+  <g id="eye">
+    <path t="scale" size="4" round="6" fill="#7a4fc0" d="M2 32Q16 9 32 9t30 23Q48 55 32 55T2 32z" />
+    <path round="6" ink=".6" fill="#fdf4dc" d="M9 32q11-15 23-15t23 15Q44 47 32 47T9 32z" />
+    <circle t="glow" ink=".7" fill="#35c26f" cx="32" cy="32" r="11" />
+    <path t="flat" fill="#160a22" d="M32 23q4 9 0 18-4-9 0-18z" />
+  </g>
+</svg>

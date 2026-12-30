@@ -34,7 +34,7 @@ export interface Note {
   until: number;
 }
 
-const ACHIEVEMENT_TITLE = '🏅 Achievement!';
+const ACHIEVEMENT_TITLE = 'Achievement!';
 const BANNER_MS = 2000;
 const FINAL_BANNER_MS = 3800;
 const NOTE_MS = 2800;

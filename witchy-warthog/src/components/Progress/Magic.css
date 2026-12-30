@@ -4,7 +4,7 @@
 .ww-magic { position: fixed; left: 0; top: 0; z-index: 950; pointer-events: none; will-change: transform, opacity; }
 .ww-star { font-size: 22px; line-height: 1; -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.7); }
 .ww-star-front { z-index: 1700; font-size: 28px; text-shadow: 0 0 6px #fff, 0 0 14px currentColor; }
-.ww-medal { font-size: 34px; line-height: 1; }
+.ww-medal { width: 48px; height: 48px; object-fit: contain; }
 
 .ww-flying-card { display: flex; flex-direction: column; overflow: hidden; border: 3px solid; border-radius: 10px; background: var(--ww-parchment); color: var(--ww-ink); box-shadow: 0 0 24px rgba(240, 192, 64, 0.8); }
 .ww-flying-card img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; object-position: top; }

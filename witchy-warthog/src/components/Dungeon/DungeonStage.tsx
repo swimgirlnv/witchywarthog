@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import type { DungeonCard, MonsterKind } from '../../contexts/GameStateContext';
 import { art } from '../ui/art';
+import Icon from '../ui/Icon';
 import { painted } from '../ui/painted';
 import { isCalm, type Run } from './useRun';
 import './Dungeon.css';
@@ -27,7 +28,7 @@ export const Eyes: React.FC<{ awake: number }> = ({ awake }) => (
 export const Hearts: React.FC<{ hits: number; maxHits: number }> = ({ hits, maxHits }) => (
   <span className="ww-hearts" role="img" aria-label={`${hits} of ${maxHits} hits taken`}>
     {Array.from({ length: maxHits }, (_, index) => (
-      <img key={index} className={index < hits ? 'hit' : ''} src={painted(index < hits ? 'heart-broken' : 'heart-whole')} alt="" />
+      <i key={index} className={index < hits ? 'hit' : ''}><Icon name={index < hits ? 'broken' : 'heart'} /></i>
     ))}
   </span>
 );
