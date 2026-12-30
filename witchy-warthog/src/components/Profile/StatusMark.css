@@ -12,10 +12,9 @@
 .status-mark.offline::before { border: 2px solid currentColor; background: none; box-shadow: none; }
 
 /* On parchment. */
-.hall-parchment .status-mark.game { color: #8a4b00; }
-.hall-parchment .status-mark.lobby { color: #5f2f9e; }
-.hall-parchment .status-mark.online { color: #1f6331; }
-.hall-parchment .status-mark.offline { color: var(--ww-ink-soft); }
+:is(.hall-parchment, .invite-card) .status-mark.game { color: #8a4b00; }
+:is(.hall-parchment, .invite-card) .status-mark.lobby { color: #5f2f9e; }
+:is(.hall-parchment, .invite-card) .status-mark.online { color: #1f6331; }
+:is(.hall-parchment, .invite-card) .status-mark.offline { color: var(--ww-ink-soft); }
 
 .friend-now { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.invite-friend { display: flex; flex-direction: column; min-width: 0; }

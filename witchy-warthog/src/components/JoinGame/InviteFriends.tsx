@@ -2,10 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { subscribeToFriendships, type Friendship } from '../../services/friends';
 import { sendGameInvite } from '../../services/gameInvites';
 import type { RoomPlayer } from '../../services/gameRooms';
+import { flairOf } from '../../profile/flair';
+import { usePlayerCard } from '../../profile/hooks';
+import { shownAvatar } from '../../profile/rewards';
 import { sendOwl } from '../OwlPost/post';
+import Hexed from '../Potions/Hexed';
+import { useWorkingPotion } from '../Potions/activePotion';
+import Avatar from '../Profile/Avatar';
 import StatusMark from '../Profile/StatusMark';
 import Dialog from '../ui/Dialog';
-import { usePlayerNames } from './usePlayerNames';
+import Companion from '../WizardRoom/Companion';
 
 interface InviteFriendsProps {
   uid: string;
@@ -16,6 +22,40 @@ interface InviteFriendsProps {
 type InviteStatus = 'sending' | 'sent' | 'failed';
 
 const LABELS: Record<InviteStatus, string> = { sending: 'Sending…', sent: '✓ Invited', failed: 'Try again' };
+
+// Their familiar hops when they are invited.
+const FriendCard: React.FC<{ uid: string; status?: InviteStatus; onInvite: () => void }> = ({ uid, status, onInvite }) => {
+  const { card } = usePlayerCard(uid);
+  const name = card?.profile?.displayName ?? 'Wizard';
+  const flair = card?.profile && flairOf(card.profile, card.stats);
+  const hex = useWorkingPotion(flair?.hex);
+  return (
+    <li className="invite-card">
+      <span className="profile-avatar" aria-hidden="true">{card && <Avatar id={shownAvatar(card.profile?.avatar ?? '', card.stats).id} />}</span>
+      <span className="invite-friend">
+        <span className="public-game-host">{name}</span>
+        <StatusMark uid={uid} />
+        <button
+          type="button"
+          className="copy-btn"
+          onClick={onInvite}
+          // Not disabled, because a disabled button loses the focus, and then Escape doesn't close the window.
+          aria-disabled={status === 'sending' || status === 'sent' || undefined}
+          aria-label={status ? undefined : `Invite ${name}`}
+        >
+          {status ? LABELS[status] : 'Invite'}
+        </button>
+      </span>
+      {flair?.familiar && (
+        <span className="table-familiar">
+          <Hexed hexId={hex?.id} isFamiliar>
+            <Companion companion={flair.familiar} level={flair.familiarLevel} outfit={flair.outfit} cheers={status === 'sent' ? 1 : 0} isStill />
+          </Hexed>
+        </span>
+      )}
+    </li>
+  );
+};
 
 // A button beside the game code. The friends open in a window, and stay marked as invited after it is closed.
 const InviteFriends: React.FC<InviteFriendsProps> = ({ uid, code, players }) => {
@@ -37,7 +77,6 @@ const InviteFriends: React.FC<InviteFriendsProps> = ({ uid, code, players }) => 
     );
   }, [uid]);
 
-  const names = usePlayerNames(friendUids ?? []);
   const inviteable = (friendUids ?? []).filter(friendUid => !players.some(player => player.uid === friendUid));
 
   // Someone who joined and then left can be invited again.
@@ -64,8 +103,8 @@ const InviteFriends: React.FC<InviteFriendsProps> = ({ uid, code, players }) => 
     <>
       <button type="button" className="copy-btn" aria-haspopup="dialog" onClick={() => setIsOpen(true)}>Invite friends</button>
       {isOpen && (
-        <Dialog title="Invite friends" size="small" behind="village" onClose={() => setIsOpen(false)}>
-          <div className="hall hall-parchment lobby-friends">
+        <Dialog title="Invite friends" size="medium" tone="circle" behind="village" onClose={() => setIsOpen(false)}>
+          <div className="hall lobby-friends">
             {failed && <p className="join-error">Could not load your friends. You can still share the code.</p>}
             {!failed && friendUids?.length === 0 && (
               <p className="public-games-empty">No friends yet.</p>
@@ -74,29 +113,10 @@ const InviteFriends: React.FC<InviteFriendsProps> = ({ uid, code, players }) => 
               <p className="public-games-empty">All your friends are already here.</p>
             )}
             {!failed && inviteable.length > 0 && (
-              <ul className="public-games-list">
-                {inviteable.map(friendUid => {
-                  const status = statuses[friendUid];
-                  const friendName = names[friendUid] ?? 'Wizard';
-                  return (
-                    <li key={friendUid} className="lobby-player-row">
-                      <span className="invite-friend">
-                        <span className="public-game-host">{friendName}</span>
-                        <StatusMark uid={friendUid} />
-                      </span>
-                      <button
-                        type="button"
-                        className="copy-btn"
-                        onClick={() => handleInvite(friendUid)}
-                        // Not disabled, because a disabled button loses the focus, and then Escape doesn't close the window.
-                        aria-disabled={status === 'sending' || status === 'sent' || undefined}
-                        aria-label={status ? undefined : `Invite ${friendName}`}
-                      >
-                        {status ? LABELS[status] : 'Invite'}
-                      </button>
-                    </li>
-                  );
-                })}
+              <ul>
+                {inviteable.map(friendUid => (
+                  <FriendCard key={friendUid} uid={friendUid} status={statuses[friendUid]} onInvite={() => handleInvite(friendUid)} />
+                ))}
               </ul>
             )}
           </div>
