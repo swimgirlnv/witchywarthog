@@ -157,6 +157,19 @@ service cloud.firestore {
           request.resource.data.seenAt == request.time;
       }
 
+      // What each player is looking at during their turn, for the others to follow along.
+      match /glances/{uid} {
+        allow read: if isGameCollection(gameCollection) && isInRoom(gameCollection, roomCode);
+        allow create, update: if isGameCollection(gameCollection) &&
+          signedIn() &&
+          request.auth.uid == uid &&
+          isInRoom(gameCollection, roomCode) &&
+          request.resource.data.keys().hasOnly(['turn', 'action', 'cardId']) &&
+          request.resource.data.turn is string && request.resource.data.turn.size() <= 40 &&
+          request.resource.data.action is string && request.resource.data.action.size() <= 40 &&
+          request.resource.data.cardId is string && request.resource.data.cardId.size() <= 80;
+      }
+
       // Chat. Any player in the room can write at any time, not only on their turn.
       match /messages/{messageId} {
         allow read: if isGameCollection(gameCollection) && isInRoom(gameCollection, roomCode);

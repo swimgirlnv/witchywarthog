@@ -1,5 +1,5 @@
 import React from 'react';
-import { useGameState } from '../../contexts/GameStateContext';
+import { useGameState, type Player } from '../../contexts/GameStateContext';
 import { deckProgress, type DeckName } from '../../progress';
 import GameCard, { AnyCard } from '../ui/GameCard';
 import Tooltip from '../ui/Tooltip';
@@ -8,11 +8,13 @@ import { CARD_BACKS } from '../ui/art';
 import type { ActionType } from '../PlayerActions/actions';
 
 interface MarketProps {
+  // The card that the active player has picked, but not taken yet.
+  watched?: { cardId: string; by: Player };
   canAct: boolean;
   onPick: (action: ActionType, cardId: string) => void;
 }
 
-const Market: React.FC<MarketProps> = ({ canAct, onPick }) => {
+const Market: React.FC<MarketProps> = ({ canAct, onPick, watched }) => {
   const { gameState: state } = useGameState();
   const { cardBack } = useMyFlair();
   const stations: { title: string; name: DeckName; back: string; action: ActionType; items: AnyCard[] }[] = [
@@ -48,6 +50,7 @@ const Market: React.FC<MarketProps> = ({ canAct, onPick }) => {
               <GameCard
                 key={item.card.id}
                 {...item}
+                watchedBy={watched?.cardId === item.card.id ? watched.by : undefined}
                 onClick={canAct ? () => onPick(action, item.card.id) : undefined}
               />
             ))}

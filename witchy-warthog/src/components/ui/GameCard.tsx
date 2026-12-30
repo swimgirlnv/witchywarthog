@@ -2,8 +2,10 @@ import React from 'react';
 import { REAGENT_LABELS } from '../../cardLists/reagents';
 import { SCHOOL_REAGENTS } from '../../cardLists/schools';
 import { variableCost } from '../../cardLists/spells';
-import { Familiar, Spell, Tower, Wizard } from '../../contexts/GameStateContext';
+import { Familiar, Player, Spell, Tower, Wizard } from '../../contexts/GameStateContext';
 import { GOLD_ICON, MANA_ICON, RESEARCH_COST, SCHOOLS, reagentEntries, schoolColor } from './gameInfo';
+import { kingdomTint } from '../Kingdom/kingdom';
+import { playerPicture } from '../Kingdom/portrait';
 import { art } from './art';
 import Reagents from './Reagents';
 import Tooltip from './Tooltip';
@@ -106,17 +108,26 @@ type GameCardProps = AnyCard & {
   selected?: boolean;
   disabled?: boolean;
   onClick?: () => void;
+  // The player whose turn it is, while they are thinking about this card.
+  watchedBy?: Player;
 };
 
 const GameCard: React.FC<GameCardProps> = ({
-  size = 'market', owned = false, selected, disabled = false, onClick, ...item
+  size = 'market', owned = false, selected, disabled = false, onClick, watchedBy, ...item
 }) => {
   const { card, kind } = item;
   const school = card.power.name;
-  const className = `ww-card ww-card-${kind} ww-card-${size} ${selected ? 'selected' : ''}`;
+  const className = `ww-card ww-card-${kind} ww-card-${size} ${selected ? 'selected' : ''} ${watchedBy ? 'watched' : ''}`;
+  const watcher = watchedBy && playerPicture(watchedBy);
   const style = { '--school': schoolColor(school) } as React.CSSProperties;
   const face = (
     <>
+      {watchedBy && (
+        <span className="ww-card-watcher" {...kingdomTint(watchedBy.name)}>
+          {watcher ? <img src={watcher.src} alt="" /> : '👀'}
+          <span className="ww-visually-hidden">{watchedBy.name} is looking at this card</span>
+        </span>
+      )}
       <span className="ww-card-school">
         <img src={art(card.power.image)} alt="" />
         <span>{school}</span>

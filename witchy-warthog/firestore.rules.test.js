@@ -359,4 +359,18 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for playe
     await assertSucceeds(getDoc(presence('bob', 'ann')));
     await assertFails(getDoc(presence('zed', 'ann')));
   });
+
+  it('shows only the others in the room what a player is looking at', async () => {
+    await seed({ moved: 1 });
+    const glance = (reader, uid) => doc(dbOf(reader), 'games_test/ROOM01/glances', uid);
+    const data = { turn: '5-1-0', action: 'researchSpell', cardId: 'spell7' };
+    await assertSucceeds(setDoc(glance('ann', 'ann'), data));
+    await assertSucceeds(setDoc(glance('ann', 'ann'), { ...data, action: '', cardId: '' }));
+    await assertFails(setDoc(glance('bob', 'ann'), data));
+    await assertFails(setDoc(glance('zed', 'zed'), data));
+    await assertFails(setDoc(glance('ann', 'ann'), { ...data, bid: 12 }));
+    await assertFails(setDoc(glance('ann', 'ann'), { ...data, cardId: 'x'.repeat(81) }));
+    await assertSucceeds(getDoc(glance('bob', 'ann')));
+    await assertFails(getDoc(glance('zed', 'ann')));
+  });
 });

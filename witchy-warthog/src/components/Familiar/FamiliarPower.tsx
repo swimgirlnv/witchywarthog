@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Familiar, useGameState } from '../../contexts/GameStateContext';
+import { Familiar, Player, useGameState } from '../../contexts/GameStateContext';
 import { familiarPrice } from '../../rules';
 import { familiarGold } from '../../scoring';
 import { familiarPowerIsOpen, type FamiliarPowerId } from '../../spellEffects';
@@ -9,13 +9,13 @@ import Reagents from '../ui/Reagents';
 
 interface FamiliarPowerProps {
   familiar: Familiar;
-  onDone: (message: string) => void;
-  onError: (message: string) => void;
+  player: Player;
+  // The note is added to the result.
+  onConfirm: (payload: { familiarId: string; action: FamiliarPowerId }, note: string) => void;
 }
 
-const FamiliarPower: React.FC<FamiliarPowerProps> = ({ familiar, onDone, onError }) => {
-  const { gameState, takeTurn } = useGameState();
-  const player = gameState.players[gameState.currentPlayerIndex];
+const FamiliarPower: React.FC<FamiliarPowerProps> = ({ familiar, player, onConfirm }) => {
+  const { gameState } = useGameState();
   const [power, setPower] = useState<FamiliarPowerId | null>(null);
 
   const school = familiar.power.name;
@@ -51,11 +51,10 @@ const FamiliarPower: React.FC<FamiliarPowerProps> = ({ familiar, onDone, onError
     },
   ];
 
-  const confirm = async () => {
-    const result = await takeTurn(player.id, 'summonFamiliar', { familiarId: familiar.id, action: power });
+  const confirm = () => {
+    if (!power) return;
     const note = power === 'gatherResourcesAndCastSpells' ? castOutlook(player, familiar.gather).note : '';
-    if (result.ok) onDone(result.message + note);
-    else onError(result.message);
+    onConfirm({ familiarId: familiar.id, action: power }, note);
   };
 
   return (

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAiTurns } from '../../ai/useAiTurns';
 import { useStandIn } from '../../ai/useStandIn';
 import { useSayHere } from '../../services/useSayHere';
@@ -8,11 +8,17 @@ import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import { isInDungeon, promptFor } from '../../spellEffects';
 import { nightfall } from '../../progress';
+import { NO_GLANCE, sightOf, type Glance } from '../../follow';
+import { checkPlan, hasTurnsLeft, makePlan, type Plan } from '../../plan';
 import { useScene } from '../Backdrop/Backdrop';
 import DuelDialog from '../Duel/DuelDialog';
 import DuelOutcome from '../Duel/DuelOutcome';
 import { useBidClock } from '../Duel/useBidClock';
 import DungeonModal from '../Dungeon/DungeonModal';
+import FollowAlong, { TurnLog } from '../Follow/FollowAlong';
+import PlanBar from '../Follow/PlanBar';
+import { useRivalGlance, useShareGlance } from '../Follow/useGlances';
+import { useTurnLog } from '../Follow/useTurnLog';
 import HelperSidekick from '../HelperSidekick/HelperSidekick';
 import Achievements from '../Market/Achievements';
 import LivingBoard from '../LivingBoard/LivingBoard';
@@ -42,6 +48,10 @@ const GameBoard: React.FC = () => {
   const { gameState, activeRoomCode, viewerPlayerId, isMyTurn, takeTurn, endTurn, roomStatus, refusedMoves } = useGameState();
   // The action whose window is open.
   const [action, setAction] = useState<ChosenAction | null>(null);
+  // The card picked in that window.
+  const [lookingAt, setLookingAt] = useState('');
+  // The move lined up while waiting.
+  const [plan, setPlan] = useState<Plan | null>(null);
   // Everything that happened this turn, in order.
   const [report, setReport] = useState<string[]>([]);
   // The dungeon stays open after a defeat, until the player has read about it.
@@ -58,17 +68,31 @@ const GameBoard: React.FC = () => {
 
   // Each turn starts fresh, and so does one whose last move was turned down.
   const { turnNumber, currentPlayerIndex } = gameState;
+  const wasMyTurn = useRef(isMyTurn);
+  const lastRefused = useRef(refusedMoves);
   useEffect(() => {
-    setAction(null);
+    // A window that was opened to plan ahead stays open while the others play, and when your turn begins.
+    if (wasMyTurn.current || lastRefused.current !== refusedMoves) setAction(null);
+    if (wasMyTurn.current && !isMyTurn) setPlan(null);
+    wasMyTurn.current = isMyTurn;
+    lastRefused.current = refusedMoves;
     setReport([]);
     setDungeonOpen(false);
-  }, [turnNumber, currentPlayerIndex, refusedMoves]);
+  }, [turnNumber, currentPlayerIndex, refusedMoves, isMyTurn]);
+
+  const openAction = useCallback((next: ChosenAction) => { setLookingAt(''); setAction(next); }, []);
+  const glance: Glance = gameState.duel ? NO_GLANCE
+    : gameState.pendingResearch ? { action: 'keepSpell', cardId: lookingAt }
+    : action ? { action: action.type, cardId: lookingAt } : NO_GLANCE;
+  useShareGlance(glance);
+  const rivalGlance = useRivalGlance();
 
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
   // Your own area stays at the bottom. When everyone shares one screen, it belongs to whoever's turn it is.
   const seated = gameState.players.find(player => player.id === viewerPlayerId) ?? activePlayer;
   const { title } = useFlair(seated.id);
   const isLoading = Boolean(activeRoomCode) && (roomStatus === 'loading' || roomStatus === 'gone');
+  const { turns: turnLog, ending } = useTurnLog(isLoading);
   useScene(gameState.gameEnded && !isLoading ? 'scores' : 'board');
   // On a shared screen the final scores belong to nobody.
   useKingdomPage(isLoading || (gameState.gameEnded && !viewerPlayerId) ? undefined : seated.name);
@@ -97,11 +121,31 @@ const GameBoard: React.FC = () => {
   // Haste gives another action after the first. Using it is up to the player, so only then do they end the turn themselves.
   const hasBonusAction = !isDone && !isBusy && Boolean(gameState.hasActed && gameState.bonusActions);
   const canAct = isMyTurn && !isBusy && !duel && !isDone;
+  const canPlan = viewerPlayerId !== null && !isMyTurn && !duel && hasTurnsLeft(gameState, viewerPlayerId);
+  const planCheck = plan && viewerPlayerId && (canPlan || canAct) ? checkPlan(gameState, viewerPlayerId, plan) : null;
+  const sight = sightOf(gameState, rivalGlance);
   const turnMessage = (wonOwnDuel(gameState) ? gameState.lastDuel?.message : report.join(' ')) || (isDone ? 'That was your action for this turn.' : 'Make your choice to go on.');
   const finishAction = (message: string) => {
     if (message) setReport(lines => [...lines, message]);
     setAction(null);
   };
+
+  const playPlan = async () => {
+    if (!plan) return;
+    const result = await takeTurn(activePlayer.id, plan.action, plan.payload);
+    if (!result.ok) return;
+    setPlan(null);
+    // The board follows a duel by itself.
+    if (plan.action !== 'recruitWizard') finishAction(result.message + plan.note);
+  };
+  const planBar = plan && planCheck && (
+    <PlanBar
+      check={planCheck}
+      onPlay={canAct ? playPlan : undefined}
+      onChange={() => openAction({ type: plan.action, cardId: planCheck.problem ? undefined : plan.card?.id })}
+      onDrop={() => setPlan(null)}
+    />
+  );
 
   // Only with the spell Divination.
   const enterDungeon = async () => finishAction((await takeTurn(activePlayer.id, 'enterDungeon')).message);
@@ -121,7 +165,11 @@ const GameBoard: React.FC = () => {
         <Achievements />
       </div>
 
-      <Market canAct={canAct} onPick={(type, cardId) => setAction({ type, cardId })} />
+      <Market
+        canAct={canAct || canPlan}
+        onPick={(type, cardId) => openAction({ type, cardId })}
+        watched={!isMyTurn && sight.card ? { cardId: sight.card.card.id, by: activePlayer } : undefined}
+      />
 
       <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${seated.name}'s area`}>
         <div className="ww-mat-top">
@@ -156,17 +204,26 @@ const GameBoard: React.FC = () => {
                 <button type="button" className="ww-confirm" onClick={endTurn}>End your turn</button>
               </div>
             )}
+            {planBar}
             <ActionBar
-              onChoose={type => setAction({ type })}
+              onChoose={type => openAction({ type })}
               onEnterDungeon={hasCast(activePlayer, 'divination') && dungeonIsOpen(gameState) ? enterDungeon : undefined}
             />
+            <TurnLog turns={turnLog} />
           </>
         ) : (
-          <p className="ww-waiting" role="status">
-            {!standIn && `Waiting for ${activePlayer.name}. You can look around the board in the meantime.`}
-            {standIn === 'away' && `${activePlayer.name} seems to be away. An AI player will soon take this turn if they don't come back.`}
-            {standIn === 'playing' && `${activePlayer.name} is away, so an AI player is taking this turn. They get their seat back when they return.`}
-          </p>
+          <>
+            {/* What the others do comes last, because it grows and shrinks and must not push the buttons around. */}
+            {planBar}
+            {canPlan && <ActionBar isPlan onChoose={type => openAction({ type })} />}
+            {standIn ? (
+              <p className="ww-waiting" role="status">
+                {standIn === 'away' && `${activePlayer.name} seems to be away. An AI player will soon take this turn if they don't come back.`}
+                {standIn === 'playing' && `${activePlayer.name} is away, so an AI player is taking this turn. They get their seat back when they return.`}
+              </p>
+            ) : <FollowAlong player={activePlayer} sight={sight} ending={ending} />}
+            <TurnLog turns={turnLog} />
+          </>
         )}
 
         <Tableau player={seated} />
@@ -178,14 +235,19 @@ const GameBoard: React.FC = () => {
         <DuelDialog duel={duel} secondsLeft={secondsLeft} onClose={() => setHiddenDuel(duelView)} />
       )}
       {isMyTurn && isDone && !inDungeon && !action && <TurnDone message={turnMessage} />}
-      {isMyTurn && !duel && action && (
+      {(isMyTurn || canPlan) && !duel && action && (
         <ActionDialog
           action={action}
           onClose={() => setAction(null)}
           onDone={finishAction}
+          onLook={setLookingAt}
+          onPlan={isMyTurn ? undefined : (type, payload, note) => {
+            setPlan(makePlan(gameState, seated.id, type, payload, note));
+            setAction(null);
+          }}
         />
       )}
-      {mustKeepSpell && !action && <ResearchChoice onDone={finishAction} />}
+      {mustKeepSpell && !action && <ResearchChoice onDone={finishAction} onLook={setLookingAt} />}
       {inDungeon && <DungeonModal onDone={message => { setDungeonOpen(false); finishAction(message); }} />}
       {promptView && !action && (
         <PromptDialog key={JSON.stringify([gameState.prompts, promptView.choices.length])} view={promptView} onAnswered={finishAction} />
