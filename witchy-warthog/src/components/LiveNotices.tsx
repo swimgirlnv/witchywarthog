@@ -24,12 +24,12 @@ const useLasting = (isOn: boolean) => {
 // Tells players about a lost connection, a move that was turned down and a new version of the game.
 const LiveNotices: React.FC = () => {
   const { pathname } = useLocation();
-  const { gameState, activeRoomCode, isMyTurn, roomStatus, hasUnsavedMoves, refusedMoves } = useGameState();
+  const { gameState, activeRoomCode, isMyTurn, roomStatus, hasUnsavedMoves, refusedMoves, isPaused } = useGameState();
   const [showRefused, setShowRefused] = useState(false);
   const hasNewVersion = useNewVersion();
 
   const isOnline = pathname === '/game' && activeRoomCode !== null;
-  const isDisconnected = useLasting(isOnline && (roomStatus === 'reconnecting' || hasUnsavedMoves));
+  const isDisconnected = useLasting(isOnline && (roomStatus === 'reconnecting' || (hasUnsavedMoves && !isPaused)));
   // Reloading in the middle of a turn would lose your place in it.
   const isMidTurn = pathname === '/game' && isMyTurn && !gameState.gameEnded && (isOnline || isSoloGame(gameState));
 

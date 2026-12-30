@@ -144,6 +144,7 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
 /* ── The end of the game ── */
 /* The stars fall behind the scores, so that they stay readable. */
 .ww-game-over .ww-mat { position: relative; z-index: 795; }
+.ww-back-to-games { justify-self: center; color: var(--ww-ink); font-weight: 600; }
 .ww-curtain {
   position: fixed;
   inset: 0;

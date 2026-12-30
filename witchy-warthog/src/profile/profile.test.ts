@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../services/gameRooms', () => ({ subscribeToRoom: vi.fn(), updateRoomGameState: vi.fn() }));
 
-import { buildInitialGameState, buildSoloGameState, type GameState } from '../contexts/GameStateContext';
+import { buildInitialGameState, buildSoloGameState, endEarly, type GameState } from '../contexts/GameStateContext';
 import { BADGES, earnedBadges, rankOf, renownOf, shownAvatar, shownTitle, unlockedTitles, AVATARS } from './rewards';
 import { applyResult, emptyStats, gameIdFor, resultForPlayer, type GameResult } from './stats';
 
@@ -37,6 +37,12 @@ describe('resultForPlayer', () => {
     expect(resultForPlayer(online([1]), 'p0', 'ROOM01')).toBeNull();
     expect(resultForPlayer(online([1, 2]), 'p0', null)).toBeNull();
     expect(resultForPlayer(online([1, 2]), 'stranger', 'ROOM01')).toBeNull();
+  });
+
+  it('does not count a game that was ended early', () => {
+    const stopped = endEarly({ ...online([1, 2]), gameEnded: false, isPaused: true });
+    expect(stopped).toMatchObject({ gameEnded: true, endedEarly: true, isPaused: false });
+    expect(resultForPlayer(stopped, 'p0', 'ROOM01')).toBeNull();
   });
 
   it('counts solo games separately and remembers the hardest AI player', () => {

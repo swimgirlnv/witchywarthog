@@ -1,0 +1,24 @@
+/* The button itself looks like the sound buttons. */
+.ww-game-menu { display: grid; gap: 10px; }
+.ww-dialog .ww-game-menu button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  align-content: center;
+  padding: 10px 16px;
+  border: 2px solid var(--ww-parchment-deep);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ww-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ww-dialog .ww-game-menu button:hover:not(:disabled) { border-color: var(--ww-action); }
+.ww-dialog .ww-game-menu button:disabled { opacity: 0.6; cursor: not-allowed; }
+.ww-game-menu strong { font-size: 1.05rem; }
+.ww-game-menu span { font-size: 0.9rem; }
+.ww-dialog .ww-game-menu button.main { border-color: transparent; background: var(--ww-action); color: #fff; }
+.ww-dialog .ww-game-menu button.main:hover:not(:disabled) { background: var(--ww-action-hover); }
+.ww-dialog .ww-game-menu-note { margin-bottom: 12px; }
