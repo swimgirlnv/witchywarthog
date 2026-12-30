@@ -66,17 +66,18 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
     >
       {withCards.length > 0 && (
         <div className="ww-offer">
-          {withCards.map(({ id, card, detail }) => (
+          {withCards.map(({ id, card, detail, warning }) => (
             <div key={id} className="ww-prompt-card">
               <GameCard {...card!} size="large" owned selected={id === choiceId} onClick={() => setChoiceId(id)} />
               {detail && <span>{detail}</span>}
+              {warning && <span className="ww-target-warning">{warning}</span>}
             </div>
           ))}
         </div>
       )}
       {plain.length > 0 && (
         <div className="ww-choices" role="group" aria-label={title}>
-          {plain.map(({ id, label, detail }) => (
+          {plain.map(({ id, label, detail, warning }) => (
             <button
               key={id}
               type="button"
@@ -86,6 +87,7 @@ const PromptDialog: React.FC<{ view: PromptView; onAnswered: (message: string) =
             >
               <strong>{label}</strong>
               {detail && <span>{detail}</span>}
+              {warning && <span className="ww-target-warning">{warning}</span>}
             </button>
           ))}
         </div>

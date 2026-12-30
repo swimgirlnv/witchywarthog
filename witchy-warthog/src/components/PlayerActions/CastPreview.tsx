@@ -1,7 +1,8 @@
 import React from 'react';
-import type { Player, ResourceOptions, Spell } from '../../contexts/GameStateContext';
+import { useGameState, type Player, type ResourceOptions, type Spell } from '../../contexts/GameStateContext';
 import { variableCost } from '../../cardLists/spells';
 import { canCastSpell } from '../../rules';
+import { whyWasted } from '../../spellEffects';
 import { REAGENT_INFO, addReagents, missingReagents } from '../ui/gameInfo';
 
 // What a player still needs to cast a spell, or an empty string when they can cast it.
@@ -24,17 +25,21 @@ export const castOutlook = (player: Player, gathered: ResourceOptions) => {
 };
 
 const CastPreview: React.FC<{ player: Player; gathered: ResourceOptions; many?: boolean }> = ({ player, gathered, many = false }) => {
+  const { gameState } = useGameState();
   const { spells } = castOutlook(player, gathered);
   return (
     <div className="ww-cast-preview">
       <h4>{many ? 'Then cast as many spells as you can pay for' : 'Then cast one spell, if you like'}</h4>
       {spells.length === 0 ? <p>You have no uncast spells.</p> : (
         <ul>
-          {spells.map(({ spell, missing }) => (
-            <li key={spell.id} className={missing ? 'short' : 'ready'}>
-              <strong>{spell.name}</strong>: {missing ? `still needs ${missing}` : 'you can cast it'}
-            </li>
-          ))}
+          {spells.map(({ spell, missing }) => {
+            const waste = whyWasted(gameState, player, spell);
+            return (
+              <li key={spell.id} className={missing || waste ? 'short' : 'ready'}>
+                <strong>{spell.name}</strong>: {missing ? `still needs ${missing}` : waste || 'you can cast it'}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

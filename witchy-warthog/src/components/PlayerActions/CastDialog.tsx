@@ -45,11 +45,13 @@ const CastDialog: React.FC<{ view: PromptView; busy: boolean; onAnswer: (answer:
       <div className="ww-offer" role="group" aria-label="Your spells">
         {offered.map(spell => {
           const isPicked = spellIds.includes(spell.id);
+          const warning = view.choices.find(({ id }) => id === spell.id)?.warning;
           const isOpen = isPicked || canCastTogether(player, [...picked, spell]);
           return (
             <div key={spell.id} className={`ww-prompt-card ww-tick-card ${isPicked ? 'picked' : ''} ${isOpen ? '' : 'short'}`}>
               <GameCard kind="spell" card={spell} size="large" owned selected={isPicked} disabled={!isOpen} onClick={() => toggle(spell.id)} />
               {!isOpen && <span>Needs {missingToCast({ ...player, resources: { ...player.resources, ...left } }, spell) || 'more reagents'}</span>}
+              {isOpen && warning && <span className="ww-target-warning">{warning}</span>}
             </div>
           );
         })}

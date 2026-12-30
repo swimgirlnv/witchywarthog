@@ -13,7 +13,7 @@ import {
   type GameState, type Player, type Spell,
 } from './contexts/GameStateContext';
 import { familiarPrice, handSize, storageLimit, towerPrice } from './rules';
-import { promptFor } from './spellEffects';
+import { promptFor, whyWasted } from './spellEffects';
 
 const only = (amounts: Partial<Record<Reagent, number>>) => ({ ...noReagents(), ...amounts });
 const findSpell = (effect: string) => allSpells.find(spell => spell.effect === effect)!;
@@ -143,6 +143,35 @@ describe('spells that take or destroy cards', () => {
   it('has no effect when there is no target', () => {
     const next = research(newGame(), 'charm');
     expect(next.prompts).toEqual([]);
+  });
+
+  it('says beforehand when there is no target, for every spell that would find none', () => {
+    const empty = newGame();
+    empty.players[1].resources = { ...empty.players[1].resources, mana: 0, gold: 0 };
+    const wasted = [...new Set(allSpells.map(({ effect }) => effect))].filter(effect => whyWasted(empty, empty.players[0], { effect }));
+    expect(wasted.sort()).toEqual([
+      'charm', 'demonicPossession', 'destroyCard', 'earthquake', 'energyPulse', 'evolve', 'invisibilityPotion', 'manaDrain', 'rise', 'swapo',
+    ]);
+
+    const own = { wizards: [wizard('Druidry')], familiars: [familiar('Sorcery')] };
+    const full = newGame(own, { ...rival(), spells: [cast('spellShield')] });
+    expect(wasted.filter(effect => whyWasted(full, full.players[0], { effect }))).toEqual([]);
+    // A tower can't be swapped for a wizard.
+    const unlike = newGame({ towers: [tower('Alchemy')] }, { wizards: [wizard('Alchemy')] });
+    expect(whyWasted(unlike, unlike.players[0], { effect: 'swapo' })).not.toBe('');
+  });
+
+  it('warns when casting, and shows which targets have a shield', () => {
+    const card = { id: 'card', gather: only({ horn: 1 }), increase: noReagents() };
+    const gatherWithCharm = (rivalCards: Partial<Player>) => {
+      const state = newGame({ spells: [findSpell('charm')], resourceCards: [card] }, rivalCards);
+      Object.assign(state.players[0].resources, { mandrake: 3, foxglove: 2 });
+      return act(state, 'gatherResources', { cardId: 'card' });
+    };
+    expect(promptFor(gatherWithCharm({}))?.choices[0].warning).toBe('No rival has a wizard');
+    const open = gatherWithCharm({ ...rival(), spells: [cast('spellShield')] });
+    expect(promptFor(open)?.choices[0].warning).toBeUndefined();
+    expect(promptFor(choose(open, findSpell('charm').id))?.choices[0].warning).toBe('Has a Spell Shield');
   });
 });
 
