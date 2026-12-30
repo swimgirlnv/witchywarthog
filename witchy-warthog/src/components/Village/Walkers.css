@@ -12,6 +12,8 @@
   transform: translate(-50%, -50%);
   container-type: size;
 }
+/* A pixel of the village picture. */
+.walkers-stage > * { --unit: calc(1cqw / 17.42); }
 .hall-side { position: relative; z-index: 1; }
 
 /* ── On narrow windows, a picture of its own ── */
@@ -25,13 +27,17 @@
   top: 0;
   width: var(--wide);
   aspect-ratio: 1742 / 990;
-  transform: translateY(-40%);
+  transform: translateY(-42%);
 }
+
+/* With the cards gone it fills the window, and can be pushed sideways. */
+.walkers.framed.open { position: fixed; inset: 0; z-index: 0; height: 100dvh; border: none; border-radius: 0; overflow: auto hidden; pointer-events: auto; scrollbar-width: none; }
+.walkers.framed.open::after { display: none; }
+.walkers.framed.open :is(.village-stage, .walkers-stage, .walkers-ground > img) { --wide: max(100vw, 100dvh * 1742 / 990); left: 0; transform: none; }
 
 /* ── Everybody ── */
 /* Drawn at full size and made smaller, so that they stay sharp. */
 .walker {
-  --unit: calc(1cqw / 17.42);
   position: absolute;
   left: 0;
   top: 0;
@@ -52,9 +58,9 @@
 .walker button:hover img { filter: brightness(1.18); }
 
 /* As dark as the ground they stand on, see .village-shade. */
-.walkers-dawn .walker span { filter: brightness(0.78); }
-.walkers-dusk .walker span { filter: brightness(0.74) saturate(1.05); }
-.walkers-night .walker span { filter: brightness(0.56) saturate(0.88) hue-rotate(-8deg); }
+.walkers-dawn :is(.walker span, .season-find, .merchant-stall) { filter: brightness(0.78); }
+.walkers-dusk :is(.walker span, .season-find, .merchant-stall) { filter: brightness(0.74) saturate(1.05); }
+.walkers-night :is(.walker span, .season-find, .merchant-stall) { filter: brightness(0.56) saturate(0.88) hue-rotate(-8deg); }
 
 /* ── How they move ── */
 .walker-walk img { animation: walker-breathe 3.4s ease-in-out infinite alternate; }
@@ -87,11 +93,10 @@
 @keyframes walker-poked-fly { from, to { transform: translateY(-46%); } 40% { transform: translateY(-80%) rotate(8deg); } }
 
 /* ── What they say ── */
-/* As large for those far away as for those close by. */
-.hall .walker p {
+/* Those far away speak as large as those close by. */
+.hall .village-says {
   position: absolute;
-  bottom: calc(220 * var(--unit) + 10px);
-  left: 0;
+  z-index: 2900;
   width: max-content;
   max-width: 230px;
   padding: 9px 15px;
@@ -104,14 +109,13 @@
   font-style: italic;
   line-height: 1.3;
   text-align: center;
-  transform: translateX(-50%) scale(calc(220 / var(--tall)));
-  transform-origin: 50% 100%;
-  animation: walker-says 4.2s ease both;
+  animation: walker-says var(--says-for, 4.2s) ease both;
 }
-.hall .walker-fly p { bottom: calc(350 * var(--unit)); }
+.hall .walker .village-says { bottom: calc(220 * var(--unit) + 10px); left: 0; transform: translateX(-50%) scale(calc(220 / var(--tall))); transform-origin: 50% 100%; }
+.hall .walker-fly .village-says { bottom: calc(350 * var(--unit)); }
 @keyframes walker-says { 0% { opacity: 0; } 5%, 92% { opacity: 1; } to { opacity: 0; } }
 
 /* Everybody stands still. */
-.walkers.still .walker img { animation: none; }
+.walkers.still :is(.walker img, .merchant-stall img, .village-firefly, .village-firefly *) { animation: none; }
 .walkers.still .walker-fly img { transform: translateY(-50%); }
-@media (prefers-reduced-motion: reduce) { .walker { transition: none; } .walker img, .hall .walker p { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .walker { transition: none; } .walker img, .hall .village-says { animation: none !important; } }

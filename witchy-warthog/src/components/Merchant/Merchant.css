@@ -1,48 +1,17 @@
-/* The traveling merchant: the cart in the village square, the parcels, and the shelf of gifts on the profile page. */
+/* The traveling merchant: the merchant in the village, the parcels, and the shelf of gifts on the profile page. */
 
-/* ── Cart ── */
-.village-ledge { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; transition: min-height 0.8s ease-in-out; }
-.village-ledge:has(.cart) { --cart-width: min(300px, 47%); min-height: 194px; }
-/* The cat strolls past in front of it, and the space around the cat can be clicked through. */
-.village-ledge:has(.cart) .cat-walk { z-index: 1; pointer-events: none; }
-.village-ledge:has(.cart) .cat { pointer-events: auto; }
-.cart { position: absolute; right: 102px; bottom: -4px; width: var(--cart-width); padding: 0; border: none; border-radius: 40px 40px 10px 10px; background: none; cursor: pointer; }
-.cart svg { display: block; width: 100%; overflow: visible; }
-.cart > svg { filter: drop-shadow(0 0 1px rgba(205, 182, 255, 0.8)) drop-shadow(0 4px 5px rgba(10, 4, 28, 0.5)); transition: transform 0.25s ease-out; }
-.cart:disabled { cursor: default; }
-.cart:hover:enabled > svg { transform: translateY(-3px); }
-.cart:active > svg { transform: scale(0.98); }
-
-.cart-hood { animation: cart-peek 6.5s ease-in-out infinite; }
-.cart-eyes { transform-origin: 113px 97px; animation: cart-blink 5.1s linear infinite; }
-.cart-lantern { transform-origin: 205px 68px; animation: cart-swing 2.8s ease-in-out infinite alternate; filter: drop-shadow(0 0 9px rgba(255, 196, 90, 0.85)); }
-.cart-charm { transform-origin: 114px 154px; animation: cart-swing 2.1s ease-in-out infinite alternate-reverse; }
-.cart-stalks { transform-origin: 307px 152px; animation: cart-stalks 4.6s ease-in-out infinite; }
-.cart-gift { animation: cart-gift 3.4s ease-in-out infinite; }
-.cart-wheel { transform-origin: 70px 172px; }
-
-.cart.rolling { animation: cart-arrive 9s cubic-bezier(0.3, 0.4, 0.5, 1) both; }
-.cart.rolling .cart-wheel { animation: cart-wheel 9s cubic-bezier(0.3, 0.4, 0.5, 1) both; }
-.cart:is(.rolling, .leaving) .cart-wagon { animation: cart-bump 0.55s ease-in-out infinite alternate; }
-.cart:is(.rolling, .leaving) .cart-snail { transform-origin: 318px 204px; animation: cart-crawl 0.9s ease-in-out infinite alternate; }
-
-/* The snail needs a moment to get going again. */
-.cart.leaving { animation: cart-leave 7s cubic-bezier(0.5, 0, 0.8, 0.7) both; }
-.cart.leaving .cart-wheel { animation: cart-roll-off 7s cubic-bezier(0.5, 0, 0.8, 0.7) both; }
-/* The page must not grow wider to follow it. */
-html:has(.cart.leaving) { overflow-x: hidden; }
-
-@keyframes cart-leave { to { transform: translateX(100vw); } }
-@keyframes cart-roll-off { to { transform: rotate(1680deg); } }
-@keyframes cart-arrive { from { transform: translateX(-75vw); } }
-@keyframes cart-wheel { from { transform: rotate(-1260deg); } }
-@keyframes cart-bump { from { transform: translateY(1px) rotate(-0.4deg); } to { transform: translateY(-1.5px) rotate(0.4deg); } }
-@keyframes cart-crawl { from { transform: scaleX(1.03); } to { transform: scaleX(0.96); } }
-@keyframes cart-peek { 0%, 12%, 100% { transform: translateY(0); } 20%, 32% { transform: translateY(15px); } 40%, 70% { transform: translateY(0) rotate(0); } }
-@keyframes cart-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
-@keyframes cart-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-@keyframes cart-stalks { 50% { transform: rotate(5deg) scaleY(0.94); } }
-@keyframes cart-gift { 0%, 78%, 100% { transform: none; } 82%, 90% { transform: translateY(-3px) rotate(-1.5deg); } 86%, 94% { transform: rotate(1.5deg); } }
+/* ── At the table ── */
+/* In the pixels of the village picture, see --unit in Walkers.css. */
+.merchant-stall { position: absolute; left: calc(250 * var(--unit)); top: calc(628 * var(--unit)); z-index: 800; width: calc(200 * var(--unit)); height: calc(250 * var(--unit)); padding: 0; border: none; border-radius: 20%; background: none; cursor: pointer; pointer-events: auto; transition: opacity 1.4s ease; }
+@starting-style { .merchant-stall { opacity: 0; } }
+.merchant-stall.leaving { opacity: 0; cursor: default; }
+.merchant-stall img { display: block; width: auto; max-width: none; height: 100%; }
+/* The edge of the table is in front of them. */
+.merchant-behind { position: absolute; left: 0; top: 0; height: 80%; clip-path: polygon(-10% -20%, 110% -20%, 110% 100%, 32% 71%, -10% 71%); }
+.merchant-behind img { transform-origin: 50% 90%; animation: merchant-sway 3.6s ease-in-out infinite alternate; }
+.merchant-wares { position: absolute; left: 12%; bottom: 9%; height: 37% !important; }
+.merchant-stall:hover:enabled img { filter: brightness(1.18); }
+@keyframes merchant-sway { from { transform: rotate(-1.6deg); } to { transform: translateY(-2%) rotate(1.8deg); } }
 
 /* ── Parcels ── */
 .merchant-line { margin: 0 auto; padding: 12px 18px; max-width: 320px; border-radius: 14px; background: #fbf3dc; color: #3a2416; font-family: var(--ww-serif); font-size: 1.1rem; font-style: italic; line-height: 1.35; text-align: center; }
@@ -92,15 +61,6 @@ html:has(.cart.leaving) { overflow-x: hidden; }
 .curio-saying span { display: inline-block; padding: 8px 18px; border-radius: 14px; background: #fbf3dc; box-shadow: 0 4px 14px rgba(8, 3, 26, 0.6); color: #3a2416; font-family: var(--ww-serif); font-size: 1.05rem; font-style: italic; animation: curio-says 0.3s ease-out; }
 @keyframes curio-says { from { opacity: 0; transform: translateY(-8px) scale(0.92); } }
 
-@media (max-width: 860px) {
-  .village-ledge:has(.cart) { --cart-width: min(210px, 60%); min-height: 136px; }
-  .cart { right: 66px; }
-}
-
-.village-square.still :is(.cart, .cart *) { animation: none; }
-.village-square.still .cart.leaving { opacity: 0; transition: opacity 0.8s; }
 @media (prefers-reduced-motion: reduce) {
-  .village-ledge { transition: none; }
-  .cart.leaving { opacity: 0; transition: opacity 0.8s; }
-  .cart, .cart *, .curio *, .merchant-gift .curio, .merchant-parcel svg, .curio-touched, .curio-saying span { animation: none !important; }
+  .merchant-stall *, .curio *, .merchant-gift .curio, .merchant-parcel svg, .curio-touched, .curio-saying span { animation: none !important; }
 }

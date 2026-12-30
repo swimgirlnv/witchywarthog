@@ -8,7 +8,7 @@ import Dialog from '../ui/Dialog';
 import { Painted } from '../ui/painted';
 import { glitter } from '../Village/sparks';
 import TrophyWon from '../WizardRoom/TrophyWon';
-import Cart from './Cart';
+import MerchantFigure from './MerchantFigure';
 import CurioDrawing, { BOX } from './CurioDrawing';
 
 const WRAPPINGS = [{ id: 'sack', label: 'The lumpy sack' }, { id: 'box', label: 'The neat box' }, { id: 'orb', label: 'The round one' }];
@@ -88,8 +88,7 @@ const Visit: React.FC<{ uid: string; day: string; profile: Profile }> = ({ uid, 
   if (isGone) return null;
   return (
     <>
-      <Cart
-        hasGift={!isGiven && parcelsFor(uid, day, shelf).length > 0}
+      <MerchantFigure
         isDone={isGiven && !isOpen}
         onVisit={() => setIsOpen(true)}
         onGone={() => setIsGone(true)}
@@ -99,7 +98,7 @@ const Visit: React.FC<{ uid: string; day: string; profile: Profile }> = ({ uid, 
   );
 };
 
-// The merchant's cart, on the days that it is in the village.
+// The merchant, on the days that they are in the village.
 const Merchant: React.FC<{ uid: string }> = ({ uid }) => {
   const [day] = useState(() => dayOf(new Date()));
   const { profile } = useMyProfile(uid);
