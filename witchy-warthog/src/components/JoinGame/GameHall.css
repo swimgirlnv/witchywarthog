@@ -275,7 +275,7 @@
   .lobby-columns > .hall-parchment { grid-row: auto; }
   .lobby-columns > :not(.hall-parchment) { grid-column: auto; }
   /* Right below the campfire, so that new messages are seen. */
-  .lobby-columns > .lobby-chat { order: -1; height: 280px; }
+  .lobby-columns > .lobby-chat { order: -1; height: 330px; }
   .hall-brand img { height: 68px; }
   .hall-panel { padding: 18px 16px; }
   .hall .public-games-list { max-height: 296px; }

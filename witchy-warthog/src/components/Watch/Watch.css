@@ -38,3 +38,7 @@
 .ww-board .ww-stop-watching:hover { border-color: #b79be8; }
 
 .chat-watcher .ww-icon { width: 18px; height: 18px; margin-right: 3px; }
+
+.watch-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.watch-button .ww-icon { width: 22px; height: 22px; }
+.profile-page .watch-button { box-sizing: border-box; }

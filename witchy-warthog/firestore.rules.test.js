@@ -124,6 +124,39 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertSucceeds(updateDoc(at('bob', today), { ...result, score: null, rank: 0 }));
   });
 
+  it('shows a status to friends only', async () => {
+    const at = (uid, by = uid) => doc(as(by), `playerStatuses/${uid}`);
+    const befriend = status => env.withSecurityRulesDisabled(context =>
+      setDoc(doc(context.firestore(), 'friendships/ann_bob'), { members: ['ann', 'bob'], requestedBy: 'bob', status, createdAt: 1 }));
+    const online = { status: 'online', seenAt: serverTimestamp() };
+    await assertSucceeds(setDoc(at('ann'), online));
+    await assertSucceeds(setDoc(at('bob'), { ...online, status: 'lobby' }));
+    await assertFails(setDoc(at('ann', 'bob'), online));
+    await assertFails(setDoc(at('ann'), { ...online, status: 'dancing' }));
+    await assertFails(setDoc(at('ann'), { ...online, seenAt: Timestamp.fromMillis(Date.now() + 1e6) }));
+    await assertFails(setDoc(at('ann'), { ...online, extra: 1 }));
+    await assertFails(getDoc(at('ann', 'bob')));
+    await befriend('pending');
+    await assertFails(getDoc(at('ann', 'bob')));
+    await befriend('accepted');
+    await assertSucceeds(getDoc(at('ann', 'bob')));
+    await assertSucceeds(getDoc(at('bob', 'ann')));
+    await assertFails(getDoc(at('ann', 'cat')));
+    await assertFails(getDocs(collection(as('bob'), 'playerStatuses')));
+  });
+
+  it('names an online game only to a player who is in it', async () => {
+    const say = (uid, extra) => setDoc(doc(as(uid), `playerStatuses/${uid}`), {
+      status: 'game', gameCode: 'ROOM01', gameCollection: 'games_test', seenAt: serverTimestamp(), ...extra,
+    });
+    await seedRoom({ gameEnded: false });
+    await assertSucceeds(say('ann'));
+    await assertFails(say('cat'));
+    await assertFails(say('ann', { status: 'online' }));
+    await assertFails(say('ann', { gameCode: 'ROOM02' }));
+    await assertFails(say('ann', { gameCollection: 'friendships' }));
+  });
+
   it('lets a player create and edit only their own profile', async () => {
     await assertSucceeds(createProfile(as('ann'), 'ann'));
     await assertFails(createProfile(as('ann'), 'bob'));

@@ -6,6 +6,8 @@ import ShareLinkButton from '../ShareLinkButton';
 import { friendLinkPath } from '../../shareLinks';
 import { rankOf, shownAvatar } from '../../profile/rewards';
 import Avatar from './Avatar';
+import StatusMark from './StatusMark';
+import WatchButton from '../Watch/WatchButton';
 import {
   acceptFriendRequest, findUidByFriendCode, otherMember, removeFriendship, sendFriendRequest, type Friendship,
 } from '../../services/friends';
@@ -25,10 +27,12 @@ const FriendRow: React.FC<{ uid: string; friendship: Friendship }> = ({ uid, fri
         <span className="profile-chip-text">
           <strong>{card ? card.profile?.displayName ?? 'Unknown player' : 'Loading…'}</strong>
           <span>{isIncoming ? 'Wants to be friends' : isPending ? 'Request sent' : card && rankOf(card.stats).name}</span>
+          {!isPending && <StatusMark uid={friendUid} />}
         </span>
       </Link>
       <span className="profile-actions">
         {error && <span role="alert">{error}</span>}
+        {!isPending && <WatchButton friendId={friendUid} />}
         {isIncoming && (
           <button type="button" className="profile-btn small" disabled={busy} onClick={() => run(() => acceptFriendRequest(uid, friendUid), 'Could not accept.')}>
             Accept
