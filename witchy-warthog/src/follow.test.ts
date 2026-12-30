@@ -47,6 +47,12 @@ describe('following a turn', () => {
     const two = drawDungeonCardState(one, 'a').nextState;
     expect(sightOf(two, NO_GLANCE).dungeon?.hits).toBe(1);
     expect(dungeonEnding(two, drawDungeonCardState(two, 'a').nextState)).toBe('was beaten in the dungeon and lost 4 gold!');
+
+    // The card that did it can be seen until the turn is over.
+    const beaten = drawDungeonCardState(two, 'a').nextState;
+    expect(two.players[0].beatenBy).toBeUndefined();
+    expect(beaten.players[0].beatenBy?.hits).toBeGreaterThan(0);
+    expect(endTurnState(beaten).players[0]).not.toHaveProperty('beatenBy');
   });
 
   it('sums up a turn without mana or gold', () => {

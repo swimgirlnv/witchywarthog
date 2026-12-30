@@ -19,7 +19,7 @@ const BORROWED = {
 
 // The rest are painted by art/paint.py from art/painted/icon.svg, one for each group in it.
 export type IconName = keyof typeof BORROWED
-  | 'bolt' | 'chat' | 'eye' | 'globe' | 'heart' | 'hit' | 'key' | 'lock' | 'music' | 'muted' | 'pause' | 'sound' | 'sparkle' | 'swords' | 'toad' | 'unlocked';
+  | 'bolt' | 'broken' | 'chat' | 'eye' | 'globe' | 'heart' | 'key' | 'lock' | 'music' | 'muted' | 'pause' | 'sound' | 'sparkle' | 'swords' | 'toad' | 'unlocked';
 
 export const iconPicture = (name: IconName): string => (name in BORROWED ? BORROWED[name as keyof typeof BORROWED] : painted(`icon-${name}`)) ?? '';
 

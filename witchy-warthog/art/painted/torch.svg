@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 170" width="210" unit="90">
+  <g id="handle">
+    <path t="wood" a="90" round="6" fill="#7a4a2a" rim="#ff9a3c" d="M28 78h15l-3 84q-4 6-8 0z" />
+    <path t="cloth" a="20" round="4" fill="#c9a878" rim="#ff9a3c" ink="1" d="M28 118q8 5 15 0l-1 9q-7 5-13 0zM29 130q7 5 13 0l-1 9q-6 4-11 0z" />
+    <path t="metal" round="4" fill="#77718c" rim="#ff9a3c" d="M18 60q17 9 34 0l-5 22q-12 7-24 0z" />
+    <path t="metal" round="3" fill="#a49bbb" rim="#ff9a3c" ink="1" d="M15 56q20 11 40 0v7q-20 11-40 0zM22 80q13 7 26 0l-1 6q-12 7-24 0z" />
+    <path t="metal" round="2" fill="#a49bbb" rim="#ff9a3c" ink="1" d="M15 57l-5-14 11 12zM55 57l5-14-11 12z" />
+  </g>
+  <g id="flame">
+    <path t="glow" fill="#f2501c" ink="1" d="M17 62Q4 40 22 20q1 10 6 11Q27 14 40 2q-1 14 8 23 2-5 1-10Q66 38 53 62 35 72 17 62z" />
+  </g>
+  <g id="heart">
+    <path t="glow" fill="#ffb02e" ink="0" d="M23 62Q15 46 28 32q1 7 5 8 0-11 6-19 1 14 8 20Q54 52 47 62q-12 6-24 0z" />
+  </g>
+</svg>

@@ -116,6 +116,8 @@ export interface Player {
   dungeonHits: number;
   dungeonTreasures: DungeonCard[];
   dungeonDrawnThisExpedition: DungeonCard[];
+  // The card that ended a trip into the dungeon this turn.
+  beatenBy?: DungeonCard;
   achievements: Achievement[];
   reagentsConverted: number;
   goldEarnedThisTurn: number;
@@ -709,6 +711,7 @@ export const drawDungeonCardState = (state: GameState, playerId: string) => {
   if (player.dungeonHits >= hitsToDefeat(player)) {
     noteDefeat(player, player.dungeonDrawnThisExpedition, card);
     nextState.dungeonDeck = shuffleArray([...nextState.dungeonDeck, ...player.dungeonDrawnThisExpedition]);
+    player.beatenBy = drawnCard;
     player.dungeonHits = 0;
     player.dungeonDrawnThisExpedition = [];
     leaveDungeon(nextState);
@@ -751,7 +754,10 @@ export const endTurnState = (state: GameState): GameState => {
   const nextTurnNumber = nextPlayerIndex === 0 ? state.turnNumber + 1 : state.turnNumber;
   const nextState = cloneState(state);
   noteTurnEnd(nextState, nextPlayerIndex);
-  nextState.players.forEach(player => { player.goldEarnedThisTurn = 0; });
+  nextState.players.forEach(player => {
+    player.goldEarnedThisTurn = 0;
+    delete player.beatenBy;
+  });
   return {
     ...nextState,
     hasActed: false,
