@@ -327,9 +327,37 @@ export const CHARACTERS: Character[] = [
   },
 ];
 
+// The villain of the story. She only plays in its last chapter, see campaign.ts.
+export const QUEEN: Character = {
+  id: 'glitterhoof',
+  name: 'Queen Glitterhoof',
+  shortName: 'Glitterhoof',
+  kingdom: 'The Stolen Throne',
+  title: 'The Unicorn Usurper',
+  style: 'Takes what sparkles, and calls it a gift',
+  likes: ({ action }) => action === 'recruitWizard' || action === 'createTower',
+  isProud: (was, is) => gained('wizards')(was, is) || gained('towers')(was, is),
+  lines: {
+    hello: ['You may look at the hat. You may not touch the hat.', 'Oh, good. An audience. Curtsy.'],
+    duelWon: ['He bowed to me first. They all do.', 'Mine. Like the hat. Like everything.', 'Did you bid? I heard a small noise.'],
+    duelLost: ['I was finished with that one.', 'Guards! Take a note. I am displeased.'],
+    bid: ['I shall pay with your taxes.', 'Glitter is expensive, darling. So am I.', 'A queen does not haggle. She sighs, and pays more.'],
+    pride: ['Another subject. Kneel over there, by the plants.', 'It needs more gold. And my face on it.', 'The hat approves. I made it nod.'],
+    treasure: ['The dungeon is mine as well. It simply forgot.', 'Rubies! At last, something my color.'],
+    defeat: ['There was mud. On my hooves. MUD.', 'We do not speak of the stairs.'],
+    medal: ['I award it to myself. I accept.', 'It goes on the crown. Under the hat.'],
+    rivalMedal: ['How sweet. I shall have it melted down.', 'Enjoy it. I am raising the tax on medals.'],
+    finalRound: ['The hat is purring. That is not a good sign for you.', 'Finish quickly. I have a portrait at noon.'],
+    victory: ['The hat stays. Do close the gate on your way out.', 'Long live me!'],
+    loss: ['Take it, then! It never suited my mane!', 'This is treason! Beautifully played treason!'],
+  },
+};
+
 // An AI that plays under a kingdom's own name gets the first of its two characters.
 export const characterNamed = (name?: string): Character | undefined =>
-  CHARACTERS.find(character => character.name === name || character.kingdom === name);
+  [...CHARACTERS, QUEEN].find(character => character.name === name || character.kingdom === name);
+
+export const characterById = (id: string): Character => [...CHARACTERS, QUEEN].find(character => character.id === id)!;
 
 export const characterOf = (player?: { name: string; aiDifficulty?: unknown }): Character | undefined =>
   (player?.aiDifficulty ? characterNamed(player.name) : undefined);

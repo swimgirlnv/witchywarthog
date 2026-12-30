@@ -35,6 +35,7 @@ export const BADGES: Badge[] = [
   { id: 'treasures-25', name: 'Truffle Hunter', description: 'Bring 25 treasures out of the dungeon.', goal: 25, progress: s => s.totals.treasures },
   { id: 'tiles-20', name: 'Overachiever', description: 'Claim 20 achievement tiles during games.', goal: 20, progress: s => s.totals.achievementTiles },
   { id: 'all-kingdoms', name: 'Six Crowns', description: 'Finish a game as each of the 6 kingdoms.', goal: 6, progress: s => Object.keys(s.kingdoms).length },
+  { id: 'campaign', name: 'Hat Trick', description: 'Win all 10 chapters of the story.', goal: 10, progress: s => Object.keys(s.campaign ?? {}).length },
 ];
 
 export const earnedBadges = (stats: PlayerStats) => BADGES.filter(badge => badge.progress(stats) >= badge.goal);
@@ -110,6 +111,7 @@ export const AVATARS: Avatar[] = [
   { id: 'spirit-wolf', name: 'Spirit Wolf', unlockedBy: 'Forest Elder' },
   { id: 'transmuted-serpent', name: 'Transmuted Serpent', unlockedBy: 'Archwarthog' },
   { id: 'reaper', name: 'Reaper', unlockedBy: 'Archwarthog' },
+  { id: 'wise-warthog', name: 'Wise Warthog', unlockedBy: 'Hat Trick' },
 ];
 
 // Avatars used to be emoji, and profiles that picked one still have its id. Each became the closest card

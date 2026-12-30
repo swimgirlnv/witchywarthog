@@ -1,4 +1,5 @@
 import type { AiDifficulty } from '../ai/difficulty';
+import { wonChapter } from '../campaign';
 import type { GameState } from '../contexts/GameStateContext';
 import { calculateFinalScores } from '../scoring';
 
@@ -33,6 +34,8 @@ export interface PlayerStats {
   soloWinsByDifficulty: Partial<Record<AiDifficulty, number>>;
   // Finished games, keyed by kingdom name.
   kingdoms: Record<string, number>;
+  // Chapters of the story that were won, by their id in campaign.ts. Missing until the first one.
+  campaign?: Record<string, number>;
 }
 
 export interface GameResult {
@@ -45,6 +48,8 @@ export interface GameResult {
   playerCount: number;
   hardestAi: AiDifficulty | null;
   totals: CardTotals;
+  // The chapter of the story that this game won.
+  chapter?: string;
 }
 
 const FULL_ONLINE_TABLE = 4;
@@ -76,8 +81,11 @@ export const resultForPlayer = (state: GameState, playerId: string | null, roomC
   // Solo games saved before start times existed can't be told apart, so counting one could count it twice.
   if (mode === 'solo' && !state.startedAt) return null;
 
+  const chapter = wonChapter(state, playerId);
   return {
     mode,
+    // Firestore rejects undefined values.
+    ...(chapter ? { chapter: chapter.id } : {}),
     roomCode: mode === 'online' ? roomCode : null,
     startedAt: state.startedAt ?? 0,
     kingdom: player.name,
@@ -123,5 +131,6 @@ export const applyResult = (stats: PlayerStats, result: GameResult): PlayerStats
       ? { ...stats.soloWinsByDifficulty, [result.hardestAi]: (stats.soloWinsByDifficulty[result.hardestAi] ?? 0) + 1 }
       : stats.soloWinsByDifficulty,
     kingdoms: { ...stats.kingdoms, [result.kingdom]: (stats.kingdoms[result.kingdom] ?? 0) + 1 },
+    ...(result.chapter ? { campaign: { ...stats.campaign, [result.chapter]: (stats.campaign?.[result.chapter] ?? 0) + 1 } } : {}),
   };
 };

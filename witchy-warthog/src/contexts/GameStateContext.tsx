@@ -16,7 +16,7 @@ import { subscribeToRoom, type GameRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements } from '../scoring';
-import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
+import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, SHORT_GAME_ROUNDS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
   bestTake, canDelve, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
@@ -33,8 +33,8 @@ const HAND_SIZE = 3;
 const ENERGIZE_BONUS = 3;
 const ACTIVE_ROOM_KEY = 'witchyWarthog.activeRoomCode';
 const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
-// Games on this computer. A daily challenge has its own place, so that it doesn't replace the player's solo game.
-const LOCAL_GAME_KEYS = { solo: 'witchyWarthog.soloGame', daily: 'witchyWarthog.dailyGame' };
+// Games on this computer. A daily challenge and the story have their own places, so that they don't replace the player's solo game.
+const LOCAL_GAME_KEYS = { solo: 'witchyWarthog.soloGame', daily: 'witchyWarthog.dailyGame', story: 'witchyWarthog.storyGame' };
 type LocalGameKind = keyof typeof LOCAL_GAME_KEYS;
 // Which of them was on the board last.
 const LOCAL_KIND_KEY = 'witchyWarthog.localGame';
@@ -199,6 +199,10 @@ export interface GameState {
   daily?: { day: string; uid: string };
   // Twists on the printed rules, see houseRules.ts. Missing in a normal game.
   houseRules?: HouseRuleId[];
+  // The last round, in a game that doesn't wait for a deck to run out.
+  roundLimit?: number;
+  // The id of the chapter in campaign.ts. Only set on games of the story.
+  campaign?: string;
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   // Played without the harmful spells.
@@ -235,6 +239,13 @@ export interface GameOptions {
   // Leaves the harmful spells out of the deck.
   friendly?: boolean;
   houseRules?: HouseRuleId[];
+  // The game ends after this round, if no deck runs out first.
+  roundLimit?: number;
+  // Solo games only: the chapter of the story, and what the AI rivals start with on top of the usual.
+  campaign?: string;
+  headStart?: { mana?: number; gold?: number };
+  // The mana that the person starts with on top of the usual.
+  gift?: number;
 }
 
 const EMPTY_BUNDLE = noReagents();
@@ -355,7 +366,10 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
-export const buildInitialGameState = (players: InitializePlayer[], { friendly, houseRules = [] }: GameOptions = {}): GameState => {
+export const buildInitialGameState = (
+  players: InitializePlayer[],
+  { friendly, houseRules = [], roundLimit = houseRules.includes('shortGame') ? SHORT_GAME_ROUNDS : undefined }: GameOptions = {},
+): GameState => {
   const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
   const gatherCards = shuffleArray(resourceDeck);
   const { wizardsPerSchool, towerCosts, familiarCosts } = deckRules(seats.length);
@@ -390,6 +404,7 @@ export const buildInitialGameState = (players: InitializePlayer[], { friendly, h
     // Firestore rejects undefined values.
     ...(friendly ? { friendly } : {}),
     ...(houseRules.length > 0 ? { houseRules } : {}),
+    ...(roundLimit ? { roundLimit } : {}),
     pendingResearch: null,
     prompts: [],
     hasActed: false,
@@ -405,15 +420,18 @@ export const buildInitialGameState = (players: InitializePlayer[], { friendly, h
 };
 
 // The human takes a random seat, because the rulebook picks the start player at random (page 8).
-export const buildSoloGameState = (
-  kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions,
-): GameState => ({
-  ...askForStart(buildInitialGameState(shuffleArray([
+export const buildSoloGameState = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options: GameOptions = {}): GameState => {
+  const state = buildInitialGameState(shuffleArray([
     { uid: SOLO_PLAYER_ID, name: kingdom, displayName },
     ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
-  ]), options)),
-  aiMoves: [],
-});
+  ]), options);
+  const { campaign, headStart, gift = 0 } = options;
+  state.players.forEach(({ aiDifficulty, resources }) => {
+    resources.mana += aiDifficulty ? headStart?.mana ?? 0 : gift;
+    resources.gold += aiDifficulty ? headStart?.gold ?? 0 : 0;
+  });
+  return { ...askForStart(state), ...(campaign ? { campaign } : {}), aiMoves: [] };
+};
 
 // The same for everyone on that day, except for the player's own name.
 export const buildDailyGameState = (day: string, uid: string, displayName?: string): GameState => {
@@ -451,7 +469,11 @@ const loadLocalGame = (kind: LocalGameKind): GameState | null => {
 
 export const loadSoloGame = () => loadLocalGame('solo');
 export const loadDailyGame = () => loadLocalGame('daily');
-const loadLastLocalGame = () => loadLocalGame(localStorage.getItem(LOCAL_KIND_KEY) === 'daily' ? 'daily' : 'solo');
+export const loadStoryGame = () => loadLocalGame('story');
+const loadLastLocalGame = () => {
+  const kind = localStorage.getItem(LOCAL_KIND_KEY) ?? '';
+  return loadLocalGame(kind in LOCAL_GAME_KEYS ? kind as LocalGameKind : 'solo');
+};
 
 const loadFirstGame = (): GameState | null => {
   try {
@@ -472,7 +494,7 @@ const saveLocalGame = (state: GameState) => {
     return;
   }
   sessionStorage.removeItem(FIRST_GAME_KEY);
-  const kind: LocalGameKind = state.daily ? 'daily' : 'solo';
+  const kind: LocalGameKind = state.daily ? 'daily' : state.campaign ? 'story' : 'solo';
   localStorage.setItem(LOCAL_GAME_KEYS[kind], JSON.stringify(state));
   localStorage.setItem(LOCAL_KIND_KEY, kind);
 };
@@ -894,6 +916,7 @@ const GameStateContext = createContext<{
   startLocalGame: (state: GameState) => void;
   // Goes back to the solo game saved in this browser.
   resumeSoloGame: () => void;
+  resumeStoryGame: () => void;
   startDailyGame: (day: string, uid: string, displayName?: string) => void;
   resumeDailyGame: () => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
@@ -922,6 +945,7 @@ const GameStateContext = createContext<{
   startSoloGame: () => {},
   startLocalGame: () => {},
   resumeSoloGame: () => {},
+  resumeStoryGame: () => {},
   startDailyGame: () => {},
   resumeDailyGame: () => {},
   attachToRoom: () => {},
@@ -1060,6 +1084,11 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     if (saved) startLocalGame(saved);
   };
 
+  const resumeStoryGame = () => {
+    const saved = loadStoryGame();
+    if (saved) startLocalGame(saved);
+  };
+
   const viewerPlayerId = useMemo(
     () => gameState.players.find(player => player.id === viewerUid)?.id ?? null,
     [gameState.players, viewerUid],
@@ -1121,6 +1150,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         startSoloGame,
         startLocalGame,
         resumeSoloGame,
+        resumeStoryGame,
         startDailyGame,
         resumeDailyGame,
         attachToRoom,
