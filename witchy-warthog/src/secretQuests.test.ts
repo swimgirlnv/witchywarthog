@@ -7,7 +7,7 @@ import { reasonsFor, reasonText } from './ai/advice';
 import { evaluate } from './ai/worth';
 import { buildInitialGameState, buildSoloGameState, type GameState } from './contexts/GameStateContext';
 import { calculateFinalScores, scorePlayer } from './scoring';
-import { SECRET_QUESTS, SECRET_QUEST_VP, secretQuestOf, secretQuestProgress } from './secretQuests';
+import { SECRET_QUESTS, SECRET_QUEST_VP, SHORT_SECRET_QUESTS, secretQuestOf, secretQuestProgress } from './secretQuests';
 import { asShared } from './services/soloShare';
 
 const seats = ['a', 'b', 'c', 'd', 'e', 'f'].map(uid => ({ uid, name: uid, aiDifficulty: 'medium' as const }));
@@ -33,6 +33,12 @@ describe('secret quests', () => {
     expect(new Set(SECRET_QUESTS.map(({ title }) => title)).size).toBe(SECRET_QUESTS.length);
     const [player] = newGame().players;
     SECRET_QUESTS.forEach(quest => expect(quest.count(player), quest.id).toBeLessThan(quest.goal));
+  });
+
+  it('ask for less in a short game', () => {
+    const quick = buildInitialGameState(seats.slice(0, 4), { houseRules: ['quickGame', 'secretQuests'] });
+    quick.players.forEach(player => expect(SHORT_SECRET_QUESTS).toContain(secretQuestOf(player)));
+    SHORT_SECRET_QUESTS.forEach((quest, index) => expect(quest.goal).toBeLessThanOrEqual(SECRET_QUESTS[index].goal));
   });
 
   it('pay at the end, and can decide who wins', () => {

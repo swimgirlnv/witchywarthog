@@ -34,40 +34,57 @@ const COURT_TITLES: Record<string, string> = {
   necromancy: 'The Midnight Crypt',
 };
 
-// AI players who go for theirs meet it in 30 to 70% of games, and in 10 to 40% without trying.
-// The harder ones, casting spells and keeping gold, are at 10 to 30%.
-export const SECRET_QUESTS: SecretQuest[] = [
-  ...schools.map(({ id, name }): SecretQuest => ({
+interface Design extends Pick<SecretQuest, 'id' | 'title' | 'isSpent'> {
+  count: (player: Player, goal: number) => number;
+  // In a game of full length, and in one that ends after a few rounds.
+  goals: [full: number, short: number];
+  describe: (goal: number) => string;
+}
+
+const DESIGNS: Design[] = [
+  ...schools.map(({ id, name }): Design => ({
     id: `court-${id}`,
     title: COURT_TITLES[id],
-    description: `End with 3 ${name} wizards and towers.`,
-    goal: 3,
+    goals: [3, 2],
+    describe: goal => `End with ${goal} ${name} wizards or towers.`,
     count: ({ wizards, towers }) => countBySchool([...wizards, ...towers])[name] ?? 0,
   })),
-  { id: 'grand-council', title: 'The Grand Council', description: 'End with wizards from 6 different schools.', goal: 6, count: ({ wizards }) => schoolsIn(wizards) },
-  { id: 'motley-skyline', title: 'The Motley Skyline', description: 'End with towers from 5 different schools.', goal: 5, count: ({ towers }) => schoolsIn(towers) },
-  { id: 'menagerie', title: 'The Menagerie', description: 'End with familiars from 4 different schools.', goal: 4, count: ({ familiars }) => schoolsIn(familiars) },
-  { id: 'spell-weaver', title: 'The Spell Weaver', description: 'Cast 3 spells.', goal: 3, count: ({ spells }) => spells.filter(({ isCast }) => isCast).length },
-  { id: 'relic-hunter', title: 'The Relic Hunter', description: 'End with 2 items from the dungeon.', goal: 2, count: itemsOf },
+  { id: 'grand-council', title: 'The Grand Council', goals: [6, 4], describe: goal => `End with wizards from ${goal} different schools.`, count: ({ wizards }) => schoolsIn(wizards) },
+  { id: 'motley-skyline', title: 'The Motley Skyline', goals: [5, 3], describe: goal => `End with towers from ${goal} different schools.`, count: ({ towers }) => schoolsIn(towers) },
+  { id: 'menagerie', title: 'The Menagerie', goals: [4, 2], describe: goal => `End with familiars from ${goal} different schools.`, count: ({ familiars }) => schoolsIn(familiars) },
+  { id: 'spell-weaver', title: 'The Spell Weaver', goals: [3, 2], describe: goal => `Cast ${goal} spells.`, count: ({ spells }) => spells.filter(({ isCast }) => isCast).length },
+  { id: 'relic-hunter', title: 'The Relic Hunter', goals: [2, 2], describe: goal => `End with ${goal} items from the dungeon.`, count: itemsOf },
   {
-    id: 'full-house', title: 'The Full House', description: 'End with 3 wizards, 3 towers and 3 familiars.', goal: 9,
-    count: ({ wizards, towers, familiars }) => [wizards, towers, familiars].reduce((sum, cards) => sum + Math.min(3, cards.length), 0),
+    id: 'full-house', title: 'The Full House', goals: [9, 6], describe: goal => `End with ${goal / 3} wizards, ${goal / 3} towers and ${goal / 3} familiars.`,
+    count: ({ wizards, towers, familiars }, goal) => [wizards, towers, familiars].reduce((sum, cards) => sum + Math.min(goal / 3, cards.length), 0),
   },
-  { id: 'dragon-hoard', title: 'The Dragon’s Hoard', description: 'End with 10 gold.', goal: 10, count: ({ resources }) => resources.gold, isSpent: true },
-  { id: 'deep-well', title: 'The Deep Well', description: 'End with 60 mana.', goal: 60, count: ({ resources }) => resources.mana, isSpent: true },
+  { id: 'dragon-hoard', title: 'The Dragon’s Hoard', goals: [10, 5], describe: goal => `End with ${goal} gold.`, count: ({ resources }) => resources.gold, isSpent: true },
+  { id: 'deep-well', title: 'The Deep Well', goals: [60, 50], describe: goal => `End with ${goal} mana.`, count: ({ resources }) => resources.mana, isSpent: true },
   {
-    id: 'full-pantry', title: 'The Full Pantry', description: 'End with 6 different reagents.', goal: 6,
+    id: 'full-pantry', title: 'The Full Pantry', goals: [6, 6], describe: goal => `End with ${goal} different reagents.`,
     count: ({ resources }) => REAGENTS.filter(reagent => resources[reagent] > 0).length, isSpent: true,
   },
 ];
 
+const questsFor = (length: 0 | 1): SecretQuest[] => DESIGNS.map(({ goals, describe, id, count, ...rest }) => {
+  const goal = goals[length];
+  return { ...rest, id: length === 0 ? id : `${id}-short`, goal, description: describe(goal), count: player => count(player, goal) };
+});
+
+export const SECRET_QUESTS = questsFor(0);
+export const SHORT_SECRET_QUESTS = questsFor(1);
+const ALL_QUESTS = new Map([...SECRET_QUESTS, ...SHORT_SECRET_QUESTS].map(quest => [quest.id, quest]));
+
+// A quick game and Borrowed Time are over by then.
+const SHORT_ROUNDS = 14;
+
 // Gives everyone a different quest. Mutates the given state.
 export const dealSecretQuests = (state: GameState) => {
-  const quests = shuffleArray(SECRET_QUESTS);
+  const quests = shuffleArray(state.roundLimit && state.roundLimit <= SHORT_ROUNDS ? SHORT_SECRET_QUESTS : SECRET_QUESTS);
   state.players.forEach((player, index) => { player.secretQuest = quests[index % quests.length].id; });
 };
 
-export const secretQuestOf = ({ secretQuest }: Player): SecretQuest | undefined => SECRET_QUESTS.find(({ id }) => id === secretQuest);
+export const secretQuestOf = ({ secretQuest }: Player): SecretQuest | undefined => ALL_QUESTS.get(secretQuest ?? '');
 
 // From 0 to 1.
 export const secretQuestProgress = (player: Player) => {

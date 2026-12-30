@@ -213,7 +213,7 @@ interface Odds {
 }
 
 const lootOf = (player: Player, card: DungeonCard) => {
-  const isHunted = card.type === 'item' && player.secretQuest === 'relic-hunter' && secretQuestProgress(player) < 1;
+  const isHunted = card.type === 'item' && player.secretQuest?.startsWith('relic-hunter') && secretQuestProgress(player) < 1;
   if (card.type !== 'monster') return dungeonLootVp(card) + (isHunted ? SECRET_QUEST_VP / 2 : 0);
   if (drawnHits(player, card) > 0) return 0;
   return card.monsterKind === 'Undead' && hasCast(player, 'controlUndead') ? UNDEAD_VP : 1;
