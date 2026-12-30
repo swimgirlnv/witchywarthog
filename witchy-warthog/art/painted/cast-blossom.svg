@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="130" unit="80">
+  <g id="pink">
+    <path t="smooth" round="6" ink="1" fill="#f3a6cf" transform="rotate(0 40 40)" d="M40 38q-15-8-13-22 3-12 13-13 10 1 13 13 2 14-13 22z" />
+    <path t="smooth" round="6" ink="1" fill="#f3a6cf" transform="rotate(72 40 40)" d="M40 38q-15-8-13-22 3-12 13-13 10 1 13 13 2 14-13 22z" />
+    <path t="smooth" round="6" ink="1" fill="#f3a6cf" transform="rotate(144 40 40)" d="M40 38q-15-8-13-22 3-12 13-13 10 1 13 13 2 14-13 22z" />
+    <path t="smooth" round="6" ink="1" fill="#f3a6cf" transform="rotate(216 40 40)" d="M40 38q-15-8-13-22 3-12 13-13 10 1 13 13 2 14-13 22z" />
+    <path t="smooth" round="6" ink="1" fill="#f3a6cf" transform="rotate(288 40 40)" d="M40 38q-15-8-13-22 3-12 13-13 10 1 13 13 2 14-13 22z" />
+    <circle t="glow" ink=".9" cx="40" cy="40" r="8" fill="#ffc93a" />
+  </g>
+</svg>

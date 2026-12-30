@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 116" width="290" unit="95">
+  <g id="bone">
+    <path t="smooth" round="16" ink="1.600" rim="#5cffa8" fill="#d8ccb4" d="M50 4q38 0 42 36 1 16-8 26-1 9-10 11l-2 14H28l-2-14q-9-2-10-11-9-10-8-26Q12 4 50 4z" />
+    <path t="smooth" round="6" ink="1.300" rim="#5cffa8" fill="#c8b99c" d="M29 90h42l-3 18q-18 7-36 0z" />
+    <path t="flat" fill="#1a0c28" d="M17 48q1-13 15-12 13 1 13 14-1 13-14 14-14-1-14-16zM83 48q-1-13-15-12-13 1-13 14 1 13 14 14 14-1 14-16zM50 60q6 7 6 14-3 2-6-1-3 3-6 1 0-7 6-14z" />
+    <circle t="glow" ink="0" cx="32" cy="51" r="8.500" fill="#2fe08a" />
+    <circle t="glow" ink="0" cx="68" cy="51" r="8.500" fill="#2fe08a" />
+    <circle t="flat" cx="32" cy="51" r="3" fill="#f0fff4" />
+    <circle t="flat" cx="68" cy="51" r="3" fill="#f0fff4" />
+    <path t="flat" fill="none" stroke="#1a0c28" stroke-width="1.700" stroke-linecap="round" d="M31 89h38M36 81v17M43 82v19M50 82v20M57 82v19M64 81v17M72 14q-4 6 1 9-4 4 0 8M20 34q8-6 17-3M80 34q-8-6-17-3" />
+    <path t="glow" ink="1.100" fill="#b06cf5" d="M50 14l7 10-7 12-7-12z" />
+  </g>
+</svg>
