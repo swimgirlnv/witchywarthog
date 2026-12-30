@@ -285,6 +285,70 @@ describe('gathering', () => {
     expect(next.players[0].spells.every(({ isCast }) => isCast)).toBe(true);
   });
 
+  describe('with a familiar, several spells at once', () => {
+    const withSpells = (effects: string[], more: Partial<Record<Reagent, number>> = {}, player: Partial<Player> = {}, rival: Partial<Player> = {}) => {
+      const spells = effects.map(findSpell);
+      const state = newGame({ spells, ...player }, rival);
+      spells.forEach(({ cost }) => REAGENTS.forEach(reagent => { state.players[0].resources[reagent] += cost[reagent]; }));
+      Object.entries(more).forEach(([reagent, count]) => { state.players[0].resources[reagent as Reagent] += count; });
+      const helper = { ...state.familiarsOnOffer[0], gather: noReagents() };
+      return act({ ...state, familiarsOnOffer: [helper] }, 'summonFamiliar', { familiarId: helper.id, action: 'gatherResourcesAndCastSpells' });
+    };
+    const castAll = (state: GameState, effects: string[]) => act(state, 'choose', { spellIds: effects.map(effect => findSpell(effect).id) });
+
+    it('pays for them all and carries out every effect', () => {
+      const next = castAll(withSpells(['bloom', 'crystalBall']), ['bloom', 'crystalBall']);
+      const [player] = next.players;
+      expect(player.spells.every(({ isCast }) => isCast)).toBe(true);
+      expect(REAGENTS.every(reagent => player.resources[reagent] === 0)).toBe(true);
+      expect(player.resourceCards).toHaveLength(5);
+      expect(next.prompts).toEqual([]);
+    });
+
+    it('asks for each target in turn', () => {
+      const effects = ['manaDrain', 'bloom', 'obscure'];
+      const first = castAll(withSpells(effects), effects);
+      expect(promptFor(first)?.prompt).toMatchObject({ kind: 'spell', effect: 'manaDrain' });
+      expect(JSON.parse(JSON.stringify(first))).toStrictEqual(first);
+      const second = choose(first, 'p2');
+      expect(promptFor(second)?.prompt).toMatchObject({ kind: 'spell', effect: 'obscure' });
+      const done = choose(second, 'p2');
+      expect(done.players[1].obscured).toBe(true);
+      expect(done.prompts).toEqual([]);
+    });
+
+    it('refuses spells that the player can only pay for one by one, twice the same, or none', () => {
+      const state = withSpells(['bloom', 'crystalBall']);
+      state.players[0].resources.toadstool = 0;
+      const ids = state.players[0].spells.map(({ id }) => id);
+      [ids, [ids[1], ids[1]], [], ['nonsense']].forEach(spellIds => {
+        expect(applyPlayerAction(state, 'p1', 'choose', { spellIds }).result.ok).toBe(false);
+      });
+      expect(applyPlayerAction(state, 'p1', 'choose', { spellIds: [ids[1]] }).result.ok).toBe(true);
+    });
+
+    it('does not offer the spells again that were left out', () => {
+      expect(promptFor(castAll(withSpells(['bloom', 'crystalBall']), ['bloom']))).toBeNull();
+    });
+
+    it('keeps a free spell from research before the next effect', () => {
+      const helper = familiar('Druidry');
+      const asked = choose(castAll(withSpells(['rise', 'crystalBall'], {}, { familiars: [helper] }), ['rise', 'crystalBall']), helper.id);
+      const researching = choose(asked, 'newResearch');
+      expect(researching.pendingResearch).toBeTruthy();
+      expect(researching.players[0].resourceCards).toHaveLength(3);
+      const done = act(researching, 'keepResearchedSpell', { spellId: researching.spellsOnOffer[0].id });
+      expect(done.players[0].resourceCards).toHaveLength(5);
+    });
+
+    it('is not possible after an ordinary gather', () => {
+      const state = newGame({ spells: [findSpell('bloom')], resourceCards: [card] });
+      state.players[0].resources.toadstool = 3;
+      const asked = act(state, 'gatherResources', { cardId: 'card' });
+      expect(applyPlayerAction(asked, 'p1', 'choose', { spellIds: [findSpell('bloom').id] }).result.ok).toBe(false);
+    });
+  });
+
   it('asks nothing when none of the uncast spells can be paid for', () => {
     const state = newGame({ spells: [findSpell('spellShield')] });
     const familiar = { ...state.familiarsOnOffer[0], gather: only({ horn: 1 }) };

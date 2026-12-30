@@ -4,7 +4,7 @@ import { REAGENTS, REAGENT_LABELS } from './cardLists/reagents';
 import { trapCards } from './cardLists/dungeon';
 import { shuffleArray } from './cardLists/shuffle';
 import {
-  canCastSpell, dungeonIsOpen, gainGold, handSize, hasCast, payReagents, reagentTotal, removeCardFromOffer, storageLimit,
+  canCastSpell, canCastTogether, dungeonIsOpen, gainGold, handSize, hasCast, payReagents, reagentTotal, removeCardFromOffer, storageLimit,
 } from './rules';
 import { familiarGold, largestSchoolCount, ownedCards } from './scoring';
 
@@ -14,7 +14,10 @@ import { familiarGold, largestSchoolCount, ownedCards } from './scoring';
 
 export type Prompt =
   // Cast one spell after gathering, or any number after a familiar's Gather and Cast (page 13).
-  | { kind: 'cast'; many: boolean }
+  // After casting several at once, passedOver holds the spells the player could have added but didn't.
+  | { kind: 'cast'; many: boolean; passedOver?: string[] }
+  // A spell that is paid for and takes effect as soon as the ones cast before it are done.
+  | { kind: 'effect'; spellId: string }
   // Discard down to the storage limit. Casting comes first (page 13).
   | { kind: 'storage' }
   | { kind: 'dungeon' }
@@ -503,6 +506,23 @@ const takeEffect = (state: GameState, player: Player, spell: Spell): string => {
   return '';
 };
 
+// Casts several spells at once. All are paid for first, so that the effect of one can't use up what another one costs.
+const castSpells = (state: GameState, player: Player, spellIds: string[]): string | null => {
+  const spells = spellIds.flatMap(id => player.spells.filter(spell => spell.id === id));
+  if (spells.length === 0 || spells.length !== spellIds.length || new Set(spellIds).size !== spellIds.length) return null;
+  if (!canCastTogether(player, spells)) return null;
+  dropPrompt(state);
+  spells.forEach(spell => {
+    payReagents(player.resources, spell.cost);
+    spell.isCast = true;
+  });
+  // Asks again only if an effect makes it possible to cast something new.
+  ask(state, { kind: 'cast', many: true, passedOver: player.spells.filter(spell => canCastSpell(player, spell)).map(({ id }) => id) });
+  [...spells].reverse().forEach(({ id }) => ask(state, { kind: 'effect', spellId: id }));
+  const names = spells.map(({ name }) => name);
+  return `Cast ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}.`;
+};
+
 export const castSpell = (state: GameState, player: Player, spellId: string): string | null => {
   const spell = player.spells.find(candidate => candidate.id === spellId);
   if (!spell || !canCastSpell(player, spell)) return null;
@@ -515,7 +535,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
   switch (prompt.kind) {
     case 'cast': {
       const castable = player.spells.filter(spell => canCastSpell(player, spell));
-      if (castable.length === 0) return null;
+      if (castable.every(({ id }) => prompt.passedOver?.includes(id))) return null;
       return {
         prompt,
         title: 'Cast a spell',
@@ -552,6 +572,8 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
         },
       };
     }
+    case 'effect':
+      return null;
     case 'dungeon':
       return { prompt, title: 'Into the dungeon', hint: '', choices: [] };
     case 'familiar': {
@@ -612,9 +634,23 @@ export const promptFor = (state: GameState): PromptView | null => {
 
 const dropPrompt = (state: GameState) => { state.prompts = (state.prompts ?? []).slice(0, -1); };
 
-// Drops the questions that have nothing left to choose.
-export const settlePrompts = (state: GameState) => {
-  while (currentPrompt(state) && !promptFor(state)) dropPrompt(state);
+// Carries out the effects that are next in line and drops the questions that have nothing left to choose.
+// Returns what the effects did.
+export const settlePrompts = (state: GameState): string[] => {
+  const messages: string[] = [];
+  for (let prompt = currentPrompt(state); prompt; prompt = currentPrompt(state)) {
+    if (prompt.kind === 'effect') {
+      // The player still has to choose a researched spell, and the next effect could change the offer.
+      if (state.pendingResearch) break;
+      dropPrompt(state);
+      const { spellId } = prompt;
+      const player = state.players[state.currentPlayerIndex];
+      const spell = player.spells.find(({ id }) => id === spellId);
+      if (spell) messages.push(takeEffect(state, player, spell));
+    } else if (promptFor(state)) break;
+    else dropPrompt(state);
+  }
+  return messages.filter(Boolean);
 };
 
 export const isInDungeon = (state: GameState) => currentPrompt(state)?.kind === 'dungeon';
@@ -625,11 +661,12 @@ export const leaveDungeon = (state: GameState) => {
 };
 
 // Returns what happened, or null when the answer doesn't fit the question.
-export const answerPrompt = (state: GameState, answer: { choiceId?: string; reagents?: ResourceOptions }): string | null => {
+export const answerPrompt = (state: GameState, answer: { choiceId?: string; spellIds?: string[]; reagents?: ResourceOptions }): string | null => {
   const view = promptFor(state);
   if (!view) return null;
   const player = state.players[state.currentPlayerIndex];
   const { prompt } = view;
+  if (answer.spellIds) return prompt.kind === 'cast' && prompt.many ? castSpells(state, player, answer.spellIds) : null;
   const spell = prompt.kind === 'spell'
     ? player.spells.filter(({ isCast, effect, name }) => isCast && effect === prompt.effect && name === prompt.name).pop()
     : undefined;
