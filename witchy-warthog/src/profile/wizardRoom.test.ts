@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { painted } from '../components/ui/painted';
 import { RELIC_GLOWS } from '../components/WizardRoom/Relic';
-import { cardPicture } from '../components/WizardRoom/cardPictures';
-import { bend, LIVING, NET, restingNet, weigh, type Mood } from '../components/WizardRoom/living';
-import { COMPANIONS, companionOf, type CompanionId } from './familiars';
+import { COMPANIONS, companionOf } from './familiars';
 import { BADGES, RANKS } from './rewards';
 import rules from '../../firestore.rules?raw';
 import { SECRETS } from './secrets';
@@ -51,48 +49,7 @@ describe('painted parts', () => {
     SECRETS.forEach(({ id }) => expect(rules).toContain(`'${id}'`));
   });
 
-  it('has a card picture that can move, or every painted part, for each familiar', () => {
-    COMPANIONS.forEach(({ id }) => {
-      if (cardPicture(id)) expect(LIVING[id], id).toBeTruthy();
-      else ['tail', 'body', 'head'].forEach(part => expect(painted(`${id}-${part}`), `${id}-${part}`).toBeTruthy());
-    });
-  });
-});
-
-describe('bend', () => {
-  const rest = restingNet();
-  const pose = (id: CompanionId, mood: Partial<Mood>) => {
-    const bent = new Float32Array(rest.length);
-    bend(LIVING[id]!, rest, weigh(LIVING[id]!, rest), { lookX: 0, lookY: 0, sleep: 0, joy: 0, breath: 0, limb: 0, ...mood }, bent);
-    return bent;
-  };
-  const ids = Object.keys(LIVING) as CompanionId[];
-
-  it('never folds the picture over itself', () => {
-    const moods: Partial<Mood>[] = [{ joy: 1 }, { sleep: 1 }, { lookX: 1, lookY: 1, joy: 1 }, { lookX: -1, lookY: -1, joy: 1 }];
-    ids.forEach(id => moods.forEach(mood => {
-      for (let time = 0; time < 12; time += 0.4) {
-        const bent = pose(id, { ...mood, breath: time, limb: time });
-        for (let knot = 0; knot < rest.length / 2 - NET - 1; knot++) {
-          // The corners are empty, and may crumple.
-          if (Math.hypot(rest[knot * 2] - 0.5, rest[knot * 2 + 1] - 0.55) > 0.32) continue;
-          const [x, y] = [bent[knot * 2], bent[knot * 2 + 1]];
-          const [rightX, rightY] = [bent[knot * 2 + 2] - x, bent[knot * 2 + 3] - y];
-          const [downX, downY] = [bent[(knot + NET + 1) * 2] - x, bent[(knot + NET + 1) * 2 + 1] - y];
-          if (rightX * downY - rightY * downX <= 0) throw new Error(`${id} folds at ${rest[knot * 2]},${rest[knot * 2 + 1]}`);
-        }
-      }
-    }));
-  });
-
-  it('moves only a little from one frame to the next', () => {
-    ids.forEach(id => {
-      let before = pose(id, { joy: 1 });
-      for (let time = 1 / 60; time < 8; time += 1 / 60) {
-        const now = pose(id, { joy: 1, breath: time, limb: time * 1.9 });
-        now.forEach((place, index) => { if (Math.abs(place - before[index]) > 0.012) throw new Error(`${id} jumps`); });
-        before = now;
-      }
-    });
+  it('has every part of every familiar', () => {
+    COMPANIONS.forEach(({ id }) => ['tail', 'body', 'head'].forEach(part => expect(painted(`${id}-${part}`), `${id}-${part}`).toBeTruthy()));
   });
 });

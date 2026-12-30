@@ -93,14 +93,8 @@
 /* Light enough for the black ones. */
 .flair-option:has(.familiar-drawing), .flair-option:has(.familiar-drawing):hover { background: radial-gradient(circle at 50% 38%, #8f74cf, #3a1f6e 75%); }
 
-.companion { position: relative; flex: 0 0 auto; width: var(--companion-size, 184px); padding: 0 0 20px; border: 0; background: none; color: var(--ww-ink); font-size: 1rem; --look-x: 0; --look-y: 0; }
-.companion-familiar { position: relative; z-index: 1; display: block; width: 96%; margin: 0 auto; transform-origin: 50% 100%; }
-.companion-familiar:has(svg) { width: 84%; }
-/* The canvas is wider than the picture by ROOM in LivingFamiliar.tsx on every side. */
-.living-familiar { position: relative; display: block; aspect-ratio: 1; }
-.living-familiar img { display: block; width: 100%; height: 100%; }
-.living-familiar canvas { position: absolute; top: -6%; left: -6%; width: 112%; height: 112%; pointer-events: none; }
-.living-familiar.alive img { visibility: hidden; }
+.companion { position: relative; flex: 0 0 auto; width: var(--companion-size, 158px); padding: 0 0 20px; border: 0; background: none; color: var(--ww-ink); font-size: 1rem; --look-x: 0; --look-y: 0; }
+.companion-familiar { position: relative; z-index: 1; display: block; width: 86%; margin: 0 auto; transform-origin: 50% 100%; }
 .companion-cushion { position: absolute; right: -4px; bottom: -4px; left: -4px; aspect-ratio: 170 / 54; background: url('../../assets/painted/cushion-velvet.webp') center / 100% 100%; filter: drop-shadow(0 4px 4px rgba(60, 30, 10, 0.4)); }
 .companion .familiar-body { transform-origin: 60px 112px; animation: familiar-breathe 3.6s ease-in-out infinite; }
 .companion .familiar-tail { transform-origin: 74px 100px; animation: familiar-sway 4.4s ease-in-out infinite; }
