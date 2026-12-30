@@ -434,11 +434,7 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone, on
   return (
     <Dialog title={title} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} hint={hint} tone={TONES[action.type]} onClose={onClose}>
       <ActionWindow.Provider value={actionWindow}>
-      {startedAsPlan && (
-        <p className={`ww-plan-note ${isPlan ? '' : 'live'}`} role="status">
-          {isPlan ? 'It isn\'t your turn yet. Line up your move here, and only you will see it.' : 'It\'s your turn now! Confirming plays this move.'}
-        </p>
-      )}
+      {startedAsPlan && !isPlan && <p className="ww-plan-note" role="status">It&rsquo;s your turn!</p>}
       {action.type === 'gatherResources' && <GatherBody resolve={resolve} />}
       {action.type === 'convertResourcesToMana' && <ConvertBody resolve={resolve} />}
       {action.type === 'recruitWizard' && <RecruitBody resolve={resolve} startId={action.cardId} />}

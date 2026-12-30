@@ -17,7 +17,6 @@ const PlanBar: React.FC<PlanBarProps> = ({ check: { text, problem, change }, onP
       <strong>{problem ? 'Your plan won\'t work anymore' : 'Your plan'}:</strong> {text}.
       {problem && <span> {problem}</span>}
       {!problem && change && <span> {change}</span>}
-      {!problem && !onPlay && <span> You can play it with one press when your turn comes.</span>}
     </p>
     {onPlay && !problem && <button type="button" className="ww-confirm" onClick={onPlay}>Do it</button>}
     <button type="button" className="ww-secondary" onClick={onChange}>{problem ? 'Plan again' : 'Change'}</button>

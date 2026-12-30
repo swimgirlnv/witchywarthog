@@ -15,7 +15,7 @@ interface ActionBarProps {
 
 const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon, isPlan = false }) => (
   <div className={`ww-actions ${onEnterDungeon ? 'seven' : ''} ${isPlan ? 'planning' : ''}`} role="group" aria-label={isPlan ? 'Plan your next move' : 'Choose one action'}>
-    {isPlan && <p className="ww-actions-title">Plan your next move while you wait</p>}
+    {isPlan && <p className="ww-actions-title">Plan your next move</p>}
     {ACTIONS.map(({ type, icon, label, cost, help }) => (
       <Tooltip
         key={type}

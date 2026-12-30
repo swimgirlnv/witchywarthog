@@ -62,8 +62,7 @@
 .ww-plan p { flex: 1 1 260px; }
 .ww-plan.broken { border-color: var(--ww-warning); background: #f9dcd2; color: #6b1a12; }
 .ww-plan .ww-secondary { padding: 9px 16px; }
-.ww-dialog .ww-plan-note { margin-bottom: 14px; padding: 9px 14px; border-radius: 10px; background: #dcebcf; color: #21401a; font-weight: 600; }
-.ww-dialog .ww-plan-note.live { background: var(--ww-gold); color: var(--ww-ink); }
+.ww-dialog .ww-plan-note { margin-bottom: 14px; padding: 9px 14px; border-radius: 10px; background: var(--ww-gold); color: var(--ww-ink); font-weight: 600; }
 
 /* Outlined, so that they don't look like your turn has come. */
 .ww-actions-title { grid-column: 1 / -1; font-weight: 700; }
