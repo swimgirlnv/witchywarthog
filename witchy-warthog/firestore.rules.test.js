@@ -217,12 +217,17 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for publi
     await assertFails(update('cat', 'PUB', { players: [player('ann'), player('cat')] }));
     await assertFails(update('cat', 'PUB', { players: [player('ann'), player('bob', 'k'), player('dee')] }));
     await assertFails(update('bob', 'PUB', { visibility: 'private' }));
+    await assertFails(update('bob', 'PUB', { friendly: true }));
     await assertSucceeds(update('bob', 'PUB', { players: [player('ann')] }));
   });
 
   it('lets only the host change who can join, remove players and close the lobby', async () => {
     await seed('games_test/OLD', room('OLD', undefined, [player('ann'), player('bob')]));
     await assertSucceeds(update('ann', 'OLD', { visibility: 'public' }));
+    await assertFails(update('ann', 'OLD', { friendly: 'yes' }));
+    await assertSucceeds(update('ann', 'OLD', { friendly: true }));
+    // Guests can still come and go once it is set.
+    await assertSucceeds(update('bob', 'OLD', { players: [player('ann'), player('bob', 'k')] }));
     await assertSucceeds(update('ann', 'OLD', { players: [player('ann')] }));
     await assertFails(deleteDoc(doc(as('bob'), 'games_test/OLD')));
     await assertSucceeds(deleteDoc(doc(as('ann'), 'games_test/OLD')));

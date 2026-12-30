@@ -41,7 +41,8 @@ service cloud.firestore {
       return removed.size() <= 1 && added.size() <= 1 &&
         (removed.size() == 0 || removed[0].uid == request.auth.uid) &&
         (added.size() == 0 || added[0].uid == request.auth.uid) &&
-        roomVisibility(request.resource.data) == roomVisibility(resource.data);
+        roomVisibility(request.resource.data) == roomVisibility(resource.data) &&
+        request.resource.data.get('friendly', false) == resource.data.get('friendly', false);
     }
 
     function isLobbyUpdate() {
@@ -52,6 +53,7 @@ service cloud.firestore {
         request.resource.data.gameState == null &&
         request.resource.data.players.size() <= 4 &&
         roomVisibility(request.resource.data) in ['public', 'private'] &&
+        request.resource.data.get('friendly', false) is bool &&
         (request.auth.uid == resource.data.hostUid
           ? isParticipant(request.resource.data)
           : changesOnlyOwnEntry());
