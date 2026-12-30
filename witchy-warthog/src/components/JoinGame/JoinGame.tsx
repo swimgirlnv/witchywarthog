@@ -30,7 +30,6 @@ type Mode = 'choice' | 'joining' | 'lobby';
 
 const JoinGame: React.FC = () => {
   const [mode, setMode]           = useState<Mode>(() => (localStorage.getItem(LOBBY_KEY) ? 'lobby' : 'choice'));
-  const [newVisibility, setNewVisibility] = useState<RoomVisibility>('private');
   const [roomCode, setRoomCode]   = useState(() => localStorage.getItem(LOBBY_KEY) ?? '');
   const [room, setRoom]           = useState<GameRoom | null>(null);
   const [joinError, setJoinError] = useState('');
@@ -133,7 +132,8 @@ const JoinGame: React.FC = () => {
     try {
       setJoinError('');
       setBusy(true);
-      const code = await createRoom(uid, await getPlayerName(uid), newVisibility);
+      // The host can make it public in the lobby.
+      const code = await createRoom(uid, await getPlayerName(uid), 'private');
       enterLobby(code);
     } catch (error: any) {
       setJoinError(error?.message ?? 'Could not create game.');
@@ -314,8 +314,6 @@ const JoinGame: React.FC = () => {
         busy={busy}
         canReturnToGame={canReturnToGame}
         error={joinError}
-        newVisibility={newVisibility}
-        onVisibilityChange={setNewVisibility}
         onCreate={handleCreate}
         onJoin={joinByCode}
       />

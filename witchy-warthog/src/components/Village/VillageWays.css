@@ -1,9 +1,11 @@
 /* The things in the village on the join page that lead somewhere else.
    Colors that start with --ww- come from GameBoard.css. */
-.village-ways { display: grid; grid-template-columns: 1fr 1fr; align-content: space-evenly; gap: 14px 16px; margin: 0; padding: 0; list-style: none; }
-.village-ways > li { display: grid; }
-/* An odd one out stands in the middle. */
-.village-ways > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
+.village-ways { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px 16px; margin: 0; padding: 0; list-style: none; }
+.village-ways > li { display: grid; grid-column: span 4; }
+/* Four in a row while there is a holiday. */
+.village-ways:has(.way-holiday) > li { grid-column: span 3; }
+.village-ways > li:is(.way-cauldron, .way-board) { grid-column: span 6; }
+.village-ways > .way-board { order: -1; }
 
 .way { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: none; border-radius: 12px; background: none; font: inherit; color: #ffe3a6; text-align: center; text-decoration: none; cursor: pointer; }
 .way-picture { position: relative; display: grid; place-items: end center; width: 100%; height: 116px; }
@@ -29,25 +31,37 @@
 }
 .way-plank strong { font-family: var(--ww-serif); font-size: 1.12rem; }
 .way-plank small { color: #ecd9bd; font-size: 0.8rem; }
-.way:is(:hover, :focus-visible) .way-picture > * { transform: translateY(-6px) rotate(-3deg) scale(1.05); }
+.way:is(:hover, :focus-visible):not(:disabled) .way-picture > * { transform: translateY(-6px) rotate(-3deg) scale(1.05); }
 .way:is(:hover, :focus-visible) .way-picture::before { opacity: 1; }
 .way:is(:hover, :focus-visible) .way-plank { border-color: var(--ww-gold); color: #fff3d0; }
 .way:active .way-picture > * { transform: scale(0.96); }
 
+/* What is waiting comes first. */
+.hall:has(.village-map) :is(.hall-returns, .owl-pile) { position: relative; z-index: 1; }
+.hall:has(.village-map) .hall-returns { display: flex; flex-wrap: wrap; justify-content: center; }
+.hall:has(.village-map) .hall-return { gap: 10px 22px; border: 3px solid var(--ww-gold); border-radius: 8px; outline: 2px solid #1f1008; outline-offset: -1px; background: repeating-linear-gradient(#452a16 0 22px, #331e10 22px 23px); }
+.notice-board .hall-code { margin-top: 0; }
+
+/* The two main ones. */
+:is(.way-cauldron, .way-board) .way-picture, :is(.way-cauldron, .way-board) .way-picture > * { height: 210px; }
+:is(.way-cauldron, .way-board) .way-picture::before { width: 330px; height: 230px; margin-left: -165px; }
+:is(.way-cauldron, .way-board) .way-plank { justify-self: center; width: min(100%, 250px); min-height: 56px; border-color: var(--ww-gold); }
+:is(.way-cauldron, .way-board) .way-plank strong { font-size: 1.4rem; }
+.village-board { aspect-ratio: 280 / 250; }
+.village-board img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.village-board .village-note { transform-origin: 50% 30%; animation: note-pinned 0.5s ease-out; }
+@keyframes note-pinned { from { opacity: 0; transform: translateY(-20px) rotate(8deg); } }
+
 /* ── Solo games, in their window ── */
 .solo-doors { display: grid; gap: 10px; }
-.solo-doors a { display: flex; align-items: center; gap: 16px; padding: 8px 14px 8px 10px; border: 2px solid rgba(100, 74, 46, 0.35); border-radius: 12px; background: rgba(255, 255, 255, 0.5); color: var(--ww-ink-soft); text-decoration: none; }
+.solo-doors a { display: flex; align-items: center; gap: 16px; padding: 8px 14px 8px 10px; border: 2px solid rgba(100, 74, 46, 0.35); border-radius: 12px; background: rgba(255, 250, 240, 0.95); color: var(--ww-ink-soft); text-decoration: none; }
 .solo-doors a:is(:hover, :focus-visible) { border-color: var(--ww-action); background: #fffaf0; color: var(--ww-ink-soft); }
 .solo-doors a > :first-child { flex: 0 0 auto; width: 72px; height: 68px; margin: 0; border-radius: 10px; object-fit: cover; object-position: 50% 15%; }
 .solo-doors span { display: grid; gap: 2px; font-size: 0.9rem; }
 .solo-doors strong { color: var(--ww-ink); font-family: var(--ww-serif); font-size: 1.2rem; }
 
-@media (max-width: 1239px) {
-  .village-ways { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
-  .village-ways > li:last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
-}
 @media (max-width: 560px) {
-  .village-ways { gap: 8px; }
+  .village-ways { gap: 16px 8px; }
   .way-picture { height: 72px; }
   .way-picture > * { height: 70px; }
   .way-picture::before { width: 100px; height: 84px; margin-left: -50px; }
@@ -56,4 +70,60 @@
   .way-plank small { font-size: 0.7rem; }
 }
 .village-ways.still .relic * { animation: none; }
-@media (prefers-reduced-motion: reduce) { .way-picture > *, .way-picture::before { transition: none; } .village-ways .relic * { animation: none; } }
+@media (max-width: 560px) {
+  :is(.way-cauldron, .way-board) .way-picture, :is(.way-cauldron, .way-board) .way-picture > * { height: 140px; }
+  :is(.way-cauldron, .way-board) .way-picture::before { width: 200px; height: 150px; margin-left: -100px; }
+  :is(.way-cauldron, .way-board) .way-plank strong { font-size: 1.1rem; }
+}
+
+/* ── On a wide window, everything stands somewhere in the picture behind the page ──
+   The map has the size and place of .village-stage in VillageScene.css. --x and --y are where something touches the
+   ground, and --size is how wide it is, all in the pixels of the picture. */
+@media (min-width: 1000px) and (min-aspect-ratio: 3/2) {
+  .village-map {
+    --u: calc(max(100vw, 100vh * 1742 / 990) / 1742);
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: calc(1742 * var(--u));
+    height: calc(990 * var(--u));
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+  .village-map :is(button, a) { pointer-events: auto; }
+  .village-ways, .village-square, .village-ledge { display: contents; }
+  .village-map .crystal { display: block; padding: 0; }
+  .village-map .crystal-ball { display: block; width: 100%; }
+  .village-map .crystal-glass { width: 80%; height: auto; aspect-ratio: 1; margin-bottom: -19%; }
+  .village-map .crystal-fortune { position: absolute; bottom: calc(100% + 16px); left: 50%; width: max-content; max-width: 250px; margin: 0; translate: -50% 0; }
+  .village-map .crystal-fortune::after { right: auto; bottom: -9px; left: calc(50% - 7px); border-width: 0 2px 2px 0; }
+  .village-map :is(.village-ways > li, .crystal, .village-ledge > *) {
+    position: absolute;
+    left: calc((var(--x) - var(--size) / 2) * var(--u));
+    right: auto;
+    /* Very wide windows cut off the bottom of the picture. */
+    bottom: max(calc((990 - var(--y)) * var(--u)), calc(50% - 50vh + var(--sign, 0px)));
+    width: calc(var(--size) * var(--u));
+    max-width: none;
+    margin: 0;
+  }
+  .village-ways > li { --sign: 72px; }
+  .way-board { --x: 590; --y: 838; --size: 300; }
+  .way-cauldron { --x: 895; --y: 850; --size: 260; }
+  .way-solo { --x: 330; --y: 838; --size: 125; }
+  .way-daily { --x: 1195; --y: 815; --size: 118; }
+  .way-potions { --x: 1358; --y: 876; --size: 96; }
+  .way-holiday { --x: 1510; --y: 742; --size: 120; }
+  .village-map .crystal { --x: 1052; --y: 706; --size: 96; }
+  .village-map .season-find { --x: 1062; --y: 905; --size: 92; }
+  .village-map .cart { --x: 800; --y: 622; --size: 220; }
+  .village-map .cat-walk { --x: 800; --y: 990; --size: 640; }
+  .village-square { --cat-end: 100px; }
+
+  .village-map .way { position: relative; }
+  .village-map :is(.way-picture, .way-picture > *) { width: 100%; height: auto; }
+  .village-map .way-picture::before { left: -14%; bottom: -5%; width: 128%; height: 24%; margin: 0; background: radial-gradient(closest-side, rgba(12, 5, 34, 0.75), rgba(12, 5, 34, 0.35) 60%, transparent); opacity: 1; }
+  .village-map .way-plank { position: absolute; top: calc(100% + 2px); left: 50%; width: max-content; min-width: 118px; max-width: 170px; translate: -50% 0; }
+  .village-map :is(.way-cauldron, .way-board) .way-plank { min-width: 210px; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .village-note { animation: none; } .way-picture > *, .way-picture::before { transition: none; } .village-ways .relic * { animation: none; } }
