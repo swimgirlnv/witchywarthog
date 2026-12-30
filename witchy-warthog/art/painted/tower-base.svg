@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -54 128 68" width="384" unit="102.4">
+  <g id="stone">
+    <path t="stone" fill="#a79dc8" round="16" d="M-54 0L-46-46H46L54 0Q0 8-54 0z" />
+    <path t="flat" fill="none" stroke="#1c1026" stroke-linecap="round" stroke-width="1" d="M-45-34q20 2 30 1M-22-34v-10M4-34h42M20-34v-11M36-34v11M-48-22q15 3 26 2M22-22h26M30-22v11M-34-22v11M-50-11q16 4 32 3M18-9q16 0 32-2M-26-9v10M38-10v10" />
+    <path t="stone" round="4" fill="#c9bfe4" d="M-17 5V-18a17 18 0 0 1 34 0V5h-6V-17a11 12 0 0 0-22 0V5z" />
+    <path t="wood" a="90" fill="#7a4a26" rim="none" d="M-11 5V-17a11 12 0 0 1 22 0V5z" />
+    <path t="flat" fill="none" stroke="#1c1026" stroke-linecap="round" stroke-width=".9" d="M-4-28V6M4-28V6" /><path t="metal" round="2" fill="#5a5472" ink=".6" rim="none" d="M-11-15h17l3 1.500-3 1.500h-17zM-11-3h17l3 1.500L6 0h-17z" />
+    <path t="metal" round="2" fill="#f0bd45" ink=".6" rim="none" d="M7-9.500a2.200 2.200 0 1 0 .1 0z" />
+    <path t="smooth" round="3" fill="#4f9a4a" ink=".8" rim="none" d="M-53 1q1-9 6-10 1-10 5-9 0-9 3-7 4 5 1 10 6 1 3 8 6 2 3 9-10 3-21-1zM30 4q3-5 7-4 1-6 5-4 3 0 3 5 7-1 7 3-10 4-22 0z" />
+  </g>
+</svg>

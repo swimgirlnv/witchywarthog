@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 60" width="120" unit="60">
+  <g id="stack">
+    <path t="stone" round="7" fill="#7a6a86" rim="none" ink="1" d="M9 12L31 11 34 60H7z" />
+    <path t="flat" fill="none" stroke="#1c1026" stroke-width=".9" d="M9 24H32M8 36H33M8 48H33M20 13V24M14 24V36M26 24V36M20 36V48M13 48V60M27 48V60" />
+    <path t="stone" round="4" fill="#a05f3a" rim="none" ink="1" d="M4 5L36 3 37 13 4 15z" />
+  </g>
+</svg>

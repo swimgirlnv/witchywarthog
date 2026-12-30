@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path round="8" ink="1.1" fill="#fff6df" d="M18 14Q2 14 4 26t18 12l-1-7Q9 30 10 24t9-4zM54 14q16 0 14 12T50 38l1-7q12-1 11-7t-9-4z" />
+    <path t="metal" round="6" ink="1.1" fill="#f2b92f" d="M16 6h40q0 34-16 38v10h10v14H22V54h10V44Q16 40 16 6z" />
+    <path t="metal" round="6" ink=".5" fill="#ffe28a" d="M21 10h7q0 20 5 29-11-5-12-29z" />
+    <path t="metal" round="6" ink=".5" fill="#8f5a10" d="M27 58h18v6H27z" />
+    <path round="8" ink=".5" fill="#c33a2c" d="M36 14l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6-4.500-4 6-1z" />
+  </g>
+</svg>

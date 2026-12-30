@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 240 220" width="560" unit="200">
+  <g id="pot">
+    <path t="metal" round="6" fill="#4a4560" rim="#ff9a3c" d="M70 126q-2 32-18 52-5 6 2 9 10 4 15-6 12-24 21-47zM170 126q2 32 18 52 5 6-2 9-10 4-15-6-12-24-21-47z" />
+    <path t="metal" round="4" fill="#6d6684" d="M50 68q-28 0-26 26 2 14 13 14 9-1 8-10-1-6-7-5-1-10 14-13zM190 68q28 0 26 26-2 14-13 14-9-1-8-10 1-6 7-5 1-10-14-13z" />
+    <path t="metal" round="34" fill="#5a5472" rim="#ff9a3c" d="M50 58Q18 106 70 140q50 22 100 0 52-34 20-82z" />
+    <path t="metal" round="4" fill="#d9a037" ink="1" d="M37 84q83 26 166 0l3 9q-86 28-172 0z" />
+    <path t="flat" fill="none" stroke="#d9a037" stroke-width="2.200" stroke-linecap="round" d="M52 108q6 14 20 10 8-4 3-10-5-3-8 2M76 128q10 0 14-10 1-7-5-6-4 2-2 6M188 108q-6 14-20 10-8-4-3-10 5-3 8 2M164 128q-10 0-14-10-1-7 5-6 4 2 2 6" />
+    <path t="metal" round="5" fill="#d9a037" d="M120 86a22 22 0 1 0 .1 0zM120 92a16 16 0 1 1-.1 0z" fill-rule="evenodd" />
+    <path t="glow" fill="#58e06a" ink=".9" d="M120 93l4.500 10 11 1-8.500 7 3 11-10-6-10 6 3-11-8.500-7 11-1z" />
+    <circle t="glass" cx="62" cy="96" r="4.500" fill="#b06cf0" ink="1" /><circle t="glass" cx="178" cy="96" r="4.500" fill="#b06cf0" ink="1" />
+    <path t="metal" round="6" fill="#6d6684" d="M40 54a80 21 0 0 1 160 0 80 21 0 0 1-160 0z" />
+    <path t="flat" fill="#160c22" d="M50 53a70 15 0 0 1 140 0 70 15 0 0 1-140 0z" />
+    <path t="glow" fill="#4fd85c" ink=".7" d="M54 56a66 12 0 0 1 132 0q-1 4-11 7-3 1-3 8 0 14-5 16-5 0-5-7 0-13-5-13-38 5-65 0-4 1-4 9 0 19-6 21-6-1-6-13 0-12-6-20-15-3-16-8z" />
+    <path t="flat" fill="none" stroke="#f0ffc0" stroke-width="1.600" stroke-linecap="round" opacity=".85" d="M76 57q20-7 40-2t38-2M98 62q22 3 42-1M122 57q12-5 10 0t-14 1" />
+  </g>
+  <g id="logs">
+    <path t="wood" a="-7" fill="#6d4226" rim="#ff9a3c" d="M50 194l130-20q8 1 8 7t-6 8L54 208q-7-1-8-7t4-7z" />
+    <path t="wood" a="7" fill="#8a5730" rim="#ff9a3c" d="M60 174l130 20q5 2 4 7t-8 7L58 189q-6-2-6-8t8-7z" />
+    <path t="wood" a="90" fill="#d0a066" ink=".9" d="M60 174q6 2 5 8t-7 7-6-8 8-7zM180 174q-6 2-5 8t7 7 6-8-8-7z" />
+  </g>
+</svg>

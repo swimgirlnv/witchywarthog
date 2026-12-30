@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 28 26" width="140" unit="28">
+  <g id="red">
+    <path t="smooth" round="3" fill="#f3e4c6" ink=".9" d="M-3 0q2 5-1 10h8q-3-5-1-10z" /><path t="smooth" round="7" fill="#d23a48" ink=".9" d="M-11 1Q-9-10 0-10T11 1Q0 5-11 1z" /><path t="flat" fill="#fff4e0" d="M-5-5a1.600 1.300 0 1 0 .1 0zM2-7a1.400 1.200 0 1 0 .1 0zM6-3a1.500 1.200 0 1 0 .1 0zM0-2a1.200 1 0 1 0 .1 0z" />
+  </g>
+</svg>

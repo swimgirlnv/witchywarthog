@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="stone" round="8" ink="1.1" fill="#a79fc4" d="M22 34h28l4 35H18z" />
+    <path round="8" ink="1.1" fill="#a33a5a" d="M16 35L36 5l20 30z" />
+    <path t="stone" round="8" ink="1.1" fill="#a79fc4" d="M8 48h14v21H6zM50 48h14l2 21H50z" />
+    <path t="glow" ink="0" fill="#ffd76a" d="M32 50v-6a4 5 0 0 1 8 0v6z" />
+    <path t="glow" ink="0" fill="#ffd76a" d="M12 58h5v6h-5zM55 58h5v6h-5z" />
+    <path t="wood" a="0" round="8" ink="1.1" fill="#6b4020" d="M30 69v-8a6 6 0 0 1 12 0v8z" />
+  </g>
+</svg>

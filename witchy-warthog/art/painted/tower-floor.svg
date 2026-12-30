@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -3 108 36" width="324" unit="86.4">
+  <g id="odd">
+    <path t="stone" fill="#a79dc8" round="13" d="M-46 0H46V27H-46z" />
+    <path t="flat" fill="none" stroke="#1c1026" stroke-linecap="round" stroke-width="1" d="M-46 8q12 1 22 0M16 7h30M-34 8v7M30 7v7M-46 15h20M18 14h28M-28 15v6M38 14v7M22 7V0M-40 8V0" />
+    <path t="stone" round="3" fill="#7d72a8" ink="1" d="M-49 22.500q0-1 2-1h94q2 0 2 1v4q0 2-2 2h-94q-2 0-2-2z" />
+  </g>
+  <g id="even">
+    <path t="stone" fill="#a79dc8" round="13" d="M-46 0H46V27H-46z" />
+    <path t="flat" fill="none" stroke="#1c1026" stroke-linecap="round" stroke-width="1" d="M-46 11h8M-9 7h18M36 10h10M-6 7V0M4 7v8M-10 15h19M0 15v6M-42 11V0M41 10V0M-46 17h6M38 17h8" />
+    <path t="stone" round="3" fill="#7d72a8" ink="1" d="M-49 22.500q0-1 2-1h94q2 0 2 1v4q0 2-2 2h-94q-2 0-2-2z" />
+  </g>
+</svg>
