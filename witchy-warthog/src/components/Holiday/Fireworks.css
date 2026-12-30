@@ -1,0 +1,20 @@
+/* Only opacity and transform move, so that it doesn't slow down the board or the village. */
+.fireworks { position: absolute; inset: 0; pointer-events: none; }
+.fireworks i { --box: calc(clamp(130px, 19vw, 300px) * var(--size)); position: absolute; width: var(--box); height: var(--box); margin: calc(var(--box) / -2); }
+.fireworks img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; animation: firework var(--time) linear var(--start) infinite; will-change: transform, opacity; }
+/* A smaller one inside, a moment later. */
+.fireworks img + img { inset: 24%; width: 52%; height: 52%; animation-name: firework-inside; }
+@keyframes firework {
+  0% { opacity: 0; transform: scale(0.05); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  2% { opacity: 1; }
+  16% { opacity: 1; transform: scale(1); animation-timing-function: ease-in; }
+  32%, to { opacity: 0; transform: translateY(16%) scale(1.06); }
+}
+@keyframes firework-inside {
+  0%, 3% { opacity: 0; transform: rotate(11deg) scale(0.05); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  5% { opacity: 1; }
+  20% { opacity: 1; transform: rotate(11deg) scale(1); animation-timing-function: ease-in; }
+  34%, to { opacity: 0; transform: translateY(20%) rotate(11deg) scale(1.1); }
+}
+.still .fireworks { display: none; }
+@media (prefers-reduced-motion: reduce) { .fireworks { display: none; } }

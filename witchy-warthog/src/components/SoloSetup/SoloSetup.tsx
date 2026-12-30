@@ -9,6 +9,7 @@ import { loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { PORTRAITS } from '../Kingdom/portrait';
 import type { HouseRuleId } from '../../houseRules';
+import LearningPicker from './LearningPicker';
 import HouseRulePicker from '../HouseRules/HouseRulePicker';
 import FriendlyPicker from '../JoinGame/FriendlyPicker';
 import HallPage from '../JoinGame/HallPage';
@@ -21,6 +22,7 @@ const AI_COUNTS = Array.from({ length: MAX_AI_PLAYERS - MIN_AI_PLAYERS + 1 }, (_
 const SoloSetup: React.FC = () => {
   const [kingdomId, setKingdomId] = useState(KINGDOMS[0].id);
   const [friendly, setFriendly] = useState(false);
+  const [learning, setLearning] = useState(false);
   const [aiCount, setAiCount] = useState(MIN_AI_PLAYERS);
   // One entry per possible opponent, so lowering the count and raising it again keeps the choices.
   const [difficulties, setDifficulties] = useState<AiDifficulty[]>(() => Array(MAX_AI_PLAYERS).fill('medium'));
@@ -56,7 +58,7 @@ const SoloSetup: React.FC = () => {
       ownKingdom,
       rivals.map((rival, index) => ({ name: rival.name, difficulty: difficulties[index] })),
       profile?.displayName,
-      { friendly, houseRules },
+      { friendly, houseRules, learning },
     );
     navigate('/game');
   };
@@ -105,6 +107,7 @@ const SoloSetup: React.FC = () => {
             ))}
           </div>
 
+          <LearningPicker value={learning} onChange={setLearning} />
           <FriendlyPicker value={friendly} onChange={setFriendly} />
 
           <div className="solo-guests-heading">

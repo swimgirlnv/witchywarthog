@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Companion as CompanionInfo } from '../../profile/familiars';
+import { GOLD_CUSHION_LEVEL, stageAt, tricksAt, type Trick } from '../../profile/growth';
+import MagicStar from '../Flair/MagicStar';
 import FamiliarDrawing from './FamiliarDrawing';
+import { POSES } from './poses';
+import { performTrick } from './tricks';
 import './WizardRoom.css';
 
 const NAP_AFTER_MS = 9000;
@@ -58,16 +62,22 @@ const HOP: Keyframe[] = [
 
 interface Props {
   companion: CompanionInfo;
+  // How far it has grown, see profile/growth.ts.
+  level: number;
   // Hops for joy whenever this number changes.
   cheers?: number;
+  // Performs it whenever the count changes.
+  show?: { trick: Trick; count: number };
   // Left out, it dozes off when the cursor rests.
   isAsleep?: boolean;
   // Only to look at, such as someone else's.
   isStill?: boolean;
+  // Something better to do than petting when it is pressed.
+  onAsk?: () => void;
 }
 
 // As wide as --companion-size, if something around it sets that.
-const Companion: React.FC<Props> = ({ companion, cheers = 0, isAsleep, isStill = false }) => {
+const Companion: React.FC<Props> = ({ companion, level, cheers = 0, show, isAsleep, isStill = false, onAsk }) => {
   const ref = useRef<HTMLElement>(null);
   const familiar = useRef<HTMLSpanElement>(null);
   // Counts up, so that petting again starts the hearts again.
@@ -83,24 +93,46 @@ const Companion: React.FC<Props> = ({ companion, cheers = 0, isAsleep, isStill =
     lastCheers.current = cheers;
   }, [cheers, hop]);
 
+  const stopTrick = useRef(() => {});
+  const perform = useCallback((trick: Trick) => {
+    stopTrick.current();
+    if (ref.current) stopTrick.current = performTrick(ref.current, trick, POSES[companion.id].eyes.iris);
+  }, [companion.id]);
+  useEffect(() => () => stopTrick.current(), []);
+  const lastShown = useRef(0);
+  useEffect(() => {
+    if (show && show.count !== lastShown.current) perform(show.trick);
+    lastShown.current = show?.count ?? 0;
+  }, [perform, show]);
+
+  // Goes through everything it has learned, one trick at a time.
+  const tricks = tricksAt(companion.id, level);
   const handlePet = () => {
     setPets(pets + 1);
+    if (tricks.length > 0) perform(tricks[pets % tricks.length]);
+    else hop();
+  };
+
+  const handleAsk = () => {
     hop();
+    onAsk?.();
   };
 
   const inside = (
     <>
+      {stageAt(level).hasHalo && <span className="companion-halo" style={{ color: POSES[companion.id].eyes.iris }}><MagicStar colors={[]} /></span>}
       <span ref={familiar} className="companion-familiar">
-        <FamiliarDrawing id={companion.id} />
+        <FamiliarDrawing id={companion.id} level={level} />
         {pets > 0 && <span key={pets} className="companion-hearts" aria-hidden="true"><i>♥</i><i>✦</i><i>♥</i></span>}
       </span>
       <span className="companion-snore" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
-      <span className="companion-cushion" />
+      <span className={`companion-cushion ${level >= GOLD_CUSHION_LEVEL ? 'golden' : ''}`} />
+      {onAsk && <span className="companion-ask" aria-hidden="true">?</span>}
     </>
   );
   if (isStill) return <span ref={ref} className="companion" role="img" aria-label={companion.name}>{inside}</span>;
   return (
-    <button ref={ref as React.RefObject<HTMLButtonElement>} type="button" className="companion" aria-label={`Pet ${companion.name}`} onClick={handlePet}>{inside}</button>
+    <button ref={ref as React.RefObject<HTMLButtonElement>} type="button" className="companion" aria-label={onAsk ? `Ask ${companion.name} for a hint` : `Pet ${companion.name}`} onClick={onAsk ? handleAsk : handlePet}>{inside}</button>
   );
 };
 

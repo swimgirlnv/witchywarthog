@@ -21,7 +21,7 @@ const RecentGames: React.FC<{ uid: string }> = ({ uid }) => {
               {game.rank === 1 ? <><Icon name="trophy" /> Won</> : `Placed ${game.rank} of ${game.playerCount}`} as {game.kingdom}, {game.score} VP
             </span>
             <span className="profile-note">
-              {game.hardestAi ? `Solo, ${AI_DIFFICULTY_LABELS[game.hardestAi]} AI` : 'Online'} · {new Date(game.finishedAt).toLocaleDateString()}
+              {game.hardestAi ? `Solo, ${AI_DIFFICULTY_LABELS[game.hardestAi]} AI` : game.mode === 'solo' ? 'Solo, learning' : 'Online'} · {new Date(game.finishedAt).toLocaleDateString()}
             </span>
             {replays.has(`${game.roomCode ?? 'solo'}-${game.startedAt}`) && (
               <Link className="profile-btn small" to={`/replay/${game.roomCode ?? 'solo'}-${game.startedAt}`}>Replay</Link>

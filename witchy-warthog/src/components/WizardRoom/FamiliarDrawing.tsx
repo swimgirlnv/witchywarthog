@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import type { CompanionId } from '../../profile/familiars';
+import { MAX_LEVEL, stageAt } from '../../profile/growth';
 import { Painted, type Box } from '../ui/painted';
 import { POSES, type Pose } from './poses';
 import './WizardRoom.css';
@@ -14,7 +15,7 @@ const almond = (rx: number, ry: number) =>
 const circle = (r: number) => `M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0Z`;
 
 // These stay out of the painting, because their light follows the cursor through --look-x and --look-y, which Companion.tsx sets.
-const Eyes: React.FC<Pose['eyes']> = ({ places, iris, lid, look }) => {
+const Eyes: React.FC<Pose['eyes'] & { scale: number }> = ({ places, iris, lid, look, scale }) => {
   const id = useId();
   return (
     <>
@@ -23,7 +24,7 @@ const Eyes: React.FC<Pose['eyes']> = ({ places, iris, lid, look }) => {
           const side = isMirrored ? -rx : rx;
           const shape = look === 'round' ? circle(rx) : almond(side, ry);
           return (
-            <g key={x} transform={`translate(${x} ${y}) rotate(${tilt})`} style={{ '--roam': `${rx * 0.36}px` } as React.CSSProperties}>
+            <g key={x} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${scale})`} style={{ '--roam': `${rx * 0.36}px` } as React.CSSProperties}>
               <clipPath id={`${id}${index}`}><path d={shape} /></clipPath>
               <path className="familiar-socket" d={look === 'round' ? circle(rx * 1.6) : socket(side, ry)} />
               <path className="familiar-eye-glow" strokeWidth={ry * 0.5} d={shape} />
@@ -45,7 +46,7 @@ const Eyes: React.FC<Pose['eyes']> = ({ places, iris, lid, look }) => {
       </g>
       <g className="familiar-lids" stroke={lid}>
         {places.map(({ at: [x, y], size: [rx, ry], tilt = 0 }) => (
-          <path key={x} strokeWidth={Math.max(0.9, ry * 0.4)} transform={`translate(${x} ${y}) rotate(${tilt})`} d={`M${-rx * 1.3} 0Q0 ${ry * 1.5} ${rx * 1.3} ${ry * 0.2}`} />
+          <path key={x} strokeWidth={Math.max(0.9, ry * 0.4)} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${scale})`} d={`M${-rx * 1.3} 0Q0 ${ry * 1.5} ${rx * 1.3} ${ry * 0.2}`} />
         ))}
       </g>
     </>
@@ -55,21 +56,37 @@ const Eyes: React.FC<Pose['eyes']> = ({ places, iris, lid, look }) => {
 // The viewBox of the drawings in art/painted.
 const BOX: Box = [-6, -10, 140, 140];
 
+// Where its feet are, so that a small one sits on the cushion too.
+const FEET = [64, 119];
+
+// Grows around a point such as '78px 36px'.
+const scaleAround = (point: string, scale: number) => {
+  const [x, y] = point.split(' ').map(parseFloat);
+  return `translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})`;
+};
+
 // A tail or wings that sway, a body that breathes and a head that turns.
-const FamiliarDrawing: React.FC<{ id: CompanionId }> = ({ id }) => {
+const FamiliarDrawing: React.FC<{ id: CompanionId; level?: number }> = ({ id, level = MAX_LEVEL }) => {
+  const stage = stageAt(level);
   const { limbs, neck, eyes } = POSES[id];
   const paintLimbs = (isInFront: boolean) => limbs.filter(limb => !!limb.isInFront === isInFront).map(({ part, around, swing }) => (
-    <Painted key={part} className="familiar-limb" name={`${id}-${part}`} box={BOX} style={{ transformOrigin: around, '--swing': swing } as React.CSSProperties} />
+    <g key={part} transform={scaleAround(around, stage.limbs)}>
+      <Painted className="familiar-limb" name={`${id}-${part}`} box={BOX} style={{ transformOrigin: around, '--swing': swing } as React.CSSProperties} />
+    </g>
   ));
   return (
     <svg className="familiar-drawing" viewBox={BOX.join(' ')} aria-hidden="true">
-      <ellipse className="familiar-shadow" cx="64" cy="119" rx="44" ry="6" />
-      {paintLimbs(false)}
-      <Painted className="familiar-body" name={`${id}-body`} box={BOX} />
-      {paintLimbs(true)}
-      <g className="familiar-head" style={{ transformOrigin: neck }}>
-        <Painted name={`${id}-head`} box={BOX} />
-        <Eyes {...eyes} />
+      <g transform={scaleAround(FEET.join(' '), stage.size)}>
+        <ellipse className="familiar-shadow" cx={FEET[0]} cy={FEET[1]} rx="44" ry="6" />
+        {paintLimbs(false)}
+        <Painted className="familiar-body" name={`${id}-body`} box={BOX} />
+        {paintLimbs(true)}
+        <g transform={scaleAround(neck, stage.head)}>
+          <g className="familiar-head" style={{ transformOrigin: neck }}>
+            <Painted name={`${id}-head`} box={BOX} />
+            <Eyes {...eyes} scale={stage.eyes} />
+          </g>
+        </g>
       </g>
     </svg>
   );

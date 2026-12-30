@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { useGameState } from '../../contexts/GameStateContext';
 import { useAuthUser } from '../../profile/hooks';
 import { flairUnlockedBy } from '../../profile/flair';
+import { companionOf } from '../../profile/familiars';
 import { BADGES } from '../../profile/rewards';
 import { resultForPlayer } from '../../profile/stats';
 import { recordGame, type GameReward } from '../../services/profiles';
 import NewPages from '../Spellbook/NewPages';
 import Icon from '../ui/Icon';
+import GrownFamiliar from '../WizardRoom/GrownFamiliar';
 import Relic from '../WizardRoom/Relic';
 import './Profile.css';
 
@@ -45,6 +47,7 @@ const GameRewards: React.FC = () => {
   if (!reward) return <p className="game-rewards">Saving this game to your profile…</p>;
 
   const badges = BADGES.filter(badge => reward.badgeIds.includes(badge.id));
+  const familiar = companionOf(reward.familiar?.id);
   return (
     <section className="game-rewards" aria-label="Your rewards">
       <strong>+{reward.renown} Renown</strong>
@@ -60,6 +63,7 @@ const GameRewards: React.FC = () => {
           ))}
         </ul>
       )}
+      {familiar && reward.familiar!.to > reward.familiar!.from && <GrownFamiliar companion={familiar} from={reward.familiar!.from} to={reward.familiar!.to} />}
       <NewPages uid={user.uid} since={gameState.startedAt} />
       <Link to="/profile">See your profile</Link>
     </section>

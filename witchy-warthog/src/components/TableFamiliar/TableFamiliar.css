@@ -29,8 +29,30 @@
 }
 
 @media (max-width: 760px) {
-  .ww-mat:has(> .table-familiar) { position: relative; display: flex; }
+  .ww-mat:has(> .table-familiar) { position: relative; display: flex; overflow-x: clip; }
   .table-familiar.own { --companion-size: 72px; position: absolute; top: 6px; right: 10px; }
   .ww-mat:has(> .table-familiar) h2 { width: 100%; min-height: 76px; padding-right: 84px; }
   .ww-rival-seat .table-familiar { --companion-size: 52px; }
+}
+
+/* It has a hint. */
+.companion-ask { position: absolute; top: -4%; right: -4%; z-index: 2; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--ww-ink); border-radius: 50% 50% 50% 4px; background: #fffaf0; color: var(--ww-ink); font-family: var(--ww-serif); font-size: 1rem; font-weight: 700; line-height: 1; animation: familiar-ask 2.6s ease-in-out infinite; }
+@keyframes familiar-ask { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-4px) rotate(8deg); } 90% { transform: translateY(0) rotate(-4deg); } }
+
+/* What it says hangs below it, over your cards, so that nothing on the board moves. */
+.table-familiar.own { position: relative; }
+.familiar-says { position: absolute; top: calc(100% + 12px); left: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; box-sizing: border-box; width: max-content; max-width: 340px; padding: 11px 38px 11px 14px; border: 2px solid var(--ww-gold); border-radius: 14px; background: #fffaf0; color: var(--ww-ink); font-family: var(--ww-serif); font-size: 1.05rem; font-weight: 700; line-height: 1.3; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5); transform-origin: 40px 0; animation: ww-guide-speak 0.25s ease-out; }
+.familiar-says::before { content: ''; position: absolute; top: -9px; left: 42px; width: 14px; height: 14px; border: solid var(--ww-gold); border-width: 2px 0 0 2px; background: #fffaf0; transform: rotate(45deg); }
+.familiar-says p { margin: 0; }
+.familiar-says .familiar-says-more { padding: 6px 14px; border: 0; border-radius: 9px; background: var(--ww-ink); color: #fffaf0; font: inherit; font-size: 0.95rem; cursor: pointer; }
+.familiar-says .familiar-says-close { position: absolute; top: 2px; right: 2px; width: 34px; height: 34px; padding: 0; border: 0; background: none; color: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .table-familiar.own { position: absolute; }
+  /* In reach of a thumb, above the actions and beside the chat. */
+  .familiar-says { position: fixed; top: auto; right: 80px; bottom: calc(88px + env(safe-area-inset-bottom)); left: 10px; width: auto; max-width: none; }
+  .familiar-says::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .companion-ask, .familiar-says { animation: none; }
 }

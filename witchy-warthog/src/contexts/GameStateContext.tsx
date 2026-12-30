@@ -34,8 +34,8 @@ const HAND_SIZE = 3;
 const ENERGIZE_BONUS = 3;
 const ACTIVE_ROOM_KEY = 'witchyWarthog.activeRoomCode';
 const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
-// Games on this computer. A daily challenge and the story have their own places, so that they don't replace the player's solo game.
-const LOCAL_GAME_KEYS = { solo: 'witchyWarthog.soloGame', daily: 'witchyWarthog.dailyGame', story: 'witchyWarthog.storyGame' };
+// Games on this computer. A daily challenge, the story and holidays have their own places, so that they don't replace the player's solo game.
+const LOCAL_GAME_KEYS = { solo: 'witchyWarthog.soloGame', daily: 'witchyWarthog.dailyGame', story: 'witchyWarthog.storyGame', holiday: 'witchyWarthog.holidayGame' };
 type LocalGameKind = keyof typeof LOCAL_GAME_KEYS;
 // Which of them was on the board last.
 const LOCAL_KIND_KEY = 'witchyWarthog.localGame';
@@ -196,6 +196,8 @@ export interface GameState {
   isPaused?: boolean;
   // The guided game for new players, see firstGame/firstGame.ts. It doesn't count toward player stats.
   isFirstGame?: true;
+  // A solo game that shows the next step and why. See learning.ts.
+  isLearning?: true;
   // Set in a daily challenge, with the player whose score it is. See daily.ts.
   daily?: { day: string; uid: string };
   // Twists on the printed rules, see houseRules.ts. Missing in a normal game.
@@ -204,6 +206,8 @@ export interface GameState {
   roundLimit?: number;
   // The id of the chapter in campaign.ts. Only set on games of the story.
   campaign?: string;
+  // The id of the holiday in holidays.ts. Only set on its challenge.
+  holiday?: string;
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   // Played without the harmful spells.
@@ -244,9 +248,13 @@ export interface GameOptions {
   roundLimit?: number;
   // Solo games only: the chapter of the story, and what the AI rivals start with on top of the usual.
   campaign?: string;
+  // Solo games only: the holiday whose challenge it is.
+  holiday?: string;
   headStart?: { mana?: number; gold?: number };
   // The mana that the person starts with on top of the usual.
   gift?: number;
+  // Solo games only: shows the next step and why.
+  learning?: boolean;
 }
 
 const EMPTY_BUNDLE = noReagents();
@@ -426,12 +434,12 @@ export const buildSoloGameState = (kingdom: string, opponents: { name: string; d
     { uid: SOLO_PLAYER_ID, name: kingdom, displayName },
     ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
   ]), options);
-  const { campaign, headStart, gift = 0 } = options;
+  const { campaign, holiday, headStart, gift = 0, learning } = options;
   state.players.forEach(({ aiDifficulty, resources }) => {
     resources.mana += aiDifficulty ? headStart?.mana ?? 0 : gift;
     resources.gold += aiDifficulty ? headStart?.gold ?? 0 : 0;
   });
-  return { ...askForStart(state), ...(campaign ? { campaign } : {}), aiMoves: [] };
+  return { ...askForStart(state), ...(campaign ? { campaign } : {}), ...(holiday ? { holiday } : {}), ...(learning ? { isLearning: true as const } : {}), aiMoves: [] };
 };
 
 // The same for everyone on that day, except for the player's own name.
@@ -471,6 +479,7 @@ const loadLocalGame = (kind: LocalGameKind): GameState | null => {
 export const loadSoloGame = () => loadLocalGame('solo');
 export const loadDailyGame = () => loadLocalGame('daily');
 export const loadStoryGame = () => loadLocalGame('story');
+export const loadHolidayGame = () => loadLocalGame('holiday');
 const loadLastLocalGame = () => {
   const kind = localStorage.getItem(LOCAL_KIND_KEY) ?? '';
   return loadLocalGame(kind in LOCAL_GAME_KEYS ? kind as LocalGameKind : 'solo');
@@ -495,7 +504,7 @@ const saveLocalGame = (state: GameState) => {
     return;
   }
   sessionStorage.removeItem(FIRST_GAME_KEY);
-  const kind: LocalGameKind = state.daily ? 'daily' : state.campaign ? 'story' : 'solo';
+  const kind: LocalGameKind = state.daily ? 'daily' : state.campaign ? 'story' : state.holiday ? 'holiday' : 'solo';
   localStorage.setItem(LOCAL_GAME_KEYS[kind], JSON.stringify(state));
   localStorage.setItem(LOCAL_KIND_KEY, kind);
 };
@@ -918,6 +927,7 @@ export const GameStateContext = createContext<{
   // Goes back to the solo game saved in this browser.
   resumeSoloGame: () => void;
   resumeStoryGame: () => void;
+  resumeHolidayGame: () => void;
   startDailyGame: (day: string, uid: string, displayName?: string) => void;
   resumeDailyGame: () => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
@@ -949,6 +959,7 @@ export const GameStateContext = createContext<{
   startLocalGame: () => {},
   resumeSoloGame: () => {},
   resumeStoryGame: () => {},
+  resumeHolidayGame: () => {},
   startDailyGame: () => {},
   resumeDailyGame: () => {},
   attachToRoom: () => {},
@@ -1094,6 +1105,11 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     if (saved) startLocalGame(saved);
   };
 
+  const resumeHolidayGame = () => {
+    const saved = loadHolidayGame();
+    if (saved) startLocalGame(saved);
+  };
+
   const viewerPlayerId = useMemo(
     () => gameState.players.find(player => player.id === viewerUid)?.id ?? null,
     [gameState.players, viewerUid],
@@ -1172,6 +1188,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         startLocalGame,
         resumeSoloGame,
         resumeStoryGame,
+        resumeHolidayGame,
         startDailyGame,
         resumeDailyGame,
         attachToRoom,

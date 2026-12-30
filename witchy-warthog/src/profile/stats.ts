@@ -1,6 +1,7 @@
 import type { AiDifficulty } from '../ai/difficulty';
 import { wonChapter } from '../campaign';
 import type { GameState } from '../contexts/GameStateContext';
+import { wonHoliday } from '../holidays';
 import { calculateFinalScores } from '../scoring';
 
 export type GameMode = 'online' | 'solo';
@@ -36,6 +37,10 @@ export interface PlayerStats {
   kingdoms: Record<string, number>;
   // Chapters of the story that were won, by their id in campaign.ts. Missing until the first one.
   campaign?: Record<string, number>;
+  // Holiday challenges that were won, by their id in holidays.ts. Missing until the first one.
+  holidays?: Record<string, number>;
+  // What each familiar has learned from the games it was along for, see growth.ts. Missing until the first one.
+  familiarXp?: Record<string, number>;
 }
 
 export interface GameResult {
@@ -50,6 +55,8 @@ export interface GameResult {
   totals: CardTotals;
   // The chapter of the story that this game won.
   chapter?: string;
+  // The holiday whose challenge this game won.
+  holiday?: string;
 }
 
 const FULL_ONLINE_TABLE = 4;
@@ -82,17 +89,20 @@ export const resultForPlayer = (state: GameState, playerId: string | null, roomC
   if (mode === 'solo' && !state.startedAt) return null;
 
   const chapter = wonChapter(state, playerId);
+  const holiday = wonHoliday(state, playerId);
   return {
     mode,
     // Firestore rejects undefined values.
     ...(chapter ? { chapter: chapter.id } : {}),
+    ...(holiday ? { holiday: holiday.id } : {}),
     roomCode: mode === 'online' ? roomCode : null,
     startedAt: state.startedAt ?? 0,
     kingdom: player.name,
     score: score.total,
     rank,
     playerCount: state.players.length,
-    hardestAi: [...DIFFICULTY_ORDER].reverse().find(level => aiLevels.includes(level)) ?? null,
+    // Winning with the help of an expert doesn't count as beating one.
+    hardestAi: state.isLearning ? null : [...DIFFICULTY_ORDER].reverse().find(level => aiLevels.includes(level)) ?? null,
     totals: {
       spellsCast: player.spells.filter(spell => spell.isCast).length,
       towers: player.towers.length,
@@ -132,5 +142,6 @@ export const applyResult = (stats: PlayerStats, result: GameResult): PlayerStats
       : stats.soloWinsByDifficulty,
     kingdoms: { ...stats.kingdoms, [result.kingdom]: (stats.kingdoms[result.kingdom] ?? 0) + 1 },
     ...(result.chapter ? { campaign: { ...stats.campaign, [result.chapter]: (stats.campaign?.[result.chapter] ?? 0) + 1 } } : {}),
+    ...(result.holiday ? { holidays: { ...stats.holidays, [result.holiday]: (stats.holidays?.[result.holiday] ?? 0) + 1 } } : {}),
   };
 };

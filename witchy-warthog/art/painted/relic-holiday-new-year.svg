@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.2" far="#c8741c" d="M36 0.5a7.5 7.5 0 1 0 .1 0Z" />
+    <path t="cel" fill="#3c2478" ink="0.9" lit="0" dark="0" far="#1c1048" d="M36 4.2a3.8 3.8 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.1" far="#c8741c" d="M31 13L41 13L42 20L30 20Z" />
+    <path t="cel" fill="#e080ff" ink="0.9" lit="0.7" far="#6c20a8" d="M29 17Q36 14 43 17L42 21Q36 19 30 21Z" />
+    <path t="cel" fill="#ffe890" mid="#ffc040" a="60" ink="1.4" lit="2" sun="-40" glint="#ffffff" cool="#ff8c50" coolsun="150" coolwide="1.4" far="#c06818" d="M36 15a26 26 0 1 0 .1 0Z" />
+    <path t="cel" fill="#7c48d8" ink="1" lit="0" dark="0" far="#2c1878" d="M36 20.5a20.5 20.5 0 1 0 .1 0Z" />
+    <path t="cel" fill="#fffdf0" a="70" ink="0.7" lit="0" dark="2" far="#e8c8f0" d="M36 22.2a18.8 18.8 0 1 0 .1 0Z" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="2.4" stroke-linecap="round" d="M36.0 28.0L36.0 24.0" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="1.6" stroke-linecap="round" d="M43.2 28.4L44.5 26.3" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="1.6" stroke-linecap="round" d="M48.6 33.8L50.7 32.5" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="2.4" stroke-linecap="round" d="M49.0 41.0L53.0 41.0" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="1.6" stroke-linecap="round" d="M48.6 48.2L50.7 49.5" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="1.6" stroke-linecap="round" d="M43.2 53.6L44.5 55.7" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="2.4" stroke-linecap="round" d="M36.0 54.0L36.0 58.0" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="1.6" stroke-linecap="round" d="M28.8 53.6L27.5 55.7" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="1.6" stroke-linecap="round" d="M23.4 48.3L21.3 49.5" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="2.4" stroke-linecap="round" d="M23.0 41.0L19.0 41.0" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="1.6" stroke-linecap="round" d="M23.4 33.8L21.3 32.5" />
+    <path t="flat" fill="none" stroke="#5c2478" stroke-width="1.6" stroke-linecap="round" d="M28.7 28.4L27.5 26.3" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="1.4" stroke-linejoin="round" d="M34.600 42L36 27.500L37.400 42Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.8" stroke-linejoin="round" d="M35 43L31.600 25.500L36.600 42Z" />
+    <path t="cel" fill="#ff8cd0" ink="0.8" lit="0.6" far="#a81c70" d="M36 38.4a2.6 2.6 0 1 0 .1 0Z" />
+    <path fill="none" t="flat" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".85" d="M15.500 34Q19 24 27 19.500" />
+  </g>
+  <g id="moving">
+    <path t="glow" fill="#ff9ae0" ink="0.9" d="M13.92 3.79L13.87 8.60L18.50 9.91L13.91 11.35L14.10 16.15L11.31 12.24L6.80 13.89L9.66 10.03L6.69 6.25L11.25 7.78Z" />
+    <path t="glow" fill="#ffe468" ink="0.9" d="M60.00 4.00L61.69 9.67L67.61 9.53L62.74 12.89L64.70 18.47L60.00 14.88L55.30 18.47L57.26 12.89L52.39 9.53L58.31 9.67Z" />
+    <path t="glow" fill="#8ff0ff" ink="0.7" d="M65.75 25.28L66.01 28.08L68.78 28.57L66.19 29.67L66.58 32.46L64.73 30.34L62.20 31.57L63.64 29.16L61.69 27.13L64.43 27.76Z" />
+    <path t="glow" fill="#ffe468" ink="0.7" d="M7.00 20.40L7.76 22.95L10.42 22.89L8.23 24.40L9.12 26.91L7.00 25.30L4.88 26.91L5.77 24.40L3.58 22.89L6.24 22.95Z" />
+  </g>
+</svg>

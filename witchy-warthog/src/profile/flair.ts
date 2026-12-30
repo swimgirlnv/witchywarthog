@@ -1,4 +1,5 @@
 import { companionOf, type Companion } from './familiars';
+import { growthOf } from './growth';
 import type { PlayerStats } from './stats';
 import { AVATARS, shownTitle, isUnlocked, type Unlockable } from './rewards';
 
@@ -24,6 +25,7 @@ export const CARD_BACK_STYLES: CardBack[] = [
   { id: 'gilded', name: 'Gilded', filter: `${INK} saturate(2.6) hue-rotate(-4deg) contrast(1.15) brightness(1.1)`, unlockedBy: 'Truffle Hunter' },
   { id: 'ghost', name: 'Ghostly', filter: 'invert(1) hue-rotate(180deg)', unlockedBy: 'Tusked Sorcerer' },
   { id: 'wild', name: 'Wild Magic', filter: 'saturate(2.4) contrast(1.1)', unlockedBy: 'Archwarthog' },
+  { id: 'midnight', name: 'Midnight', filter: `${INK} saturate(4) hue-rotate(195deg) contrast(1.7) brightness(0.8)`, unlockedBy: 'Midnight Hog' },
 ];
 
 export interface CircleStyle extends Unlockable {
@@ -44,6 +46,12 @@ export const CIRCLE_STYLES: CircleStyle[] = [
   { id: 'royal', name: 'Royal Glitter', colors: ['#ff8ae2', '#ffd34d'], unlockedBy: 'Hat Trick' },
   // One line for each school of magic.
   { id: 'prism', name: 'Seven Schools', colors: ['#5aa9ff', '#ff6a5e', '#ffc83d', '#ff72c6', '#5fe07c', '#3fe0dc', '#a98bff'], unlockedBy: 'Outfoxed the Expert' },
+  // From the holidays.
+  { id: 'fireworks', name: 'Fireworks', colors: ['#ffd34d', '#ff6ec7', '#5fd8ff'], unlockedBy: 'Midnight Hog' },
+  { id: 'sweetheart', name: 'Sweetheart', colors: ['#ff4f7b', '#ffc2d9'], unlockedBy: 'Hopeless Hogmantic' },
+  { id: 'meadow', name: 'Summer Meadow', colors: ['#8fe05a', '#ffe14d'], unlockedBy: 'Sun-Kissed Snout' },
+  { id: 'haunted', name: 'Haunted', colors: ['#ff8c2e', '#a35cff'], unlockedBy: 'Things That Go Oink' },
+  { id: 'candy-cane', name: 'Candy Cane', colors: ['#ff4a4a', '#ffffff'], unlockedBy: 'Jingle Hog' },
 ];
 
 const shown = <T extends Unlockable>(styles: T[], id: string | undefined, stats: PlayerStats): T =>
@@ -56,16 +64,21 @@ export interface Flair {
   title: string;
   // The one they picked on their profile, if any.
   familiar?: Companion;
+  familiarLevel: number;
 }
 
-export const PLAIN_FLAIR: Flair = { cardBack: CARD_BACK_STYLES[0], circle: CIRCLE_STYLES[0], title: '' };
+export const PLAIN_FLAIR: Flair = { cardBack: CARD_BACK_STYLES[0], circle: CIRCLE_STYLES[0], title: '', familiarLevel: 1 };
 
-export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string }, stats: PlayerStats): Flair => ({
-  cardBack: shown(CARD_BACK_STYLES, profile.cardBack, stats),
-  circle: shown(CIRCLE_STYLES, profile.circle, stats),
-  title: shownTitle(profile.title, stats),
-  familiar: companionOf(profile.familiar),
-});
+export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string }, stats: PlayerStats): Flair => {
+  const familiar = companionOf(profile.familiar);
+  return {
+    cardBack: shown(CARD_BACK_STYLES, profile.cardBack, stats),
+    circle: shown(CIRCLE_STYLES, profile.circle, stats),
+    title: shownTitle(profile.title, stats),
+    familiar,
+    familiarLevel: familiar ? growthOf(stats, familiar.id).level : 1,
+  };
+};
 
 // What a new badge or rank gives, in words.
 export const flairUnlockedBy = (name: string): string[] => [
