@@ -1,0 +1,85 @@
+/* Following a rival's turn, and planning your own. */
+
+.ww-follow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 2px solid var(--kingdom, var(--ww-action));
+  border-radius: 10px;
+  background: #fffaf0;
+  font-size: 1rem;
+}
+.ww-follow[data-kingdom] { background: linear-gradient(100deg, color-mix(in srgb, var(--kingdom) 24%, #fffaf0), #fffaf0 70%); }
+.ww-follow p { flex: 1 1 200px; }
+.ww-follow-picture { flex: 0 0 auto; width: 38px; height: 38px; object-fit: contain; }
+.ww-follow-card { flex: 0 0 auto; animation: ww-follow-in 0.35s ease-out; }
+.ww-follow-card .ww-card { --card-w: 74px; }
+
+.ww-follow.in-dungeon { background: linear-gradient(rgba(16, 11, 22, 0.8), rgba(16, 11, 22, 0.88)), #17111f url('../../assets/art/979JTqn.webp') center / cover; color: #f7efe0; }
+.ww-follow-hits { font-size: 1.2rem; white-space: nowrap; }
+.ww-follow-hits i { font-style: normal; }
+.ww-follow-dungeon { flex: 1 0 100%; display: flex; gap: 8px; margin: 0; padding: 0 0 4px; overflow-x: auto; list-style: none; }
+.ww-follow-dungeon li { flex: 0 0 84px; overflow: hidden; border: 2px solid var(--ww-gold); border-radius: 8px; background: #241a30; text-align: center; font-size: 0.8rem; animation: ww-follow-in 0.45s ease-out; }
+.ww-follow-dungeon li.monster { border-color: #e0604f; }
+.ww-follow-dungeon img { display: block; width: 100%; height: 72px; object-fit: cover; }
+.ww-follow-dungeon strong { display: block; padding: 2px; color: var(--ww-gold); }
+.ww-follow-dungeon .monster strong { color: #ff9c8d; }
+
+.ww-follow-dots { display: inline-flex; gap: 3px; margin-left: 5px; }
+.ww-follow-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: ww-follow-dot 1.2s infinite; }
+.ww-follow-dots i:nth-child(2) { animation-delay: 0.2s; }
+.ww-follow-dots i:nth-child(3) { animation-delay: 0.4s; }
+
+/* The card on offer that the active player has picked. */
+.ww-card.watched { position: relative; box-shadow: 0 0 0 3px var(--ww-gold), 0 0 20px 5px rgba(240, 192, 64, 0.65); }
+.ww-card-watcher {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  border: 2px solid var(--ww-gold);
+  border-radius: 50%;
+  background: var(--kingdom-deep, #1a1030);
+  animation: ww-follow-look 1.8s ease-in-out infinite;
+}
+.ww-card-watcher img { width: 100%; height: 100%; object-fit: contain; }
+
+.ww-turn-log { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ww-turn-log h3 { font-size: 0.875rem; }
+.ww-turn-log ul { flex: 1 1 260px; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ww-turn-log li { display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-left: 5px solid var(--kingdom, var(--ww-action)); border-radius: 8px; background: rgba(255, 255, 255, 0.6); }
+.ww-turn-log .ww-follow-picture { width: 20px; height: 20px; }
+
+.ww-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border: 2px dashed #4d7a3a; border-radius: 10px; background: #dcebcf; color: #21401a; font-size: 1rem; }
+.ww-plan p { flex: 1 1 260px; }
+.ww-plan.broken { border-color: var(--ww-warning); background: #f9dcd2; color: #6b1a12; }
+.ww-plan .ww-secondary { padding: 9px 16px; }
+.ww-dialog .ww-plan-note { margin-bottom: 14px; padding: 9px 14px; border-radius: 10px; background: var(--ww-gold); color: var(--ww-ink); font-weight: 600; }
+
+/* Outlined, so that they don't look like your turn has come. */
+.ww-actions-title { grid-column: 1 / -1; font-weight: 700; }
+.ww-board .ww-actions.planning .ww-action { background: rgba(255, 255, 255, 0.6); color: var(--ww-ink); box-shadow: inset 0 0 0 2px var(--ww-action); }
+.ww-board .ww-actions.planning .ww-action:hover { background: #fff; }
+.ww-board .ww-actions.planning .ww-action-cost { color: var(--ww-ink-soft); }
+
+@keyframes ww-follow-in { from { opacity: 0; transform: translateY(-14px) rotate(-6deg) scale(0.8); } }
+@keyframes ww-follow-dot { 50% { opacity: 0.2; transform: translateY(-3px); } }
+@keyframes ww-follow-look { 50% { transform: translateY(3px) rotate(8deg); } }
+
+@media (max-width: 760px) {
+  .ww-board .ww-actions-title { color: var(--ww-text); text-align: center; font-size: 0.8rem; }
+  .ww-plan > button { flex: 1 1 0; }
+  .ww-turn-log ul { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-follow-card, .ww-follow-dungeon li, .ww-follow-dots i, .ww-card-watcher { animation: none; }
+}

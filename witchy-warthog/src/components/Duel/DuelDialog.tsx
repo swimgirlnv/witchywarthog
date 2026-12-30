@@ -6,7 +6,7 @@ import { ConfirmButton, Stepper } from '../PlayerActions/controls';
 import { kingdomTint } from '../Kingdom/kingdom';
 import Dialog from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
-import DuelPlayers from './DuelPlayers';
+import DuelPlayers, { type BidLine } from './DuelPlayers';
 
 const BidForm: React.FC<{ duel: Duel; bidder: Player; onError: (message: string) => void }> = ({ duel, bidder, onError }) => {
   const { takeTurn } = useGameState();
@@ -30,17 +30,16 @@ const BidForm: React.FC<{ duel: Duel; bidder: Player; onError: (message: string)
   return (
     <>
       <Stepper label="Your bid" value={bid} min={lowest} max={mana} onChange={setBid} />
-      <p>If you win, you keep {mana - bid} of your {mana} mana. If you lose, you pay nothing.</p>
+      <p>You keep {mana - bid} of your {mana} mana if you win.</p>
       <div className="ww-duel-buttons">
         <button type="button" className="ww-secondary" disabled={isSending} onClick={() => send('passDuel')}>Pass</button>
         <ConfirmButton disabled={isSending} onClick={() => send('bidInDuel', { bidAmount: bid })}>Bid {bid} mana</ConfirmButton>
       </div>
-      <p>Once you pass, you can't bid for this wizard again.</p>
     </>
   );
 };
 
-const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; onClose: () => void }> = ({ duel, secondsLeft, onClose }) => {
+const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: BidLine; onClose: () => void }> = ({ duel, secondsLeft, bidLine, onClose }) => {
   const { gameState, viewerPlayerId } = useGameState();
   const [error, setError] = useState<string | null>(null);
   const { players } = gameState;
@@ -58,7 +57,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; onClose: ()
   return (
     <Dialog
       title="⚔️ Wizard's Duel"
-      hint={`${starter?.name} wants ${wizard.name}. The highest bid wins.`}
+      hint={`${starter?.name} wants ${wizard.name}`}
       tone="forest"
       kingdom={starter?.name}
       onClose={onClose}
@@ -66,7 +65,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; onClose: ()
       <div className="ww-split">
         <div className="ww-duel">
           <GameCard kind="wizard" card={wizard} size="large" />
-          <DuelPlayers duel={duel} />
+          <DuelPlayers duel={duel} bidLine={bidLine} />
         </div>
         {/* The bid is in the color of whoever makes it. */}
         <aside className="ww-summary" {...kingdomTint(viewer.name)}>
@@ -84,7 +83,6 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; onClose: ()
           )}
           <p>
             {school} cards you own: {ownOfSchool(viewer.towers)} towers, {ownOfSchool(viewer.wizards)} wizards.
-            Close this window to look around the board.
           </p>
         </aside>
       </div>

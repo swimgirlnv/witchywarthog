@@ -63,9 +63,9 @@ export const emptyStats = (): PlayerStats => ({
   kingdoms: {},
 });
 
-// Null when the game should not count: it isn't over, the viewer isn't in it, or nobody played against them.
+// Null when the game should not count: it isn't over, it was ended early, the viewer isn't in it, or nobody played against them.
 export const resultForPlayer = (state: GameState, playerId: string | null, roomCode: string | null): GameResult | null => {
-  if (!state.gameEnded || state.players.length < 2) return null;
+  if (!state.gameEnded || state.endedEarly || state.players.length < 2) return null;
   const entry = calculateFinalScores(state).find(({ player }) => player.id === playerId);
   if (!entry || entry.player.aiDifficulty) return null;
 

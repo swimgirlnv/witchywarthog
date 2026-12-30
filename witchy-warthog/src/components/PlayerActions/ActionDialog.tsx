@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useGameState, type ResourceOptions } from '../../contexts/GameStateContext';
 import ErrorModal from '../ErrorModal/ErrorModal';
 import FamiliarPower from '../Familiar/FamiliarPower';
@@ -11,7 +11,8 @@ import {
 import { noReagents } from '../../cardLists/reagents';
 import { variableCost } from '../../cardLists/spells';
 import { castCount, gatherLimit, hasCast, towerPrice, wizardReagents } from '../../rules';
-import { ACTIONS, type ChosenAction } from './actions';
+import { ACTIONS, type ActionType, type ChosenAction } from './actions';
+import { ActionWindow, useLook } from './ActionWindow';
 import CastPreview, { castOutlook, missingToCast } from './CastPreview';
 import { ConfirmButton, PaymentChoice, ReagentPicker, Stepper } from './controls';
 
@@ -19,7 +20,14 @@ interface ActionDialogProps {
   action: ChosenAction;
   onClose: () => void;
   onDone: (message: string) => void;
+  // Set while the player waits for their turn. Confirming then lines the move up instead of playing it.
+  onPlan?: (action: ActionType, payload: Record<string, unknown>, note: string) => void;
+  // Told which card on offer is picked.
+  onLook: (cardId: string) => void;
 }
+
+// After the turn begins with the window open, a press that was meant for the plan must not play the move.
+const SETTLE_MS = 900;
 
 const Summary: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <aside className="ww-summary">
@@ -29,12 +37,16 @@ const Summary: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 );
 
 // The note is added to the result of the action.
-type Resolve = (action: string, payload: Record<string, unknown>, note?: string) => Promise<void>;
+type Resolve = (action: ActionType, payload: Record<string, unknown>, note?: string) => Promise<void>;
 
 const useTurn = () => {
-  const { gameState } = useGameState();
-  return { gameState, player: gameState.players[gameState.currentPlayerIndex] };
+  const { gameState, viewerPlayerId, isMyTurn } = useGameState();
+  const active = gameState.players[gameState.currentPlayerIndex];
+  return { gameState, player: isMyTurn ? active : gameState.players.find(({ id }) => id === viewerPlayerId) ?? active };
 };
+
+// The others can take a card while you are still planning.
+const GONE = 'The card you had picked was just taken.';
 
 // With only one card on offer there is nothing to choose between.
 const firstChoice = (offer: { id: string }[], cardId?: string) => cardId ?? (offer.length === 1 ? offer[0].id : null);
@@ -223,7 +235,7 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
               Convert {sales.map(({ resource, quantity }) => `${quantity} ${REAGENT_INFO[resource].label}`).join(' and ')}
             </ConfirmButton>
           </>
-        ) : <p>{reagentTotal(have) === 0 ? 'You have no reagents yet. Gather some first.' : 'Choose a reagent to turn into mana.'}</p>}
+        ) : <p>{reagentTotal(have) === 0 ? 'You have no reagents yet.' : 'Choose a reagent.'}</p>}
       </Summary>
     </div>
   );
@@ -233,6 +245,7 @@ const RecruitBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve
   const { gameState, player } = useTurn();
   const [wizardId, setWizardId] = useState(firstChoice(gameState.wizardsOnOffer, startId));
   const [bid, setBid] = useState(1);
+  useLook(wizardId);
   const wizard = gameState.wizardsOnOffer.find(card => card.id === wizardId);
   const rivalCount = gameState.players.length - 1;
   const { mana } = player.resources;
@@ -245,15 +258,12 @@ const RecruitBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve
         ))}
       </div>
       <Summary title={wizard?.name ?? 'Your bid'}>
-        {!wizard && <p>Choose a wizard.</p>}
+        {!wizard && <p>{wizardId ? `${GONE} Choose another wizard.` : 'Choose a wizard.'}</p>}
         {wizard && mana < 1 && <p className="ww-warning">You need at least 1 mana to bid.</p>}
         {wizard && mana >= 1 && (
           <>
             <Stepper label="Bid" value={bid} max={mana} onChange={setBid} />
             <p>You keep {mana - bid} of your {mana} mana.</p>
-            {rivalCount === 1 && <p>With two players you only get this one bid. Your rival can then bid more or pass.</p>}
-            {rivalCount > 1 && <p>Everyone else can then bid more or pass, and you can raise your bid.</p>}
-            {rivalCount > 0 && <p>If you win, your turn is over. If you lose, you pay nothing and choose another action.</p>}
             <ConfirmButton onClick={() => resolve('recruitWizard', { wizardId, bidAmount: bid })}>
               {rivalCount > 0 ? 'Start the duel with' : 'Recruit for'} {bid} mana
             </ConfirmButton>
@@ -268,6 +278,7 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
   const { gameState, player } = useTurn();
   const [spellId, setSpellId] = useState(firstChoice(gameState.spellsOnOffer, startId));
   const [wantsCast, setWantsCast] = useState(true);
+  useLook(spellId);
   const spell = gameState.spellsOnOffer.find(card => card.id === spellId);
   const { mana } = player.resources;
   const anyNumberOf = spell ? variableCost(spell) : null;
@@ -290,13 +301,12 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
               <input type="checkbox" checked={castNow} disabled={Boolean(missing)} onChange={event => setWantsCast(event.target.checked)} />
               <span>{missing ? `Can't cast now. You need ${missing} more.` : 'Cast it now'}</span>
             </label>
-            {!castNow && <p>Until it is cast it has no effect. You can cast it later, after you gather or with a familiar.</p>}
             {mana < RESEARCH_COST && <p className="ww-warning">You need {RESEARCH_COST - mana} more mana.</p>}
             <ConfirmButton disabled={mana < RESEARCH_COST} onClick={() => resolve('researchSpell', { spellId, castNow })}>
               {castNow ? 'Research and cast' : 'Research'} for {RESEARCH_COST} mana
             </ConfirmButton>
           </>
-        ) : <p>Choose a spell.</p>}
+        ) : <p>{spellId ? `${GONE} Choose another spell.` : 'Choose a spell.'}</p>}
       </Summary>
     </div>
   );
@@ -306,6 +316,7 @@ const BuildBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve, 
   const { gameState, player } = useTurn();
   const [towerId, setTowerId] = useState(firstChoice(gameState.towersOnOffer, startId));
   const [choice, setChoice] = useState<'gold' | 'reagents'>('gold');
+  useLook(towerId);
   const tower = gameState.towersOnOffer.find(card => card.id === towerId);
   const price = tower ? towerPrice(player, tower) : { gold: 0, reagents: noReagents() };
   const missingGold = player.resources.gold < price.gold ? `${price.gold - player.resources.gold} gold` : '';
@@ -337,17 +348,16 @@ const BuildBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve, 
               {canPay ? 'Build the tower' : 'You can\'t pay for this yet'}
             </ConfirmButton>
           </>
-        ) : <p>Choose a tower.</p>}
+        ) : <p>{towerId ? `${GONE} Choose another tower.` : 'Choose a tower.'}</p>}
       </Summary>
     </div>
   );
 };
 
-const SummonBody: React.FC<{ startId?: string } & Omit<React.ComponentProps<typeof FamiliarPower>, 'familiar'>> = ({
-  startId, ...handlers
-}) => {
-  const { gameState } = useTurn();
+const SummonBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolve, startId }) => {
+  const { gameState, player } = useTurn();
   const [familiarId, setFamiliarId] = useState(firstChoice(gameState.familiarsOnOffer, startId));
+  useLook(familiarId);
   const familiar = gameState.familiarsOnOffer.find(card => card.id === familiarId);
 
   return (
@@ -359,20 +369,20 @@ const SummonBody: React.FC<{ startId?: string } & Omit<React.ComponentProps<type
       </div>
       <Summary title={familiar?.name ?? 'Your familiar'}>
         {familiar
-          ? <FamiliarPower key={familiar.id} familiar={familiar} {...handlers} />
-          : <p>Choose a familiar.</p>}
+          ? <FamiliarPower key={familiar.id} familiar={familiar} player={player} onConfirm={(payload, note) => resolve('summonFamiliar', payload, note)} />
+          : <p>{familiarId ? `${GONE} Choose another familiar.` : 'Choose a familiar.'}</p>}
       </Summary>
     </div>
   );
 };
 
 const HEADINGS = {
-  gatherResources: ['Gather reagents', 'Play one of your cards. Take its reagents, raise the values it lists, then cast a spell if you like.'],
-  convertResourcesToMana: ['Convert to mana', 'Turn in one kind of reagent. Its value then drops by 1 for each one you convert.'],
-  recruitWizard: ['Recruit a wizard', 'Choose a wizard and start a duel for it. The highest bid wins.'],
-  researchSpell: ['Research a spell', `Take one spell for ${RESEARCH_COST} mana. Cast it now if you have the reagents.`],
-  createTower: ['Build a tower', 'Pay with gold or with reagents.'],
-  summonFamiliar: ['Summon a familiar', 'Pay for a familiar and use one of its four powers right away.'],
+  gatherResources: 'Gather reagents',
+  convertResourcesToMana: 'Convert to mana',
+  recruitWizard: 'Recruit a wizard',
+  researchSpell: 'Research a spell',
+  createTower: 'Build a tower',
+  summonFamiliar: 'Summon a familiar',
 } as const;
 
 const TONES: Record<ChosenAction['type'], DialogTone> = {
@@ -384,13 +394,31 @@ const TONES: Record<ChosenAction['type'], DialogTone> = {
   summonFamiliar: 'circle',
 };
 
-const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone }) => {
+const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone, onPlan, onLook }) => {
   const { takeTurn } = useGameState();
   const { player } = useTurn();
   const [error, setError] = useState<string | null>(null);
-  const [title, hint] = HEADINGS[action.type];
+  const isPlan = Boolean(onPlan);
+  const wasPlan = useRef(isPlan);
+  const [isSettling, setIsSettling] = useState(false);
+  // Before painting, so that the button never shows as ready to play in between.
+  useLayoutEffect(() => {
+    if (wasPlan.current && !isPlan) setIsSettling(true);
+    wasPlan.current = isPlan;
+  }, [isPlan]);
+  useLayoutEffect(() => {
+    if (!isSettling) return;
+    const timer = setTimeout(() => setIsSettling(false), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [isSettling]);
+  const [startedAsPlan] = useState(isPlan);
+  const actionWindow = useMemo(() => ({ isPlan, isSettling, onLook }), [isPlan, isSettling, onLook]);
 
   const resolve: Resolve = async (type, payload, note = '') => {
+    if (onPlan) {
+      onPlan(type, payload, note);
+      return;
+    }
     const result = await takeTurn(player.id, type, payload);
     // The board follows the duel from here, because the turn isn't over until everyone has bid.
     if (result.ok && type === 'recruitWizard') onClose();
@@ -399,19 +427,18 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone }) 
   };
 
   return (
-    <Dialog title={title} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} hint={hint} tone={TONES[action.type]} onClose={onClose}>
+    <Dialog title={HEADINGS[action.type]} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} tone={TONES[action.type]} onClose={onClose}>
+      <ActionWindow.Provider value={actionWindow}>
+      {startedAsPlan && !isPlan && <p className="ww-plan-note" role="status">It&rsquo;s your turn!</p>}
       {action.type === 'gatherResources' && <GatherBody resolve={resolve} />}
       {action.type === 'convertResourcesToMana' && <ConvertBody resolve={resolve} />}
       {action.type === 'recruitWizard' && <RecruitBody resolve={resolve} startId={action.cardId} />}
       {action.type === 'researchSpell' && <ResearchBody resolve={resolve} startId={action.cardId} />}
       {action.type === 'createTower' && <BuildBody resolve={resolve} startId={action.cardId} />}
       {action.type === 'summonFamiliar' && (
-        <SummonBody
-          startId={action.cardId}
-          onDone={onDone}
-          onError={setError}
-        />
+        <SummonBody resolve={resolve} startId={action.cardId} />
       )}
+      </ActionWindow.Provider>
       {error && <ErrorModal message={error} onClose={() => setError(null)} />}
     </Dialog>
   );

@@ -1,10 +1,15 @@
 import React from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
-import { bidRemark } from '../../ai/remarks';
 import { kingdomTint } from '../Kingdom/kingdom';
 import '../Progress/Magic.css';
 import Quote from '../Rival/Quote';
 import type { Duel } from '../../duel';
+
+export interface BidLine {
+  playerId: string;
+  line: string;
+  onNext?: () => void;
+}
 
 const bidStatus = (duel: Duel, id: string, isOver: boolean) => {
   if (id === duel.leaderId) return `${isOver ? 'Won' : 'Leads'} with ${duel.highestBid} mana`;
@@ -16,10 +21,9 @@ const bidStatus = (duel: Duel, id: string, isOver: boolean) => {
 };
 
 // Everyone in the duel, in the order they bid.
-const DuelPlayers: React.FC<{ duel: Duel; isOver?: boolean }> = ({ duel, isOver = false }) => {
+const DuelPlayers: React.FC<{ duel: Duel; isOver?: boolean; bidLine?: BidLine }> = ({ duel, isOver = false, bidLine }) => {
   const { gameState, viewerPlayerId } = useGameState();
   const { players } = gameState;
-  const remark = isOver ? null : bidRemark(gameState, duel);
   const starterSeat = players.findIndex(player => player.id === duel.starterId);
   return (
     <ol className="ww-duel-players" aria-live="polite">
@@ -31,7 +35,7 @@ const DuelPlayers: React.FC<{ duel: Duel; isOver?: boolean }> = ({ duel, isOver 
         >
           <strong>{name}{id === viewerPlayerId ? ' (you)' : ''}</strong>
           <span key={duel.bids[id] ?? 0} className={duel.bids[id] ? 'ww-bid' : ''}>{bidStatus(duel, id, isOver)}</span>
-          {remark?.playerId === id && <Quote key={remark.line} player={player} line={remark.line} />}
+          {bidLine?.playerId === id && <Quote player={player} line={bidLine.line} onNext={bidLine.onNext} />}
         </li>
       ))}
     </ol>

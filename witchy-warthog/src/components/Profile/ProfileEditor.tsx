@@ -69,7 +69,6 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
             );
           })}
         </div>
-        <p className="profile-note">New ranks and some badges unlock the rest.</p>
       </fieldset>
 
       <label>

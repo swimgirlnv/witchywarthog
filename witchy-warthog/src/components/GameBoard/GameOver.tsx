@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { calculateFinalScores } from '../../scoring';
 import GameRewards from '../Profile/GameRewards';
@@ -21,13 +21,16 @@ const ROW_MS = 450;
 const wait = (ms: number) => ({ '--wait': `${ms}ms` }) as React.CSSProperties;
 
 // The reveal is for players who saw the game end, not for those who come back to the scores later.
-const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
+const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
   const { gameState } = useGameState();
+  // Nobody won, so there is nothing to reveal.
+  const { endedEarly } = gameState;
+  const isReveal = justEnded && !endedEarly;
   const flairs = useFlairs();
   const navigate = useNavigate();
   const scores = calculateFinalScores(gameState);
   const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => player.name);
-  const remark = lastWord(gameState);
+  const remark = endedEarly ? null : lastWord(gameState);
   const speaker = gameState.players.find(player => player.id === remark?.playerId);
   const winnerWait = CURTAIN_MS + scores.length * ROW_MS;
   useOpeningSound('gameOver', 0, isReveal);
@@ -44,8 +47,8 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
       {isReveal && <Confetti delayMs={winnerWait} />}
       <div className="ww-mat">
         <SoundButtons />
-        <h1 className="ww-revealed" style={wait(winnerWait)}>{winners.join(' and ')} {winners.length > 1 ? 'win' : 'wins'}!</h1>
-        <p>A deck ran out and the round is finished. Ties go to whoever has the most mana.</p>
+        <h1 className="ww-revealed" style={wait(winnerWait)}>{endedEarly ? 'The game ended early' : `${winners.join(' and ')} ${winners.length > 1 ? 'win' : 'wins'}!`}</h1>
+        {endedEarly && <p>It doesn’t count for stats, badges or Renown.</p>}
         {remark && speaker && (
           <div className="ww-last-word ww-revealed" style={wait(winnerWait + ROW_MS)}>
             <Quote player={speaker} line={remark.line} named />
@@ -62,8 +65,8 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
             </thead>
             <tbody>
               {scores.map(({ player, score, rank }, index) => (
-                <tr key={player.id} className={`ww-revealed ${rank === 1 ? 'winner' : ''}`} data-kingdom={kingdomOf(player.name)?.id} style={{ ...kingdomTint(player.name).style, ...wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS) }}>
-                  <th scope="row">{rank === 1 ? '🏆' : `${rank}.`} {playerPicture(player) && <img className={playerPicture(player)!.className} src={playerPicture(player)!.src} alt="" />}{player.name}{flairs[player.id] && <span className="player-title">{flairs[player.id].title}</span>}</th>
+                <tr key={player.id} className={`ww-revealed ${rank === 1 && !endedEarly ? 'winner' : ''}`} data-kingdom={kingdomOf(player.name)?.id} style={{ ...kingdomTint(player.name).style, ...wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS) }}>
+                  <th scope="row">{rank === 1 && !endedEarly ? '🏆' : `${rank}.`} {playerPicture(player) && <img className={playerPicture(player)!.className} src={playerPicture(player)!.src} alt="" />}{player.name}{flairs[player.id] && <span className="player-title">{flairs[player.id].title}</span>}</th>
                   {SCORE_LABELS.map(([key]) => <td key={key}>{score[key]}</td>)}
                   <td><strong>{score.total} VP</strong></td>
                 </tr>
@@ -71,11 +74,12 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal }) => {
             </tbody>
           </table>
         </div>
-        <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />
+        {!endedEarly && <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />}
         <GameRewards />
         {isSoloGame(gameState) && (
           <button type="button" className="ww-confirm" onClick={() => navigate('/solo')}>New Solo Game</button>
         )}
+        <Link to="/join" className="ww-back-to-games">Back to games</Link>
       </div>
     </main>
   );

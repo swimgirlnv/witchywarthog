@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { loadLeftRoom, loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import type { RoomVisibility } from '../../services/gameRooms';
 import ProfileChip from '../Profile/ProfileChip';
 import GameInvites from './GameInvites';
@@ -23,6 +24,17 @@ const GameHall: React.FC<GameHallProps> = ({
   uid, busy, canReturnToGame, error, newVisibility, onVisibilityChange, onCreate, onJoin,
 }) => {
   const [codeInput, setCodeInput] = useState('');
+  const { activeRoomCode, resumeSoloGame } = useGameState();
+  const navigate = useNavigate();
+  // Read again on every visit, because games come and go while this page is closed.
+  const [soloGame] = useState(loadSoloGame);
+  const [leftRoom] = useState(loadLeftRoom);
+  const hasLeftRoom = leftRoom !== null && leftRoom.uid === uid && leftRoom.code !== activeRoomCode;
+
+  const returnToSolo = () => {
+    resumeSoloGame();
+    navigate('/game');
+  };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -38,8 +50,20 @@ const GameHall: React.FC<GameHallProps> = ({
       {error && <p className="hall-error" role="alert">{error}</p>}
       {canReturnToGame && (
         <section className="hall-return" aria-label="Your game">
-          <p>Your game is still going</p>
+          <p>Your online game {activeRoomCode} is waiting for you</p>
           <Link to="/game" className="hall-btn">Return to game</Link>
+        </section>
+      )}
+      {hasLeftRoom && (
+        <section className="hall-return" aria-label="Your other online game">
+          <p>Your online game {leftRoom.code} is waiting for you</p>
+          <button type="button" className="hall-btn" onClick={() => onJoin(leftRoom.code)} disabled={busy}>Return to game</button>
+        </section>
+      )}
+      {soloGame && !soloGame.gameEnded && (
+        <section className="hall-return" aria-label="Your solo game">
+          <p>Your solo game is waiting in round {soloGame.turnNumber}</p>
+          <button type="button" className="hall-btn" onClick={returnToSolo}>Return to solo game</button>
         </section>
       )}
       {uid && <GameInvites uid={uid} busy={busy} onJoin={onJoin} />}

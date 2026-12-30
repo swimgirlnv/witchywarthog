@@ -9,7 +9,7 @@ import { shuffleArray } from '../cardLists/shuffle';
 import { dungeonCards, TRAP_HITS } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
 import type { AiDifficulty } from '../ai/difficulty';
-import { subscribeToRoom } from '../services/gameRooms';
+import { subscribeToRoom, type GameRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements } from '../scoring';
@@ -29,6 +29,8 @@ const ENERGIZE_BONUS = 3;
 const ACTIVE_ROOM_KEY = 'witchyWarthog.activeRoomCode';
 const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
 const SOLO_GAME_KEY = 'witchyWarthog.soloGame';
+// An unfinished online game that this player left for another one, so that they can go back.
+const LEFT_ROOM_KEY = 'witchyWarthog.leftRoom';
 const SOLO_PLAYER_ID = 'solo-player';
 
 interface Resources extends ReagentBundle {
@@ -166,6 +168,10 @@ export interface GameState {
   currentPlayerIndex: number;
   turnNumber: number;
   gameEnded: boolean;
+  // Set with gameEnded when the players stopped before a deck ran out. Such a game has no winner and doesn't count.
+  endedEarly?: boolean;
+  // Solo games only. An online game keeps this in its room, because it isn't a move.
+  isPaused?: boolean;
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   pendingResearch?: PendingResearch | null;
@@ -364,7 +370,22 @@ export const buildSoloGameState = (humanName: string, opponents: { name: string;
 
 export const isSoloGame = (state: GameState) => state.players.some(player => player.aiDifficulty);
 
-const loadSoloGame = (): GameState | null => {
+export const endEarly = (state: GameState): GameState => ({ ...state, gameEnded: true, endedEarly: true, isPaused: false });
+
+export interface LeftRoom {
+  code: string;
+  uid: string;
+}
+
+export const loadLeftRoom = (): LeftRoom | null => {
+  try {
+    return JSON.parse(localStorage.getItem(LEFT_ROOM_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+};
+
+export const loadSoloGame = (): GameState | null => {
   try {
     const saved = JSON.parse(localStorage.getItem(SOLO_GAME_KEY) ?? 'null');
     return saved && upgradeGameState(saved);
@@ -750,6 +771,8 @@ const GameStateContext = createContext<{
   playForOther: (update: (state: GameState) => GameState) => Promise<void>;
   initializeGame: (players: InitializePlayer[]) => GameState;
   startSoloGame: (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => void;
+  // Goes back to the solo game saved in this browser.
+  resumeSoloGame: () => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
   leaveRoom: () => void;
   activeRoomCode: string | null;
@@ -760,6 +783,10 @@ const GameStateContext = createContext<{
   hasUnsavedMoves: boolean;
   // Goes up each time the server turned down a move and the board went back to the real state.
   refusedMoves: number;
+  // Nobody moves while this is true, not even the AI players.
+  isPaused: boolean;
+  // Who is waiting for whom to agree to a pause or an end, in online games.
+  table: Pick<GameRoom, 'proposal' | 'paused'>;
 }>({
   gameState: defaultState,
   setGameState: () => {},
@@ -770,6 +797,7 @@ const GameStateContext = createContext<{
   playForOther: async () => {},
   initializeGame: () => defaultState,
   startSoloGame: () => {},
+  resumeSoloGame: () => {},
   attachToRoom: () => {},
   leaveRoom: () => {},
   activeRoomCode: null,
@@ -778,6 +806,8 @@ const GameStateContext = createContext<{
   roomStatus: 'loading',
   hasUnsavedMoves: false,
   refusedMoves: 0,
+  isPaused: false,
+  table: {},
 });
 
 export const useGameState = () => useContext(GameStateContext);
@@ -802,13 +832,17 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
 
   const onlineGame = useRef<OnlineGame | null>(null);
   const [roomStatus, setRoomStatus] = useState<RoomStatus>('loading');
+  const latestStatus = useRef(roomStatus);
+  latestStatus.current = roomStatus;
   const [hasUnsavedMoves, setHasUnsavedMoves] = useState(false);
   const [refusedMoves, setRefusedMoves] = useState(0);
+  const [table, setTable] = useState<Pick<GameRoom, 'proposal' | 'paused'>>({});
 
   useEffect(() => {
     if (!activeRoomCode) return;
     setRoomStatus('loading');
     setHasUnsavedMoves(false);
+    setTable({});
     let isLoaded = false;
     const game = new OnlineGame({
       code: activeRoomCode,
@@ -822,6 +856,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
       onRoom: room => {
         if (!room.gameState) return;
         game.receive(room);
+        setTable({ proposal: room.proposal, paused: room.paused });
         isLoaded = true;
         setRoomStatus(status => (status === 'reconnecting' ? status : 'live'));
       },
@@ -840,13 +875,26 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [activeRoomCode, setGameState]);
 
+  // Call this before the room is swapped for another game.
+  const rememberRoom = useCallback(() => {
+    const code = localStorage.getItem(ACTIVE_ROOM_KEY);
+    const uid = localStorage.getItem(ACTIVE_UID_KEY);
+    const { players, gameEnded } = latestState.current;
+    // Right after a reload the room may not have loaded yet, so it could well be unfinished.
+    const isFinished = gameEnded && players.some(player => player.id === uid);
+    if (code && uid && !isFinished && latestStatus.current !== 'gone') {
+      localStorage.setItem(LEFT_ROOM_KEY, JSON.stringify({ code, uid }));
+    }
+  }, []);
+
   const attachToRoom = useCallback((roomCode: string, nextViewerUid: string) => {
+    if (localStorage.getItem(ACTIVE_ROOM_KEY) !== roomCode) rememberRoom();
+    if (loadLeftRoom()?.code === roomCode) localStorage.removeItem(LEFT_ROOM_KEY);
     setActiveRoomCode(roomCode);
     setViewerUid(nextViewerUid);
     localStorage.setItem(ACTIVE_ROOM_KEY, roomCode);
     localStorage.setItem(ACTIVE_UID_KEY, nextViewerUid);
-    localStorage.removeItem(SOLO_GAME_KEY);
-  }, []);
+  }, [rememberRoom]);
 
   const leaveRoom = useCallback(() => {
     setActiveRoomCode(null);
@@ -862,6 +910,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const startSoloGame = (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => {
+    rememberRoom();
     leaveRoom();
     setViewerUid(SOLO_PLAYER_ID);
     localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
@@ -870,10 +919,21 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(state));
   };
 
+  const resumeSoloGame = () => {
+    const saved = loadSoloGame();
+    if (!saved) return;
+    rememberRoom();
+    leaveRoom();
+    setViewerUid(SOLO_PLAYER_ID);
+    localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
+    setGameState(saved);
+  };
+
   const viewerPlayerId = useMemo(
     () => gameState.players.find(player => player.id === viewerUid)?.id ?? null,
     [gameState.players, viewerUid],
   );
+  const isPaused = !gameState.gameEnded && Boolean(activeRoomCode ? table.paused : gameState.isPaused);
   const isMyTurn = viewerPlayerId ? gameState.players[gameState.currentPlayerIndex]?.id === viewerPlayerId : true;
 
   const change = async <T,>(update: (state: GameState) => { nextState: GameState; result: T }): Promise<T> => {
@@ -928,6 +988,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         playForOther,
         initializeGame,
         startSoloGame,
+        resumeSoloGame,
         attachToRoom,
         leaveRoom,
         activeRoomCode,
@@ -936,6 +997,8 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         roomStatus,
         hasUnsavedMoves,
         refusedMoves,
+        isPaused,
+        table,
       }}
     >
       {children}

@@ -5,8 +5,9 @@ vi.mock('../services/gameRooms', () => ({ subscribeToRoom: vi.fn(), updateRoomGa
 import { applyPlayerAction, buildInitialGameState, type GameState } from '../contexts/GameStateContext';
 import { KINGDOMS } from '../components/JoinGame/kingdoms';
 import { kingdomOf } from '../components/Kingdom/kingdom';
+import { PORTRAITS } from '../components/Kingdom/portrait';
 import { playAiStep } from './aiPlayer';
-import { CHARACTERS, characterOf } from './characters';
+import { CHARACTERS, characterOf, inviteGuests } from './characters';
 import { AI_DIFFICULTIES } from './difficulty';
 import { bidRemark, lastWord, remarkOn } from './remarks';
 
@@ -16,8 +17,18 @@ const start = () => buildInitialGameState([
 ]);
 
 describe('characters', () => {
-  it('gives every kingdom exactly one', () => {
-    expect(CHARACTERS.map(({ name }) => kingdomOf(name)?.id).sort()).toEqual(KINGDOMS.map(({ id }) => id).sort());
+  it('gives every kingdom two, and invites one of them', () => {
+    expect(CHARACTERS.map(({ name }) => kingdomOf(name)?.id).sort()).toEqual(KINGDOMS.flatMap(({ id }) => [id, id]).sort());
+    expect(inviteGuests().map(({ name }) => kingdomOf(name)?.id).sort()).toEqual(KINGDOMS.map(({ id }) => id).sort());
+    const seen = new Set(Array.from({ length: 60 }, inviteGuests).flat().map(({ id }) => id));
+    expect(seen.size).toBe(CHARACTERS.length);
+  });
+
+  it('all have a face and a line for everything', () => {
+    CHARACTERS.forEach(({ id, lines }) => {
+      expect(PORTRAITS[id]).toBeTruthy();
+      expect(Object.keys(lines).sort()).toEqual(Object.keys(croak.lines).sort());
+    });
   });
 
   it('belong to AI players only, by their own name or their kingdom\'s', () => {
@@ -58,7 +69,8 @@ describe('remarks', () => {
   });
 
   it('comes from the rivals now and then through a whole game, and is the same each time', () => {
-    let state: GameState = buildInitialGameState(CHARACTERS.map(({ name }, index) => (
+    const guests = inviteGuests();
+    let state: GameState = buildInitialGameState(guests.map(({ name }, index) => (
       { uid: `ai${index}`, name, aiDifficulty: AI_DIFFICULTIES[index % 4] })));
     let steps = 0;
     let remarks = 0;
@@ -71,7 +83,7 @@ describe('remarks', () => {
       state = next;
     }
     expect(state.gameEnded).toBe(true);
-    expect(remarks).toBeGreaterThan(CHARACTERS.length);
+    expect(remarks).toBeGreaterThan(guests.length);
     expect(remarks).toBeLessThan(steps * 0.7);
   });
 });

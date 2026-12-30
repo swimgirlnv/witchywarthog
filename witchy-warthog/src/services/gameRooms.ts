@@ -7,7 +7,9 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  type Timestamp,
   type Transaction,
+  type UpdateData,
   updateDoc,
   where,
 } from 'firebase/firestore';
@@ -40,6 +42,17 @@ export interface GameRoom {
   // Set by every move. Games started before these existed do not have them.
   moveNumber?: number;
   lastMoveId?: string;
+  // Something one player wants to do that takes everyone who is there.
+  proposal?: Proposal | null;
+  // Set while the game is paused.
+  paused?: { by: string; at: Timestamp } | null;
+}
+
+export interface Proposal {
+  kind: 'pause' | 'end';
+  by: string;
+  agreed: string[];
+  at: Timestamp;
 }
 
 const roomNamespace = import.meta.env.VITE_GAME_NAMESPACE || 'default';
@@ -255,6 +268,10 @@ export const startGame = async (code: string, starterUid: string, initialGameSta
 export const roomVersion = (room: Pick<GameRoom, 'lastMoveId' | 'updatedAt'>) =>
   `${room.lastMoveId ?? ''}|${room.updatedAt ?? 0}`;
 
+// Pausing and voting are not moves, so they don't change the version of the game.
+const listenerVersionOf = (room: GameRoom) =>
+  JSON.stringify([roomVersion(room), room.proposal?.kind, room.proposal?.by, room.proposal?.agreed, room.paused?.by]);
+
 interface RoomListener {
   // fromServer is false for a copy saved in this browser, which can be out of date.
   onRoom: (room: GameRoom, fromServer: boolean) => void;
@@ -272,14 +289,14 @@ export const subscribeToRoom = (code: string, { onRoom, onClosed, onConnection }
   let checkStartedAt = 0;
 
   const take = (room: GameRoom, fromServer: boolean) => {
-    lastVersion = roomVersion(room);
+    lastVersion = listenerVersionOf(room);
     onRoom(room, fromServer);
   };
 
   const stopRoom = listenToDoc(roomRef(code), snap => {
     if (snap.exists()) {
       const room = snap.data() as GameRoom;
-      listenerVersion = roomVersion(room);
+      listenerVersion = listenerVersionOf(room);
       take(room, !snap.metadata.fromCache);
     } else if (!snap.metadata.fromCache) {
       // A cached miss only means the room has not loaded yet.
@@ -300,9 +317,9 @@ export const subscribeToRoom = (code: string, { onRoom, onClosed, onConnection }
       const { fetchDoc } = await import('./liteDb');
       const room = await fetchDoc(`${gamesCollection}/${code}`) as GameRoom | null;
       // Anything that came in meanwhile, or a later check, is newer than this answer.
-      if (stopped || !room || checkStartedAt !== startedAt || lastVersion !== versionBefore || roomVersion(room) === versionBefore) return;
+      if (stopped || !room || checkStartedAt !== startedAt || lastVersion !== versionBefore || listenerVersionOf(room) === versionBefore) return;
       take(room, true);
-      const version = roomVersion(room);
+      const version = listenerVersionOf(room);
       const versionHeard = listenerVersion;
       setTimeout(() => {
         if (!stopped && listenerVersion === versionHeard && listenerVersion !== version) reconnect();
@@ -335,6 +352,9 @@ export interface Move {
 
 export class MoveRefused extends Error {}
 
+// Not a refusal: the move is kept and goes through once the game goes on.
+class GameIsPaused extends Error {}
+
 // Saves a move and returns the room with it. Saving the same move twice is harmless, so it can be retried
 // when the connection drops before the answer arrives.
 export const saveMove = (code: string, move: Move): Promise<GameRoom> =>
@@ -345,6 +365,8 @@ export const saveMove = (code: string, move: Move): Promise<GameRoom> =>
 
     const room = snap.data() as GameRoom;
     if (room.lastMoveId === move.id) return room;
+    if (room.gameState?.endedEarly) throw new MoveRefused('The game was ended.');
+    if (room.paused) throw new GameIsPaused('The game is paused.');
 
     const gameState = move.nextState && move.basedOn === roomVersion(room) ? move.nextState : move.apply(room.gameState);
     if (!gameState) throw new MoveRefused('The game has moved on.');
@@ -368,3 +390,56 @@ export const saveMove = (code: string, move: Move): Promise<GameRoom> =>
     });
     return { ...room, ...saved };
   });
+
+// Changes something about a started game other than its moves. Does nothing if update returns null.
+const updateTable = (code: string, update: (room: GameRoom) => UpdateData<GameRoom> | null): Promise<void> =>
+  runLobbyTransaction(async transaction => {
+    const ref = roomRef(code);
+    const snap = await transaction.get(ref);
+    if (!snap.exists()) throw new Error('Game room not found.');
+    const room = snap.data() as GameRoom;
+    const changes = room.gameState?.gameEnded ? null : update(room);
+    if (changes) transaction.update(ref, changes);
+  });
+
+// If someone else was a moment quicker with the same idea, this agrees with them.
+export const propose = (code: string, uid: string, kind: Proposal['kind']): Promise<void> =>
+  updateTable(code, room => {
+    if (kind === 'pause' && room.paused) return null;
+    if (room.proposal?.kind === kind) return agreeing(room.proposal, uid);
+    if (room.proposal) throw new Error('Answer the question that is already open first.');
+    return { proposal: { kind, by: uid, agreed: [uid], at: serverTimestamp() } };
+  });
+
+const agreeing = (proposal: Proposal, uid: string) =>
+  (proposal.agreed.includes(uid) ? null : { 'proposal.agreed': [...proposal.agreed, uid] });
+
+const isSame = (room: GameRoom, proposal: Proposal) =>
+  room.proposal?.kind === proposal.kind && room.proposal.by === proposal.by && room.proposal.at.isEqual(proposal.at);
+
+export const agree = (code: string, uid: string, proposal: Proposal): Promise<void> =>
+  updateTable(code, room => (isSame(room, proposal) ? agreeing(room.proposal!, uid) : null));
+
+// Used both to decline and to take a proposal back.
+export const dropProposal = (code: string, proposal: Proposal): Promise<void> =>
+  updateTable(code, room => (isSame(room, proposal) ? { proposal: null } : null));
+
+// Pauses or ends the game. The server refuses this until everyone who is there has agreed.
+export const carryOut = (code: string, proposal: Proposal): Promise<void> =>
+  updateTable(code, room => {
+    if (!isSame(room, proposal)) return null;
+    if (proposal.kind === 'pause') return { proposal: null, paused: { by: proposal.by, at: serverTimestamp() } };
+    return {
+      proposal: null,
+      paused: null,
+      'gameState.gameEnded': true,
+      'gameState.endedEarly': true,
+      lastMoveId: crypto.randomUUID(),
+      moveNumber: (room.moveNumber ?? 0) + 1,
+      updatedAt: Date.now(),
+    };
+  });
+
+export const resumeRoom = (code: string): Promise<void> =>
+  // A new movedAt gives the player to move, or to bid, their whole time again.
+  updateTable(code, room => (room.paused ? { paused: null, movedAt: serverTimestamp() } : null));

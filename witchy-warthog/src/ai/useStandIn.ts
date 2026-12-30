@@ -17,10 +17,10 @@ const AWAY_MS = (AWAY_SECONDS + 2) * 1000;
 // Lets an AI player move for a person who left an online game, for as long as they are away.
 // Every other player's browser does this, so the game goes on while at least one person is there.
 export const useStandIn = (): 'away' | 'playing' | null => {
-  const { gameState, activeRoomCode, viewerPlayerId, hasUnsavedMoves, playForOther } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, hasUnsavedMoves, playForOther, isPaused } = useGameState();
   const { players, gameEnded } = gameState;
   const mover = playerToMove(gameState);
-  const watchedId = activeRoomCode && viewerPlayerId && !gameEnded && mover.id !== viewerPlayerId ? mover.id : null;
+  const watchedId = !isPaused && activeRoomCode && viewerPlayerId && !gameEnded && mover.id !== viewerPlayerId ? mover.id : null;
   const [awayId, setAwayId] = useState<string | null>(null);
   const [playingFor, setPlayingFor] = useState<string | null>(null);
   // Those who have been away since an AI player first moved for them.
@@ -31,8 +31,13 @@ export const useStandIn = (): 'away' | 'playing' | null => {
     if (!activeRoomCode || !watchedId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const startedAt = Date.now();
-    const stopListening = listenToPresence(activeRoomCode, watchedId, seenAt => {
+    const stopListening = listenToPresence(activeRoomCode, watchedId, (seenAt, hasLeft) => {
       clearTimeout(timer);
+      if (hasLeft) {
+        goneIds.current.add(watchedId);
+        setAwayId(watchedId);
+        return;
+      }
       const silentFor = Date.now() - (seenAt ?? startedAt);
       if (silentFor < AWAY_MS) {
         goneIds.current.delete(watchedId);
@@ -55,7 +60,8 @@ export const useStandIn = (): 'away' | 'playing' | null => {
   const isKnownToBeGone = useRef((): boolean => false);
   isKnownToBeGone.current = () => goneIds.current.has(mover.id) || wasPlayedFor(gameState);
   const moveStartedAt = useRef({ key, at: Date.now() });
-  if (moveStartedAt.current.key !== key) moveStartedAt.current = { key, at: Date.now() };
+  // Time spent in a pause doesn't count.
+  if (isPaused || moveStartedAt.current.key !== key) moveStartedAt.current = { key, at: Date.now() };
 
   useEffect(() => {
     setPlayingFor(null);
