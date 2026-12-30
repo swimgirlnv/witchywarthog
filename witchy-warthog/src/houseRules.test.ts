@@ -8,7 +8,8 @@ import {
   applyPlayerAction, buildInitialGameState, endTurnState, type GameState,
 } from './contexts/GameStateContext';
 import {
-  DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, HOUSE_RULES, MANY_MEDALS, SHORT_GAME_ROUNDS, hasRule, hatRule, struckReagent,
+  DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, HOUSE_RULES, MANY_MEDALS, QUICK_START_MANA, SHORT_GAME_ROUNDS, hasRule, hatRule, isQuick, quickRounds,
+  rulesOnOffer, struckReagent, withLength,
   type HouseRuleId,
 } from './houseRules';
 import { hasTurnsLeft } from './plan';
@@ -86,6 +87,30 @@ describe('house rules', () => {
     expect(endTurnState(last).gameEnded).toBe(true);
   });
 
+  it('gives a quick game a head start and fewer rounds', () => {
+    const state = newGame('quickGame');
+    const normal = newGame();
+    expect(state.roundLimit).toBe(quickRounds(2, 0));
+    state.players.forEach(({ resources }, index) => {
+      expect(resources.mana).toBe(normal.players[index].resources.mana + QUICK_START_MANA);
+      REAGENTS.forEach(reagent => expect(resources[reagent]).toBe(1));
+    });
+    const solo = buildInitialGameState([{ uid: 'a', name: 'Ann' }, { uid: 'b', name: 'Bob', aiDifficulty: 'medium' }], { houseRules: ['quickGame'] });
+    expect(solo.roundLimit).toBe(quickRounds(1, 1));
+    expect(quickRounds(1, 5)).toBeLessThan(quickRounds(1, 1));
+    expect(quickRounds(4, 0)).toBeLessThan(quickRounds(2, 0));
+  });
+
+  it('keeps the other house rules when the length changes', () => {
+    const quick = withLength(['duelPrize', 'shortGame', 'richHarvest'], true);
+    expect(quick).toEqual(['quickGame', 'duelPrize']);
+    expect(withLength(quick, true)).toEqual(quick);
+    expect(withLength(quick, false)).toEqual(['duelPrize']);
+    expect(isQuick(undefined)).toBe(false);
+    expect(rulesOnOffer([])).toEqual(HOUSE_RULES);
+    expect(rulesOnOffer(quick).map(({ id }) => id)).not.toContain('shortGame');
+  });
+
   it('has the hat move on every 2 rounds', () => {
     expect([1, 2, 3, 4, 5].map(hatRule)).toEqual(['freeResearch', 'freeResearch', 'duelPrize', 'duelPrize', 'openDungeon']);
     const state = newGame('wildHat');
@@ -93,7 +118,7 @@ describe('house rules', () => {
     expect(hasRule({ ...state, turnNumber: 3 }, 'freeResearch')).toBe(false);
   });
 
-  it.each([...HOUSE_RULES.map(({ id }) => id), 'wildHat' as const])('lets AI players finish a game with %s', id => {
+  it.each([...HOUSE_RULES.map(({ id }) => id), 'wildHat' as const, 'quickGame' as const])('lets AI players finish a game with %s', id => {
     let state = buildInitialGameState([
       { uid: 'a', name: 'Ann', aiDifficulty: 'expert' }, { uid: 'b', name: 'Bob', aiDifficulty: 'medium' },
     ], { houseRules: [id] });
