@@ -3,6 +3,7 @@ import type { Said } from '../../ai/useRivalTalk';
 import { characterOf } from '../../ai/characters';
 import { useGameState } from '../../contexts/GameStateContext';
 import Dialog from '../ui/Dialog';
+import Icon from '../ui/Icon';
 import Quote from './Quote';
 
 // A button that opens everything the AI rivals have said, for lines that went by unread.
@@ -12,7 +13,7 @@ const TalkLog: React.FC<{ said: Said[]; isOpen: boolean; onToggle: (isOpen: bool
   const label = 'What your rivals said';
   return (
     <div className="ww-sound">
-      <button type="button" onClick={() => onToggle(true)} aria-label={label} title={label}><span aria-hidden="true">💬</span></button>
+      <button type="button" onClick={() => onToggle(true)} aria-label={label} title={label}><Icon name="chat" /></button>
       {isOpen && (
         <Dialog title={label} size="medium" onClose={() => onToggle(false)}>
           {said.length === 0 && <p>Nobody has said a word yet.</p>}

@@ -54,7 +54,7 @@ describe('following a turn', () => {
     const after = act(before, 'a', 'convertResourcesToMana', { resource: 'mandrake', quantity: 3 });
     expect(publicRecap(before, after, 'a')).toEqual(['Turned 3 reagents into mana']);
     const spell = before.spellsOnOffer[0];
-    expect(publicRecap(before, act(before, 'a', 'researchSpell', { spellId: spell.id }), 'a')).toEqual([`📜 ${spell.name}`]);
+    expect(publicRecap(before, act(before, 'a', 'researchSpell', { spellId: spell.id }), 'a')).toEqual([`Learned ${spell.name}`]);
   });
 });
 

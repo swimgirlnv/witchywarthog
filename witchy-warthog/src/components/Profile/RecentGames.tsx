@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
+import Icon from '../ui/Icon';
 import { subscribeToRecentGames, type SavedGame } from '../../services/profiles';
 
 const RecentGames: React.FC<{ uid: string }> = ({ uid }) => {
@@ -14,7 +15,7 @@ const RecentGames: React.FC<{ uid: string }> = ({ uid }) => {
         {games.map(game => (
           <li key={`${game.roomCode}-${game.startedAt}`} className="lobby-player-row">
             <span>
-              {game.rank === 1 ? '🏆 Won' : `Placed ${game.rank} of ${game.playerCount}`} as {game.kingdom}, {game.score} VP
+              {game.rank === 1 ? <><Icon name="trophy" /> Won</> : `Placed ${game.rank} of ${game.playerCount}`} as {game.kingdom}, {game.score} VP
             </span>
             <span className="profile-note">
               {game.hardestAi ? `Solo, ${AI_DIFFICULTY_LABELS[game.hardestAi]} AI` : 'Online'} · {new Date(game.finishedAt).toLocaleDateString()}

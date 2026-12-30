@@ -14,6 +14,7 @@ import SoundButtons from '../../sound/SoundButtons';
 import { useOpeningSound } from '../../sound/sound';
 import { playerPicture } from '../Kingdom/portrait';
 import Quote from '../Rival/Quote';
+import Icon from '../ui/Icon';
 import '../Progress/Progress.css';
 
 // The reveal starts as the curtain lifts, and goes from last place to first.
@@ -67,7 +68,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
             <tbody>
               {scores.map(({ player, score, rank }, index) => (
                 <tr key={player.id} className={`ww-revealed ${rank === 1 && !endedEarly ? 'winner' : ''}`} data-kingdom={kingdomOf(player.name)?.id} style={{ ...kingdomTint(player.name).style, ...wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS) }}>
-                  <th scope="row">{rank === 1 && !endedEarly ? '🏆' : `${rank}.`} {playerPicture(player) && <img className={playerPicture(player)!.className} src={playerPicture(player)!.src} alt="" />}{ownName(player)}{player.id === viewerPlayerId && ' (you)'}{kingdomBeside(player) && <span className="ww-scores-kingdom"><i> · </i>{kingdomBeside(player)}</span>}{flairs[player.id] && <span className="player-title">{flairs[player.id].title}</span>}</th>
+                  <th scope="row">{rank === 1 && !endedEarly ? <Icon name="trophy" /> : `${rank}.`} {playerPicture(player) && <img className={playerPicture(player)!.className} src={playerPicture(player)!.src} alt="" />}{ownName(player)}{player.id === viewerPlayerId && ' (you)'}{kingdomBeside(player) && <span className="ww-scores-kingdom"><i> · </i>{kingdomBeside(player)}</span>}{flairs[player.id] && <span className="player-title">{flairs[player.id].title}</span>}</th>
                   {SCORE_LABELS.map(([key]) => <td key={key}>{score[key]}</td>)}
                   <td><strong>{score.total} VP</strong></td>
                 </tr>

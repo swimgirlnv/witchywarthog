@@ -5,6 +5,7 @@ import type { Flairs } from '../Flair/FlairContext';
 import { circleSvg } from '../Flair/circle';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { art, CARD_BACKS } from '../ui/art';
+import { iconPicture, type IconName } from '../ui/Icon';
 import { schoolColor } from '../ui/gameInfo';
 import './Magic.css';
 
@@ -62,6 +63,14 @@ const make = (className: string, text = '') => {
   element.className = className;
   element.textContent = text;
   return element;
+};
+
+const makePicture = (className: string, name: IconName) => {
+  const picture = document.createElement('img');
+  picture.className = className;
+  picture.src = iconPicture(name);
+  picture.alt = '';
+  return picture;
 };
 
 // Passes a spark from the player who finished to the player who is next.
@@ -199,7 +208,7 @@ const claimAchievement = ({ id, playerId }: Extract<Moment, { kind: 'achievement
   if (!tile || !to) return;
   const from = keepOnScreen(middleOf(tile));
   burst(from, GOLD, delay);
-  play(make('ww-medal', '🏅'), [
+  play(makePicture('ww-medal', 'medal'), [
     { transform: move(from, 'scale(0.4)'), opacity: 0 },
     { transform: move(from, 'scale(1.8)'), opacity: 1, offset: 0.3 },
     { transform: move(keepOnScreen(to), 'scale(0.9)'), opacity: 1 },
@@ -222,20 +231,20 @@ export const playReaction = ({ reaction, fromId, toId, fromName, text, delay }: 
   if (!isCalm) {
     const top = { x: (start.x + end.x) / 2, y: Math.max(40, Math.min(start.y, end.y) - 60) };
     const spin = reaction.kind === 'hex' ? 720 : 0;
-    play(make('ww-tossed', reaction.emoji), [
+    play(makePicture('ww-tossed', reaction.icon), [
       { transform: move(start, 'scale(0.4)'), opacity: 0 },
       { transform: move(top, `scale(1.5) rotate(${spin / 2}deg)`), opacity: 1, offset: 0.5 },
       { transform: move(end, `scale(1) rotate(${spin}deg)`), opacity: 1 },
     ], { duration: FLIGHT_MS, delay, easing: 'ease-in-out' });
     if (reaction.kind === 'cackle') {
       const shake = [-14, 14, -10, 10, -5, 0].map(angle => ({ transform: move(end, `scale(1.4) rotate(${angle}deg)`), opacity: 1 }));
-      play(make('ww-tossed', reaction.emoji), [...shake, { transform: move(end, 'scale(1.8)'), opacity: 0 }],
+      play(makePicture('ww-tossed', reaction.icon), [...shake, { transform: move(end, 'scale(1.8)'), opacity: 0 }],
         { duration: 1000, delay: landsAt, fill: 'forwards' });
     } else {
       burst(end, GOLD, landsAt);
       for (let index = 0; index < TOSSED_BITS; index += 1) {
         const side = (index - (TOSSED_BITS - 1) / 2) * 34;
-        play(make('ww-tossed-bit', reaction.emoji), [
+        play(makePicture('ww-tossed-bit', reaction.icon), [
           { transform: move(end, 'scale(0.4)'), opacity: 0 },
           { transform: move({ x: end.x + side * 0.7, y: end.y - 40 }, 'scale(1.2)'), opacity: 1, offset: 0.35 },
           { transform: move({ x: end.x + side, y: end.y + (hasRoomBelow ? 70 : 10) }, `scale(0.9) rotate(${side}deg)`), opacity: 0 },
@@ -246,7 +255,7 @@ export const playReaction = ({ reaction, fromId, toId, fromName, text, delay }: 
 
   const bubble = make('ww-reaction');
   const shout = document.createElement('strong');
-  shout.textContent = `${reaction.emoji} ${reaction.shout}`;
+  shout.append(makePicture('ww-icon', reaction.icon), ` ${reaction.shout}`);
   bubble.append(shout, text);
   const { 'data-kingdom': kingdom, style } = kingdomTint(fromName);
   if (kingdom) bubble.dataset.kingdom = kingdom;
