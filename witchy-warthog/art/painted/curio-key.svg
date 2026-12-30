@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="300" unit="78">
+  <g id="still">
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.3" far="#c8741c" d="M32 34L40 34L40 70L32 70Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.2" far="#c8741c" d="M40 52L53 52L53 57L48 57L48 60L40 60ZM40 63L51 63L51 69L40 69Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.1" far="#c8741c" d="M28 32L44 32L44 38L28 38Z" />
+    <path t="cel" fill="#ffdc74" lit="1.6" sun="-70" glint="#fffbe0" dark="1.5" ink="1.4" far="#c8741c" d="M36 -1Q50 -1 52 10Q60 14 55 23Q50 33 36 33Q22 33 17 23Q12 14 20 10Q22 -1 36 -1Z" />
+    <path t="cel" fill="#4c248c" ink="1" lit="0" dark="0" far="#180c38" d="M36 6.5a10.5 10.5 0 1 0 .1 0Z" />
+  </g>
+  <g id="moving">
+    <path t="cel" fill="#ffffff" ink="0.9" lit="0" dark="1" far="#c8d8ff" d="M36 9.5a7.5 7.5 0 1 0 .1 0Z" />
+    <path t="cel" fill="#b070ff" ink="0.7" lit="0" dark="0" far="#4c1c98" d="M36 12.7a4.3 4.3 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M36 15.3a1.7 1.7 0 1 0 .1 0Z" />
+    <circle t="glow" cx="37.5" cy="15.3" r="1.1" fill="#ffffff" ink="0" rim="none" />
+  </g>
+</svg>

@@ -211,6 +211,13 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { secrets: arrayUnion('secret-gold') }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { secrets: 'secret-cat' }));
     await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { secrets: arrayUnion('secret-firefly') }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'curios.teapot': '2026-12-30' }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'curios.fez': '2027-01-02' }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'curios.crown': '2027-01-02' }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'curios.egg': 'yesterday' }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'curios.egg': '2027-01-05', 'curios.key': '2027-01-05' }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { curios: {} }));
+    await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { 'curios.egg': '2027-01-05' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { friendCode: 'NEWCODE2' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { email: 'ann@example.com' }));
   });
