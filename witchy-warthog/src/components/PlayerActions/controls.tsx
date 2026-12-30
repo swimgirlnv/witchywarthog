@@ -16,7 +16,7 @@ export const Stepper: React.FC<{
       <span>{label}</span>
       <button type="button" onClick={() => set(value - 1)} disabled={value <= min} aria-label="One less">−</button>
       <input type="number" min={min} max={max} value={value} aria-label={label} onChange={event => set(Number(event.target.value))} />
-      <button type="button" onClick={() => set(value + 1)} disabled={value >= max} aria-label="One more">+</button>
+      <button type="button" data-guide="more" data-count={value} onClick={() => set(value + 1)} disabled={value >= max} aria-label="One more">+</button>
       <button type="button" className="ww-stepper-max" onClick={() => set(max)} disabled={value >= max}>Max {max}</button>
     </div>
   );
@@ -80,6 +80,8 @@ export const ReagentPicker: React.FC<{
           <strong aria-live="polite">{picked} of {available}</strong>
           <button
             type="button"
+            data-guide={`more-${reagent}`}
+            data-count={picked}
             onClick={() => set(picked + 1)}
             disabled={picked === available || reagentTotal(value) >= limit}
             aria-label={`One more ${label}`}
