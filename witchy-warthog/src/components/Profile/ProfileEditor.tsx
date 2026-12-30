@@ -62,7 +62,7 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats, startAtFamiliar, 
         </select>
       </label>
 
-      <FamiliarPicker selectedId={draft.familiar ?? ''} autoFocus={startAtFamiliar} onSelect={id => change({ familiar: id })} />
+      <FamiliarPicker selectedId={draft.familiar ?? ''} stats={stats} autoFocus={startAtFamiliar} onSelect={id => change({ familiar: id })} />
 
       <FlairPicker cardBack={draft.cardBack ?? ''} circle={draft.circle ?? ''} stats={stats} onChange={change} />
 

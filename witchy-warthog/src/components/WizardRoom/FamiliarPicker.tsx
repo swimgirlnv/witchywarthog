@@ -1,16 +1,19 @@
 import React, { useEffect, useRef } from 'react';
 import { COMPANIONS } from '../../profile/familiars';
+import { growthOf } from '../../profile/growth';
+import type { PlayerStats } from '../../profile/stats';
 import FamiliarDrawing from './FamiliarDrawing';
 import './WizardRoom.css';
 
 interface Props {
   selectedId: string;
+  stats: PlayerStats;
   // Moves here straight away, for players who came to pick a familiar.
   autoFocus: boolean;
   onSelect: (id: string) => void;
 }
 
-const FamiliarPicker: React.FC<Props> = ({ selectedId, autoFocus, onSelect }) => {
+const FamiliarPicker: React.FC<Props> = ({ selectedId, stats, autoFocus, onSelect }) => {
   const firstRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (autoFocus) firstRef.current?.focus();
@@ -19,7 +22,9 @@ const FamiliarPicker: React.FC<Props> = ({ selectedId, autoFocus, onSelect }) =>
     <fieldset>
       <legend>Familiar</legend>
       <div className="flair-options">
-        {COMPANIONS.map(({ id, name }, index) => (
+        {COMPANIONS.map(({ id, name }, index) => {
+          const { level } = growthOf(stats, id);
+          return (
           <button
             key={id}
             ref={index === 0 ? firstRef : undefined}
@@ -28,10 +33,12 @@ const FamiliarPicker: React.FC<Props> = ({ selectedId, autoFocus, onSelect }) =>
             aria-pressed={id === selectedId}
             onClick={() => onSelect(id === selectedId ? '' : id)}
           >
-            <FamiliarDrawing id={id} />
+            <FamiliarDrawing id={id} level={level} />
             <strong>{name}</strong>
+            <span>Level {level}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
     </fieldset>
   );
