@@ -446,10 +446,11 @@ service cloud.firestore {
         profile.get('hex', {'id': '', 'at': 0}).at is int &&
         // What the familiar wears, from src/profile/outfit.ts.
         profile.get('outfit', {}) is map &&
-        profile.get('outfit', {}).keys().hasOnly(['hat', 'specs', 'neck']) &&
+        profile.get('outfit', {}).keys().hasOnly(['hat', 'specs', 'neck', 'coat']) &&
         isPieceId(profile.get('outfit', {}).get('hat', '')) &&
         isPieceId(profile.get('outfit', {}).get('specs', '')) &&
         isPieceId(profile.get('outfit', {}).get('neck', '')) &&
+        isPieceId(profile.get('outfit', {}).get('coat', '')) &&
         // The merchant's gifts in src/merchant.ts, each with the day it was given.
         profile.get('curios', {}) is map &&
         profile.get('curios', {}).keys().hasOnly([

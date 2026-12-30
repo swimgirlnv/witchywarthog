@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import type { CompanionId } from '../../profile/familiars';
 import { MAX_LEVEL, stageAt } from '../../profile/growth';
-import type { Outfit } from '../../profile/outfit';
+import { PLAIN_COAT, type Outfit } from '../../profile/outfit';
 import { Painted, type Box } from '../ui/painted';
 import { Garment, Specs } from './Clothes';
 import { FITS } from './fits';
@@ -59,6 +59,8 @@ const Eyes: React.FC<Pose['eyes'] & { scale: number }> = ({ places, iris, lid, l
 // The viewBox of the drawings in art/painted.
 const BOX: Box = [-6, -10, 140, 140];
 
+const GROWN_LEVEL = 6;
+
 // Where its feet are, so that a small one sits on the cushion too.
 const FEET = [64, 119];
 
@@ -69,12 +71,13 @@ const scaleAround = (point: string, scale: number) => {
 };
 
 // A tail or wings that sway, a body that breathes and a head that turns.
-const FamiliarDrawing: React.FC<{ id: CompanionId; level?: number; outfit?: Outfit }> = ({ id, level = MAX_LEVEL, outfit = {} }) => {
+const FamiliarDrawing: React.FC<{ id: CompanionId; level?: number; outfit?: Outfit }> = ({ id, level = GROWN_LEVEL, outfit = {} }) => {
   const stage = stageAt(level);
   const { limbs, neck, eyes } = POSES[id];
+  const coat = level >= MAX_LEVEL && outfit.coat !== PLAIN_COAT ? `${id}-legend` : id;
   const paintLimbs = (isInFront: boolean) => limbs.filter(limb => !!limb.isInFront === isInFront).map(({ part, around, swing }) => (
     <g key={part} transform={scaleAround(around, stage.limbs)}>
-      <Painted className="familiar-limb" name={`${id}-${part}`} box={BOX} style={{ transformOrigin: around, '--swing': swing } as React.CSSProperties} />
+      <Painted className="familiar-limb" name={`${coat}-${part}`} box={BOX} style={{ transformOrigin: around, '--swing': swing } as React.CSSProperties} />
     </g>
   ));
   // Breathes along with the body. The head of a young one is bigger, so its scarf is too.
@@ -84,12 +87,12 @@ const FamiliarDrawing: React.FC<{ id: CompanionId; level?: number; outfit?: Outf
       <g transform={scaleAround(FEET.join(' '), stage.size)}>
         <ellipse className="familiar-shadow" cx={FEET[0]} cy={FEET[1]} rx="44" ry="6" />
         {paintLimbs(false)}
-        <Painted className="familiar-body" name={`${id}-body`} box={BOX} />
+        <Painted className="familiar-body" name={`${coat}-body`} box={BOX} />
         {paintLimbs(true)}
         {!FITS[id].neck.isInFront && scarf}
         <g transform={scaleAround(neck, stage.head)}>
           <g className="familiar-head" style={{ transformOrigin: neck }}>
-            <Painted name={`${id}-head`} box={BOX} />
+            <Painted name={`${coat}-head`} box={BOX} />
             <Eyes {...eyes} scale={stage.eyes} />
             {outfit.specs && <Specs id={outfit.specs} fit={FITS[id].specs} scale={(1 + stage.eyes) / 2} />}
             {outfit.hat && <Garment familiar={id} slot="hat" id={outfit.hat} />}

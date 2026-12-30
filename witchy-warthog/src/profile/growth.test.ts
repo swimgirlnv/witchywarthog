@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { painted } from '../components/ui/painted';
 import { COMPANIONS } from './familiars';
+import { wonKeepsakes } from './keepsakes';
+import { PLAIN_COAT, wornOutfit } from './outfit';
+import { POSES } from '../components/WizardRoom/poses';
 import { experienceOf, gainedBetween, growFamiliar, growthOf, MAX_LEVEL, TRICK_LEVELS, TRICKS, tricksAt } from './growth';
 import { applyResult, emptyStats, type GameResult, type PlayerStats } from './stats';
 
@@ -23,12 +26,21 @@ describe('growing', () => {
     expect(experienceOf(stats, 'fox')).toBe(0);
   });
 
-  it('counts games from before familiars could grow for all of them', () => {
+  it('gives games from before familiars could grow to the picked one only', () => {
     const before = applyResult(applyResult(emptyStats(), solo(1)), solo(1));
-    expect(experienceOf(before, 'fox')).toBe(30);
+    expect(experienceOf(before, 'cat', 'cat')).toBe(30);
+    expect(experienceOf(before, 'fox', 'cat')).toBe(0);
     const after = play(before, 'cat');
-    expect(experienceOf(after, 'cat')).toBe(40);
-    expect(experienceOf(after, 'fox')).toBe(30);
+    expect(after.familiarXp).toEqual({ cat: 40 });
+    expect(experienceOf(after, 'owl', 'owl')).toBe(0);
+  });
+
+  it('keeps them with the most experienced one, whoever is along next', () => {
+    const early = applyResult(applyResult(emptyStats(), solo(1)), solo(1));
+    // As saved while earlier games still counted for every familiar.
+    const saved = { ...applyResult(applyResult(early, solo(2)), solo(1)), familiarXp: { owl: 10, cat: 15 } };
+    expect([experienceOf(saved, 'cat', 'owl'), experienceOf(saved, 'owl', 'owl'), experienceOf(saved, 'fox', 'owl')]).toEqual([45, 10, 0]);
+    expect(play(saved, 'owl').familiarXp).toEqual({ cat: 45, owl: 20 });
   });
 
   it('stops at the last level', () => {
@@ -49,5 +61,16 @@ describe('what levels bring', () => {
       expect(new Set(TRICKS[id].map(({ move }) => move)).size).toBe(TRICK_LEVELS.length);
       TRICKS[id].flatMap(({ props = [] }) => props).forEach(name => expect(painted(name), name).toBeTruthy());
     });
+  });
+
+  it('ends with a coat and a statue of that familiar only', () => {
+    expect(gainedBetween('cat', 9, 10)).toEqual(['Legendary', 'Moonlight Cat coat']);
+    expect(wonKeepsakes({ ...emptyStats(), familiarXp: { cat: 850, owl: 849 } }).map(({ id }) => id)).toEqual(['statue-cat']);
+    COMPANIONS.forEach(({ id }) => ['body', 'head', ...POSES[id].limbs.map(limb => limb.part)].forEach(part => expect(painted(`${id}-legend-${part}`), `${id} ${part}`).toBeTruthy()));
+  });
+
+  it('lets the player go back to the everyday coat', () => {
+    expect(wornOutfit({ outfit: { coat: PLAIN_COAT } }, emptyStats())).toEqual({ coat: PLAIN_COAT });
+    expect(wornOutfit({ outfit: { coat: '' } }, emptyStats())).toEqual({});
   });
 });

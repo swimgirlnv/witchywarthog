@@ -114,7 +114,7 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats, startAt, onClose 
           </div>
         )}
         {tab === 'avatar' && <div className="window-parchment"><AvatarPicker selectedId={shownAvatar(draft.avatar, stats).id} stats={stats} onSelect={id => change({ avatar: id })} /></div>}
-        {tab === 'familiar' && <FamiliarPicker selectedId={draft.familiar ?? ''} stats={stats} outfit={wornOutfit(profile, stats)} onSelect={id => change({ familiar: id })} />}
+        {tab === 'familiar' && <FamiliarPicker selectedId={draft.familiar ?? ''} savedId={profile.familiar} stats={stats} outfit={wornOutfit(profile, stats)} onSelect={id => change({ familiar: id })} />}
         {tab === 'magic' && <FlairPicker cardBack={draft.cardBack ?? ''} circle={draft.circle ?? ''} stats={stats} onChange={change} />}
       </form>
     </Dialog>

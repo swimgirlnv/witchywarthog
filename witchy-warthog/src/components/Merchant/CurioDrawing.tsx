@@ -27,7 +27,7 @@ const CurioDrawing: React.FC<CurioDrawingProps> = ({ id, stars = [] }) => (
     {id === 'stars' && STAR_PLACES.map(([x, y], index) => stars[index] && (
       <Painted key={index} className="curio-star" style={{ animationDelay: `${-0.7 * index}s` }} name="story-star" box={[x - STAR_SIZE / 2, y - STAR_SIZE / 2, STAR_SIZE, STAR_SIZE]} />
     ))}
-    <Painted className={`curio-${MOTIONS[id]}`} name={`curio-${id}-moving`} box={BOX} />
+    <Painted className={`curio-${MOTIONS[id] ?? 'twinkle'}`} name={`curio-${id}-moving`} box={BOX} />
   </svg>
 );
 

@@ -89,7 +89,7 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, onDress
             {companion && onDressUp && <button type="button" className="profile-btn plain" aria-haspopup="dialog" onClick={onDressUp}>Wardrobe</button>}
           </div>
         </div>
-        {companion && <Companion key={companion.id} companion={companion} level={growthOf(stats, companion.id).level} outfit={wornOutfit(profile, stats)} show={show} />}
+        {companion && <Companion key={companion.id} companion={companion} level={growthOf(stats, companion.id, companion.id).level} outfit={wornOutfit(profile, stats)} show={show} />}
         {!companion && onPickFamiliar && (
           <div className="companion-empty">
             <button type="button" className="profile-btn plain" onClick={onPickFamiliar}>Pick a familiar</button>
