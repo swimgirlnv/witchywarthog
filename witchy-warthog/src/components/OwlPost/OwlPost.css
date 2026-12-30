@@ -1,0 +1,135 @@
+/* The owls that bring game invites and friend requests, and their letters.
+   Colors that start with --ww- come from GameBoard.css. Only transform and opacity move, which keeps the flight smooth. */
+
+/* Above the board and the panels, below windows and dialogs. */
+.owl-post { position: fixed; left: 18px; bottom: 18px; z-index: 210; color: var(--ww-ink); font-size: 1rem; }
+.owl-post *, .owl-pile * { box-sizing: border-box; }
+.owl-post :focus-visible, .owl-pile :focus-visible { outline: 3px solid #5aa9ff; outline-offset: 3px; }
+.owl-post .ww-visually-hidden { position: absolute; }
+
+/* ── The owl. Its box is the card it was cut from, 1024 by 1024. ── */
+.owl { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.owl > img, .owl-wing { position: absolute; }
+.owl-tail { left: 32.8%; top: 60.9%; width: 34.4%; transform-origin: 50% 6%; animation: owl-tail 2.4s ease-in-out infinite; }
+.owl-body { left: 35.7%; top: 19.1%; width: 28.5%; }
+.owl-wing { left: 10.9%; top: 4.3%; width: 29.7%; transform-origin: 88% 73%; animation: owl-flap 2.4s ease-in-out infinite; }
+.owl-other-side { position: absolute; inset: 0; transform: translateX(0.1%) scaleX(-1); }
+.owl .owl-envelope { position: absolute; left: 24%; top: 66%; width: 52%; transform-origin: 50% 4%; animation: owl-swing 2.4s ease-in-out infinite; }
+
+@keyframes owl-flap { 0%, to { transform: rotate(4deg); } 50% { transform: rotate(-24deg) scaleY(0.97); } }
+@keyframes owl-flap-hard { 0%, to { transform: rotate(16deg); } 50% { transform: rotate(-62deg) scaleY(0.9); } }
+@keyframes owl-tail { 50% { transform: scaleY(0.95); } }
+@keyframes owl-swing { 0%, to { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+
+/* ── Flights ── */
+.owl-visit { position: relative; width: 190px; animation: owl-hover 2.4s ease-in-out infinite; }
+.owl-post .owl-flight { display: block; width: 190px; padding: 0; border: 0; border-radius: 40px; background: none; filter: drop-shadow(0 8px 10px rgba(10, 4, 28, 0.45)); }
+.owl-visit .owl-flight { width: 100%; cursor: pointer; }
+.owl-visit .owl { transition: transform 0.25s ease-out; }
+.owl-flight:hover .owl { transform: scale(1.05); }
+/* Sideways and down each have their own pace, which bends the path. */
+.owl-arrives { animation: owl-in-x 2.6s cubic-bezier(0.25, 0.6, 0.35, 1) both; }
+.owl-arrives .owl { animation: owl-in-y 2.6s cubic-bezier(0.5, 0, 0.3, 1) backwards; }
+.owl-arrives .owl-wing { animation: owl-flap-hard 0.52s ease-in-out 5, owl-flap 2.4s ease-in-out 2.6s infinite; }
+.owl-leaves, .owl-sent { position: absolute; left: 0; bottom: 0; pointer-events: none; }
+.owl-leaves { animation: owl-out-x 1.7s cubic-bezier(0.5, 0, 0.8, 0.6) both; }
+.owl-leaves .owl { animation: owl-out-y 1.7s cubic-bezier(0.4, 0, 0.7, 0.5) both; }
+.owl-sent { animation: owl-sent-x 2.6s cubic-bezier(0.4, 0.1, 0.7, 0.7) both; }
+.owl-sent .owl { animation: owl-sent-y 2.6s cubic-bezier(0.4, 0, 0.7, 0.6) both; }
+.owl-leaves .owl-wing, .owl-sent .owl-wing { animation: owl-flap-hard 0.46s ease-in-out infinite; }
+
+@keyframes owl-hover { 50% { transform: translateY(-7px); } }
+@keyframes owl-in-x { from { transform: translateX(min(78vw, 1100px)); } }
+@keyframes owl-in-y { from { transform: translateY(-88vh) scale(0.45) rotate(-14deg); } 72% { transform: translateY(8%) scale(1) rotate(-5deg); } to { transform: none; } }
+@keyframes owl-out-x { to { transform: translateX(46vw); } }
+@keyframes owl-out-y { 14% { transform: translateY(5%); } to { transform: translateY(-105vh) scale(0.5) rotate(12deg); } }
+@keyframes owl-sent-x { from { transform: translateX(0); } to { transform: translateX(80vw); } }
+@keyframes owl-sent-y { from { opacity: 0; transform: translateY(110%); } 22% { opacity: 1; transform: translateY(0); } to { transform: translateY(-105vh) scale(0.45) rotate(12deg); } }
+
+.owl-post .owl-later {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--ww-ink);
+  border-radius: 50%;
+  background: var(--ww-parchment);
+  color: var(--ww-ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.owl-visit .owl-later { position: absolute; right: 2px; bottom: 6px; animation: owl-appear 0.4s ease-out 2.6s backwards; }
+@keyframes owl-appear { from { opacity: 0; transform: scale(0.6); } }
+
+/* ── Envelope and wax ── */
+.owl-envelope { position: relative; display: block; aspect-ratio: 160 / 112; }
+.owl-envelope > img { position: absolute; inset: 0; width: 100%; }
+.owl-seal { position: absolute; left: 50%; top: 58%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.owl-seal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* Pressed into the wax instead of printed on it. */
+.owl-seal .owl-seal-emblem { inset: 25%; width: 50%; height: 50%; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45)) drop-shadow(0 -1px 0 rgba(20, 8, 30, 0.6)); }
+
+/* ── An open letter ── */
+.owl-letter { position: relative; width: min(330px, calc(100vw - 36px)); padding-bottom: 104px; outline: none; filter: drop-shadow(0 10px 18px rgba(10, 4, 28, 0.5)); }
+.owl-letter-envelope { position: absolute; left: 50%; bottom: 0; width: 100%; aspect-ratio: 160 / 112; pointer-events: none; transform: translateX(-50%); animation: owl-drop 0.5s ease-out backwards; }
+.owl-letter-envelope > img { position: absolute; inset: 0; width: 100%; }
+.owl-letter-flap { transform-origin: 50% 9%; transform: scaleY(-1); animation: owl-flap-opens 0.45s ease-in 0.45s backwards; }
+.owl-letter-sheet {
+  position: relative;
+  margin: 0 8.5%;
+  padding: 28px 14px 136px;
+  border: 1.5px solid #b98a35;
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(150, 96, 34, 0.22), transparent 36%),
+    radial-gradient(ellipse at 94% 70%, rgba(150, 96, 34, 0.2), transparent 40%),
+    linear-gradient(100deg, var(--ww-parchment-deep), var(--ww-parchment) 30%, #fff8e2 62%, var(--ww-parchment-deep));
+  text-align: center;
+  animation: owl-unfold 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.1) 0.8s backwards;
+}
+.owl-letter-sheet .owl-later { position: absolute; top: 6px; right: 6px; border: 0; background: none; font-size: 1.4rem; }
+.owl-post .owl-letter-words { margin: 0 12px; font-family: var(--ww-serif); font-size: 1.25rem; line-height: 1.35; overflow-wrap: anywhere; }
+.owl-letter-words a { color: #6a2b12; font-weight: 700; }
+.owl-post .owl-letter-error { margin: 10px 0 0; color: var(--ww-warning); font-size: 0.9rem; }
+.owl-letter-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.owl-letter-answers button { min-height: 44px; padding: 8px 20px; border: 2px solid var(--ww-action); border-radius: 10px; background: var(--ww-action); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.owl-letter-answers button:hover { background: var(--ww-action-hover); }
+.owl-letter-answers button.quiet { background: transparent; color: var(--ww-ink); }
+.owl-letter-answers button.quiet:hover { background: rgba(143, 74, 23, 0.14); }
+.owl-letter-answers button:disabled { opacity: 0.6; cursor: default; }
+/* The seal breaks in two and falls off. */
+.owl-half { position: absolute; inset: 0; opacity: 0; clip-path: polygon(0 0, 50% 0, 47% 50%, 53% 58%, 48% 66%, 51% 120%, 0 120%); animation: owl-seal-breaks 0.75s ease-in 0.25s backwards; }
+.owl-other-half { --side: -1; clip-path: polygon(100% 0, 50% 0, 47% 50%, 53% 58%, 48% 66%, 51% 120%, 100% 120%); }
+
+@keyframes owl-drop { from { transform: translate(-50%, -70px) rotate(-5deg) scale(0.6); } 70% { transform: translate(-50%, 4px); } }
+@keyframes owl-flap-opens { from { transform: scaleY(1); } }
+@keyframes owl-unfold { from { opacity: 0; transform: translateY(110px) scaleY(0.2); } 40% { opacity: 1; } }
+@keyframes owl-seal-breaks {
+  from { opacity: 1; transform: none; }
+  30% { opacity: 1; transform: translateX(calc(var(--side, 1) * -5px)) rotate(calc(var(--side, 1) * -5deg)); }
+  to { opacity: 0; transform: translate(calc(var(--side, 1) * -34px), 70px) rotate(calc(var(--side, 1) * -40deg)); }
+}
+
+/* ── Letters put aside, on the join page ── */
+.owl-pile { margin-bottom: 20px; }
+.owl-pile ul { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 0; padding: 0; list-style: none; }
+.owl-pile button { display: block; width: 116px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ww-text); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.owl-pile .owl-envelope { filter: drop-shadow(0 5px 7px rgba(10, 4, 28, 0.5)); transition: transform 0.2s ease-out; }
+.owl-pile li:nth-child(odd) .owl-envelope { transform: rotate(-3deg); }
+.owl-pile li:nth-child(even) .owl-envelope { transform: rotate(2deg); }
+.owl-pile li button:hover .owl-envelope { transform: translateY(-5px); }
+.owl-pile button > span:last-child { display: block; margin-top: 6px; overflow: hidden; font-family: var(--ww-serif); font-weight: 700; text-align: center; text-overflow: ellipsis; text-shadow: 0 1px 5px #140930, 0 0 3px #140930; white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .owl-post { left: 10px; bottom: 10px; }
+  .owl-visit, .owl-post .owl-flight { width: 136px; }
+  /* Above the row of actions. */
+  .owl-post.on-board { bottom: 92px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owl-post *, .owl-pile * { animation: none !important; transition: none !important; }
+  .owl-leaves, .owl-sent { display: none !important; }
+}

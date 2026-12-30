@@ -5,7 +5,7 @@ export type SoundName =
   | 'conjuring' | 'sorcery' | 'alchemy' | 'enchantment' | 'druidry' | 'thaumaturgy' | 'necromancy' | 'wild'
   | 'turn' | 'nudge' | 'take' | 'confirm' | 'achievement' | 'finalRound'
   | 'duel' | 'bid' | 'duelWon' | 'duelOver'
-  | 'dungeon' | 'torch' | 'growl' | 'treasure' | 'hit' | 'defeat'
+  | 'dungeon' | 'torch' | 'growl' | 'treasure' | 'hit' | 'defeat' | 'owl' | 'letter';
   | 'gameOver' | 'victory'
   | 'page';
 
@@ -116,6 +116,17 @@ type Kit = ReturnType<typeof createKit>;
 const note = (steps: number) => 220 * 2 ** (steps / 12);
 
 export const SOUNDS: Record<SoundName, (kit: Kit, at: number) => void> = {
+  // Wingbeats that come closer, then two hoots.
+  owl: ({ tone, wind }, at) => {
+    [0, 0.26, 0.52, 0.78].forEach((wait, beat) => wind({ at: at + wait, length: 0.2, volume: 0.12 + beat * 0.05, from: 500, to: 190, attack: 0.05 }));
+    [1.05, 1.6, 1.82].forEach(wait => tone({ at: at + wait, pitch: 392, to: 345, length: wait > 1.8 ? 0.45 : 0.3, volume: 0.15, attack: 0.07 }));
+  },
+  // The seal snaps and the paper unfolds.
+  letter: ({ wind, drum }, at) => {
+    drum(at + 0.25, 0.2, 260);
+    wind({ at: at + 0.25, length: 0.04, volume: 0.4, from: 3000, to: 1800, attack: 0.002 });
+    [0.75, 0.9, 1.08].forEach(wait => wind({ at: at + wait, length: 0.13, volume: 0.14, from: 2600, to: 4200, attack: 0.03 }));
+  },
   // Something appears: a rising rush that ends in a bright pop.
   conjuring: ({ tone, wind, bell }, at) => {
     wind({ at, length: 0.8, volume: 0.5, from: 250, to: 3200, attack: 0.6 });

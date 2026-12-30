@@ -1,6 +1,7 @@
 import React from 'react';
 import { useFriendships, useRequest } from '../../profile/hooks';
 import { acceptFriendRequest, otherMember, sendFriendRequest } from '../../services/friends';
+import { sendOwl } from '../OwlPost/post';
 import './Profile.css';
 
 interface Props {
@@ -19,9 +20,10 @@ const AddFriendButton: React.FC<Props> = ({ uid, otherUid }) => {
   if (friendship?.status === 'accepted') return <span className="friend-state">Friend</span>;
   if (friendship?.requestedBy === uid) return <span className="friend-state">Request sent</span>;
 
-  const handleClick = () => friendship
-    ? run(() => acceptFriendRequest(uid, otherUid), 'Could not accept.')
-    : run(() => sendFriendRequest(uid, otherUid), 'Could not send.');
+  const handleClick = async () => {
+    if (friendship) await run(() => acceptFriendRequest(uid, otherUid), 'Could not accept.');
+    else if (await run(() => sendFriendRequest(uid, otherUid), 'Could not send.')) sendOwl();
+  };
 
   return (
     <>
