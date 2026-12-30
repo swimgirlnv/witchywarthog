@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useLayoutEffect, useRef,
 import forestArt from '../../assets/art/6kHA8Dd.webp';
 import valleyArt from '../../assets/art/Db4bw2e.webp';
 import villageArt from '../../assets/art/zkfbdv8.webp';
+import { Sky } from '../LivingBoard/LivingBoard';
 import './Backdrop.css';
 
 // Each scene can also have a shade over its picture, in Backdrop.css.
@@ -58,6 +59,7 @@ const Backdrop: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         {layers.map(({ id, scene, ready }) => (
           <div key={id} className={`backdrop-layer backdrop-${scene} ${ready ? 'ready' : ''}`} onAnimationEnd={() => dropLayersUnder(id)}>
             <img src={SCENES[scene]} alt="" onLoad={event => handleLoad(id, event.currentTarget)} />
+            {scene === 'board' && <Sky />}
           </div>
         ))}
       </div>
