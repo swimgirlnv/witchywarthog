@@ -4,13 +4,12 @@ import { loadLeftRoom, loadSoloGame, loadStoryGame, useGameState } from '../../c
 import { chapterOf } from '../../campaign';
 import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
-import DailyPanel from '../Daily/DailyPanel';
-import HolidayBanner from '../Holiday/HolidayBanner';
+import HolidayReturn from '../Holiday/HolidayReturn';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
-import BrewCorner from '../Potions/BrewCorner';
 import Cauldron from '../Village/Cauldron';
 import VillageSquare from '../Village/VillageSquare';
+import VillageWays from '../Village/VillageWays';
 import FirstGameInvite from '../../firstGame/FirstGameInvite';
 import FriendsPlaying from '../Watch/FriendsPlaying';
 import HallPage from './HallPage';
@@ -91,12 +90,12 @@ const GameHall: React.FC<GameHallProps> = ({
             <button type="button" className="hall-btn" onClick={returnToStory}>Return to the story</button>
           </section>
         )}
+        <HolidayReturn />
         {uid && <FriendsPlaying uid={uid} />}
       </div>
       {uid && <LetterPile uid={uid} />}
 
       <VillageSquare uid={uid} isStill={isSlow} />
-      {uid && <HolidayBanner uid={uid} />}
 
       <div className="hall-columns join-columns">
         <section className="hall-panel hall-join notice-board" aria-labelledby="hall-join-heading">
@@ -126,21 +125,9 @@ const GameHall: React.FC<GameHallProps> = ({
           <h2 id="hall-create-heading">Create a game</h2>
           <Cauldron label={`Create ${newVisibility} game`} disabled={busy || !uid} isStill={isSlow} onPress={onCreate} />
           <VisibilityPicker value={newVisibility} onChange={onVisibilityChange} disabled={busy} />
-          {uid && <BrewCorner uid={uid} isStill={isSlow} />}
         </section>
 
-        <div className="hall-start">
-          <DailyPanel uid={uid} />
-
-          <section className="hall-panel hall-parchment" aria-labelledby="hall-solo-heading">
-            <h2 id="hall-solo-heading">Play solo</h2>
-            <p>Face 1 to 5 AI players, from beginner to expert.</p>
-            <div className="solo-ways">
-              <Link to="/story" className="hall-btn hall-btn-wide">Play the story</Link>
-              <Link to="/solo" className="hall-btn hall-btn-wide">Set up a solo game</Link>
-            </div>
-          </section>
-        </div>
+        <VillageWays uid={uid} isStill={isSlow} />
       </div>
     </HallPage>
   );

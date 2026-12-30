@@ -6,7 +6,7 @@ import { useAuthUser } from '../../profile/hooks';
 import { returnState } from '../../shareLinks';
 import HallPage from '../JoinGame/HallPage';
 import QuestPanel from '../Quest/QuestPanel';
-import HolidayBanner from './HolidayBanner';
+import HolidayReturn from './HolidayReturn';
 import HolidayPrize from './HolidayPrize';
 import { useHoliday, useWonHolidays } from './hooks';
 import './Holiday.css';
@@ -25,7 +25,7 @@ const HolidayHall: React.FC<{ uid: string }> = ({ uid }) => {
       aside={<Link to="/join" className="hall-back">← Back to games</Link>}
     >
       {failed && <p className="hall-error" role="alert">Your rewards could not be loaded. Check your connection and open this page again.</p>}
-      {!current && <HolidayBanner uid={uid} />}
+      {!current && <HolidayReturn />}
       <div className="holiday">
         <HolidayPrize holiday={holiday} isWon={won?.includes(holiday.id) ?? false} />
         {current ? (
