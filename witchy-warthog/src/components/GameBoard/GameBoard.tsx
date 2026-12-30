@@ -4,6 +4,7 @@ import { turnIsDone, useGameState } from '../../contexts/GameStateContext';
 import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import { isInDungeon, promptFor } from '../../spellEffects';
+import { nightfall } from '../../progress';
 import { useScene } from '../Backdrop/Backdrop';
 import DuelDialog from '../Duel/DuelDialog';
 import DuelOutcome from '../Duel/DuelOutcome';
@@ -11,6 +12,7 @@ import { useBidClock } from '../Duel/useBidClock';
 import DungeonModal from '../Dungeon/DungeonModal';
 import HelperSidekick from '../HelperSidekick/HelperSidekick';
 import Achievements from '../Market/Achievements';
+import LivingBoard from '../LivingBoard/LivingBoard';
 import Market from '../Market/Market';
 import ReagentTracks from '../Market/ReagentTracks';
 import PlayerStats from '../Player/PlayerStats';
@@ -27,6 +29,8 @@ import PromptDialog from '../PlayerActions/PromptDialog';
 import ActionDialog from '../PlayerActions/ActionDialog';
 import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
+import SoundButtons from '../../sound/SoundButtons';
+import { useForestMusic } from '../../sound/sound';
 import GameOver from './GameOver';
 import RoomLoading from './RoomLoading';
 import './GameBoard.css';
@@ -41,6 +45,7 @@ const GameBoard: React.FC = () => {
   const [dungeonOpen, setDungeonOpen] = useState(false);
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   useAiTurns();
+  useForestMusic();
   const secondsLeft = useBidClock();
   const { banner, notes, justEnded } = useProgressEffects(useFlairs());
   useTurnTitle(isMyTurn && viewerPlayerId !== null && !gameState.gameEnded && gameState.players.length > 1);
@@ -95,9 +100,11 @@ const GameBoard: React.FC = () => {
 
   return (
     <main className="ww-board">
+      <LivingBoard night={nightfall(gameState)} />
       <header className="ww-topbar">
         <RoundTrack onEndTurn={isMyTurn && hasBonusAction ? () => endTurn() : undefined} />
         <Rivals rivals={rivals} />
+        <SoundButtons />
         <HelperSidekick />
       </header>
 

@@ -33,6 +33,12 @@ export const deckProgress = (state: GameState, name: DeckName): DeckProgress => 
 // The deck that ends the game, once one has run out.
 export const emptyDeck = (state: GameState) => DECK_NAMES.find(name => deckProgress(state, name).left === 0);
 
+// How near the end is, from 0 at the start to 1 once a deck has run out. The sky over the board follows it.
+export const nightfall = (state: GameState) => Math.max(...DECK_NAMES.map(name => {
+  const { left, total } = deckProgress(state, name);
+  return 1 - left / Math.max(1, total);
+}));
+
 // Turns still to come this round, after the one being played.
 export const turnsAfterThis = (state: GameState) => state.players.length - 1 - state.currentPlayerIndex;
 

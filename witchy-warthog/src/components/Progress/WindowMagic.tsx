@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useMyFlair } from '../Flair/FlairContext';
 import MagicStar from '../Flair/MagicStar';
 import { sparkleAround } from './magic';
+import { playSound } from '../../sound/sound';
 import './WindowMagic.css';
 
 const MOTES = Array.from({ length: 22 }, (_, index) => ({
@@ -24,8 +25,10 @@ const WindowMagic: React.FC = () => {
     const sparkle = (event: Event) => {
       const button = event.target instanceof Element ? event.target.closest('button') : null;
       if (!button || button.disabled) return;
-      if (button.matches('.ww-confirm')) sparkleAround(button, 16);
-      else if (button.matches(PICKS)) sparkleAround(button, 14);
+      if (button.matches('.ww-confirm')) {
+        playSound('confirm');
+        sparkleAround(button, 16);
+      } else if (button.matches(PICKS)) sparkleAround(button, 14);
     };
     // While capturing, because the click may close the window.
     dialog.addEventListener('click', sparkle, true);
