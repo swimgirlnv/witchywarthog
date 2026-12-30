@@ -1,3 +1,4 @@
+import { WILD } from '../../cardLists/schools';
 import type { Moment } from '../../progress';
 import { PLAIN_FLAIR, type Flair } from '../../profile/flair';
 import type { Reaction } from '../../reactions';
@@ -6,6 +7,7 @@ import { circleSvg } from '../Flair/circle';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { art, CARD_BACKS } from '../ui/art';
 import { schoolColor } from '../ui/gameInfo';
+import { CAST_MS, playSchoolEffect, STAGE_SIZE } from './schoolEffects';
 import './Magic.css';
 
 // Short effects that fly over the board. They live outside React, so playing one never redraws the board,
@@ -13,7 +15,6 @@ import './Magic.css';
 
 const SPARK_MS = 550;
 const FLIGHT_MS = 700;
-const CIRCLE_MS = 1500;
 const BURST_MS = 750;
 export const BETWEEN_MOMENTS_MS = 450;
 const BUBBLE_MS = 3000;
@@ -163,34 +164,43 @@ const flyCard = (moment: Extract<Moment, { kind: 'take' }>, isOwn: boolean, { ca
   burst(end, color, delay + FLIGHT_MS - 80);
 };
 
-const castCircle = ({ playerId, spell }: Extract<Moment, { kind: 'cast' }>, isOwn: boolean, { circle: { colors } }: Flair, delay: number) => {
+const castSpell = ({ playerId, spell }: Extract<Moment, { kind: 'cast' }>, isOwn: boolean, { circle: { colors } }: Flair, delay: number) => {
   const at = middleOfPlayer(playerId);
   if (!at) return;
   // Your own appears over your area, with room for the whole circle.
   const center = isOwn ? { x: at.x, y: Math.min(at.y + 90, window.innerHeight - 170) } : { x: at.x, y: Math.max(at.y, 100) };
-  const color = schoolColor(spell.power.name);
-  const size = isOwn ? 300 : 190;
+  const school = spell.power.name;
+  const color = schoolColor(school);
+  const size = isOwn ? STAGE_SIZE : 190;
   const circle = make('ww-cast-circle');
   circle.innerHTML = circleSvg(colors);
   if (colors.length > 0) circle.style.boxShadow = `0 0 34px 6px ${colors[0]}`;
   circle.style.setProperty('--school', color);
-  circle.style.width = `${size}px`;
-  circle.style.height = `${size}px`;
-  play(circle, [
-    { transform: move(center, 'scale(0.2) rotate(-120deg)'), opacity: 0 },
-    { transform: move(center, 'scale(1) rotate(0deg)'), opacity: 1, offset: 0.3 },
-    { transform: move(center, 'scale(1.05) rotate(50deg)'), opacity: 1, offset: 0.75 },
-    { transform: move(center, 'scale(1.5) rotate(90deg)'), opacity: 0 },
-  ], { duration: CIRCLE_MS, delay, easing: 'ease-out' });
-  const name = make('ww-cast-name', spell.name);
-  name.style.background = color;
-  play(name, [
-    { transform: move(center, 'scale(0.7)'), opacity: 0 },
-    { transform: move(center, 'scale(1)'), opacity: 1, offset: 0.25 },
-    { transform: move(center, 'scale(1)'), opacity: 1, offset: 0.8 },
-    { transform: move(center, 'scale(1.1)'), opacity: 0 },
-  ], { duration: CIRCLE_MS, delay });
-  burst(center, color, delay + CIRCLE_MS * 0.3);
+  const stage = make('ww-cast-stage');
+  stage.append(circle);
+  const place = { transform: move(center, `scale(${size / STAGE_SIZE})`) };
+  const start = () => {
+    play(stage, [place, place], { duration: CAST_MS });
+    circle.animate([
+      { transform: 'scale(0.2) rotate(-120deg)', opacity: 0, easing: 'ease-out' },
+      { transform: 'scale(1) rotate(0deg)', opacity: 1, offset: 0.2 },
+      { transform: 'scale(1.05) rotate(60deg)', opacity: 1, offset: 0.82 },
+      { transform: 'scale(1.4) rotate(90deg)', opacity: 0 },
+    ], { duration: CAST_MS, fill: 'both' });
+    playSchoolEffect(school, stage);
+    const name = make('ww-cast-name', spell.name);
+    name.style.background = color;
+    // Where it doesn't cover what the spell brings.
+    const label = { x: center.x, y: center.y + (school === WILD.name ? 0 : size * 0.36) };
+    play(name, [
+      { transform: move(label, 'scale(0.7)'), opacity: 0 },
+      { transform: move(label, 'scale(1)'), opacity: 1, offset: 0.16 },
+      { transform: move(label, 'scale(1)'), opacity: 1, offset: 0.85 },
+      { transform: move(label, 'scale(1.1)'), opacity: 0 },
+    ], { duration: CAST_MS });
+  };
+  if (delay > 0) setTimeout(start, delay);
+  else start();
 };
 
 const claimAchievement = ({ id, playerId }: Extract<Moment, { kind: 'achievement' }>, delay: number) => {
@@ -272,8 +282,9 @@ export const playMoments = (moments: Moment[], viewerId: string | null, flairs: 
     const isOwn = moment.playerId === viewerId;
     const flair = flairs[moment.playerId] ?? PLAIN_FLAIR;
     if (moment.kind === 'take') flyCard(moment, isOwn, flair, delay);
-    if (moment.kind === 'cast') castCircle(moment, isOwn, flair, delay);
+    if (moment.kind === 'cast') castSpell(moment, isOwn, flair, delay);
     if (moment.kind === 'achievement') claimAchievement(moment, delay);
   });
-  return moments.length * BETWEEN_MOMENTS_MS + 500;
+  return Math.max(0, ...moments.map(({ kind }, index) =>
+    index * BETWEEN_MOMENTS_MS + (kind === 'cast' ? CAST_MS - 300 : BETWEEN_MOMENTS_MS + 500)));
 };
