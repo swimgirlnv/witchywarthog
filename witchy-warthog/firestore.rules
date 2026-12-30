@@ -210,6 +210,11 @@ service cloud.firestore {
       );
     }
 
+    function isLobbyHost(gameCollection, roomCode) {
+      let room = get(/databases/$(database)/documents/$(gameCollection)/$(roomCode)).data;
+      return signedIn() && room.status == 'lobby' && room.hostUid == request.auth.uid;
+    }
+
     match /{gameCollection}/{roomCode} {
       // Anyone signed in can open a lobby whose code they know, but only public
       // lobbies can be listed, so private codes stay private.
@@ -281,7 +286,10 @@ service cloud.firestore {
           request.resource.data.text.size() <= 300 &&
           request.resource.data.createdAt == request.time;
 
-        allow update, delete: if false;
+        allow update: if false;
+
+        // Only the host closing a lobby, which takes its chat along.
+        allow delete: if isGameCollection(gameCollection) && isLobbyHost(gameCollection, roomCode);
       }
     }
 

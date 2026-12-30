@@ -277,6 +277,20 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for publi
     await assertSucceeds(getDocs(collection(as('bob'), 'games_test/PRV/messages')));
     await assertFails(getDocs(collection(as('cat'), 'games_test/PRV/messages')));
   });
+
+  it('opens the chat in the lobby, and lets only the host clear it', async () => {
+    await seed('games_test/PRV', room('PRV', 'private', [player('ann'), player('bob')]));
+    const message = (uid, id) => doc(as(uid), 'games_test/PRV/messages', id);
+    const send = (uid, id) => setDoc(message(uid, id), { uid, text: 'Hello', createdAt: serverTimestamp() });
+    await assertSucceeds(send('ann', 'm1'));
+    await assertSucceeds(send('bob', 'm2'));
+    await assertFails(send('cat', 'm3'));
+    await assertSucceeds(getDocs(collection(as('bob'), 'games_test/PRV/messages')));
+    await assertFails(getDocs(collection(as('cat'), 'games_test/PRV/messages')));
+    await assertFails(deleteDoc(message('bob', 'm2')));
+    await assertFails(deleteDoc(message('cat', 'm2')));
+    await assertSucceeds(deleteDoc(message('ann', 'm2')));
+  });
 });
 
 describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)("firestore rules for wizard's duels", () => {

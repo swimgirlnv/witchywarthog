@@ -11,6 +11,7 @@ import Campfire from './Campfire';
 import GameHall from './GameHall';
 import InviteFriends from './InviteFriends';
 import HallPage from './HallPage';
+import LobbyChat from './LobbyChat';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
 import { KINGDOMS } from './kingdoms';
@@ -310,8 +311,10 @@ const JoinGame: React.FC = () => {
 
       <Campfire room={room} uid={uid} onRemove={isHost ? handleRemovePlayer : undefined} />
 
-      <div className="hall-columns">
+      <div className="hall-columns lobby-columns">
         <KingdomPicker selectedId={myKingdom} takenIds={takenIds} onSelect={handleKingdomSelect} />
+
+        {uid && room && <LobbyChat key={roomCode} roomCode={roomCode} uid={uid} players={room.players} />}
 
         <section className="hall-panel lobby-invites" aria-label="Who can join">
           {isHost && (
