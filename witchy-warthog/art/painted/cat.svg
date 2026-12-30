@@ -1,17 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -8 128 128" width="384">
   <g id="tail">
-    <path t="fur" a="-80" size="6" fill="#4a3a6e" d="M80 108q30 2 28-28-1-16-12-20-9 0-5 9 6 5 5 14-2 12-18 12z" />
-</g>
+    <path t="coat" round="9" ink="1.1" fill="#5a4690" d="M76 112Q112 114 111 80Q110 60 97 57Q86 60 92 70Q100 74 98 86Q95 98 76 98Z" />
+    <path t="coat" round="6" ink="0.9" fill="#8f7cc4" d="M97 57Q86 60 92 70Q99 73 98 82Q107 76 107 66Q103 58 97 57Z" />
+  </g>
   <g id="body">
-    <path t="fur" a="90" size="6" fill="#43345f" d="M33 113q-5-36 27-44 32 8 27 44z" />
-    <path t="fur" a="90" size="7" fill="#7a63a8" ink="0" d="M48 78q12 8 24 0 2 20-12 27-14-7-12-27z" />
-    <path t="fur" a="90" size="4" fill="#54427a" ink="1" d="M38 114q-1-13 10-13t10 13zM62 114q-1-13 10-13t10 13z" />
-    <path t="flat" fill="none" stroke="#160c22" stroke-width="1.200" stroke-linecap="round" d="M45 109v4M51 109v4M69 109v4M75 109v4" />
-</g>
+    <path t="coat" round="22" ink="1.1" fill="#5a4690" d="M44 66Q26 86 32 114L88 114Q94 86 76 66Z" />
+    <path t="coat" round="8" ink="1.1" fill="#5a4690" d="M42 70Q26 78 27 98Q30 94 33 93Q29 104 34 113Q48 100 46 74Z" />
+    <path t="coat" round="8" ink="1.1" fill="#5a4690" d="M78 70Q94 78 93 98Q90 94 87 93Q91 104 86 113Q72 100 74 74Z" />
+    <path t="coat" round="8" ink="1.1" fill="#8f7cc4" d="M50 88Q46 106 60 115Q74 106 70 88Z" />
+    <path t="coat" round="8" ink="1.1" fill="#8f7cc4" d="M44 78Q38 98 53 107Q61 94 57 78Z" />
+    <path t="coat" round="8" ink="1.1" fill="#8f7cc4" d="M76 78Q82 98 67 107Q59 94 63 78Z" />
+    <path t="coat" round="12" ink="1.1" fill="#8f7cc4" d="M42 70Q42 88 60 98Q78 88 78 70Z" />
+    <path t="coat" round="7" ink="1.1" fill="#6a56a0" d="M37 115Q35 100 47 100Q59 100 57 115Z" />
+    <path t="coat" round="7" ink="1.1" fill="#6a56a0" d="M83 115Q85 100 73 100Q61 100 63 115Z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="1.2" stroke-linecap="round" d="M44 110v4M50 110v4M70 110v4M76 110v4" />
+  </g>
   <g id="head">
-    <path t="fur" from="60,60" size="5" fill="#4a3a6e" d="M32 44Q28 26 29 10q12 6 22 16 9-3 18 0Q79 16 91 10q1 16-3 34 6 32-28 32T32 44z" />
-    <path t="fur" from="42,46" size="4" fill="#c77aa8" ink=".8" d="M35 33q-3-9-2-15 7 5 12 11-6 1-10 4zM85 33q3-9 2-15-7 5-12 11 6 1 10 4z" />
-    <path t="fur" from="60,56" size="3.500" fill="#8a74b8" ink="0" d="M60 55q-9-1-14 6 2 11 14 12 12-1 14-12-5-7-14-6z" />
+    <path t="coat" round="7" ink="1.1" fill="#5a4690" d="M31 42Q24 24 28 5Q44 12 52 26Q42 32 38 42Z" />
+    <path t="coat" round="7" ink="1.1" fill="#5a4690" d="M89 42Q96 24 92 5Q76 12 68 26Q78 32 82 42Z" />
+    <path t="coat" round="4" ink="0.7" fill="#e08ab4" d="M35 32Q31 21 32 14Q40 18 45 26Q39 28 35 32Z" />
+    <path t="coat" round="4" ink="0.7" fill="#e08ab4" d="M85 32Q89 21 88 14Q80 18 75 26Q81 28 85 32Z" />
+    <path t="coat" round="6" ink="1.1" fill="#5a4690" d="M34 48Q26 54 22 62Q28 62 31 61Q28 67 30 73Q36 69 42 70Q50 64 50 52Z" />
+    <path t="coat" round="6" ink="1.1" fill="#5a4690" d="M86 48Q94 54 98 62Q92 62 89 61Q92 67 90 73Q84 69 78 70Q70 64 70 52Z" />
+    <path t="coat" round="26" ink="1.1" fill="#5a4690" d="M60 21Q32 22 31 46Q33 74 60 76Q87 74 89 46Q88 22 60 21Z" />
+    <path t="coat" round="8" ink="0" fill="#9a86cc" rim="none" d="M60 55Q48 53 45 63Q48 73 60 73Q72 73 75 63Q72 53 60 55Z" />
     <path t="glow" fill="#e6b94a" ink=".8" d="M63 22a7.500 7.500 0 1 0 2 12 6 6 0 0 1-2-12z" />
     <path fill="#f08fb0" ink=".8" round="3" d="M55 57q5-2 10 0-1 4-5 6-4-2-5-6z" />
     <path t="flat" fill="none" stroke="#160c22" stroke-width="1.300" stroke-linecap="round" d="M60 62q-1 6-7 5M60 62q1 6 7 5" />
@@ -19,5 +31,5 @@
     <path t="metal" round="3" fill="#a8325a" ink="1" d="M39 72q21 10 42 0l-1 8q-20 9-40 0z" />
     <path t="metal" round="4" fill="#e0a83c" ink="1" d="M60 77a7.500 7.500 0 1 0 .1 0z" />
     <path t="glow" fill="#53d8e8" ink=".6" d="M60 78.500l1.6 4.200 4.500.2-3.500 2.800 1.200 4.300-3.800-2.500-3.800 2.500 1.200-4.300-3.500-2.800 4.500-.2z" />
-</g>
+  </g>
 </svg>
