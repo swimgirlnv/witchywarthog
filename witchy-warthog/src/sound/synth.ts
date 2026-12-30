@@ -3,7 +3,7 @@
 
 export type SoundName =
   | 'conjuring' | 'sorcery' | 'alchemy' | 'enchantment' | 'druidry' | 'thaumaturgy' | 'necromancy' | 'wild'
-  | 'turn' | 'take' | 'confirm' | 'achievement' | 'finalRound'
+  | 'turn' | 'nudge' | 'take' | 'confirm' | 'achievement' | 'finalRound'
   | 'duel' | 'bid' | 'duelWon' | 'duelOver'
   | 'dungeon' | 'treasure' | 'hit' | 'defeat'
   | 'gameOver' | 'victory';
@@ -180,6 +180,13 @@ export const SOUNDS: Record<SoundName, (kit: Kit, at: number) => void> = {
   turn: ({ bell }, at) => {
     bell(at, note(19), 0.24);
     bell(at + 0.16, note(24), 0.24, 2);
+  },
+  // Asks a player who has gone quiet to come back: the chime of their turn, twice and higher.
+  nudge: ({ bell }, at) => {
+    [0, 0.7].forEach(wait => {
+      bell(at + wait, note(24), 0.26);
+      bell(at + wait + 0.16, note(31), 0.26, 2);
+    });
   },
   take: ({ wind, harp }, at) => {
     wind({ at, length: 0.55, volume: 0.28, from: 500, to: 1900 });
