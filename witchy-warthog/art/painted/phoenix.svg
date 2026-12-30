@@ -1,43 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 140 140" width="480" cool="#5a8cf0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 140 140" width="480">
+  <g id="tail">
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="2" stroke-linejoin="round" d="M54 74L42 78L30 87L24 95L32 94L28 101L36 98L36 108L41 120L41 110L52 118L51 114Q44 98 46 88Z" />
+    <path t="cel" fill="#b85cc0" lit="1.2" sun="-110" glint="#d8f0ff" a="147" far="#6c5ce0" d="M46.0 80.0C38.9 82.6 28.6 88.1 24.0 94.5C33.6 95.6 42.7 88.4 46.0 80.0Z" />
+    <path t="cel" fill="#a04cc0" lit="1" sun="215" glint="#d8f0ff" a="133" far="#7c78f0" d="M44.0 84.0C36.5 85.9 28.6 92.6 28.0 101.0C35.2 98.8 41.5 90.6 44.0 84.0Z" />
+    <path t="cel" fill="#e8542c" mid="#e87058" lit="1" sun="190" glint="#ffe89a" a="95" far="#6c70e0" d="M44.0 88.0C41.3 96.6 38.6 110.4 41.0 119.5C49.9 111.4 49.9 97.5 44.0 88.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="215" glint="#ffe89a" a="125" far="#ffb850" d="M44.0 84.0C39.4 87.4 33.8 93.9 33.0 100.0C40.0 98.2 44.1 90.7 44.0 84.0Z" />
+    <path t="cel" fill="#ffa63c" mid="#ff9860" a="0" lit="1" sun="-90" glint="#fff8d8" dark="1.3" far="#ffe89a" d="M42 94Q42 106 50 112Q58 117 66 113Q71 108 67 105Q61 103 60 107Q59.500 109 57.500 108.500Q56.500 104 61 102.300Q68 101 71 106Q72 112 66 115.500Q58 118.500 48 115Q38 108 39 94Z" />
+    <path t="cel" fill="#e8542c" lit="0.9" sun="-60" glint="#ffe89a" a="66" far="#e0506c" d="M41.0 92.0C38.6 101.7 42.8 113.6 52.5 118.0C50.4 110.2 44.4 99.2 41.0 92.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="200" glint="#fff8d8" dark="1.6" a="60" far="#ffe89a" d="M42.0 86.0C38.7 96.9 43.8 108.1 56.0 110.0C52.9 102.8 45.7 92.9 42.0 86.0Z" />
+    <path t="cel" fill="#e8542c" lit="0.8" a="63" far="#ffe89a" d="M42.0 90.0C40.4 97.1 43.7 105.4 51.0 108.0C49.1 102.7 44.5 95.1 42.0 90.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="200" a="105" far="#ffe89a" d="M43.0 82.0C37.7 87.2 34.3 96.7 37.0 104.0C40.2 98.2 42.1 88.4 43.0 82.0Z" />
+    <path t="cel" fill="#ffe89a" a="140" lit="1.2" sun="-110" glint="#ffffff" far="#ffa63c" d="M56 73Q46 73 40 81Q33 88 26 93Q36 91 44 84Q50 77 57 77Z" />
+  </g>
   <g id="wing-left">
-    <path t="form" fill="#30285e" ink="0" strand="0" tone="-0.4" d="M50 62Q36 48 22 38Q14 44 18 62Q28 82 46 88Z" />
-    <path t="locks" fill="#3a62c0" n="10" size="10" bend="-0.1" wild="0.14" quill="1" plump="0.3" blunt="1.5" order="back" d="M48 78Q34 66 22 42" to="M34 104Q6 84 1 52Q2 26 14 4" />
-    <path t="locks" fill="#a03088" n="8" size="9" bend="-0.1" wild="0.14" quill="1" plump="0.35" blunt="1.6" order="back" d="M48 72Q36 62 26 42" to="M34 92Q15 76 11 54Q12 34 22 18" />
-    <path t="locks" fill="#e0622a" n="7" size="8" bend="-0.14" wild="0.15" quill="1" plump="0.4" blunt="1.6" order="back" d="M50 66Q40 58 31 43" to="M37 84Q24 70 20 54Q20 40 28 27" />
-    <path t="locks" fill="#fbc65c" n="6" size="7" bend="-0.14" wild="0.15" plump="0.45" blunt="1.5" order="back" d="M52 60Q46 53 38 45" to="M41 76Q33 66 29 54Q29 44 35 34" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="2" stroke-linejoin="round" d="M54 58L44 56L38 42L28 30L20 32L18 44L24 58L36 68L50 70L55 66Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="-101" far="#5a56d8" d="M30.0 36.0C32.3 29.7 31.5 20.7 26.0 16.0C24.1 22.2 26.7 30.8 30.0 36.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="-117" far="#5a56d8" d="M29.0 40.0C29.8 33.0 26.5 24.2 19.5 21.0C19.1 27.9 24.1 35.8 29.0 40.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="-126" far="#5a56d8" d="M28.0 42.0C26.1 28.8 16.4 12.8 3.0 8.0C4.9 21.3 17.2 35.2 28.0 42.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="-142" far="#5a56d8" d="M29.0 46.0C24.1 34.4 11.4 22.6 -2.0 22.0C3.5 32.8 18.1 42.2 29.0 46.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="-155" far="#5a56d8" d="M29.0 49.0C22.3 39.9 8.8 32.2 -3.0 34.0C4.3 41.8 18.9 47.2 29.0 49.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="-165" far="#5a56d8" d="M30.0 52.0C23.5 45.8 11.9 41.7 3.0 45.0C9.6 50.5 21.8 52.5 30.0 52.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="-175" far="#5a56d8" d="M31.0 55.0C25.1 51.1 15.5 49.4 9.0 53.0C14.9 56.9 24.6 56.9 31.0 55.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="178" far="#5a56d8" d="M33.0 57.0C27.9 54.5 19.9 53.9 15.0 57.5C20.1 60.8 28.0 59.8 33.0 57.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="174" far="#5a56d8" d="M36.0 59.0C30.7 57.0 22.7 57.0 18.0 61.0C23.5 64.5 31.3 62.8 36.0 59.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="163" far="#5a56d8" d="M40.0 61.0C34.1 59.7 25.9 61.1 22.0 66.5C28.5 69.8 36.1 66.3 40.0 61.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="150" far="#5a56d8" d="M44.0 63.0C38.9 62.5 32.6 64.9 31.0 70.5C37.1 72.7 42.3 68.5 44.0 63.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="148" far="#5a56d8" d="M49.0 64.0C44.0 64.0 37.7 66.6 36.0 72.0C42.1 73.7 47.3 69.4 49.0 64.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="-50" glint="#d8f8ff" dark="1.5" a="143" far="#5a56d8" d="M53.0 65.0C48.7 65.1 43.8 67.7 43.0 72.5C48.3 73.7 52.2 69.7 53.0 65.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="-60" glint="#ffc890" dark="1.3" ink="0.95" a="-145" far="#d23c7c" d="M36.0 44.0C35.0 38.6 30.6 34.1 24.5 36.0C25.4 41.6 31.1 44.2 36.0 44.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="-60" glint="#ffc890" dark="1.3" ink="0.95" a="-149" far="#d23c7c" d="M36.0 50.0C34.5 44.5 29.6 40.3 23.5 42.5C24.9 48.1 31.0 50.5 36.0 50.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="-60" glint="#ffc890" dark="1.3" ink="0.95" a="-158" far="#d23c7c" d="M38.0 54.0C35.8 49.3 30.7 46.1 25.5 49.0C27.6 53.9 33.5 55.1 38.0 54.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="-60" glint="#ffc890" dark="1.3" ink="0.95" a="-175" far="#d23c7c" d="M41.0 57.0C37.7 53.8 32.3 52.5 28.5 56.0C31.7 60.0 37.3 59.6 41.0 57.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="-60" glint="#ffc890" dark="1.3" ink="0.95" a="171" far="#d23c7c" d="M44.0 59.0C40.1 57.0 34.4 56.9 31.5 61.0C35.6 64.4 41.0 62.6 44.0 59.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="-60" glint="#ffc890" dark="1.3" ink="0.95" a="162" far="#d23c7c" d="M48.0 61.0C43.9 59.8 38.3 60.7 36.0 65.0C40.7 67.9 45.7 65.2 48.0 61.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="-60" glint="#ffc890" dark="1.3" ink="0.95" a="151" far="#d23c7c" d="M52.0 62.0C47.6 61.7 42.1 63.8 40.5 68.5C45.8 70.3 50.4 66.7 52.0 62.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="-60" glint="#ffc890" dark="1.3" ink="0.95" a="137" far="#d23c7c" d="M55.0 63.0C51.2 63.5 47.2 66.2 47.0 70.5C51.8 71.1 54.8 67.2 55.0 63.0Z" />
+    <path t="cel" fill="#e8542c" lit="1.2" sun="-50" glint="#fff8d8" dark="1.4" ink="0.95" a="-116" far="#ffe89a" d="M42.0 58.0C40.1 48.0 34.4 33.6 26.5 26.5C24.9 38.3 32.8 51.6 42.0 58.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="-50" glint="#fff8d8" dark="1.4" ink="0.95" a="-126" far="#ffe89a" d="M44.0 58.0C43.3 52.1 39.2 44.9 33.0 43.0C32.5 49.8 38.2 55.8 44.0 58.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="-50" glint="#fff8d8" dark="1.4" ink="0.95" a="-148" far="#ffe89a" d="M48.0 59.0C45.6 53.8 39.7 49.1 33.5 50.0C35.7 55.5 42.5 58.7 48.0 59.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="-50" glint="#fff8d8" dark="1.4" ink="0.95" a="-168" far="#ffe89a" d="M52.0 60.0C48.7 56.3 42.7 54.2 38.0 57.0C41.2 61.0 47.6 61.5 52.0 60.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="-50" glint="#fff8d8" dark="1.4" ink="0.95" a="175" far="#ffe89a" d="M54.0 61.0C50.7 59.0 45.8 58.7 43.0 62.0C46.4 64.7 51.1 63.6 54.0 61.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="-50" glint="#fff8d8" dark="1.4" ink="0.95" a="153" far="#ffe89a" d="M55.0 62.5C52.1 61.6 48.7 62.6 48.0 66.0C51.2 67.5 54.0 65.3 55.0 62.5Z" />
+    <path t="cel" fill="#ffe89a" a="90" lit="1.7" sun="-40" glint="#ffffff" far="#ffa63c" d="M35.500 36Q41.500 41 43 50Q46 57 55 58.500L55.500 61.500Q45 60.500 40 53Q34.500 45 35.500 36Z" />
+    <path t="stroke" fill="#c84c20" size="0.9" rim="0" ink="0" d="M38 43Q40 52 47 57" />
   </g>
   <g id="wing-right">
-    <path t="form" fill="#30285e" ink="0" strand="0" tone="-0.4" d="M78 62Q92 48 106 38Q114 44 110 62Q100 82 82 88Z" />
-    <path t="locks" fill="#3a62c0" n="10" size="10" bend="0.1" wild="0.14" quill="1" plump="0.3" blunt="1.5" order="back" d="M80 78Q94 66 106 42" to="M94 104Q122 84 127 52Q126 26 114 4" />
-    <path t="locks" fill="#a03088" n="8" size="9" bend="0.1" wild="0.14" quill="1" plump="0.35" blunt="1.6" order="back" d="M80 72Q92 62 102 42" to="M94 92Q113 76 117 54Q116 34 106 18" />
-    <path t="locks" fill="#e0622a" n="7" size="8" bend="0.14" wild="0.15" quill="1" plump="0.4" blunt="1.6" order="back" d="M78 66Q88 58 97 43" to="M91 84Q104 70 108 54Q108 40 100 27" />
-    <path t="locks" fill="#fbc65c" n="6" size="7" bend="0.14" wild="0.15" plump="0.45" blunt="1.5" order="back" d="M76 60Q82 53 90 45" to="M87 76Q95 66 99 54Q99 44 93 34" />
-  </g>
-  <g id="tail">
-    <path t="locks" fill="#4a50b4" n="7" size="10" bend="0.1" wild="0.2" quill="1" blunt="1.5" d="M58 86Q64 92 70 86" to="M34 112Q64 134 94 112" />
-    <path t="locks" fill="#b03a80" n="6" size="9" bend="-0.14" wild="0.2" quill="1" blunt="1.4" d="M58 88Q64 92 70 88" to="M42 114Q64 130 86 114" />
-    <path t="locks" fill="#f0903a" n="5" size="8" bend="0.16" wild="0.2" quill="1" blunt="1.3" d="M60 88Q64 92 68 88" to="M50 114Q64 128 78 114" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="2" stroke-linejoin="round" d="M71.0 58.0L81.0 56.0L87.0 42.0L97.0 30.0L105.0 32.0L107.0 44.0L101.0 58.0L89.0 68.0L75.0 70.0L70.0 66.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="281" far="#5a56d8" d="M95.0 36.0C92.7 29.7 93.5 20.7 99.0 16.0C100.9 22.2 98.3 30.8 95.0 36.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="297" far="#5a56d8" d="M96.0 40.0C95.2 33.0 98.5 24.2 105.5 21.0C105.9 27.9 100.9 35.8 96.0 40.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="306" far="#5a56d8" d="M97.0 42.0C98.9 28.8 108.6 12.8 122.0 8.0C120.1 21.3 107.8 35.2 97.0 42.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="322" far="#5a56d8" d="M96.0 46.0C100.9 34.4 113.6 22.6 127.0 22.0C121.5 32.8 106.9 42.2 96.0 46.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="335" far="#5a56d8" d="M96.0 49.0C102.7 39.9 116.2 32.2 128.0 34.0C120.7 41.8 106.1 47.2 96.0 49.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="345" far="#5a56d8" d="M95.0 52.0C101.5 45.8 113.1 41.7 122.0 45.0C115.4 50.5 103.2 52.5 95.0 52.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="355" far="#5a56d8" d="M94.0 55.0C99.9 51.1 109.5 49.4 116.0 53.0C110.1 56.9 100.4 56.9 94.0 55.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="2" far="#5a56d8" d="M92.0 57.0C97.1 54.5 105.1 53.9 110.0 57.5C104.9 60.8 97.0 59.8 92.0 57.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="6" far="#5a56d8" d="M89.0 59.0C94.3 57.0 102.3 57.0 107.0 61.0C101.5 64.5 93.7 62.8 89.0 59.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="17" far="#5a56d8" d="M85.0 61.0C90.9 59.7 99.1 61.1 103.0 66.5C96.5 69.8 88.9 66.3 85.0 61.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="30" far="#5a56d8" d="M81.0 63.0C86.1 62.5 92.4 64.9 94.0 70.5C87.9 72.7 82.7 68.5 81.0 63.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="32" far="#5a56d8" d="M76.0 64.0C81.0 64.0 87.3 66.6 89.0 72.0C82.9 73.7 77.7 69.4 76.0 64.0Z" />
+    <path t="cel" fill="#4cc4f8" lit="1.2" sun="230" glint="#d8f8ff" dark="1.5" a="37" far="#5a56d8" d="M72.0 65.0C76.3 65.1 81.2 67.7 82.0 72.5C76.7 73.7 72.8 69.7 72.0 65.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="240" glint="#ffc890" dark="1.3" ink="0.95" a="325" far="#d23c7c" d="M89.0 44.0C90.0 38.6 94.4 34.1 100.5 36.0C99.6 41.6 93.9 44.2 89.0 44.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="240" glint="#ffc890" dark="1.3" ink="0.95" a="329" far="#d23c7c" d="M89.0 50.0C90.5 44.5 95.4 40.3 101.5 42.5C100.1 48.1 94.0 50.5 89.0 50.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="240" glint="#ffc890" dark="1.3" ink="0.95" a="338" far="#d23c7c" d="M87.0 54.0C89.2 49.3 94.3 46.1 99.5 49.0C97.4 53.9 91.5 55.1 87.0 54.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="240" glint="#ffc890" dark="1.3" ink="0.95" a="355" far="#d23c7c" d="M84.0 57.0C87.3 53.8 92.7 52.5 96.5 56.0C93.3 60.0 87.7 59.6 84.0 57.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="240" glint="#ffc890" dark="1.3" ink="0.95" a="9" far="#d23c7c" d="M81.0 59.0C84.9 57.0 90.6 56.9 93.5 61.0C89.4 64.4 84.0 62.6 81.0 59.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="240" glint="#ffc890" dark="1.3" ink="0.95" a="18" far="#d23c7c" d="M77.0 61.0C81.1 59.8 86.7 60.7 89.0 65.0C84.3 67.9 79.3 65.2 77.0 61.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="240" glint="#ffc890" dark="1.3" ink="0.95" a="29" far="#d23c7c" d="M73.0 62.0C77.4 61.7 82.9 63.8 84.5 68.5C79.2 70.3 74.6 66.7 73.0 62.0Z" />
+    <path t="cel" fill="#ff8c50" lit="1" sun="240" glint="#ffc890" dark="1.3" ink="0.95" a="43" far="#d23c7c" d="M70.0 63.0C73.8 63.5 77.8 66.2 78.0 70.5C73.2 71.1 70.2 67.2 70.0 63.0Z" />
+    <path t="cel" fill="#e8542c" lit="1.2" sun="230" glint="#fff8d8" dark="1.4" ink="0.95" a="296" far="#ffe89a" d="M83.0 58.0C84.9 48.0 90.6 33.6 98.5 26.5C100.1 38.3 92.2 51.6 83.0 58.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="230" glint="#fff8d8" dark="1.4" ink="0.95" a="306" far="#ffe89a" d="M81.0 58.0C81.7 52.1 85.8 44.9 92.0 43.0C92.5 49.8 86.8 55.8 81.0 58.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="230" glint="#fff8d8" dark="1.4" ink="0.95" a="328" far="#ffe89a" d="M77.0 59.0C79.4 53.8 85.3 49.1 91.5 50.0C89.3 55.5 82.5 58.7 77.0 59.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="230" glint="#fff8d8" dark="1.4" ink="0.95" a="348" far="#ffe89a" d="M73.0 60.0C76.3 56.3 82.3 54.2 87.0 57.0C83.8 61.0 77.4 61.5 73.0 60.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="230" glint="#fff8d8" dark="1.4" ink="0.95" a="5" far="#ffe89a" d="M71.0 61.0C74.3 59.0 79.2 58.7 82.0 62.0C78.6 64.7 73.9 63.6 71.0 61.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1.2" sun="230" glint="#fff8d8" dark="1.4" ink="0.95" a="27" far="#ffe89a" d="M70.0 62.5C72.9 61.6 76.3 62.6 77.0 66.0C73.8 67.5 71.0 65.3 70.0 62.5Z" />
+    <path t="cel" fill="#ffe89a" a="90" lit="1.7" sun="220" glint="#ffffff" far="#ffa63c" d="M89.5 36.0Q83.5 41.0 82.0 50.0Q79.0 57.0 70.0 58.5L69.5 61.5Q80.0 60.5 85.0 53.0Q90.5 45.0 89.5 36.0Z" />
+    <path t="stroke" fill="#c84c20" size="0.9" rim="0" ink="0" d="M87.0 43.0Q85.0 52.0 78.0 57.0" />
   </g>
   <g id="body">
-    <path t="form" fill="#e0622a" round="15" strand="5" tone="0.05" flow="64,50,90 54,70,95 74,70,85" d="M64 40Q48 46 48 68Q50 90 64 100Q78 90 80 68Q80 46 64 40Z" />
-    <path t="locks" fill="#c03a24" n="6" size="8" bend="0.05" wild="0.12" plump="0.75" blunt="2" d="M50 80Q64 83 78 80" to="M50 90Q64 95 78 90" />
-    <path t="locks" fill="#e0622a" n="5" size="8" bend="0.05" wild="0.12" plump="0.75" blunt="2" d="M52.3333 72Q64 75 75.6667 72" to="M52.3333 82Q64 87 75.6667 82" />
-    <path t="locks" fill="#f0903a" n="6" size="8" bend="0.05" wild="0.12" plump="0.75" blunt="2" d="M50 64Q64 67 78 64" to="M50 74Q64 79 78 74" />
-    <path t="locks" fill="#c03a24" n="5" size="8" bend="0.05" wild="0.12" plump="0.75" blunt="2" d="M52.3333 56Q64 59 75.6667 56" to="M52.3333 66Q64 71 75.6667 66" />
-    <path t="locks" fill="#e0622a" n="6" size="8" bend="0.05" wild="0.12" plump="0.75" blunt="2" d="M50 48Q64 51 78 48" to="M50 58Q64 63 78 58" />
-    <path t="locks" fill="#fbc65c" n="6" size="8" bend="0.12" wild="0.3" plump="0.5" d="M56 46Q64 50 74 46" to="M52 62Q64 78 77 62" />
-    <path t="stroke" fill="#fff0b0" size="1.7" round="1.4" d="M64 82Q58 80 59 74.500Q62 70 67 72Q71 75 68 79Q64 80 63.500 76.500" />
-    <path t="form" fill="#e0ae58" strand="0" round="3" ink="0.8" d="M55 104Q55 96 58 94L61 95Q61 104 62 112Q59 117 56 112Z" />
-    <path t="form" fill="#e0ae58" strand="0" round="3" ink="0.8" d="M67 95L70 94Q73 97 73 104Q73 110 71 113Q68 117 66 111Q67 103 67 95Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="2" stroke-linejoin="round" d="M58 48L65 51Q71 57 70.500 65Q68 73 62 77L55 79Q56 87 50 91Q55 95 55 101L51 103Q50 97 43 93Q46 84 48 78L52 73Q58 68 55 58Z" />
+    <path t="cel" fill="#c8382c" a="110" ink="0" lit="0" dark="0" far="#5c2470" d="M58 48L65 51Q71 57 70.500 65Q68 73 62 77L55 79Q56 87 50 91Q55 95 55 101L51 103Q50 97 43 93Q46 84 48 78L52 73Q58 68 55 58Z" />
+    <path t="cel" fill="#ff9860" a="0" ink="1" lit="1.1" sun="-140" glint="#ffe89a" far="#5c48b8" d="M43 93Q50 91 54 96Q56 100 53.500 103Q51 104 51 101Q51 97 43 93Z" />
+    <path t="cel" fill="#e8542c" a="-90" lit="0.9" sun="-60" glint="#fff8d8" ink="0.6" dark="1.2" far="#ffe89a" d="M48 80Q51 77 54 80Q57 86 51 89.500Q46 90.500 44 93Q45 88 48 86Q45 84 48 80Z" />
+    <path t="stroke" fill="#a8341c" size="1.3" rim="0" ink="0" d="M51.500 88Q54 84 51.500 81Q48.500 79 47.500 82Q48 84.500 50.500 83.500" />
+    <path t="cel" fill="#ffa63c" a="-70" lit="0.9" sun="-30" glint="#fff8d8" ink="0.6" dark="1.2" far="#ffe89a" d="M60 47Q58 53 60 58Q64 64 60 69Q55 74 47 76Q56 77 62 72Q68 65 65 58Q61 53 60 47Z" />
+    <path t="cel" fill="#ffa63c" a="-90" lit="0.9" sun="-30" glint="#fff8d8" ink="0.6" dark="1.2" far="#ffe89a" d="M62 49Q63 54 67 58Q70.500 63 66 71Q70.500 68 70.500 62Q69 54 62 49Z" />
+    <path t="cel" fill="#e8542c" a="-90" lit="0.9" sun="-30" glint="#fff8d8" ink="0.7" dark="1.2" far="#ffa63c" d="M61 48Q62 55 65 60Q68 66 63.500 73Q68.500 69 68 62Q66 54 61 48Z" />
+    <path t="cel" fill="#8ce8ff" lit="0.8" ink="0.8" a="99" far="#5868d8" d="M57.0 52.0C54.6 54.2 53.3 58.0 55.5 61.0C58.5 58.9 58.6 54.9 57.0 52.0Z" />
+    <path t="cel" fill="#a8d8f0" lit="0.6" ink="0.7" a="93" far="#5878d8" d="M62.0 58.0C60.1 60.7 59.4 65.1 61.5 68.0C63.9 65.3 63.6 60.9 62.0 58.0Z" />
+    <path t="cel" fill="#e8542c" ink="0.8" a="117" far="#8c8cf0" d="M63.0 69.0C60.1 70.3 57.8 73.6 59.0 77.0C62.5 75.9 63.7 72.1 63.0 69.0Z" />
+    <path t="cel" fill="#d23c7c" ink="0.8" a="117" far="#7848b0" d="M59.0 71.0C56.2 72.1 54.1 74.9 55.5 78.0C58.8 77.2 59.8 73.9 59.0 71.0Z" />
+    <path t="stroke" fill="#ffe89a" size="1.5" rim="0" ink="0.6" round="1" d="M57 62Q53.500 63 54.500 66.500Q57 68.500 59 66Q58.500 64 56.800 65" />
+    <path t="cel" fill="#ffa63c" ink="0.6" lit="0.5" a="-145" far="#ffe89a" d="M61.0 61.0C60.4 58.9 58.4 57.0 56.0 57.5C56.4 60.0 58.8 61.2 61.0 61.0Z" />
   </g>
   <g id="head">
-    <path t="locks" fill="#c03a24" n="6" size="8" bend="-0.18" wild="0.3" order="back" d="M58 24Q60 16 68 15" to="M40 16Q42 0 62 -2" />
-    <path t="locks" fill="#fbc65c" n="4" size="7" bend="-0.16" wild="0.3" order="back" d="M62 22Q65 16 71 16" to="M50 10Q54 -1 70 1" />
-    <path t="form" fill="#f0903a" round="13" strand="5" tone="0.08" flow="70,18,150 60,32,100 78,40,60" d="M69 14Q55 16 55 32Q55 44 64 48Q74 50 80 43Q86 36 84 26Q82 14 69 14Z" />
-    <path t="locks" fill="#e0622a" n="5" size="7" bend="-0.16" wild="0.3" plump="0.5" d="M58 28Q57 38 66 46" to="M50 38Q51 50 61 58" />
-    <path t="locks" fill="#fbc65c" n="4" size="7" bend="0.14" wild="0.3" plump="0.5" d="M66 42Q72 45 80 40" to="M62 54Q72 62 80 52" />
-    <path t="form" fill="#e8b040" round="5" strand="0" ink="0.8" tone="0.12" d="M80.5 32Q88 30 92.500 35Q94 38 92.500 41Q89 38.500 86 39Q81.500 39 80 37Z" />
-    <path t="stroke" fill="#140b20" size="0.8"  d="M81.500 36.500Q87 35 91.500 38" />
-    <path t="glow" fill="#7fe0ff" ink="0.45" d="M70 16L72 20.500L70 25L68 20.500Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="2" stroke-linejoin="round" d="M58 57L57 50L53 54L52 50L51 45L50 43L47 43L50 40L48 37L52 38L46.500 32L52 35L51.500 31L56 36L62 39L66.500 43.500L66.500 46L62 45L60 46L63 52L66 57Z" />
+    <path t="cel" fill="#d23c7c" ink="0.7" a="117" far="#8cd8ff" d="M57.0 45.0C53.2 46.3 50.6 49.9 52.5 54.0C56.0 52.6 57.3 48.3 57.0 45.0Z" />
+    <path t="cel" fill="#d23c7c" ink="0.7" a="-177" far="#7cc8ff" d="M55.0 43.0C52.8 41.1 49.2 40.4 46.8 42.5C49.0 44.9 52.6 44.6 55.0 43.0Z" />
+    <path t="cel" fill="#e8542c" ink="0.7" a="-150" far="#58a8f0" d="M56.0 42.0C54.5 39.1 51.0 36.4 47.5 37.0C48.7 40.4 52.7 42.1 56.0 42.0Z" />
+    <path t="cel" fill="#e8542c" a="90" lit="0.9" sun="-30" glint="#fff8d8" ink="0.7" dark="1.2" far="#ffa63c" d="M57 44Q55.500 50 58 57Q61 60 64 59Q59 52 60.500 46Z" />
+    <path t="cel" fill="#ffa63c" a="90" lit="0.9" sun="-30" glint="#fff8d8" ink="0.7" dark="1.2" far="#ffe89a" d="M59.500 45Q60 52 66.500 57Q68 55 63.500 51.500Q60.500 49 60.800 45Z" />
+    <path t="cel" fill="#ffa63c" a="90" lit="0.9" sun="-30" glint="#fff8d8" ink="0.6" dark="1.2" far="#ffe89a" d="M58 45Q58 53 63 59Q62 53 60 45Z" />
+    <path t="cel" fill="#ffa63c" lit="0.8" ink="0.7" sun="-60" a="-145" far="#ffe89a" d="M60.0 41.0C57.8 35.9 52.2 31.1 46.3 31.5C48.8 36.1 55.2 39.7 60.0 41.0Z" />
+    <path t="cel" fill="#ffa63c" lit="1" ink="0.7" sun="-60" glint="#ffffff" a="-132" far="#ffe89a" d="M61.0 41.0C60.5 36.0 56.8 30.8 51.3 30.3C52.3 34.8 57.1 39.1 61.0 41.0Z" />
+    <path t="cel" fill="#e8542c" lit="0.7" ink="0.6" a="-169" far="#ffe89a" d="M60.0 43.0C57.4 40.7 52.9 39.3 49.5 41.0C52.0 43.8 56.7 44.1 60.0 43.0Z" />
+    <path t="cel" fill="#ffa63c" lit="0.7" ink="0.6" a="162" far="#ffe89a" d="M60.0 44.0C57.4 43.2 53.9 43.8 52.5 46.5C55.3 47.8 58.4 46.2 60.0 44.0Z" />
+    <path t="cel" fill="#ffa63c" a="-20" lit="1.2" sun="-50" glint="#ffffff" ink="0.8" dark="1.2" far="#ffe89a" d="M53 38.500Q58 37 62.500 39.500Q66.500 42 67 45.500Q65.500 46.500 64 44.800Q61 44 59 46Q56 45 57 42Q55 40 53 38.500Z" />
+    <path t="flat" fill="none" stroke="#a8481c" stroke-width="0.5" stroke-linecap="round" d="M63 43.800Q65 43.500 66.500 45" />
   </g>
 </svg>

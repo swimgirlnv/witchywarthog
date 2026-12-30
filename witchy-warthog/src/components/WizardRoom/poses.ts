@@ -6,6 +6,8 @@ interface Eye {
   // Half the width and half the height.
   size: readonly [x: number, y: number];
   tilt?: number;
+  // The outer corner is on the right instead of the left.
+  isMirrored?: boolean;
 }
 
 export interface Pose {
@@ -18,8 +20,8 @@ export interface Pose {
     iris: string;
     // The line of a closed eye.
     lid: string;
-    // Upright, like a cat's, or else round.
-    isSlit?: boolean;
+    // Eyes of light with a dark line around them, as on the cards, or a cat's with an upright pupil.
+    look: 'glow' | 'round' | 'slit';
   };
 }
 
@@ -27,39 +29,38 @@ const wings = (left: string, right: string, swing: number) => [
   { part: 'wing-right', around: right, swing: `${-swing}deg` },
   { part: 'wing-left', around: left, swing: `${swing}deg` },
 ];
-const curledTail = { part: 'tail', around: '40px 116px', swing: '-2.5deg', isInFront: true };
 
 export const POSES: Record<CompanionId, Pose> = {
   cat: {
-    neck: '76px 44px', limbs: [curledTail],
-    eyes: { places: [{ at: [77.4, 26.6], size: [4.7, 3.7], tilt: 4 }, { at: [88.4, 26.4], size: [2.5, 3.4], tilt: -4 }], iris: '#9af03a', lid: '#8d6fd0', isSlit: true },
+    neck: '78px 36px', limbs: [{ part: 'tail', around: '34px 112px', swing: '-1.5deg', isInFront: true }],
+    eyes: { places: [{ at: [78.6, 19.6], size: [3.8, 3] }, { at: [89.6, 19.3], size: [1.8, 2.8], isMirrored: true }], iris: '#a8f030', lid: '#1a1030', look: 'slit' },
   },
   fox: {
-    neck: '76px 46px', limbs: [curledTail],
-    eyes: { places: [{ at: [79.5, 27], size: [4.8, 3.8], tilt: 10 }, { at: [91.3, 26.4], size: [2, 3.1], tilt: 6 }], iris: '#4fd8ff', lid: '#38205c' },
+    neck: '58px 40px', limbs: [{ part: 'tail', around: '98px 78px', swing: '-1.6deg', isInFront: true }],
+    eyes: { places: [{ at: [55, 24.3], size: [3.1, 2.6], tilt: 6 }], iris: '#38dcff', lid: '#1a1030', look: 'glow' },
   },
   owl: {
-    neck: '64px 62px', limbs: wings('50px 78px', '78px 78px', 6),
-    eyes: { places: [{ at: [52.5, 43.5], size: [7, 6.2], tilt: 14 }, { at: [75.5, 43.5], size: [7, 6.2], tilt: -14 }], iris: '#4fd0ff', lid: '#cfc8e6' },
+    neck: '64px 74px', limbs: wings('46px 86px', '82px 86px', 5),
+    eyes: { places: [{ at: [55, 63.2], size: [3.4, 2.4], tilt: 14 }, { at: [73, 63.2], size: [3.4, 2.4], tilt: -14, isMirrored: true }], iris: '#30d0ff', lid: '#1c1848', look: 'glow' },
   },
   serpent: {
-    neck: '74px 50px', limbs: [{ part: 'tail', around: '100px 108px', swing: '6deg' }],
-    eyes: { places: [{ at: [70.5, 30.5], size: [5, 4.2], tilt: 10 }, { at: [89, 30.5], size: [3.2, 3.9], tilt: -12 }], iris: '#ffc428', lid: '#12401c', isSlit: true },
+    neck: '64px 56px', limbs: [{ part: 'tail', around: '104px 82px', swing: '3deg' }],
+    eyes: { places: [{ at: [53.6, 38.2], size: [2.9, 2.6], tilt: 24 }, { at: [74.4, 38.2], size: [2.9, 2.6], tilt: -24, isMirrored: true }], iris: '#ff4a34', lid: '#7cdc3c', look: 'glow' },
   },
   deer: {
-    neck: '76px 54px', limbs: wings('56px 78px', '84px 78px', 5),
-    eyes: { places: [{ at: [80.5, 33], size: [4.8, 4.4], tilt: 8 }, { at: [92, 32.4], size: [1.9, 3.5], tilt: 6 }], iris: '#ff9be8', lid: '#5a1c5c' },
+    neck: '94px 50px', limbs: [{ part: 'wing-right', around: '80px 63px', swing: '-6deg' }, { part: 'wing-left', around: '80px 61px', swing: '5deg' }],
+    eyes: { places: [{ at: [98.4, 43], size: [2.4, 1.8], tilt: 8 }], iris: '#ff8ce8', lid: '#3a1040', look: 'glow' },
   },
   wolf: {
-    neck: '76px 46px', limbs: [curledTail],
-    eyes: { places: [{ at: [79.5, 27], size: [4.8, 3.6], tilt: 12 }, { at: [91.3, 26.4], size: [2, 2.9], tilt: 6 }], iris: '#3ff0a0', lid: '#2e1a10' },
+    neck: '58px 42px', limbs: [{ part: 'tail', around: '98px 78px', swing: '-1.6deg', isInFront: true }],
+    eyes: { places: [{ at: [63, 25.4], size: [2.8, 2.4], tilt: 8 }], iris: '#22f0b0', lid: '#241208', look: 'glow' },
   },
   phoenix: {
-    neck: '66px 48px', limbs: [{ part: 'tail', around: '64px 88px', swing: '3deg' }, ...wings('50px 68px', '78px 68px', 6)],
-    eyes: { places: [{ at: [71.5, 30], size: [4.8, 4.2], tilt: 8 }, { at: [82, 29], size: [1.8, 3.2], tilt: 4 }], iris: '#ffe04a', lid: '#5c1808' },
+    neck: '61px 56px', limbs: [{ part: 'tail', around: '50px 78px', swing: '3deg' }, ...wings('53px 60px', '72px 60px', 6)],
+    eyes: { places: [{ at: [61.4, 41.9], size: [1.5, 1.1], tilt: 12 }], iris: '#7cf0ff', lid: '#5c1808', look: 'glow' },
   },
   raven: {
-    neck: '76px 44px', limbs: [{ part: 'tail', around: '46px 88px', swing: '3deg' }],
-    eyes: { places: [{ at: [79, 25], size: [5, 4.5], tilt: 6 }], iris: '#c06bff', lid: '#8d7cc8' },
+    neck: '82px 20px', limbs: [{ part: 'tail', around: '56px 60px', swing: '2deg' }],
+    eyes: { places: [{ at: [81.6, 3.8], size: [2.9, 2.9] }], iris: '#d040ff', lid: '#c8b8f0', look: 'round' },
   },
 };
