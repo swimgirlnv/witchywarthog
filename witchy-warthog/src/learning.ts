@@ -1,4 +1,5 @@
 import type { Step } from './ai/stepAdvice';
+import { reasonText } from './ai/advice';
 import { REAGENTS, reagentBundle } from './cardLists/reagents';
 import { drawnHits, type GameState } from './contexts/GameStateContext';
 import { duelWizard } from './duel';
@@ -14,6 +15,8 @@ export interface Lesson {
   // What to light up, by its data-guide, in this order.
   lights: string[];
 }
+
+const REASONS_SHOWN = 2;
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const ownCount = (cards: { power: { name: string } }[], school: string) => cards.filter(card => card.power.name === school).length;
@@ -83,8 +86,8 @@ export const lessonFor = (state: GameState, step: Step): Lesson => {
   const { spells } = state.players[state.currentPlayerIndex];
   switch (step.kind) {
     case 'turn': {
-      const { answer, lights } = wordsFor(state, step.advice.move);
-      return { step: answer, why: whyTurn(state, step.advice), lights: [...lights, `action-${step.advice.move.action}`] };
+      const { answer, nudge, lights } = wordsFor(state, step.advice);
+      return { step: answer, why: step.reasons.slice(0, REASONS_SHOWN).map(reasonText).join(' ') || nudge, lights: [...lights, `action-${step.advice.move.action}`] };
     }
     case 'bid': return bidLesson(state, step.amount);
     case 'dungeon': return dungeonLesson(state, step.draw);
@@ -105,5 +108,3 @@ export const lessonFor = (state: GameState, step: Step): Lesson => {
     default: return chooseLesson(state, step);
   }
 };
-
-const whyTurn = (state: GameState, { move }: Extract<Step, { kind: 'turn' }>['advice']) => wordsFor(state, move).nudge;

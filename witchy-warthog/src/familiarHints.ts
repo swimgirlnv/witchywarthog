@@ -1,4 +1,4 @@
-import type { AiAction } from './ai/aiPlayer';
+import type { Advice } from './ai/advice';
 import { REAGENTS, REAGENT_LABELS, reagentBundle } from './cardLists/reagents';
 import type { GameState, Player, ResourceOptions, Tower, Wizard } from './contexts/GameStateContext';
 import type { CompanionId } from './profile/familiars';
@@ -99,14 +99,17 @@ const convertWords = (state: GameState, { mix, resource, quantity, second, trans
   };
 };
 
-const recruitWords = (state: GameState, player: Player, { wizardId, bidAmount }: Record<string, any>) => {
+// Against one rival the opening bid is the only one. Otherwise start low.
+const recruitWords = (state: GameState, player: Player, { wizardId, bidAmount: price }: Record<string, any>, limit = price) => {
+  const isOnlyBid = state.players.length === 2;
+  const bidAmount = isOnlyBid ? price : Math.ceil(price / 3);
   const wizard = state.wizardsOnOffer.find(card => card.id === wizardId)!;
   const partner = partnerFor(wizard.power.name, player.towers, player.wizards);
   return {
     nudge: partner === 'match' ? `One of your towers is waiting for a ${wizard.power.name} wizard.`
       : partner === 'mixed' ? 'You have a tower standing empty. Someone should live there.'
       : 'One of those wizards would be good company.',
-    answer: `Duel for ${wizard.name}, and open with ${bidAmount} mana.`,
+    answer: `Duel for ${wizard.name}. ${isOnlyBid ? `Bid ${bidAmount} mana.` : `Open with ${bidAmount} mana, and stop at ${limit}.`}`,
     lights: [`card-${wizardId}`, ...(bidAmount === 1 ? ['confirm'] : [])],
   };
 };
@@ -124,12 +127,12 @@ const buildWords = (state: GameState, player: Player, { towerId, paymentMethod }
 };
 
 // What to do, a reason for it, and what to light up, in this order.
-export const wordsFor = (state: GameState, { action, payload }: AiAction): { nudge: string; answer: string; lights: string[] } => {
+export const wordsFor = (state: GameState, { move: { action, payload }, limit }: Pick<Advice, 'move' | 'limit'>): { nudge: string; answer: string; lights: string[] } => {
   const player = activePlayer(state);
   switch (action) {
     case 'gatherResources': return gatherWords(state, player, payload);
     case 'convertResourcesToMana': return convertWords(state, payload);
-    case 'recruitWizard': return recruitWords(state, player, payload);
+    case 'recruitWizard': return recruitWords(state, player, payload, limit);
     case 'createTower': return buildWords(state, player, payload);
     case 'researchSpell': return {
       nudge: payload.castNow ? 'There is a spell over there that you could cast right now.' : 'One of those spells would suit you.',
@@ -148,9 +151,10 @@ export const wordsFor = (state: GameState, { action, payload }: AiAction): { nud
   }
 };
 
-// Puts a move in the words of a familiar. After is the position the move is expected to lead to.
-export const hintFor = (state: GameState, move: AiAction, after: GameState, voice: CompanionId): Hint => {
-  const { nudge, answer, lights } = wordsFor(state, move);
+// Puts a move in the words of a familiar.
+export const hintFor = (state: GameState, advice: Pick<Advice, 'move' | 'limit' | 'after'>, voice: CompanionId): Hint => {
+  const { move, after } = advice;
+  const { nudge, answer, lights } = wordsFor(state, advice);
   const claimed = activePlayer(after).achievements.slice(activePlayer(state).achievements.length);
   const action = `action-${move.action}`;
   return {

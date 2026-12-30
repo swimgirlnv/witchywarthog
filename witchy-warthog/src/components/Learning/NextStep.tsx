@@ -27,7 +27,10 @@ export const LearningProvider: React.FC<ProviderProps> = ({ isActive, familiar =
   useEffect(() => {
     setLesson(null);
     if (!isWanted) return undefined;
-    const timer = window.setTimeout(() => setLesson(lessonFor(gameState, adviseStep(gameState))), THINK_MS);
+    const timer = window.setTimeout(() => {
+      const step = adviseStep(gameState);
+      setLesson(step && lessonFor(gameState, step));
+    }, THINK_MS);
     return () => window.clearTimeout(timer);
   }, [gameState, isWanted]);
   useLight(lesson && lesson.lights);

@@ -66,8 +66,8 @@ const OwnFamiliar: React.FC<Props> = ({ familiar, isAwake, points, canAsk }) => 
 
   const handleAsk = () => {
     if (!hint) {
-      const { move, after } = adviseTurn(gameState);
-      setHint(hintFor(gameState, move, after, companion.id));
+      const advice = adviseTurn(gameState);
+      setHint(advice && hintFor(gameState, advice, companion.id));
       setIsAnswered(false);
     } else if (!isAnswered) setIsAnswered(true);
     else setHint(null);

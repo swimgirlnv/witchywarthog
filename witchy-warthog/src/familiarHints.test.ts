@@ -37,7 +37,7 @@ describe('hints from a familiar', () => {
       for (let turn = 0; turn < 400 && !state.gameEnded; turn += 1) {
         if (state.currentPlayerIndex === 0 && !state.duel && !isPickingStart(state)) {
           listLegalActions(state).forEach(move => {
-            const { nudge, answer, answerLights } = hintFor(state, move, state, 'fox');
+            const { nudge, answer, answerLights } = hintFor(state, { move, after: state }, 'fox');
             kinds.add(move.action);
             [nudge, answer].forEach(text => {
               expect(text, JSON.stringify(move)).toMatch(/[.!]$/);
@@ -59,6 +59,6 @@ describe('hints from a familiar', () => {
       ...state, wizardDeck: [...state.wizardDeck].reverse(), spellDeck: [...state.spellDeck].reverse(), towerDeck: [...state.towerDeck].reverse(),
       familiarDeck: [...state.familiarDeck].reverse(), dungeonDeck: [...state.dungeonDeck].reverse(), resourceDeck: [...state.resourceDeck].reverse(),
     };
-    expect(adviseTurn(flipped).move).toEqual(adviseTurn(state).move);
+    expect(adviseTurn(flipped)!.move).toEqual(adviseTurn(state)!.move);
   });
 });
