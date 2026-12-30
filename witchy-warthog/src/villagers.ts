@@ -30,11 +30,7 @@ export const WIZARDS: Villager[] = [
   wizard('Walrus Warlock', 'left', ['My mustache is the source of my power.', 'In my day we walked uphill both ways.', 'Call this cold?']),
 ];
 
-// Always somewhere in the village, because there is a trophy for whoever pets it.
-export const VILLAGE_CAT = 'cat';
-
 export const FAMILIARS: Villager[] = [
-  { id: 'cat', name: 'Hearth Cat', gait: 'hop', faces: 'right', size: 0.6, lines: ['Mrrp?', 'Prrrrr.', 'Mrow.'] },
   { id: 'fox', name: 'Summoner Fox', gait: 'hop', faces: 'right', size: 0.62, lines: ['Yip!', 'Yip yip!', 'Hrrr?'] },
   { id: 'wolf', name: 'Spirit Wolf', gait: 'hop', faces: 'right', size: 0.72, lines: ['Awoo!', 'Woof.', 'Snff snff.'] },
   { id: 'deer', name: 'Magical Deer', gait: 'leap', faces: 'right', size: 0.78, lines: ['Fweee!', 'Snort.', 'Flutter flutter.'] },
@@ -43,7 +39,9 @@ export const FAMILIARS: Villager[] = [
 ];
 
 // These have found a good spot.
+export const VILLAGE_CAT = 'cat';
 export const RESIDENTS: (Villager & { at: [number, number] })[] = [
+  { id: VILLAGE_CAT, name: 'Hearth Cat', gait: 'stay', faces: 'right', size: 0.95, at: [592, 618], lines: ['Mrrp?', 'Prrrrr.', 'Mrow.'] },
   { id: 'raven', name: 'Undead Raven', gait: 'stay', faces: 'right', size: 0.7, at: [1046, 716], lines: ['Caw.', 'Nevermore. Or maybe later.', 'The skull is my roommate.'] },
   { id: 'serpent', name: 'Transmuted Serpent', gait: 'stay', faces: 'right', size: 0.85, at: [1262, 812], lines: ['Ssssoup?', 'Ssstir it for me.', 'Sssalutations.'] },
 ];
@@ -70,9 +68,18 @@ export const DOORSTEPS = Object.keys(SPOTS).filter(id => SPOTS[id].isDoorstep);
 // How tall a wizard is with their feet at this height in the picture.
 export const heightAt = (y: number) => Math.max(38, (y - 330) * 0.36);
 
+export const WALKER_COUNT = 3;
+export const isWizard = (villager: Villager) => WIZARDS.includes(villager);
+
+// Whoever comes to the village next, now that these are in it. There is always a wizard among them.
+export const nextVisitor = (present: Villager[], random = Math.random): Villager => {
+  const others = [...WIZARDS, ...FAMILIARS].filter(villager => !present.includes(villager) && (present.some(isWizard) || isWizard(villager)));
+  return others[Math.floor(random() * others.length)];
+};
+
 // Where to go from here. Never to a spot that somebody else has, and not straight back unless there is nothing else.
-export const nextSpot = (from: string, before: string | null, taken: string[], random = Math.random): string | null => {
-  const free = SPOTS[from].to.filter(id => SPOTS[id].isDoorstep || !taken.includes(id));
+export const nextSpot = (from: string, before: string | null, taken: string[], canLeave = true, random = Math.random): string | null => {
+  const free = SPOTS[from].to.filter(id => (SPOTS[id].isDoorstep ? canLeave : !taken.includes(id)));
   const onward = free.filter(id => id !== before);
   const choices = onward.length > 0 ? onward : free;
   return choices[Math.floor(random() * choices.length)] ?? null;

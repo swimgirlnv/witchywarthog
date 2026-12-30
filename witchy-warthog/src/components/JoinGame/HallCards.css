@@ -6,6 +6,7 @@
 }
 
 .hall-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.hall-cards > .play-together, .hall-cards > .friends-now { grid-column: 1 / -1; }
 .scene-card, .play-together, .friends-now { position: relative; overflow: hidden; border: 1px solid var(--bronze); border-radius: 10px; background: var(--night); box-shadow: 0 12px 30px rgba(8, 3, 24, 0.5); }
 /* The inner line of the frame lies over the painting. */
 :is(.scene-card, .play-together, .friends-now)::after { content: ''; position: absolute; inset: 0; border-radius: 9px; box-shadow: var(--frame); pointer-events: none; }
@@ -78,46 +79,11 @@
   .hall-aside { width: 600px; }
 }
 
-/* Cards on both sides, and the village between them. */
+/* Fills the window, and the paintings give way when there is more to show. */
 @media (min-width: 1100px) {
-  .hall-wide:has(.hall-cards) .hall-content { display: flex; flex-direction: column; max-width: 1800px; min-height: calc(100vh - 36px); }
-  .hall-cards { flex: 1 1 0px; min-height: 500px; grid-template-columns: clamp(310px, 25.5vw, 400px) minmax(0, 1fr) clamp(220px, 18vw, 290px); grid-template-rows: minmax(0, 1fr); gap: 12px; }
-  .hall-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-  .hall-side:last-of-type { grid-column: 3; }
-  .hall-side .scene-card { flex: 1 1 0; min-height: 84px; }
-  .hall-side .scene-card-words { padding: 30px 18px 13px; }
-  .hall-side .scene-pair { display: contents; }
-  .hall-side .scene-pair .scene-card { flex-grow: 0.55; min-height: 74px; }
-  .hall-side .scene-pair .scene-card-words { padding: 14px 18px 10px; }
-  .play-together { flex: 0 1 auto; min-height: 0; justify-content: flex-start; padding: 80px 20px 14px; }
-  .play-together-picture { height: 190px; }
-  .play-together h2 { margin-bottom: 10px; }
-  .play-together-ways { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-height: 0; }
-  .open-games { flex: 0 1 auto; min-height: 50px; }
-  .play-together .public-games { overflow: hidden; }
-  .friends-now { flex: none; flex-wrap: wrap; gap: 6px 14px; padding: 12px 20px; }
-  .friends-now h2 { flex: 1; }
-  .friends-now ul { order: 1; flex: 1 1 100%; flex-direction: column; gap: 6px; max-height: 144px; overflow: hidden auto; }
-  .friends-now .friends-away { order: 1; flex: 1 1 100%; }
-  .friend-here { justify-content: space-between; }
-  /* The village behind the page can be clicked wherever no card is in the way. */
-  .hall:has(.hall-cards), .hall:has(.hall-cards) .hall-content, .hall-cards, .hall-side { pointer-events: none; }
-  .hall:has(.hall-cards) :is(.hall-header a, .hall-header button, .hall-returns, .play-together, .friends-now, .scene-card, .hall-error) { pointer-events: auto; }
-  .hall:has(.hall-cards) :is(.hall-header, .hall-returns, .hall-error) { position: relative; z-index: 1; }
-}
-@media (min-width: 1100px) and (max-height: 760px) {
-  .play-together { padding-top: 24px; }
-  .play-together-picture { height: 120px; }
-  .friends-now ul { max-height: 92px; }
-  .hall-side .scene-card { min-height: 76px; }
-  .hall-side .scene-card-words { padding-bottom: 9px; }
-}
-@media (max-width: 1099px) {
-  /* The village comes first, and the two sides take no part in the grid. */
-  .hall-side { display: contents; }
-  .hall-cards > .walkers, .hall-cards .play-together, .hall-cards .friends-now { grid-column: 1 / -1; }
-  .hall-cards > .walkers { order: -1; }
-  .hall-cards .friends-now { order: 1; }
+  .hall:has(.hall-cards) .hall-content { display: flex; flex-direction: column; min-height: calc(100vh - 36px); }
+  .hall-cards { flex: 1; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .hall-cards > .play-together { grid-column: 1; grid-row: 1 / span 2; padding-top: 70px; }
 }
 @media (max-width: 560px) {
   .hall-cards { gap: 10px; }
@@ -140,18 +106,18 @@
 @media (prefers-reduced-motion: reduce) { .scene-card img { transition: none; } .scene-card:hover img { transform: none; } }
 
 /* ── The village without the cards ── */
-.hall-clears { transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.4s ease, visibility 0s; }
-.hall:has(.cleared) .hall-clears { visibility: hidden; opacity: 0; transition: transform 0.6s cubic-bezier(0.5, 0, 0.7, 0.4), opacity 0.6s ease, visibility 0s 0.6s; }
-.hall:has(.cleared) .hall-profile, .hall:has(.cleared) .hall-side:last-of-type { transform: translateX(110%); }
-.hall:has(.cleared) .hall-side:first-child { transform: translateX(-110%); }
-.hall:has(.cleared) .hall-returns { transform: translateY(-40px); }
-html:has(.hall .cleared) { overflow: hidden; }
-@media (max-width: 1099px) {
-  .hall:has(.cleared) .hall-side > * { visibility: hidden; }
-  .hall:has(.cleared) .hall-header { position: relative; z-index: 1; pointer-events: none; }
-  .hall:has(.cleared) .village-visit { pointer-events: auto; }
-}
-@media (prefers-reduced-motion: reduce) { .hall .hall-clears { transition: none !important; transform: none !important; } }
+/* Everything leaves by the side that is closest. */
+.hall-cards > *, .hall-returns, .hall-aside .hall-profile { transition: transform 0.6s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.4s ease, visibility 0s; }
+.hall.cleared :is(.hall-cards > *, .hall-returns, .hall-profile) { visibility: hidden; opacity: 0; transform: translateX(60vw); transition: transform 0.6s cubic-bezier(0.5, 0, 0.7, 0.4), opacity 0.6s ease, visibility 0s 0.6s; }
+.hall.cleared .play-together { transform: translateX(-60vw); }
+.hall.cleared .friends-now { transform: translateY(40vh); }
+.hall.cleared .hall-returns { transform: translateY(-40vh); }
+html:has(.hall.cleared) { overflow: hidden; }
+/* The village lies under the page, and can be clicked everywhere but on the button. */
+.hall.cleared, .hall.cleared .hall-content { pointer-events: none; }
+.hall.cleared .hall-header { position: relative; z-index: 1; }
+.hall.cleared .village-visit { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .hall :is(.hall-cards > *, .hall-returns, .hall-profile) { transition: none !important; transform: none !important; } }
 
 /* ── Games that are waiting ── */
 .hall:has(.hall-cards) .hall-return { border: 1px solid var(--ww-gold); border-radius: 10px; background: linear-gradient(rgba(58, 36, 66, 0.95), rgba(34, 20, 46, 0.97)); }

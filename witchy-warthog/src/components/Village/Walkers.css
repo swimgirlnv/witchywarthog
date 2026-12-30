@@ -1,8 +1,8 @@
 /* The wizards and familiars in the village on the join page. Only transform and opacity move, because those don't make
    the browser draw the page again. Colors that start with --ww- come from GameBoard.css. */
 
-/* Lies over the scenery and under the cards. The stage has the size and place of the village picture in Backdrop.css. */
-.walkers { position: fixed; inset: 0; height: 100lvh; overflow: hidden; pointer-events: none; }
+/* Lies over the scenery. The stage has the size and place of the village picture in Backdrop.css. */
+.walkers { animation: fade-in 0.6s ease-out; position: fixed; inset: 0; height: 100lvh; overflow: hidden; pointer-events: none; }
 .walkers-stage {
   position: absolute;
   left: 50%;
@@ -14,26 +14,17 @@
 }
 /* A pixel of the village picture. */
 .walkers-stage > * { --unit: calc(1cqw / 17.42); }
-.hall-side { position: relative; z-index: 1; }
 
-/* ── On narrow windows, a picture of its own ── */
-.walkers.framed { position: relative; inset: auto; z-index: 0; height: clamp(250px, 32vw, 330px); border: 1px solid var(--bronze); border-radius: 10px; }
-.walkers.framed::after { content: ''; position: absolute; inset: 0; z-index: 3000; border-radius: 9px; box-shadow: var(--frame); }
-/* The part with the path. */
-.walkers.framed :is(.village-stage, .walkers-stage, .walkers-ground > img) {
-  --wide: max(100%, 900px);
+/* ── On narrow windows it can be pushed sideways ── */
+.walkers.narrow { height: 100dvh; overflow: auto hidden; pointer-events: auto; scrollbar-width: none; }
+.walkers.narrow :is(.village-stage, .walkers-stage, .walkers-ground > img) {
   position: absolute;
-  left: min(0px, max(100% - var(--wide), 50% - 0.53 * var(--wide)));
+  left: 0;
   top: 0;
-  width: var(--wide);
+  width: max(100vw, 100dvh * 1742 / 990);
   aspect-ratio: 1742 / 990;
-  transform: translateY(-42%);
+  transform: none;
 }
-
-/* With the cards gone it fills the window, and can be pushed sideways. */
-.walkers.framed.open { position: fixed; inset: 0; z-index: 0; height: 100dvh; border: none; border-radius: 0; overflow: auto hidden; pointer-events: auto; scrollbar-width: none; }
-.walkers.framed.open::after { display: none; }
-.walkers.framed.open :is(.village-stage, .walkers-stage, .walkers-ground > img) { --wide: max(100vw, 100dvh * 1742 / 990); left: 0; transform: none; }
 
 /* ── Everybody ── */
 /* Drawn at full size and made smaller, so that they stay sharp. */
@@ -55,12 +46,13 @@
 .walker span { position: relative; display: block; height: 100%; }
 .walker-turned { transform: scaleX(-1); }
 .walker img { display: block; width: auto; max-width: none; height: 100%; transform-origin: 50% 100%; user-select: none; }
-.walker button:hover img { filter: brightness(1.18); }
+.walker button:hover img { filter: brightness(1.18) !important; }
 
-/* As dark as the ground they stand on, see .village-shade. */
-.walkers-dawn :is(.walker span, .season-find, .merchant-stall) { filter: brightness(0.78); }
-.walkers-dusk :is(.walker span, .season-find, .merchant-stall) { filter: brightness(0.74) saturate(1.05); }
-.walkers-night :is(.walker span, .season-find, .merchant-stall) { filter: brightness(0.56) saturate(0.88) hue-rotate(-8deg); }
+/* As dark as the ground they stand on, see .village-shade. On the pictures themselves, because around something that moves it
+   would have to be worked out again for every frame. */
+.walkers-dawn :is(.walker img, .season-find > *, .merchant-stall img) { filter: brightness(0.78); }
+.walkers-dusk :is(.walker img, .season-find > *, .merchant-stall img) { filter: brightness(0.74) saturate(1.05); }
+.walkers-night :is(.walker img, .season-find > *, .merchant-stall img) { filter: brightness(0.56) saturate(0.88) hue-rotate(-8deg); }
 
 /* ── How they move ── */
 .walker-walk img { animation: walker-breathe 3.4s ease-in-out infinite alternate; }

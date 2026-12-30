@@ -4,7 +4,6 @@ import { loadLeftRoom, loadSoloGame, loadStoryGame, useGameState } from '../../c
 import { chapterOf } from '../../campaign';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import HolidayReturn from '../Holiday/HolidayReturn';
-import { useMerchantDay } from '../Merchant/Merchant';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
 import { SEASON } from '../Village/season';
@@ -34,7 +33,6 @@ const GameHall: React.FC<GameHallProps> = ({
   const { activeRoomCode, resumeSoloGame, resumeStoryGame } = useGameState();
   const navigate = useNavigate();
   const isSlow = useSlowComputer();
-  const isMerchantHere = useMerchantDay();
   const [isVillageOpen, setIsVillageOpen] = useState(false);
   // Read again on every visit, because games come and go while this page is closed.
   const [soloGame] = useState(loadSoloGame);
@@ -67,19 +65,19 @@ const GameHall: React.FC<GameHallProps> = ({
     <HallPage
       title="Witchy Warthog"
       isWide
+      isCleared={isVillageOpen}
       subtitle="Gather your allies and claim arcane glory"
       aside={(
         <div className="hall-aside">
           <button type="button" className="village-visit" onClick={() => setIsVillageOpen(!isVillageOpen)}>
             <strong>{isVillageOpen ? 'Back to the games' : 'Village square'}</strong>
-            {isMerchantHere && !isVillageOpen && <span>The merchant is here</span>}
           </button>
-          <div className="hall-profile hall-clears">{uid && <ProfileChip uid={uid} />}</div>
+          <div className="hall-profile">{uid && <ProfileChip uid={uid} />}</div>
         </div>
       )}
     >
       {error && <p className="hall-error" role="alert">{error}</p>}
-      <div className="hall-returns hall-clears">
+      <div className="hall-returns">
         {canReturnToGame && (
           <section className="hall-return" aria-label="Your game">
             <p>Your online game {activeRoomCode} is waiting for you</p>
@@ -109,14 +107,12 @@ const GameHall: React.FC<GameHallProps> = ({
       </div>
       {uid && <LetterPile uid={uid} />}
 
-      <div className={`hall-cards ${isVillageOpen ? 'cleared' : ''}`}>
-        <div className="hall-side hall-clears">
-          <PlayTogether uid={uid} busy={busy} onCreate={onCreate} onJoin={onJoin} />
-          {uid && <FriendsNow uid={uid} />}
-        </div>
-        <div className="hall-side hall-clears">{uid && <ActivityCards uid={uid} isStill={isSlow} />}</div>
-        <Walkers uid={uid} isStill={isSlow} picture={VILLAGES[SEASON]} isOpen={isVillageOpen} />
+      <div className="hall-cards">
+        <PlayTogether uid={uid} busy={busy} onCreate={onCreate} onJoin={onJoin} />
+        {uid && <ActivityCards uid={uid} isStill={isSlow} />}
+        {uid && <FriendsNow uid={uid} />}
       </div>
+      {isVillageOpen && <Walkers uid={uid} picture={VILLAGES[SEASON]} />}
     </HallPage>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { DOORSTEPS, FAMILIARS, heightAt, nextSpot, RESIDENTS, SPOTS, VILLAGE_CAT, WIZARDS, type Villager } from '../../villagers';
+import { DOORSTEPS, heightAt, isWizard, nextSpot, nextVisitor, RESIDENTS, SPOTS, VILLAGE_CAT, WALKER_COUNT, type Villager } from '../../villagers';
 import Merchant, { useMerchantDay } from '../Merchant/Merchant';
 import Relic from '../WizardRoom/Relic';
 import { useWeather } from '../../services/weather';
@@ -15,8 +15,6 @@ import './Walkers.css';
 
 const pictures = import.meta.glob('../../assets/walkers/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-const WIZARD_COUNT = 5;
-const FAMILIAR_COUNT = 3;
 // In the picture's pixels per second, for somebody a hundred tall. Those further away cover less ground.
 const PACE: Record<Villager['gait'], number> = { walk: 34, hop: 42, leap: 60, fly: 58, stay: 0 };
 const REST_MS = [1200, 6500];
@@ -30,8 +28,6 @@ const COLORS = ['#ffe08a', '#c9a4ff', '#8fe6ff', '#ffffff'];
 const between = ([low, high]: number[]) => low + Math.random() * (high - low);
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const shuffled = <T,>(list: T[]) => list.map(item => ({ item, order: Math.random() })).sort((a, b) => a.order - b.order).map(({ item }) => item);
-
-const isCat = ({ id }: Villager) => id === VILLAGE_CAT;
 
 interface Walk {
   villager: Villager;
@@ -64,18 +60,14 @@ const whereNow = ({ from, to, startedAt, ms }: Walk): [number, number] => {
 };
 
 const gather = (): Walk[] => {
-  const crowd = shuffled([...shuffled(WIZARDS).slice(0, WIZARD_COUNT), ...FAMILIARS.filter(isCat), ...shuffled(FAMILIARS.filter(familiar => !isCat(familiar))).slice(0, FAMILIAR_COUNT - 1)]);
   const spots = shuffled(Object.keys(SPOTS).filter(id => !SPOTS[id].isDoorstep));
+  const crowd: Villager[] = [];
+  while (crowd.length < WALKER_COUNT) crowd.push(nextVisitor(crowd));
   return crowd.map((villager, index) => standing(villager, spots[index]));
 };
 
-// Somebody of the same kind who isn't in the village yet.
-const visitor = (walks: Walk[], leaving: Villager): Walk => {
-  if (isCat(leaving)) return standing(leaving, pick(DOORSTEPS));
-  const kind = WIZARDS.includes(leaving) ? WIZARDS : FAMILIARS;
-  const others = kind.filter(villager => villager === leaving || !walks.some(walk => walk.villager === villager));
-  return standing(pick(others), pick(DOORSTEPS));
-};
+const present = (walks: Walk[], except: Walk) =>
+  walks.filter(walk => walk !== except && !walk.isAway && !SPOTS[walk.spot].isDoorstep).map(({ villager }) => villager);
 
 const useWalks = (isStill: boolean) => {
   const [walks, setWalks] = useState(gather);
@@ -95,11 +87,11 @@ const useWalks = (isStill: boolean) => {
           change(index, update);
         }, wait);
       };
-      if (walk.isAway) then(between(AWAY_MS), (current, all) => visitor(all, current.villager));
+      if (walk.isAway) then(between(AWAY_MS), (current, all) => standing(nextVisitor([...all.filter(other => other !== current).map(other => other.villager)]), pick(DOORSTEPS)));
       else if (walk.ms > 0) then(Math.max(0, walk.startedAt + walk.ms - performance.now()), current => ({ ...current, from: current.to, ms: 0, isAway: Boolean(SPOTS[current.spot].isDoorstep) }));
       else {
         then(SPOTS[walk.spot].isDoorstep ? 60 : between(REST_MS), (current, all) => {
-          const next = nextSpot(current.spot, current.before, all.map(other => other.spot));
+          const next = nextSpot(current.spot, current.before, all.map(other => other.spot), !isWizard(current.villager) || present(all, current).some(isWizard));
           return next ? { ...heading(current, current.from, next), spot: next, before: current.spot } : { ...current };
         });
       }
@@ -165,19 +157,14 @@ const Figure: React.FC<{
   </div>
 );
 
-// The village itself, with everybody who is out. On wide windows it is the scenery behind the page, and on narrow
-// ones it is a picture between the cards.
-const Walkers: React.FC<{
-  uid: string | null;
-  isStill: boolean;
-  picture: string;
-  // The cards are out of the way, and the village fills the window.
-  isOpen: boolean;
-}> = ({ uid, isStill, picture, isOpen }) => {
+// The village without the cards, with everybody who is out. It has the scenery behind the page to itself, and on
+// narrow windows it brings its own, which can be pushed sideways.
+const Walkers: React.FC<{ uid: string | null; picture: string }> = ({ uid, picture }) => {
   const part = usePartOfDay();
   const weather = useWeather();
   const isWide = useMediaQuery('(min-width: 1100px)');
-  const isCalm = useMediaQuery('(prefers-reduced-motion: reduce)') || isStill;
+  // They walk on slow computers too, because an empty stare is worse than a stutter.
+  const isCalm = useMediaQuery('(prefers-reduced-motion: reduce)');
   const { walks, hold } = useWalks(isCalm);
   const { find, found } = useSecrets(uid);
   const isMerchantHere = useMerchantDay();
@@ -194,11 +181,11 @@ const Walkers: React.FC<{
   // A phone shows a part of the village at a time, and starts with the path.
   useEffect(() => {
     const { current } = view;
-    if (current) current.scrollLeft = isOpen && !isWide ? current.scrollWidth * PATH_AT - current.clientWidth / 2 : 0;
-  }, [isOpen, isWide]);
+    if (current) current.scrollLeft = !isWide ? current.scrollWidth * PATH_AT - current.clientWidth / 2 : 0;
+  }, [isWide]);
 
   const speak = (villager: Villager) => {
-    if (isCat(villager)) {
+    if (villager.id === VILLAGE_CAT) {
       pets.current += 1;
       if (pets.current >= PETS_FOR_TROPHY) find('secret-cat');
     }
@@ -211,13 +198,13 @@ const Walkers: React.FC<{
   const lineOf = ({ id }: Villager) => (spoken?.id === id ? spoken : undefined);
 
   return (
-    <section ref={view} className={`walkers walkers-${part} ${isWide ? '' : 'framed'} ${isOpen ? 'open' : ''} ${isCalm ? 'still' : ''}`} aria-label="The village">
+    <section ref={view} className={`walkers walkers-${part} ${isWide ? '' : 'narrow'} ${isCalm ? 'still' : ''}`} aria-label="The village">
       {!isWide && <div className="walkers-ground"><img src={picture} alt="" /><VillageScene weather={weather} /></div>}
       <div className="walkers-stage">
         <RuneStone />
         <SeasonFind onFinish={find} />
-        {isOpen && <Fireflies onCatch={() => find('secret-firefly')} />}
-        {isOpen && uid && isMerchantHere && <Merchant uid={uid} />}
+        <Fireflies onCatch={() => find('secret-firefly')} />
+        {uid && isMerchantHere && <Merchant uid={uid} />}
         {RESIDENTS.map(villager => (
           <Figure key={villager.id} villager={villager} at={villager.at} line={lineOf(villager)} onPoke={() => speak(villager)} />
         ))}
