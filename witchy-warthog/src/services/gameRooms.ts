@@ -16,6 +16,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import type { GameState } from '../contexts/GameStateContext';
+import type { HouseRuleId } from '../houseRules';
 import { onWake, reconnect } from './connection';
 import { listenToConnection, listenToDoc, listenToQuery } from './live';
 
@@ -39,6 +40,10 @@ export interface GameRoom {
   status: 'lobby' | 'playing';
   // Rooms created before this field existed count as private.
   visibility?: RoomVisibility;
+  // Chosen by the host in the lobby.
+  houseRules?: HouseRuleId[];
+  // Played without the harmful spells. The host decides.
+  friendly?: boolean;
   createdAt: number;
   updatedAt?: number;
   startedAt?: number;
@@ -166,6 +171,12 @@ export const joinRoom = async (
 
 export const setRoomVisibility = (code: string, visibility: RoomVisibility): Promise<void> =>
   updateDoc(roomRef(code), { visibility, updatedAt: Date.now() });
+
+export const setHouseRules = (code: string, houseRules: HouseRuleId[]): Promise<void> =>
+  updateDoc(roomRef(code), { houseRules, updatedAt: Date.now() });
+
+export const setRoomFriendly = (code: string, friendly: boolean): Promise<void> =>
+  updateDoc(roomRef(code), { friendly, updatedAt: Date.now() });
 
 export const checkInLobby = (code: string): Promise<void> =>
   updateDoc(roomRef(code), { updatedAt: Date.now() });

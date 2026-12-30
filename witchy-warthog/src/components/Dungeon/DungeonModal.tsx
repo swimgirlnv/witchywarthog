@@ -69,7 +69,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
     <Dialog
       title="Into the dungeon"
       icon={iconPicture('key')}
-      hint={`At ${maxHits} hits you leave with nothing.`}
+      hint={`At ${maxHits} hit${maxHits === 1 ? '' : 's'} you leave with nothing.`}
       tone="dungeon"
       footer={(
         <>

@@ -100,6 +100,14 @@ const SPELL_FACES: SpellFace[] = [
   ongoing('Wild', 'archMage', 'Arch-Mage', { mandrake: 1, sulphur: 1, toadstool: 1, horn: 1, nightshade: 1, foxglove: 1, eyeOfNewt: 1 }, '+3 VP for each different wizard school you own. Counts as any school when scoring.'),
 ];
 
+// The spells with a star at the bottom of the printed card. The rulebook's optional rules (page 15) take them out
+// for a game without 'gotcha' moments: they hurt a rival, or only protect against the ones that do.
+const STARRED = new Set([
+  'charm', 'demonicPossession', 'destroyCard', 'earthquake', 'energyPulse', 'invisibilityPotion', 'manaDrain', 'obscure',
+  'secretSociety', 'spellShield', 'swapo',
+]);
+export const isStarred = (spell: Pick<Spell, 'effect'>) => STARRED.has(spell.effect);
+
 // The one spell without a fixed price: any number of this reagent.
 export const variableCost = (spell: Pick<Spell, 'effect'>): Reagent | null =>
   spell.effect === 'invisibilityPotion' ? 'eyeOfNewt' : null;

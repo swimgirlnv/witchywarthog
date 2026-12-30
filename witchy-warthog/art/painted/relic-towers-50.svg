@@ -1,10 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
   <g id="still">
-    <path t="stone" round="8" ink="1.1" fill="#a79fc4" d="M22 34h28l4 35H18z" />
-    <path round="8" ink="1.1" fill="#a33a5a" d="M16 35L36 5l20 30z" />
-    <path t="stone" round="8" ink="1.1" fill="#a79fc4" d="M8 48h14v21H6zM50 48h14l2 21H50z" />
-    <path t="glow" ink="0" fill="#ffd76a" d="M32 50v-6a4 5 0 0 1 8 0v6z" />
-    <path t="glow" ink="0" fill="#ffd76a" d="M12 58h5v6h-5zM55 58h5v6h-5z" />
-    <path t="wood" a="0" round="8" ink="1.1" fill="#6b4020" d="M30 69v-8a6 6 0 0 1 12 0v8z" />
+    <path t="cel" fill="#bca8f0" lit="1" sun="-90" glint="#f0e4ff" cool="#58d8ff" coolsun="185" coolwide="1.2" ink="1.1" far="#5c4498" d="M6 49L21 49L22 69L5 69Z" />
+    <path t="cel" fill="#ff7cac" a="70" ink="1.1" lit="1.4" sun="-30" glint="#ffd0dc" far="#7c1c58" d="M4 50L13.500 31L23 50Q13 53 4 50Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="0.8" far="#c8741c" d="M13.5 28a2 2 0 1 0 .1 0Z" />
+    <path t="glow" fill="#ffe88c" ink="0.8" d="M11 61L11 57Q13.500 53 16 57L16 61Z" />
+    <path t="cel" fill="#bca8f0" lit="1" sun="270" glint="#f0e4ff" cool="#58d8ff" coolsun="-5" coolwide="1.2" ink="1.1" far="#5c4498" d="M66.0 49.0L51.0 49.0L50.0 69.0L67.0 69.0Z" />
+    <path t="cel" fill="#ff7cac" a="110" ink="1.1" lit="1.4" sun="210" glint="#ffd0dc" far="#7c1c58" d="M68.0 50.0L58.5 31.0L49.0 50.0Q59.0 53.0 68.0 50.0Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="250" glint="#fffbe0" dark="1.5" ink="0.8" far="#c8741c" d="M58.5 28a2 2 0 1 0 .1 0Z" />
+    <path t="glow" fill="#ffe88c" ink="0.8" d="M61.0 61.0L61.0 57.0Q58.5 53.0 56.0 57.0L56.0 61.0Z" />
+    <path t="cel" fill="#d0bcff" a="60" ink="1.2" lit="1.6" sun="-10" glint="#ffe0d0" cool="#58d8ff" coolsun="185" coolwide="1.6" dark="0" far="#5c4498" d="M22 34L50 34L53 69L19 69Z" />
+    <path t="flat" fill="none" stroke="#4c3880" stroke-width="0.8" stroke-linecap="round" d="M23 44L28 44" />
+    <path t="flat" fill="none" stroke="#4c3880" stroke-width="0.8" stroke-linecap="round" d="M43 42L49 42" />
+    <path t="flat" fill="none" stroke="#4c3880" stroke-width="0.8" stroke-linecap="round" d="M22 58L27 58" />
+    <path t="flat" fill="none" stroke="#4c3880" stroke-width="0.8" stroke-linecap="round" d="M45 56L51 56" />
+    <path t="flat" fill="none" stroke="#4c3880" stroke-width="0.8" stroke-linecap="round" d="M44 50L48 50" />
+    <path t="flat" fill="none" stroke="#4c3880" stroke-width="0.8" stroke-linecap="round" d="M25 50L29 50" />
+    <path t="cel" fill="#ff7cac" a="75" ink="1.3" lit="2" sun="-15" glint="#ffd0dc" cool="#a87cff" coolsun="180" coolwide="1.4" far="#6c1450" d="M15 35Q29 26 33 5L36 1L39 5Q43 26 57 35Q36 42 15 35Z" />
+    <path t="stroke" fill="#7c1c58" size="0.9" rim="0" ink="0" d="M34 12Q32 26 25 35" />
+    <path t="stroke" fill="#7c1c58" size="0.9" rim="0" ink="0" d="M36.500 12Q37 26 37 38" />
+    <path t="stroke" fill="#7c1c58" size="0.9" rim="0" ink="0" d="M38.500 14Q42 26 47 35" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M14 34Q36 42 58 34L58 37.500Q36 46 14 37.500Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="0.7" far="#c8741c" d="M36.00 -1.30L37.01 1.12L39.61 1.33L37.63 3.03L38.23 5.57L36.00 4.21L33.77 5.57L34.37 3.03L32.39 1.33L34.99 1.12Z" />
+    <path t="cel" fill="#fff8b0" ink="1.1" lit="0" far="#ffb030" d="M36 42.5a5 5 0 1 0 .1 0Z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="0.8" stroke-linecap="round" d="M36 42.500L36 52.500" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="0.8" stroke-linecap="round" d="M31 47.500L41 47.500" />
+    <path t="cel" fill="#c07a40" ink="1.2" lit="0.8" far="#4c2018" d="M29 69L29 62Q36 52 43 62L43 69Z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="0.8" stroke-linecap="round" d="M36 58L36 69" />
+    <circle t="glow" cx="39" cy="64.5" r="0.9" fill="#ffe070" ink="0" rim="none" />
   </g>
 </svg>
