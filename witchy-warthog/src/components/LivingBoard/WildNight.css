@@ -1,0 +1,76 @@
+/* A round of wild magic: a full moon or a meteor shower. Like the rest of the living board, only opacity and transform move. */
+.ww-wild { position: absolute; inset: 0; animation: ww-wild-in 4s ease-in-out; transition: opacity 4s ease-in-out; }
+.ww-wild.leaving { opacity: 0; }
+@keyframes ww-wild-in { from { opacity: 0; } }
+
+/* The panels let a little more of the sky through. */
+body[data-wild] .ww-panel { background: color-mix(in srgb, var(--ww-panel) 91%, transparent); }
+.ww-panel { transition: background-color 4s ease-in-out; }
+
+/* ── Full moon ── */
+.sky-moon { opacity: 1; transition: transform 4s ease-in-out, opacity 4s ease-in-out; }
+body[data-wild='full-moon'] .sky-moon { opacity: 0; }
+.ww-moonlight { position: absolute; inset: 0; background: linear-gradient(rgba(40, 62, 140, 0.5), rgba(96, 130, 214, 0.34) 55%, rgba(24, 34, 92, 0.5)); }
+/* Crosses the table once, slowly. */
+.ww-moon-path { position: absolute; inset: 0; animation: ww-moon-cross 300s linear both; will-change: transform; }
+.ww-full-moon {
+  --moon: clamp(230px, 27vw, 440px);
+  position: absolute;
+  left: 6%;
+  top: calc(var(--moon) * -0.16);
+  width: var(--moon);
+  height: var(--moon);
+  animation: ww-moon-rise 7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.ww-full-moon::before { content: ''; position: absolute; inset: -55%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 244, 204, 0.75) 40%, rgba(178, 208, 255, 0.3) 62%, transparent); }
+.ww-full-moon img { position: relative; display: block; width: 100%; height: 100%; }
+@keyframes ww-moon-cross { to { transform: translateX(62vw); } }
+@keyframes ww-moon-rise { from { transform: translateY(70vh); } }
+
+.ww-moth { position: absolute; width: 54px; height: 54px; animation: ww-fly var(--fly-time) ease-in-out var(--fly-start) infinite alternate; will-change: transform; }
+.ww-moth b { display: block; position: relative; width: 100%; height: 100%; transform: rotate(var(--lean)); }
+.ww-moth img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ww-moth img:not(:last-child) { animation: ww-flap var(--flap-time) ease-in-out infinite alternate; }
+.ww-moth img.left { scale: -1 1; }
+@keyframes ww-flap { from { transform: scaleX(1); } to { transform: scaleX(0.3); } }
+
+/* ── Meteor shower ── */
+.ww-aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 25% 12%, rgba(120, 72, 240, 0.5), transparent),
+    radial-gradient(55% 50% at 80% 30%, rgba(48, 150, 220, 0.4), transparent),
+    linear-gradient(rgba(14, 8, 52, 0.62), rgba(28, 20, 84, 0.4));
+}
+.ww-meteor {
+  position: absolute;
+  width: calc(360px * var(--size));
+  height: calc(67.5px * var(--size));
+  background-size: 100% 100%;
+  opacity: 0;
+  animation: ww-meteor var(--time) linear var(--start) infinite;
+  will-change: transform, opacity;
+}
+@keyframes ww-meteor {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateX(-45vmax) scale(0.75); }
+  2%, 10% { opacity: 1; }
+  13%, to { opacity: 0; transform: rotate(var(--angle)) translateX(45vmax) scale(1); }
+}
+/* Keeps falling behind an open window, because a pause would put it out of step with the other players. */
+body:has(.ww-dialog-overlay) .ww-air .ww-meteor { animation-play-state: running; }
+
+@media (max-width: 760px) {
+  .ww-moth { width: 36px; height: 36px; }
+  .ww-moth:nth-of-type(n + 4) { display: none; }
+  .ww-meteor { width: calc(230px * var(--size)); height: calc(43px * var(--size)); }
+}
+
+/* The night still changes, but nothing moves. */
+.ww-air.still :is(.ww-wild, .ww-moon-path, .ww-full-moon) { animation: none; }
+.ww-air.still :is(.ww-moth, .ww-meteor) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ww-wild, .ww-moon-path, .ww-full-moon { animation: none; }
+  .ww-wild, .sky-moon, .ww-panel { transition: none; }
+  .ww-moth, .ww-meteor { display: none; }
+}

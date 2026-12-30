@@ -7,7 +7,8 @@ export type SoundName =
   | 'duel' | 'bid' | 'duelWon' | 'duelOver'
   | 'dungeon' | 'treasure' | 'hit' | 'defeat'
   | 'owl' | 'letter'
-  | 'gameOver' | 'victory';
+  | 'gameOver' | 'victory'
+  | 'page';
 
 interface Tone {
   at: number;
@@ -203,6 +204,11 @@ export const SOUNDS: Record<SoundName, (kit: Kit, at: number) => void> = {
   take: ({ wind, harp }, at) => {
     wind({ at, length: 0.55, volume: 0.28, from: 500, to: 1900 });
     harp(at + 0.6, note(15), 0.16, 0.9);
+  },
+  // Stiff paper that swings over and lands.
+  page: ({ wind }, at) => {
+    wind({ at, length: 0.42, volume: 0.22, from: 1100, to: 4200, attack: 0.28, focus: 0.8 });
+    wind({ at: at + 0.4, length: 0.12, volume: 0.2, from: 1500, to: 500, attack: 0.01, focus: 0.7 });
   },
   confirm: ({ tone }, at) => {
     [24, 31].forEach((steps, index) => tone({ at: at + index * 0.05, pitch: note(steps), length: 0.25, volume: 0.07 }));

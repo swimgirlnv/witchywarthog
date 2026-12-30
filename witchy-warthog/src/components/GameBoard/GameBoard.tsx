@@ -10,6 +10,7 @@ import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import { isInDungeon, promptFor } from '../../spellEffects';
 import { nightfall } from '../../progress';
+import { wildMagic } from '../../wildMagic';
 import { NO_GLANCE, sightOf, type Glance } from '../../follow';
 import { scorePlayer } from '../../scoring';
 import { checkPlan, hasTurnsLeft, makePlan, type Plan } from '../../plan';
@@ -167,7 +168,7 @@ const GameBoard: React.FC = () => {
 
   return (
     <main className="ww-board">
-      <LivingBoard night={nightfall(gameState)} />
+      <LivingBoard night={nightfall(gameState)} wild={wildMagic(gameState)} />
       <header className="ww-topbar">
         <RoundTrack onEndTurn={isMyTurn && hasBonusAction ? () => endTurn() : undefined} />
         <Rivals rivals={rivals} />

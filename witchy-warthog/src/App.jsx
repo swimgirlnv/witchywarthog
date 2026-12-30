@@ -10,6 +10,8 @@ import LiveNotices from './components/LiveNotices';
 import ProfilePage from './components/Profile/ProfilePage';
 import FriendLinkPage from './components/Profile/FriendLinkPage';
 import OwlPost from './components/OwlPost/OwlPost';
+import SpellbookKeeper from './components/Spellbook/SpellbookKeeper';
+import SpellbookPage from './components/Spellbook/SpellbookPage';
 import SparkleTrail from './components/SparkleTrail/SparkleTrail';
 import { GameStateProvider } from './contexts/GameStateContext';
 import './App.css'; // Import your global styles here
@@ -21,11 +23,13 @@ const App = () => {
         <LiveNotices />
         <Backdrop>
           <Routes>
-            <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /></FlairProvider>} />
+            <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /><SpellbookKeeper /></FlairProvider>} />
             <Route path="/join/:code?" element={<JoinGame />} />
             <Route path="/solo" element={<SoloSetup />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/:uid" element={<ProfilePage />} />
+            <Route path="/spellbook" element={<SpellbookPage />} />
+            <Route path="/spellbook/:uid" element={<SpellbookPage />} />
             <Route path="/friend/:code" element={<FriendLinkPage />} />
             <Route path="/" element={<LoginPage />} />
           </Routes>

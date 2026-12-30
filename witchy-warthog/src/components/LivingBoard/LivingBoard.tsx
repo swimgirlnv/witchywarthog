@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
+import type { WildMagic } from '../../wildMagic';
+import WildNight, { useWildNight } from './WildNight';
 import './LivingBoard.css';
 
 const DUSK_FIREFLIES = 6;
@@ -69,9 +71,10 @@ export const Sky: React.FC = () => (
 );
 
 // Fog and fireflies. They pass over the panels but under every card and word. Must come first in the board.
-const LivingBoard: React.FC<{ night: number }> = ({ night }) => {
+const LivingBoard: React.FC<{ night: number; wild: WildMagic | null }> = ({ night, wild }) => {
   const [fireflies] = useState(() => Array.from({ length: MIDNIGHT_FIREFLIES }, newFirefly));
   const isSlow = useSlowComputer();
+  const wildNight = useWildNight(wild);
 
   useLayoutEffect(() => document.body.style.setProperty('--night', night.toFixed(3)), [night]);
 
@@ -79,10 +82,11 @@ const LivingBoard: React.FC<{ night: number }> = ({ night }) => {
   const still = isSlow ? 'still' : '';
   return (
     <div className="ww-living" aria-hidden="true">
-      <div className={`ww-air ww-air-far ${still}`}><div className="ww-fog" /></div>
+      <div className={`ww-air ww-air-far ${still}`}><WildNight {...wildNight} isFar /><div className="ww-fog" /></div>
       <div className={`ww-air ${still}`}>
         <div className="ww-fog" />
         {fireflies.slice(0, awake).map((style, index) => <i key={index} className="ww-firefly" style={style}><b /></i>)}
+        <WildNight {...wildNight} />
       </div>
     </div>
   );

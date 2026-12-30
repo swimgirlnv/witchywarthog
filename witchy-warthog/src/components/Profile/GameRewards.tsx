@@ -6,6 +6,7 @@ import { flairUnlockedBy } from '../../profile/flair';
 import { BADGES } from '../../profile/rewards';
 import { resultForPlayer } from '../../profile/stats';
 import { recordGame, type GameReward } from '../../services/profiles';
+import NewPages from '../Spellbook/NewPages';
 import Icon from '../ui/Icon';
 import Relic from '../WizardRoom/Relic';
 import './Profile.css';
@@ -59,6 +60,7 @@ const GameRewards: React.FC = () => {
           ))}
         </ul>
       )}
+      <NewPages uid={user.uid} since={gameState.startedAt} />
       <Link to="/profile">See your profile</Link>
     </section>
   );
