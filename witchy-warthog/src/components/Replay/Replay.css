@@ -1,0 +1,66 @@
+/* Going back through a finished game. */
+.ww-replay-link { text-decoration: none; }
+
+.ww-replay .ww-replay-panel { flex: 0 0 auto; gap: 10px; }
+.ww-replay-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.ww-replay-top h1 { font-family: var(--ww-serif); font-size: 1.4rem; }
+.ww-replay-top p { flex: 1; font-size: 1rem; }
+
+/* ── Points from turn to turn ── */
+.ww-replay-chart { position: relative; min-height: 170px; }
+.ww-replay-chart svg { display: block; cursor: pointer; touch-action: pan-y; user-select: none; }
+.ww-replay-grid line { stroke: rgba(100, 74, 46, 0.22); }
+.ww-replay-chart text { fill: var(--ww-ink-soft); font-size: 12px; }
+.ww-replay-line { fill: none; stroke: var(--ww-ink-soft); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.8; }
+.ww-replay-line.own { stroke-width: 4; opacity: 1; }
+.ww-replay-hover { stroke: var(--ww-ink-soft); }
+.ww-replay-now { stroke: var(--ww-ink); stroke-width: 2; }
+.ww-replay-deciding { stroke: #a07c2c; stroke-width: 2; stroke-dasharray: 3 4; }
+.ww-replay-mark { fill: var(--ww-gold); stroke: var(--ww-ink); stroke-width: 2; }
+.ww-replay-here { fill: var(--ww-ink); stroke: var(--ww-parchment); stroke-width: 2; }
+.ww-replay-tip { position: absolute; top: 4px; z-index: 2; display: flex; flex-direction: column; gap: 2px; width: 190px; padding: 8px 12px; border: 1px solid var(--ww-gold); border-radius: 8px; background: var(--ww-night); color: #fff; font-size: 0.8rem; pointer-events: none; }
+.ww-replay-tip span { display: flex; align-items: center; gap: 6px; }
+.ww-replay-tip i { flex: 0 0 auto; width: 12px; height: 4px; border-radius: 2px; background: var(--kingdom-glow, #fff); }
+.ww-replay-tip b { margin-left: auto; }
+.ww-replay-slider { width: calc(100% - 74px + 16px); margin: -6px 32px 0 26px; accent-color: var(--ww-action); }
+
+.ww-replay-keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ww-replay .ww-replay-keys button, .ww-replay .ww-replay-seats button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 5px 12px; border: 2px solid rgba(100, 74, 46, 0.35); border-radius: 99px; background: rgba(255, 255, 255, 0.6); color: var(--ww-ink); font-size: 0.9rem; font-weight: 700; text-align: left; }
+.ww-replay-keys button span { font-weight: 500; }
+.ww-replay .ww-replay-keys button:hover, .ww-replay .ww-replay-seats button:hover { border-color: var(--ww-action); }
+.ww-replay .ww-replay-keys button[aria-pressed='true'] { border-color: var(--ww-ink); background: var(--ww-gold); }
+.ww-replay-keys .ww-icon { width: 22px; height: 22px; }
+
+/* ── The turn ── */
+.ww-replay-turn { display: flex; align-items: stretch; gap: 10px; }
+.ww-replay-turn > button { width: 56px; padding: 0; font-size: 1.8rem; line-height: 1; }
+.ww-replay-turn > button:disabled { opacity: 0.35; cursor: default; }
+.ww-replay-story { flex: 1; min-width: 0; min-height: 84px; padding: 8px 14px; border: 2px solid var(--kingdom, var(--ww-gold)); border-radius: 10px; background: #fffaf0; font-size: 1rem; }
+.ww-replay-story h2 { display: flex; align-items: center; gap: 8px; font-family: var(--ww-serif); font-size: 1.15rem; }
+.ww-replay-story h2 img { width: 28px; height: 28px; object-fit: contain; }
+.ww-replay-lesson { display: flex; gap: 12px; padding: 12px 14px; border: 2px solid var(--ww-gold); border-radius: 10px; background: #fff3c9; font-size: 1rem; }
+.ww-replay-lesson > .ww-icon { flex: 0 0 auto; width: 40px; height: 40px; }
+.ww-replay-lesson ul { margin: 4px 0; padding-left: 20px; }
+.ww-replay-loss { display: inline-block; padding: 0 9px; border-radius: 99px; background: var(--ww-ink); color: #fff; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.ww-replay-good { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; background: #dcebcf; color: #21401a; font-size: 1rem; font-weight: 600; }
+.ww-replay-good .ww-icon { width: 22px; height: 22px; }
+
+.ww-replay-seats { display: flex; flex-wrap: wrap; gap: 6px; }
+.ww-replay-seats img { width: 22px; height: 22px; object-fit: contain; }
+.ww-replay .ww-replay-seats button[aria-pressed='true'] { border-color: var(--ww-ink); background: var(--kingdom-action, var(--ww-action)); color: #fff; }
+
+.ww-card.advised { position: relative; outline: 3px dashed var(--ww-gold); outline-offset: 3px; }
+.ww-card-advised { position: absolute; left: 3px; bottom: 3px; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--ww-ink); border-radius: 50%; background: var(--ww-gold); }
+.ww-card-advised .ww-icon { width: 24px; height: 24px; }
+
+@media (max-width: 760px) {
+  .ww-replay-turn { flex-wrap: wrap; }
+  .ww-replay-turn > button { order: 1; flex: 1; height: 44px; }
+  .ww-replay-story { flex: 1 1 100%; }
+}
+.ww-replay-gains { color: var(--ww-ink-soft); }
+.ww-replay-seats button span { font-weight: 500; }
+@media (max-width: 760px) {
+  .ww-replay .ww-replay-keys button { gap: 4px; padding: 4px 9px; font-size: 0.8rem; }
+  .ww-replay-keys .ww-icon { width: 18px; height: 18px; }
+}

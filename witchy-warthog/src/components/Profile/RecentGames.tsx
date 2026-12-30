@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
+import { useReplays } from '../Replay/useReplays';
 import Icon from '../ui/Icon';
 import { subscribeToRecentGames, type SavedGame } from '../../services/profiles';
 
 const RecentGames: React.FC<{ uid: string }> = ({ uid }) => {
   const [games, setGames] = useState<SavedGame[]>([]);
+  const replays = useReplays(uid);
   useEffect(() => subscribeToRecentGames(uid, setGames), [uid]);
 
   if (games.length === 0) return null;
@@ -20,6 +23,9 @@ const RecentGames: React.FC<{ uid: string }> = ({ uid }) => {
             <span className="profile-note">
               {game.hardestAi ? `Solo, ${AI_DIFFICULTY_LABELS[game.hardestAi]} AI` : 'Online'} · {new Date(game.finishedAt).toLocaleDateString()}
             </span>
+            {replays.has(`${game.roomCode ?? 'solo'}-${game.startedAt}`) && (
+              <Link className="profile-btn small" to={`/replay/${game.roomCode ?? 'solo'}-${game.startedAt}`}>Replay</Link>
+            )}
           </li>
         ))}
       </ul>

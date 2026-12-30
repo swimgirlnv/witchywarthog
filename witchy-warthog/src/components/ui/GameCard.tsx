@@ -118,14 +118,16 @@ type GameCardProps = AnyCard & {
   onClick?: () => void;
   // The player whose turn it is, while they are thinking about this card.
   watchedBy?: Player;
+  // An expert would go for this one.
+  advised?: boolean;
 };
 
 const GameCard: React.FC<GameCardProps> = ({
-  size = 'market', owned = false, selected, disabled = false, onClick, watchedBy, ...item
+  size = 'market', owned = false, selected, disabled = false, onClick, watchedBy, advised = false, ...item
 }) => {
   const { card, kind } = item;
   const school = card.power.name;
-  const className = `ww-card ww-card-${kind} ww-card-${size} ${selected ? 'selected' : ''} ${watchedBy ? 'watched' : ''}`;
+  const className = `ww-card ww-card-${kind} ww-card-${size} ${selected ? 'selected' : ''} ${watchedBy ? 'watched' : ''} ${advised ? 'advised' : ''}`;
   const watcher = watchedBy && playerPicture(watchedBy);
   const style = { '--school': schoolColor(school) } as React.CSSProperties;
   const face = (
@@ -136,6 +138,7 @@ const GameCard: React.FC<GameCardProps> = ({
           <span className="ww-visually-hidden">{callName(watchedBy)} is looking at this card</span>
         </span>
       )}
+      {advised && <span className="ww-card-advised"><Icon name="hat" /><span className="ww-visually-hidden">An expert would go for this card</span></span>}
       <span className="ww-card-school">
         <img src={art(card.power.image)} alt="" />
         <span>{school}</span>

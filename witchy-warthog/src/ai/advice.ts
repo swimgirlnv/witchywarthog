@@ -118,6 +118,7 @@ export type Reason =
   | { kind: 'harvest'; vp: number };
 
 const seatOf = (view: View): Player => view.players[view.currentPlayerIndex];
+const cardsToPair = ({ wizards, towers }: Player) => wizards.length + towers.length;
 const reagentsOf = ({ resources }: Player) => REAGENTS.reduce((sum, reagent) => sum + resources[reagent], 0);
 
 const mainSource = (better: View, worse: View) => {
@@ -131,9 +132,11 @@ const mainSource = (better: View, worse: View) => {
 export const reasonsFor = (better: View, worse: View, turnsLeft: number): Reason[] => {
   const [good, bad] = [worthParts(better, turnsLeft), worthParts(worse, turnsLeft)];
   const [mine, other] = [seatOf(better), seatOf(worse)];
-  const spells: Reason[] = good.spells.map(({ spell, worth }) => {
+  const spells: Reason[] = good.spells.flatMap(({ spell, worth }) => {
     const had = bad.spells.find(entry => entry.spell.id === spell.id);
-    return { kind: 'spell', vp: worth - (had?.worth ?? 0), name: spell.name, id: spell.id, isCast: spell.isCast, isNew: !had };
+    // Where it was cast already, being closer to that is no gain.
+    if (had?.spell.isCast && !spell.isCast) return [];
+    return { kind: 'spell', vp: worth - (had?.worth ?? 0), name: spell.name, id: spell.id, isCast: spell.isCast, isNew: !had } as Reason;
   });
   const tiles: Reason[] = good.tiles.map(({ tile, worth }) => ({
     kind: 'tile', vp: worth - (bad.tiles.find(entry => entry.tile.id === tile.id)?.worth ?? 0), title: tile.title, id: tile.id,
@@ -142,7 +145,8 @@ export const reasonsFor = (better: View, worse: View, turnsLeft: number): Reason
     { kind: 'score', vp: good.score - bad.score, from: mainSource(better, worse) },
     { kind: 'mana', vp: good.mana - bad.mana, amount: mine.resources.mana - other.resources.mana },
     { kind: 'reagents', vp: good.reagents - bad.reagents, amount: reagentsOf(mine) - reagentsOf(other) },
-    { kind: 'pair', vp: good.pairs - bad.pairs },
+    // A pair that is already complete isn't something to set up.
+    { kind: 'pair', vp: cardsToPair(mine) > cardsToPair(other) ? good.pairs - bad.pairs : 0 },
     { kind: 'harvest', vp: good.harvest - bad.harvest },
     ...spells, ...tiles,
   ];

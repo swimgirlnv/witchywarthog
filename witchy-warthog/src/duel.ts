@@ -38,7 +38,7 @@ export const BID_SECONDS = 45;
 export const duelWizard = (state: GameState): Wizard | undefined =>
   state.wizardsOnOffer.find(wizard => wizard.id === state.duel?.wizardId);
 
-const duelResultThisTurn = (state: GameState): DuelResult | null => {
+export const duelResultThisTurn = (state: GameState): DuelResult | null => {
   const starterId = state.players[state.currentPlayerIndex].id;
   const result = state.lastDuel;
   return result && result.turnNumber === state.turnNumber && result.starterId === starterId ? result : null;
