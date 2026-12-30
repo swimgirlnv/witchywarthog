@@ -17,7 +17,8 @@ export const useShareGlance = ({ action, cardId }: Glance) => {
   useEffect(() => {
     if (!isSharing || last.current.isRefused) return;
     const text = [turn, action, cardId].join(' ');
-    const isNews = action !== '' || last.current.text.startsWith(`${turn} `);
+    // The first look of a visit is always sent, because one from before a reload may still show.
+    const isNews = action !== '' || last.current.text === '' || last.current.text.startsWith(`${turn} `);
     if (text === last.current.text || !isNews) return;
     const wait = Math.max(SETTLE_MS, last.current.at + SEND_EVERY_MS - Date.now());
     const timer = setTimeout(() => {
@@ -28,10 +29,18 @@ export const useShareGlance = ({ action, cardId }: Glance) => {
     }, wait);
     return () => clearTimeout(timer);
   }, [isSharing, turn, action, cardId, activeRoomCode, viewerPlayerId]);
+
+  // Leaving the board closes the window too.
+  const takeBack = useRef(() => {});
+  takeBack.current = () => {
+    const isOpen = last.current.text !== '' && last.current.text !== `${turn}  `;
+    if (isSharing && isOpen && !last.current.isRefused) sendGlance(activeRoomCode!, viewerPlayerId!, turn, NO_GLANCE).catch(() => {});
+  };
+  useEffect(() => () => takeBack.current(), []);
 };
 
-// What the active player of an online game is looking at.
-export const useRivalGlance = (): Glance => {
+// What the active player of an online game is looking at. Players who left can't say so themselves, so it stops once they are away.
+export const useRivalGlance = (isAway: boolean): Glance => {
   const { gameState, activeRoomCode, viewerPlayerId, isMyTurn } = useGameState();
   const activeId = gameState.players[gameState.currentPlayerIndex].id;
   const isWatching = Boolean(activeRoomCode) && viewerPlayerId !== null && !isMyTurn && !gameState.gameEnded;
@@ -42,5 +51,5 @@ export const useRivalGlance = (): Glance => {
     return listenToGlance(activeRoomCode!, activeId, (turn, glance) => setSeen({ uid: activeId, turn, glance }));
   }, [isWatching, activeRoomCode, activeId]);
 
-  return isWatching && seen?.uid === activeId && seen.turn === turnKey(gameState) ? seen.glance : NO_GLANCE;
+  return isWatching && !isAway && seen?.uid === activeId && seen.turn === turnKey(gameState) ? seen.glance : NO_GLANCE;
 };

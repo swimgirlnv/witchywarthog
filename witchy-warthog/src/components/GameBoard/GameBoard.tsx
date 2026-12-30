@@ -85,7 +85,7 @@ const GameBoard: React.FC = () => {
     : gameState.pendingResearch ? { action: 'keepSpell', cardId: lookingAt }
     : action ? { action: action.type, cardId: lookingAt } : NO_GLANCE;
   useShareGlance(glance);
-  const rivalGlance = useRivalGlance();
+  const rivalGlance = useRivalGlance(standIn !== null);
 
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
   // Your own area stays at the bottom. When everyone shares one screen, it belongs to whoever's turn it is.
@@ -237,7 +237,8 @@ const GameBoard: React.FC = () => {
       {isMyTurn && isDone && !inDungeon && !action && <TurnDone message={turnMessage} />}
       {(isMyTurn || canPlan) && !duel && action && (
         <ActionDialog
-          action={action}
+          // A duel closes the window for a while. It then opens again with the same card.
+          action={{ ...action, cardId: lookingAt || action.cardId }}
           onClose={() => setAction(null)}
           onDone={finishAction}
           onLook={setLookingAt}
