@@ -3,6 +3,7 @@ import { Player, useGameState } from '../../contexts/GameStateContext';
 import { Duel, duelWizard } from '../../duel';
 import ErrorModal from '../ErrorModal/ErrorModal';
 import { ConfirmButton, Stepper } from '../PlayerActions/controls';
+import { kingdomTint } from '../Kingdom/kingdom';
 import Dialog from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
 import DuelPlayers, { type BidLine } from './DuelPlayers';
@@ -59,6 +60,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
       title="⚔️ Wizard's Duel"
       hint={`${starter?.name} wants ${wizard.name}. The highest bid wins.`}
       tone="forest"
+      kingdom={starter?.name}
       onClose={onClose}
     >
       <div className="ww-split">
@@ -66,7 +68,8 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
           <GameCard kind="wizard" card={wizard} size="large" />
           <DuelPlayers duel={duel} bidLine={bidLine} />
         </div>
-        <aside className="ww-summary">
+        {/* The bid is in the color of whoever makes it. */}
+        <aside className="ww-summary" {...kingdomTint(viewer.name)}>
           <h3>{isMyBid ? `${viewerPlayerId ? 'Your' : `${bidder.name}'s`} turn to bid` : `Waiting for ${bidder.name}`}</h3>
           <p>Bid to beat: <strong>{duel.highestBid} mana</strong></p>
           {isMyBid && <BidForm key={`${bidder.id} ${duel.highestBid}`} duel={duel} bidder={bidder} onError={setError} />}

@@ -12,12 +12,30 @@ export const kingdomOf = (name?: string) => {
 
 type Kingdom = (typeof KINGDOMS)[number];
 
+// Ivory itself is too pale for buttons and lines, so that kingdom is slate there and only large areas are ivory.
+const AREA_COLORS: Record<string, string> = { 'ivory-spire': '#f3e6c4' };
+const areaColorOf = ({ id, color }: Kingdom) => AREA_COLORS[id] ?? color;
+
 const variablesOf = ({ color, emblem }: Kingdom) => ({ '--kingdom': color, '--kingdom-emblem': `url("${emblem}")` });
 
 // Spread onto an element that belongs to a player. Kingdom.css makes all the shades from the one color.
 export const kingdomTint = (name?: string): { 'data-kingdom'?: string; style?: React.CSSProperties } => {
   const kingdom = kingdomOf(name);
   return kingdom ? { 'data-kingdom': kingdom.id, style: variablesOf(kingdom) as React.CSSProperties } : {};
+};
+
+// For a window about one player: the window, and the dimmed board behind it.
+export const kingdomWindow = (name?: string) => {
+  const kingdom = kingdomOf(name);
+  if (!kingdom) return {};
+  const area = areaColorOf(kingdom);
+  return {
+    data: { kingdom: kingdom.id },
+    style: {
+      content: { ...variablesOf(kingdom), '--kingdom-area': area } as React.CSSProperties,
+      overlay: { '--kingdom': area } as React.CSSProperties,
+    },
+  };
 };
 
 // Tints the whole page, because windows and banners are drawn outside the board.
