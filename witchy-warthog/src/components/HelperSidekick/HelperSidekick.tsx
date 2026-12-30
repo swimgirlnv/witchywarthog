@@ -93,16 +93,16 @@ const RULES_SECTIONS: { heading: string; icons?: IconName[]; items: string[] }[]
   },
 ];
 
-const TEAM_SECTION: (typeof RULES_SECTIONS)[number] = {
+const teamSection = (lastRound: number): (typeof RULES_SECTIONS)[number] => ({
   heading: 'Together against Queen Glitterhoof',
   items: [
     'You win if all your points together are at least as many as hers. You win or lose as a team.',
     'She plays after all of you, with 2 actions in a turn. Against 4 friends she has 3.',
     `Once a turn, before your action, you can give a friend up to ${GIFT_REAGENTS} reagents and ${GIFT_MANA} mana.`,
     'Friends don\'t bid against each other, and harmful spells only hit the Queen.',
-    `The game ends after round ${TEAM_ROUNDS}, or earlier if a deck runs out.`,
+    `The game ends after round ${lastRound}, or earlier if a deck runs out.`,
   ],
-};
+});
 
 export const HelperSidekick: React.FC = () => {
   const { gameState } = useGameState();
@@ -116,7 +116,7 @@ export const HelperSidekick: React.FC = () => {
       </button>
       {isOpen && (
         <Dialog title="How to play" size="medium" tone="study" onClose={() => setIsOpen(false)}>
-          {(isTeamGame(gameState) ? [TEAM_SECTION, ...RULES_SECTIONS] : RULES_SECTIONS).map(section => (
+          {(isTeamGame(gameState) ? [teamSection(gameState.roundLimit ?? TEAM_ROUNDS), ...RULES_SECTIONS] : RULES_SECTIONS).map(section => (
             <section key={section.heading} className="ww-rules">
               <h3>{section.heading}</h3>
               <ul className={section.icons && 'with-icons'}>

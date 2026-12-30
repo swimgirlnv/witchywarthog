@@ -19,7 +19,8 @@ import { noteDecision, noteState } from '../replay/recorder';
 import { GIFT_MANA, GIFT_REAGENTS, QUEEN_ID, TEAM_ROUNDS, actionsPerTurn, areTeammates, canGive, cleanGift, giftSize, isQueen, isTeamGame, moodOf, type Gift, type QueenMood } from '../team';
 import { QUEEN } from '../ai/characters';
 import { claimAchievements } from '../scoring';
-import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, SHORT_GAME_ROUNDS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
+import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, QUICK_START_MANA, SHORT_GAME_ROUNDS, hasRule, isQuick, quickRounds, strikeMarket, type HouseRuleId } from '../houseRules';
+import { dealSecretQuests } from '../secretQuests';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
   bestTake, canDelve, canPay, dungeonGold, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
@@ -142,6 +143,8 @@ export interface Player {
   obscured?: boolean;
   // Records for the recap at the end. Games started before these existed fill them in from then on.
   feats?: Feats;
+  // The id of a goal in secretQuests.ts, in games with that house rule. Never show it to anyone else before the game is over.
+  secretQuest?: string;
   // How many hits end a trip into the dungeon, when it isn't the usual 2.
   hitsAllowed?: number;
   // Only set on computer players.
@@ -387,9 +390,18 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
+const lastRound = (players: InitializePlayer[], houseRules: HouseRuleId[], queen?: QueenMood) => {
+  if (isQuick(houseRules)) {
+    const aiPlayers = players.filter(player => player.aiDifficulty).length;
+    return quickRounds(players.length - aiPlayers, aiPlayers);
+  }
+  if (houseRules.includes('shortGame')) return SHORT_GAME_ROUNDS;
+  return queen ? TEAM_ROUNDS : undefined;
+};
+
 export const buildInitialGameState = (
   players: InitializePlayer[],
-  { friendly, houseRules = [], queen, roundLimit = houseRules.includes('shortGame') ? SHORT_GAME_ROUNDS : queen ? TEAM_ROUNDS : undefined }: GameOptions = {},
+  { friendly, houseRules = [], queen, roundLimit = lastRound(players, houseRules, queen) }: GameOptions = {},
 ): GameState => {
   const mood = moodOf(queen);
   const seats = markSharedNames([
@@ -442,9 +454,11 @@ export const buildInitialGameState = (
   if (mood) {
     state.players.forEach(player => { player.resources.mana += isQueen(player) ? Math.max(0, -headStart) : Math.max(0, headStart); });
   }
-  if (hasRule(state, 'richHarvest')) {
+  if (hasRule(state, 'richHarvest') || isQuick(houseRules)) {
     state.players.forEach(player => REAGENTS.forEach(reagent => { player.resources[reagent] += 1; }));
   }
+  if (isQuick(houseRules)) state.players.forEach(player => { player.resources.mana += QUICK_START_MANA; });
+  if (hasRule(state, 'secretQuests')) dealSecretQuests(state);
   strikeMarket(state);
   return state;
 };

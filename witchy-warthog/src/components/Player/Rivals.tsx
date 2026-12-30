@@ -127,7 +127,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
         if (!activeRoomCode || !viewerPlayerId) return card;
         return (
           <div key={rival.id} className="ww-rival-seat">
-            {flair?.familiar && <TableFamiliar key={flair.familiar.id} familiar={flair.familiar} level={flair.familiarLevel} isAwake={Boolean(status)} points={score.total} />}
+            {flair?.familiar && <TableFamiliar key={flair.familiar.id} familiar={flair.familiar} level={flair.familiarLevel} outfit={flair.outfit} isAwake={Boolean(status)} points={score.total} />}
             {card}
             <TossButton name={callName(rival)} isResting={isResting} onToss={kind => toss(rival.id, kind)} />
           </div>
@@ -142,7 +142,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
           onClose={() => setOpenId(null)}
         >
           {reagentTotal({ ...open.resources }) > 0 && <p><Reagents bundle={{ ...open.resources }} named /></p>}
-          <Tableau player={open} />
+          <Tableau player={open} isLively />
         </Dialog>
       )}
     </div>

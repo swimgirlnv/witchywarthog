@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   GameRoom, joinablePublicRooms, MAX_ROOM_PLAYERS, subscribeToPublicRooms,
 } from '../../services/gameRooms';
-import { HOUSE_RULES } from '../../houseRules';
+import { HOUSE_RULES, isQuick } from '../../houseRules';
 import { KINGDOMS } from './kingdoms';
 
 interface PublicGamesProps {
@@ -59,7 +59,7 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
                 </span>
                 {room.queen && <span className="notice-rules">Together against Queen Glitterhoof</span>}
                 {rules.length > 0 && <span className="notice-rules">House rules: {rules.join(', ')}</span>}
-                <span className="notice-count">{room.players.length} of {MAX_ROOM_PLAYERS} players{room.friendly && ', friendly'}</span>
+                <span className="notice-count">{room.players.length} of {MAX_ROOM_PLAYERS} players{isQuick(room.houseRules) && ', quick'}{room.friendly && ', friendly'}</span>
                 <button
                   type="button"
                   className="copy-btn"

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { Companion as CompanionInfo } from '../../profile/familiars';
 import { tricksAt, type Trick } from '../../profile/growth';
+import type { Outfit } from '../../profile/outfit';
 import { useBoardInView } from '../Progress/useBoardInView';
 import { sparkleAround } from '../Progress/magic';
 import Companion from '../WizardRoom/Companion';
@@ -14,6 +15,7 @@ const SECOND_HOP_MS = 720;
 interface Props {
   familiar: CompanionInfo;
   level: number;
+  outfit?: Outfit;
   // It dozes until it is this player's turn.
   isAwake: boolean;
   points: number;
@@ -25,7 +27,7 @@ interface Props {
 }
 
 // A player's familiar beside their part of the board. It perks up when their turn starts, and shows off when they score.
-const TableFamiliar: React.FC<Props> = ({ familiar, level, isAwake, points, isOwn = false, onAsk, children }) => {
+const TableFamiliar: React.FC<Props> = ({ familiar, level, outfit, isAwake, points, isOwn = false, onAsk, children }) => {
   const seat = useRef<HTMLDivElement>(null);
   const last = useRef({ isAwake, points });
   const secondHop = useRef(0);
@@ -63,7 +65,7 @@ const TableFamiliar: React.FC<Props> = ({ familiar, level, isAwake, points, isOw
 
   return (
     <div ref={seat} className={`table-familiar ${isOwn ? 'own' : ''}`}>
-      <Companion companion={familiar} level={level} cheers={cheers} show={show} isAsleep={!isAwake} isStill={!isOwn} onAsk={onAsk} />
+      <Companion companion={familiar} level={level} outfit={outfit} cheers={cheers} show={show} isAsleep={!isAwake} isStill={!isOwn} onAsk={onAsk} />
       {children}
     </div>
   );

@@ -16,6 +16,7 @@ import Market from '../Market/Market';
 import ReagentTracks from '../Market/ReagentTracks';
 import PlayerStats from '../Player/PlayerStats';
 import Tableau from '../Player/Tableau';
+import SecretQuestCard from '../SecretQuest/SecretQuestCard';
 import Icon from '../ui/Icon';
 import PointsChart from './PointsChart';
 import './Replay.css';
@@ -162,6 +163,7 @@ const ReplayBoard: React.FC<ReplayBoardProps> = ({ steps, at, onGo, viewerId, re
           <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{fullName(seated)}</h2>
           <PlayerStats key={seated.id} player={seated} />
         </div>
+        <SecretQuestCard player={seated} label="Secret quest" />
         <Tableau player={seated} />
       </section>
     </main>

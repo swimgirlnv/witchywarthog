@@ -1,5 +1,6 @@
 import type { GameState } from './contexts/GameStateContext';
 import { REAGENTS, TRACK_MAX, type Reagent } from './cardLists/reagents';
+import { SECRET_QUEST_VP } from './secretQuests';
 import { mixed } from './wildMagic';
 
 // Twists on the printed rules that a game can be played with. They are kept in gameState.houseRules, which a normal
@@ -7,7 +8,7 @@ import { mixed } from './wildMagic';
 
 export type HouseRuleId =
   | 'freeResearch' | 'openDungeon' | 'duelPrize' | 'familiarGifts' | 'storm' | 'richHarvest' | 'manyMedals' | 'shortGame'
-  | 'wildNights' | 'cursedDungeon' | 'restlessMarket' | 'wildHat' | 'fireworks';
+  | 'wildNights' | 'cursedDungeon' | 'restlessMarket' | 'wildHat' | 'fireworks' | 'secretQuests' | 'quickGame';
 
 export interface HouseRule {
   id: HouseRuleId;
@@ -20,8 +21,10 @@ export const FAMILIAR_GIFT_GOLD = 2;
 export const SHORT_GAME_ROUNDS = 12;
 export const MANY_MEDALS = 8;
 export const FIREWORK_ROUNDS = 3;
+export const QUICK_START_MANA = 20;
 
 export const HOUSE_RULES: HouseRule[] = [
+  { id: 'secretQuests', name: 'Secret Quests', description: `Everyone gets a hidden goal, worth ${SECRET_QUEST_VP} VP at the end.` },
   { id: 'wildNights', name: 'Wild Magic Nights', description: 'Under a full moon, familiars cost half. In a meteor shower, your gather card gives everything on it twice.' },
   { id: 'cursedDungeon', name: 'Cursed Dungeon', description: 'Gold in the dungeon is worth double, but a single hit defeats you.' },
   { id: 'restlessMarket', name: 'Restless Market', description: 'The wizards and spells on offer change after every round.' },
@@ -41,7 +44,30 @@ const QUEST_RULES: HouseRule[] = [
   { id: 'fireworks', name: 'Midnight Fireworks', description: `In the last ${FIREWORK_ROUNDS} rounds, your gather card gives everything on it twice.` },
 ];
 
-export const houseRule = (id: HouseRuleId): HouseRule => [...HOUSE_RULES, ...QUEST_RULES].find(rule => rule.id === id)!;
+// The setup screens offer this one as the length of the game, not in the list of house rules.
+export const QUICK_GAME: HouseRule = {
+  id: 'quickGame', name: 'Quick Game', description: `About 10 minutes. Everyone starts with 1 of every reagent and ${QUICK_START_MANA} extra mana.`,
+};
+// A quick game already does what these do.
+const PART_OF_QUICK: HouseRuleId[] = ['shortGame', 'richHarvest'];
+
+export const isQuick = (rules: HouseRuleId[] = []) => rules.includes(QUICK_GAME.id);
+
+export const withLength = (rules: HouseRuleId[], quick: boolean): HouseRuleId[] =>
+  (quick
+    ? [QUICK_GAME.id, ...rules.filter(id => id !== QUICK_GAME.id && !PART_OF_QUICK.includes(id))]
+    : rules.filter(id => id !== QUICK_GAME.id));
+
+// The house rules to choose from, next to the ones that were already chosen.
+export const rulesOnOffer = (chosen: HouseRuleId[]) =>
+  HOUSE_RULES.filter(({ id }) => !isQuick(chosen) || !PART_OF_QUICK.includes(id));
+
+// How many rounds fit in about 10 minutes. A person takes some 25 seconds for a turn, or a little less at a full table,
+// where there is time to plan ahead. An AI player takes 2 or 3.
+export const quickRounds = (people: number, aiPlayers: number) =>
+  (people > 1 ? Math.max(6, 16 - 3 * people) : 15 - aiPlayers);
+
+export const houseRule = (id: HouseRuleId): HouseRule => [...HOUSE_RULES, ...QUEST_RULES, QUICK_GAME].find(rule => rule.id === id)!;
 
 type RuledGame = Pick<GameState, 'houseRules' | 'turnNumber'>;
 

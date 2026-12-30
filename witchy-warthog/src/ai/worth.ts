@@ -7,6 +7,7 @@ import { TRAP_HITS } from '../cardLists/dungeon';
 import { variableCost } from '../cardLists/spells';
 import { castCount, hasCast, hitsToDefeat, payReagents, reagentTotal } from '../rules';
 import type { Achievement } from '../components/Achievements/achievementsData';
+import { SECRET_QUEST_VP, secretQuestOf, secretQuestProgress } from '../secretQuests';
 import { achievementProgress, largestSchoolCount, ownedCards, scorePlayer } from '../scoring';
 import { foesOf } from '../team';
 
@@ -24,6 +25,9 @@ export const ASSUMED_RIVAL_MANA = 15;
 export const UNKNOWN_SPELL_VP = 1.5;
 const ITEM_VP = 2;
 const TILE_WORTH = 3;
+const QUEST_WORTH = 5;
+// From this many turns before the end, holding on to what a quest asks for starts to matter.
+const SAVING_TURNS = 6;
 const UNDEAD_VP = 3;
 
 // What an ongoing spell brings per turn that is left. Spells that score at the end are not listed, because scorePlayer counts them.
@@ -142,7 +146,18 @@ export interface WorthParts {
   spells: { spell: Spell; worth: number }[];
   // Per achievement tile still on offer.
   tiles: { tile: Achievement; worth: number }[];
+  // Their secret quest, met or not.
+  quest: number;
 }
+
+// Nobody can get there first, so every step counts.
+const questWorth = (player: Player, turnsLeft: number, future: number) => {
+  const quest = secretQuestOf(player);
+  if (!quest) return 0;
+  const progress = secretQuestProgress(player);
+  const worth = progress >= 1 ? SECRET_QUEST_VP : future * QUEST_WORTH * progress ** 2;
+  return quest.isSpent ? worth * Math.max(0, 1 - Math.max(0, turnsLeft) / SAVING_TURNS) : worth;
+};
 
 export const worthParts = (state: View, turnsLeft: number): WorthParts => {
   const player = state.players[state.currentPlayerIndex];
@@ -150,7 +165,8 @@ export const worthParts = (state: View, turnsLeft: number): WorthParts => {
   const score = scoreNow + (state.extraVp ?? 0);
   const { mana } = player.resources;
   const future = Math.min(1, turnsLeft / 4);
-  if (future <= 0) return { score, mana: mana * 0.001, reagents: 0, pairs: 0, harvest: 0, spells: [], tiles: [] };
+  const quest = questWorth(player, turnsLeft, Math.max(0, future));
+  if (future <= 0) return { score, mana: mana * 0.001, reagents: 0, pairs: 0, harvest: 0, spells: [], tiles: [], quest };
 
   const reagents = reagentTotal(player.resources);
   const manaWorth = (state.manaWeight ?? 1) * (0.3 * Math.min(mana, 15) + 0.12 * Math.min(Math.max(mana - 15, 0), 25));
@@ -173,6 +189,7 @@ export const worthParts = (state: View, turnsLeft: number): WorthParts => {
     spells,
     // The last steps toward a tile count for most, because someone else may get there first.
     tiles: state.achievementsOnOffer.map(tile => ({ tile, worth: future * TILE_WORTH * achievementProgress(tile, player) ** 3 })),
+    quest,
   };
 };
 
@@ -180,8 +197,8 @@ const sumOf = (parts: { worth: number }[]) => parts.reduce((sum, { worth }) => s
 
 // What a position is worth to the active player: the VP it scores today, plus a guess at what the rest will turn into.
 export const evaluate = (state: View, turnsLeft: number) => {
-  const { score, mana, reagents, pairs, harvest, spells, tiles } = worthParts(state, turnsLeft);
-  return score + mana + reagents + pairs + harvest + sumOf(spells) + sumOf(tiles);
+  const { score, mana, reagents, pairs, harvest, spells, tiles, quest } = worthParts(state, turnsLeft);
+  return score + mana + reagents + pairs + harvest + sumOf(spells) + sumOf(tiles) + quest;
 };
 
 // How far a rival is, without looking at their mana.
@@ -197,7 +214,8 @@ interface Odds {
 }
 
 const lootOf = (player: Player, card: DungeonCard) => {
-  if (card.type !== 'monster') return dungeonLootVp(card);
+  const isHunted = card.type === 'item' && player.secretQuest?.startsWith('relic-hunter') && secretQuestProgress(player) < 1;
+  if (card.type !== 'monster') return dungeonLootVp(card) + (isHunted ? SECRET_QUEST_VP / 2 : 0);
   if (drawnHits(player, card) > 0) return 0;
   return card.monsterKind === 'Undead' && hasCast(player, 'controlUndead') ? UNDEAD_VP : 1;
 };

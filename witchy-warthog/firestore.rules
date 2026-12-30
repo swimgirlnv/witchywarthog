@@ -409,10 +409,14 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isPieceId(id) {
+      return id is string && id.size() <= 40;
+    }
+
     function isValidProfile(profile) {
       return profile.keys().hasOnly([
           'displayName', 'avatar', 'title', 'bio', 'favoriteKingdom', 'friendCode', 'createdAt', 'updatedAt',
-          'cardBack', 'circle', 'familiar', 'secrets'
+          'cardBack', 'circle', 'familiar', 'secrets', 'outfit', 'potions', 'curios'
         ]) &&
         profile.displayName is string &&
         profile.displayName.size() >= 1 &&
@@ -429,6 +433,21 @@ service cloud.firestore {
         // The hidden trophies in src/profile/secrets.ts.
         profile.get('secrets', []) is list && profile.get('secrets', []).size() <= 20 &&
         profile.get('secrets', []).hasOnly(['secret-cat', 'secret-firefly', 'secret-snow', 'secret-pumpkin', 'secret-blossom']) &&
+        // The potions in src/potions.ts.
+        profile.get('potions', []) is list && profile.get('potions', []).size() <= 40 &&
+        profile.get('potions', []).hasOnly(['frog', 'bubbles', 'paws', 'ghost', 'butterflies', 'rainbow', 'hiccup', 'coins', 'bigwig', 'topsy', 'jelly', 'vintage']) &&
+        // What the familiar wears, from src/profile/outfit.ts.
+        profile.get('outfit', {}) is map &&
+        profile.get('outfit', {}).keys().hasOnly(['hat', 'specs', 'neck']) &&
+        isPieceId(profile.get('outfit', {}).get('hat', '')) &&
+        isPieceId(profile.get('outfit', {}).get('specs', '')) &&
+        isPieceId(profile.get('outfit', {}).get('neck', '')) &&
+        // The merchant's gifts in src/merchant.ts, each with the day it was given.
+        profile.get('curios', {}) is map &&
+        profile.get('curios', {}).keys().hasOnly([
+          'teapot', 'sock', 'egg', 'moonlight', 'key', 'compass', 'storm', 'mirror', 'hat', 'mushrooms', 'postcard', 'door', 'fez'
+        ]) &&
+        profile.get('curios', {}).values().join(' ').matches('([0-9]{4}-[0-9]{2}-[0-9]{2} ?)*') &&
         profile.createdAt is int &&
         profile.updatedAt is int;
     }
@@ -469,6 +488,9 @@ service cloud.firestore {
         getAfter(/databases/$(database)/documents/friendCodes/$(request.resource.data.friendCode)).data.uid == uid;
       allow update: if isOwner(uid) &&
         isValidProfile(request.resource.data) &&
+        // Gifts are kept, and come one at a time.
+        request.resource.data.get('curios', {}).diff(resource.data.get('curios', {})).affectedKeys().size() <= 1 &&
+        request.resource.data.get('curios', {}).keys().hasAll(resource.data.get('curios', {}).keys()) &&
         request.resource.data.friendCode == resource.data.friendCode &&
         request.resource.data.createdAt == resource.data.createdAt;
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="300" unit="78">
+  <g id="still">
+    <path t="cel" fill="#ff5c70" a="60" ink="1.5" lit="2" sun="-40" glint="#ffc8c0" cool="#ff98e0" coolsun="185" coolwide="1.8" dark="2.4" far="#70103c" d="M20 20Q36 14 52 20L60 60Q36 70 12 60Z" />
+    <path t="cel" fill="#ff8c90" ink="1.1" lit="0" dark="0" far="#c82c50" d="M20 20Q36 13 52 20Q36 27 20 20Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M13.600 53Q36 62 58.400 53L59.800 59Q36 69 12.200 59Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M25 36q4-3 6 1q-1 5-5 4q-3-2-1-5z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M41 46q3-2 5 1q0 4-4 3q-3-1-1-4z" />
+    <path t="stroke" fill="#ffdc74" size="2.2" rim="0" ink="1" d="M36 19Q48 14 57 24Q60 30 59 37" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.1" far="#c8741c" d="M55 36L63 36L65 50Q59 53 54 50Z" />
+    <path t="flat" fill="none" stroke="#a85c18" stroke-width="0.8" stroke-linecap="round" d="M58 41L57.500 50M61 41L61.500 50" />
+  </g>
+  <g id="moving">
+    <path t="cel" fill="#fff0d0" ink="1" lit="0.8" far="#c89c70" d="M18 8Q8 -2 3 5Q2 13 14 15Q6 18 9 23Q15 24 19 15Z" />
+    <path t="cel" fill="#fff0d0" ink="1" lit="0.8" far="#c89c70" d="M20 8Q28 -3 34 3Q35 11 24 14Q32 16 30 21Q24 23 20 15Z" />
+    <path t="cel" fill="#a87048" ink="0.9" lit="0.4" far="#50281c" d="M17.500 7Q19.500 5 21.500 7L21 19Q19.500 21 18 19Z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="0.9" stroke-linecap="round" d="M18.500 6Q17 2 14 1M20.500 6Q22 2 25 1" />
+  </g>
+</svg>

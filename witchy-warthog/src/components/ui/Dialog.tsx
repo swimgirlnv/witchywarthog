@@ -25,6 +25,8 @@ interface DialogProps {
   onClose?: () => void;
   // When this changes to something new, the player has to see it, so the window comes back if it was moved out of view.
   recall?: string | boolean;
+  // What the player sees when the window is moved out of view.
+  behind?: 'board' | 'village';
   // Set while the game is still showing what just happened, so that advice doesn't give it away.
   isHushed?: boolean;
   footer?: React.ReactNode;
@@ -32,10 +34,10 @@ interface DialogProps {
 }
 
 const Dialog: React.FC<DialogProps> = ({
-  title, icon, hint, size = 'large', tone = 'parchment', kingdom, onClose, recall, isHushed, footer, children,
+  title, icon, hint, size = 'large', tone = 'parchment', kingdom, onClose, recall, behind = 'board', isHushed, footer, children,
 }) => {
   const { setDialog, isTucked, placeClass, toggleTucked, handle } = useMovableWindow(title, recall);
-  const eyeLabel = isTucked ? 'Bring the window back' : 'Look at the board';
+  const eyeLabel = isTucked ? 'Bring the window back' : `Look at the ${behind}`;
   return (
     <ReactModal
       isOpen
