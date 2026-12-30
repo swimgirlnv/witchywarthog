@@ -427,6 +427,15 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-summary ul { margin: 0; padding-left: 18px; }
 .ww-cast-preview { display: flex; flex-direction: column; gap: 4px; }
 .ww-cast-preview .ready { color: #2c6a34; }
+.ww-tick-card { position: relative; }
+.ww-tick-card::before {
+  content: ''; position: absolute; z-index: 2; top: -8px; right: -8px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--ww-parchment); border: 2px solid var(--ww-action); color: #fff; font-weight: 700; pointer-events: none;
+}
+.ww-tick-card.picked::before { content: '\2713'; background: var(--ww-action); }
+.ww-tick-card.short::before { display: none; }
+.ww-tick-card.short .ww-card { filter: grayscale(0.7) brightness(0.75); cursor: not-allowed; }
+.ww-cast-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; padding: 6px 14px; border-radius: 99px; background: #fffaf0; font-weight: 600; }
 .ww-dialog .ww-warning { color: var(--ww-warning); font-weight: 600; }
 .ww-effect { font-weight: 700; }
 .ww-dialog .ww-big { font-size: 1.6rem; font-weight: 700; font-family: var(--ww-serif); }

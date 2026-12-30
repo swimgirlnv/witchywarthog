@@ -732,7 +732,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       result = { ok: true, message: divineDungeon(nextState, player) };
       break;
     }
-    // Answers the question on top of nextState.prompts. Payload: choiceId, or the reagents that were picked.
+    // Answers the question on top of nextState.prompts. Payload: choiceId, the spellIds to cast, or the reagents that were picked.
     case 'choose': {
       const message = answerPrompt(nextState, payload);
       if (message === null) return refuse('That choice isn\'t possible.');
@@ -756,10 +756,10 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       return { nextState: state, result: { ok: false, message: 'Unknown action.' } };
   }
 
-  settlePrompts(nextState);
+  const effects = settlePrompts(nextState);
   const claimed = claimAchievements(nextState, player);
   const claimedMessage = claimed.length > 0 ? ` Achievement claimed: ${claimed.map(achievement => achievement.title).join(', ')}.` : '';
-  result = { ...result, message: `${result.message}${claimedMessage}`.trim() };
+  result = { ...result, message: `${[result.message, ...effects].join(' ')}${claimedMessage}`.trim() };
   return { nextState, result };
 };
 
