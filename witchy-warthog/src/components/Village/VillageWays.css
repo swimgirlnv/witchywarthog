@@ -1,0 +1,59 @@
+/* The things in the village on the join page that lead somewhere else.
+   Colors that start with --ww- come from GameBoard.css. */
+.village-ways { display: grid; grid-template-columns: 1fr 1fr; align-content: space-evenly; gap: 14px 16px; margin: 0; padding: 0; list-style: none; }
+.village-ways > li { display: grid; }
+/* An odd one out stands in the middle. */
+.village-ways > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
+
+.way { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: none; border-radius: 12px; background: none; font: inherit; color: #ffe3a6; text-align: center; text-decoration: none; cursor: pointer; }
+.way-picture { position: relative; display: grid; place-items: end center; width: 100%; height: 116px; }
+/* Light behind it, so that it stands out from the village. */
+.way-picture::before { content: ''; position: absolute; left: 50%; bottom: -6px; width: 170px; height: 130px; margin-left: -85px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 130, 0.5), rgba(160, 100, 255, 0.22) 60%, transparent); opacity: 0.8; transition: opacity 0.25s; }
+.way-picture > * { position: relative; width: auto; height: 112px; margin: 0; transform-origin: 50% 100%; transition: transform 0.25s ease-out; filter: drop-shadow(0 5px 6px rgba(8, 3, 26, 0.6)); }
+.way-plank {
+  position: relative;
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 5px 10px 7px;
+  border: 3px solid #6b4220;
+  border-radius: 8px;
+  outline: 2px solid #1f1008;
+  outline-offset: -1px;
+  background: repeating-linear-gradient(#452a16 0 22px, #331e10 22px 23px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  line-height: 1.2;
+  text-wrap: balance;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+.way-plank strong { font-family: var(--ww-serif); font-size: 1.12rem; }
+.way-plank small { color: #ecd9bd; font-size: 0.8rem; }
+.way:is(:hover, :focus-visible) .way-picture > * { transform: translateY(-6px) rotate(-3deg) scale(1.05); }
+.way:is(:hover, :focus-visible) .way-picture::before { opacity: 1; }
+.way:is(:hover, :focus-visible) .way-plank { border-color: var(--ww-gold); color: #fff3d0; }
+.way:active .way-picture > * { transform: scale(0.96); }
+
+/* ── Solo games, in their window ── */
+.solo-doors { display: grid; gap: 10px; }
+.solo-doors a { display: flex; align-items: center; gap: 16px; padding: 8px 14px 8px 10px; border: 2px solid rgba(100, 74, 46, 0.35); border-radius: 12px; background: rgba(255, 255, 255, 0.5); color: var(--ww-ink-soft); text-decoration: none; }
+.solo-doors a:is(:hover, :focus-visible) { border-color: var(--ww-action); background: #fffaf0; color: var(--ww-ink-soft); }
+.solo-doors a > :first-child { flex: 0 0 auto; width: 72px; height: 68px; margin: 0; border-radius: 10px; object-fit: cover; object-position: 50% 15%; }
+.solo-doors span { display: grid; gap: 2px; font-size: 0.9rem; }
+.solo-doors strong { color: var(--ww-ink); font-family: var(--ww-serif); font-size: 1.2rem; }
+
+@media (max-width: 1239px) {
+  .village-ways { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+  .village-ways > li:last-child:nth-child(odd) { grid-column: auto; justify-self: stretch; width: auto; }
+}
+@media (max-width: 560px) {
+  .village-ways { gap: 8px; }
+  .way-picture { height: 72px; }
+  .way-picture > * { height: 70px; }
+  .way-picture::before { width: 100px; height: 84px; margin-left: -50px; }
+  .way-plank { flex: 1; padding: 4px 3px 6px; border-width: 2px; }
+  .way-plank strong { font-size: 0.88rem; }
+  .way-plank small { font-size: 0.7rem; }
+}
+.village-ways.still .relic * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .way-picture > *, .way-picture::before { transition: none; } .village-ways .relic * { animation: none; } }
