@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
+import { useMyFlair } from '../Flair/FlairContext';
+import MagicStar from '../Flair/MagicStar';
+import { sparkleAround } from './magic';
 import { playSound } from '../../sound/sound';
-import { STAR_POINTS, sparkleAround } from './magic';
 import './WindowMagic.css';
 
 const MOTES = Array.from({ length: 22 }, (_, index) => ({
@@ -14,6 +16,7 @@ const PICKS = '.ww-card, .ww-choice, .ww-gather-card, .ww-convert-row';
 
 // A slow magic circle and drifting sparks behind the contents of a window, and a burst where the player decides.
 const WindowMagic: React.FC = () => {
+  const { circle } = useMyFlair();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,10 +38,7 @@ const WindowMagic: React.FC = () => {
   return (
     <div ref={ref} className="ww-window-magic" aria-hidden="true">
       <div className="ww-window-circle">
-        <svg viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="96" /><circle cx="100" cy="100" r="78" /><circle cx="100" cy="100" r="34" />
-          <polygon points={STAR_POINTS} />
-        </svg>
+        <MagicStar colors={circle.colors} />
         <span />
       </div>
       {MOTES.map((style, index) => <span key={style.left} className="ww-mote" style={{ fontSize: `${10 + (index % 4) * 4}px` }}><i style={style}>✦</i></span>)}

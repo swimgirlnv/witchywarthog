@@ -4,6 +4,7 @@ import {
   endDungeonExpeditionState,
   endTurnState,
   isDeckDepleted,
+  turnIsDone,
   type GameState,
   type Player,
   type ResourceOptions,
@@ -472,11 +473,12 @@ const exploreDungeon = (state: GameState, difficulty: AiDifficulty, random: Rand
   };
 
   let current = state;
-  do {
+  // A person who left can have drawn some cards already.
+  while (activePlayer(current).dungeonDrawnThisExpedition.length === 0 || keepGoing(current)) {
     const { nextState, drawnCard } = drawDungeonCardState(current, id);
     current = nextState;
     if (!drawnCard) return { state: current, message: 'It was defeated and fled empty-handed.' };
-  } while (keepGoing(current));
+  }
 
   const before = activePlayer(current);
   const finished = endDungeonExpeditionState(current, id);
@@ -547,9 +549,10 @@ const finishAiTurn = (state: GameState, message: string): GameState => {
 
 // Plays the next step of an AI player by the same rules as a human's: a bid, a pass, or a turn.
 // A turn that starts a duel goes on in later steps, once everyone has bid.
-export const playAiStep = (state: GameState, random: Random = Math.random): GameState => {
+// standInLevel is how well to play for a person who has left. Without it, only AI players are played.
+export const playAiStep = (state: GameState, random: Random = Math.random, standInLevel?: AiDifficulty): GameState => {
   const player = playerToMove(state);
-  const difficulty = player.aiDifficulty;
+  const difficulty = player.aiDifficulty ?? standInLevel;
   if (!difficulty || state.gameEnded) return state;
 
   if (state.duel) {
@@ -558,10 +561,12 @@ export const playAiStep = (state: GameState, random: Random = Math.random): Game
       ? applyPlayerAction(state, player.id, 'passDuel').nextState
       : applyPlayerAction(state, player.id, 'bidInDuel', { bidAmount }).nextState;
   }
-  if (wonOwnDuel(state)) return finishAiTurn(state, state.lastDuel?.message ?? '');
 
-  let current = state;
-  const messages: string[] = [];
+  // A person can leave in the middle of a turn, with choices still open.
+  const { state: ready, messages } = finishAction(state, difficulty, random);
+  if (turnIsDone(ready)) return finishAiTurn(ready, wonOwnDuel(ready) ? ready.lastDuel?.message ?? '' : messages.join(' '));
+
+  let current = ready;
   // Haste gives another action in the same turn.
   do {
     const move = chooseAiAction(current, difficulty, random);

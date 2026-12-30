@@ -3,6 +3,7 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { deckProgress, type DeckName } from '../../progress';
 import GameCard, { AnyCard } from '../ui/GameCard';
 import Tooltip from '../ui/Tooltip';
+import { useMyFlair } from '../Flair/FlairContext';
 import { CARD_BACKS } from '../ui/art';
 import type { ActionType } from '../PlayerActions/actions';
 
@@ -13,6 +14,7 @@ interface MarketProps {
 
 const Market: React.FC<MarketProps> = ({ canAct, onPick }) => {
   const { gameState: state } = useGameState();
+  const { cardBack } = useMyFlair();
   const stations: { title: string; name: DeckName; back: string; action: ActionType; items: AnyCard[] }[] = [
     { title: 'Towers', name: 'towers', back: CARD_BACKS.tower, action: 'createTower', items: state.towersOnOffer.map(card => ({ kind: 'tower', card })) },
     { title: 'Wizards', name: 'wizards', back: CARD_BACKS.wizard, action: 'recruitWizard', items: state.wizardsOnOffer.map(card => ({ kind: 'wizard', card })) },
@@ -41,7 +43,7 @@ const Market: React.FC<MarketProps> = ({ canAct, onPick }) => {
           </h2>
           <div className={`ww-deck-bar ${isLow ? 'low' : ''}`} aria-hidden="true"><i style={{ transform: `scaleX(${left / Math.max(1, total)})` }} /></div>
           <div className="ww-station-cards">
-            {left > items.length && <img className="ww-deck-pile" src={back} alt="" />}
+            {left > items.length && <img className="ww-deck-pile" src={back} style={{ filter: cardBack.filter }} alt="" />}
             {items.map(item => (
               <GameCard
                 key={item.card.id}

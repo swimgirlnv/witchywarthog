@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import LoginPage from './components/Login/LoginPage';
 import GameBoard from './components/GameBoard/GameBoard';
+import { FlairProvider } from './components/Flair/FlairContext';
 import GameChat from './components/Chat/GameChat';
 import JoinGame from './components/JoinGame/JoinGame';
 import SoloSetup from './components/SoloSetup/SoloSetup';
@@ -18,7 +19,7 @@ const App = () => {
         <LiveNotices />
         <Backdrop>
           <Routes>
-            <Route path="/game" element={<><GameBoard /><GameChat /></>} />
+            <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /></FlairProvider>} />
             <Route path="/join/:code?" element={<JoinGame />} />
             <Route path="/solo" element={<SoloSetup />} />
             <Route path="/profile" element={<ProfilePage />} />

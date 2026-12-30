@@ -4,6 +4,7 @@ import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } f
 import { remarkOn } from '../../ai/remarks';
 import type { GameState, Player } from '../../contexts/GameStateContext';
 import { playMomentSounds, playTurnSound } from '../../sound/progressSounds';
+import type { Flairs } from '../Flair/FlairContext';
 import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
 import { useBoardInView } from './useBoardInView';
 
@@ -80,12 +81,15 @@ const describeBanner = (state: GameState, progress: Progress, viewerId: string |
 };
 
 // Watches the game and says which effects to show. Each plays once, for people who are looking at the page.
-export const useProgressEffects = () => {
+export const useProgressEffects = (flairs: Flairs) => {
   const { gameState, activeRoomCode, viewerPlayerId, roomStatus } = useGameState();
   const isLoading = Boolean(activeRoomCode) && (roomStatus === 'loading' || roomStatus === 'gone');
   const seen = useRef<Seen | null>(null);
   const nextId = useRef(1);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  // Read when an effect starts, so that a profile that loads or changes does not replay anything.
+  const latestFlairs = useRef(flairs);
+  latestFlairs.current = flairs;
   const whenBoardInView = useBoardInView();
   const [banner, setBanner] = useState<Banner | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -129,7 +133,7 @@ export const useProgressEffects = () => {
       whenBoardInView(() => {
         playMomentSounds(progress.moments, viewerPlayerId, BETWEEN_MOMENTS_MS);
         // An achievement is announced once the card, the spell and the medal have been seen.
-        after(playMoments(progress.moments, viewerPlayerId), () => announceAchievement?.());
+        after(playMoments(progress.moments, viewerPlayerId, latestFlairs.current), () => announceAchievement?.());
       }, isOwn ? Infinity : RIVAL_NEWS_MS);
     }
 

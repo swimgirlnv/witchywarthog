@@ -1,5 +1,6 @@
 import React from 'react';
 import { DungeonCard, Player } from '../../contexts/GameStateContext';
+import { useFlair } from '../Flair/FlairContext';
 import { art, CARD_BACKS } from '../ui/art';
 import GameCard, { AnyCard } from '../ui/GameCard';
 import Tooltip from '../ui/Tooltip';
@@ -30,6 +31,7 @@ const Treasure: React.FC<{ treasure: DungeonCard }> = ({ treasure }) => (
 );
 
 const Tableau: React.FC<{ player: Player }> = ({ player }) => {
+  const { cardBack } = useFlair(player.id);
   const treasures = [...player.dungeonTreasures, ...(player.undead ?? [])];
   const groups: { title: string; back: string; items: AnyCard[] }[] = [
     { title: 'Wizards', back: CARD_BACKS.wizard, items: player.wizards.map(card => ({ kind: 'wizard', card })) },
@@ -46,7 +48,7 @@ const Tableau: React.FC<{ player: Player }> = ({ player }) => {
           <h3>{title} <span>{items.length}</span></h3>
           <div className="ww-group-cards">
             {items.map(item => <GameCard key={item.card.id} {...item} size="mini" owned />)}
-            {items.length === 0 && <span className="ww-slot"><img src={back} alt="" />None yet</span>}
+            {items.length === 0 && <span className="ww-slot"><img src={back} style={{ filter: cardBack.filter }} alt="" />None yet</span>}
           </div>
         </section>
       ))}

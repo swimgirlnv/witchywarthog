@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useAiTurns } from '../../ai/useAiTurns';
+import { useStandIn } from '../../ai/useStandIn';
+import { useSayHere } from '../../services/useSayHere';
+import { playerToMove } from '../../ai/aiPlayer';
 import { turnIsDone, useGameState } from '../../contexts/GameStateContext';
 import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
@@ -22,6 +25,7 @@ import ProgressEffects from '../Progress/ProgressEffects';
 import RoundTrack from '../Progress/RoundTrack';
 import TurnDone from '../Progress/TurnDone';
 import { useProgressEffects, useTurnTitle } from '../Progress/useProgressEffects';
+import { useFlair, useFlairs } from '../Flair/FlairContext';
 import { kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
 import ActionBar from '../PlayerActions/ActionBar';
 import PromptDialog from '../PlayerActions/PromptDialog';
@@ -46,7 +50,10 @@ const GameBoard: React.FC = () => {
   useAiTurns();
   useForestMusic();
   const secondsLeft = useBidClock();
-  const { banner, notes, justEnded } = useProgressEffects();
+  const standIn = useStandIn();
+  const isMyMove = viewerPlayerId !== null && !gameState.gameEnded && playerToMove(gameState).id === viewerPlayerId;
+  const seemsAway = useSayHere(activeRoomCode, viewerPlayerId, isMyMove);
+  const { banner, notes, justEnded } = useProgressEffects(useFlairs());
   useTurnTitle(isMyTurn && viewerPlayerId !== null && !gameState.gameEnded && gameState.players.length > 1);
 
   // Each turn starts fresh, and so does one whose last move was turned down.
@@ -60,6 +67,7 @@ const GameBoard: React.FC = () => {
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
   // Your own area stays at the bottom. When everyone shares one screen, it belongs to whoever's turn it is.
   const seated = gameState.players.find(player => player.id === viewerPlayerId) ?? activePlayer;
+  const { title } = useFlair(seated.id);
   const isLoading = Boolean(activeRoomCode) && (roomStatus === 'loading' || roomStatus === 'gone');
   useScene(gameState.gameEnded && !isLoading ? 'scores' : 'board');
   // On a shared screen the final scores belong to nobody.
@@ -74,6 +82,8 @@ const GameBoard: React.FC = () => {
   const rivals = [...gameState.players.slice(seatIndex + 1), ...gameState.players.slice(0, seatIndex)];
 
   const { duel } = gameState;
+  // What an AI player did in your place while you were away.
+  const missedTurn = activeRoomCode ? gameState.aiMoves?.find(move => move.playerId === viewerPlayerId)?.message : undefined;
   const isMyBid = Boolean(duel) && (!viewerPlayerId || duel?.bidderId === viewerPlayerId);
   // Closing the duel hides it only until it is your turn to bid.
   const duelView = duel ? `${duel.wizardId} ${isMyBid ? duel.highestBid : 'watching'}` : null;
@@ -115,9 +125,16 @@ const GameBoard: React.FC = () => {
 
       <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${seated.name}'s area`}>
         <div className="ww-mat-top">
-          <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{seated.name}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
+          <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{seated.name}{title && <span className="player-title">{title}</span>}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
           <PlayerStats key={seated.id} player={seated} />
         </div>
+
+        {seemsAway && isMyMove && (
+          <p className="ww-waiting" role="alert"><strong>Are you still there?</strong> Move or tap anywhere, or an AI player will soon play for you.</p>
+        )}
+        {missedTurn && (
+          <p className="ww-waiting" role="status"><strong>Welcome back!</strong> While you were away, your last turn was played for you. {missedTurn}</p>
+        )}
 
         {duel ? (
           <div className="ww-turn-done ww-duel-bar" role="status">
@@ -145,7 +162,11 @@ const GameBoard: React.FC = () => {
             />
           </>
         ) : (
-          <p className="ww-waiting" role="status">Waiting for {activePlayer.name}. You can look around the board in the meantime.</p>
+          <p className="ww-waiting" role="status">
+            {!standIn && `Waiting for ${activePlayer.name}. You can look around the board in the meantime.`}
+            {standIn === 'away' && `${activePlayer.name} seems to be away. An AI player will soon take this turn if they don't come back.`}
+            {standIn === 'playing' && `${activePlayer.name} is away, so an AI player is taking this turn. They get their seat back when they return.`}
+          </p>
         )}
 
         <Tableau player={seated} />

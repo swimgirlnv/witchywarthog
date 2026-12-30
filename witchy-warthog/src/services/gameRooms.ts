@@ -245,6 +245,8 @@ export const startGame = async (code: string, starterUid: string, initialGameSta
       startedAt: Date.now(),
       updatedAt: Date.now(),
       gameState: initialGameState,
+      // Lets the others play on if the first player never shows up.
+      movedAt: serverTimestamp(),
     });
   });
 };

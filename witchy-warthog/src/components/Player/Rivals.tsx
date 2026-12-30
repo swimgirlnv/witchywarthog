@@ -9,6 +9,7 @@ import { GOLD_ICON, MANA_ICON, reagentTotal, storageLimit } from '../ui/gameInfo
 import Dialog from '../ui/Dialog';
 import Reagents from '../ui/Reagents';
 import { CARD_BACKS, icon } from '../ui/art';
+import { useFlairs } from '../Flair/FlairContext';
 import { characterOf } from '../../ai/characters';
 import { kingdomOf, kingdomTint } from '../Kingdom/kingdom';
 import TossButton from '../Reactions/TossButton';
@@ -24,6 +25,7 @@ const TOSS_REST_MS = 3000;
 
 const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
   const { gameState, activeRoomCode, viewerPlayerId } = useGameState();
+  const flairs = useFlairs();
   const [openId, setOpenId] = useState<string | null>(null);
   const [isResting, setIsResting] = useState(false);
   const [tossError, setTossError] = useState('');
@@ -62,6 +64,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
       {rivals.map(rival => {
         const score = scorePlayer(rival, gameState.players);
         const lastMove = gameState.aiMoves?.find(move => move.playerId === rival.id)?.message;
+        const flair = flairs[rival.id];
         const character = characterOf(rival);
         const picture = playerPicture(rival);
         const status = statusOf(rival.id);
@@ -72,6 +75,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
             content={(
               <>
                 <ScoreDetails name={rival.name} score={score} />
+                {flair && <p className="ww-details-more">Title: {flair.title}</p>}
                 {character && <p className="ww-details-more"><strong>{character.title}</strong> of {character.kingdom}. {character.style}.</p>}
                 {rival.aiDifficulty && <p className="ww-details-more">AI player, {AI_DIFFICULTY_LABELS[rival.aiDifficulty]} level.</p>}
                 {lastMove && <p className="ww-details-more"><strong>Last move:</strong> {lastMove}</p>}
@@ -98,12 +102,13 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
                 <span><img src={MANA_ICON} alt="mana" />{rival.resources.mana}</span>
                 <span><img src={GOLD_ICON} alt="gold" />{rival.resources.gold}</span>
                 <span><img src={icon('gather')} alt="" /> {reagentTotal({ ...rival.resources })}<span className="ww-visually-hidden"> reagents</span></span>
-                <span><img src={CARD_BACKS.spell} alt="" /> {cards}<span className="ww-visually-hidden"> cards</span></span>
+                <span><img src={CARD_BACKS.spell} style={{ filter: flair?.cardBack.filter }} alt="" /> {cards}<span className="ww-visually-hidden"> cards</span></span>
               </span>
               <span className="ww-rival-bottom">
                 <span className={`ww-rival-move ${status ? 'now' : ''}`} aria-live="polite">
                   {status ?? lastMove ?? waitingText(rival.id)}
                 </span>
+                {flair && <span className="player-title">{flair.title}</span>}
                 {rival.aiDifficulty && <span className="ww-badge">AI</span>}
               </span>
             </button>

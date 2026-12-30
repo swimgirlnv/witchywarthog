@@ -1,0 +1,69 @@
+import type { PlayerStats } from './stats';
+import { shownTitle, isUnlocked, type Unlockable } from './rewards';
+
+// Flair is what a player earns to show off in games: a card back, a magic circle color and a title.
+// Like avatars, each one is unlocked by the rank or badge in unlockedBy, and is checked again when shown.
+
+export interface CardBack extends Unlockable {
+  name: string;
+  // Recolors the painted back of each deck, so decks can still be told apart and new art works right away.
+  filter?: string;
+}
+
+const INK = 'grayscale(1) sepia(1)';
+
+export const CARD_BACK_STYLES: CardBack[] = [
+  { id: 'painted', name: 'Painted' },
+  { id: 'moss', name: 'Mossy', filter: `${INK} saturate(1.8) hue-rotate(65deg) contrast(1.1)`, unlockedBy: 'First Tracks' },
+  { id: 'moonlit', name: 'Moonlit', filter: 'grayscale(1) contrast(1.15) brightness(1.15)', unlockedBy: 'Hedge Witch' },
+  { id: 'frost', name: 'Frostbitten', filter: `${INK} saturate(2.2) hue-rotate(155deg) contrast(1.1) brightness(1.15)`, unlockedBy: 'Bright Spark' },
+  { id: 'rose', name: 'Rosy Hex', filter: `${INK} saturate(2.4) hue-rotate(-80deg) contrast(1.1)`, unlockedBy: 'Creature Comforts' },
+  { id: 'ember', name: 'Ember', filter: `${INK} saturate(3.4) hue-rotate(-35deg) contrast(1.15) brightness(0.9)`, unlockedBy: 'Hog Wild' },
+  { id: 'amethyst', name: 'Amethyst', filter: `${INK} saturate(2.8) hue-rotate(215deg) contrast(1.15)`, unlockedBy: 'Bristleback Mage' },
+  { id: 'gilded', name: 'Gilded', filter: `${INK} saturate(2.6) hue-rotate(-4deg) contrast(1.15) brightness(1.1)`, unlockedBy: 'Truffle Hunter' },
+  { id: 'ghost', name: 'Ghostly', filter: 'invert(1) hue-rotate(180deg)', unlockedBy: 'Tusked Sorcerer' },
+  { id: 'wild', name: 'Wild Magic', filter: 'saturate(2.4) contrast(1.1)', unlockedBy: 'Archwarthog' },
+];
+
+export interface CircleStyle extends Unlockable {
+  name: string;
+  // Colors of the star's seven lines, repeated as needed. The rings keep the color of the kingdom or school.
+  colors: string[];
+}
+
+export const CIRCLE_STYLES: CircleStyle[] = [
+  { id: 'kingdom', name: 'Kingdom', colors: [] },
+  { id: 'silver', name: 'Starlight', colors: ['#eef4ff'], unlockedBy: 'First Tracks' },
+  { id: 'jade', name: 'Jade', colors: ['#5ff0a0'], unlockedBy: 'Lone Wizard' },
+  { id: 'sky', name: 'Will-o’-wisp', colors: ['#6fdcff'], unlockedBy: 'Ink-Stained' },
+  { id: 'rose', name: 'Rose Quartz', colors: ['#ff9ad5'], unlockedBy: 'Coven Regular' },
+  { id: 'flame', name: 'Hellfire', colors: ['#ff7a45', '#ffc04a'], unlockedBy: 'Tusk and Triumph' },
+  { id: 'gold', name: 'Sunstone', colors: ['#ffd34d'], unlockedBy: 'Top Hog' },
+  { id: 'violet', name: 'Twilight', colors: ['#c79bff', '#7fb2ff'], unlockedBy: 'Arcane Glory' },
+  // One line for each school of magic.
+  { id: 'prism', name: 'Seven Schools', colors: ['#5aa9ff', '#ff6a5e', '#ffc83d', '#ff72c6', '#5fe07c', '#3fe0dc', '#a98bff'], unlockedBy: 'Outfoxed the Expert' },
+];
+
+const shown = <T extends Unlockable>(styles: T[], id: string | undefined, stats: PlayerStats): T =>
+  styles.find(style => style.id === id && isUnlocked(style, stats)) ?? styles[0];
+
+export interface Flair {
+  cardBack: CardBack;
+  circle: CircleStyle;
+  // Empty for players without a profile, such as AI players.
+  title: string;
+}
+
+export const PLAIN_FLAIR: Flair = { cardBack: CARD_BACK_STYLES[0], circle: CIRCLE_STYLES[0], title: '' };
+
+export const flairOf = (profile: { title: string; cardBack?: string; circle?: string }, stats: PlayerStats): Flair => ({
+  cardBack: shown(CARD_BACK_STYLES, profile.cardBack, stats),
+  circle: shown(CIRCLE_STYLES, profile.circle, stats),
+  title: shownTitle(profile.title, stats),
+});
+
+// What a new badge or rank gives, in words.
+export const flairUnlockedBy = (name: string): string[] => [
+  ...CARD_BACK_STYLES.filter(style => style.unlockedBy === name).map(style => `${style.name} card back`),
+  ...CIRCLE_STYLES.filter(style => style.unlockedBy === name).map(style => `${style.name} magic circle`),
+];

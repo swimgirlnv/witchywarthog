@@ -13,6 +13,7 @@ import HallPage from './HallPage';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
 import { KINGDOMS } from './kingdoms';
+import PlayerTitle from '../Flair/PlayerTitle';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { ensureProfile } from '../../services/profiles';
 import AddFriendButton from '../Profile/AddFriendButton';
@@ -323,6 +324,7 @@ const JoinGame: React.FC = () => {
                       {player.displayName}
                       {player.uid === room.hostUid && <span className="host-badge">Host</span>}
                     </span>
+                    <PlayerTitle uid={player.uid} />
                     <span className="lobby-player-kingdom">{kingdom?.name ?? 'Choosing a kingdom…'}</span>
                     {uid && player.uid !== uid && <AddFriendButton uid={uid} otherUid={player.uid} />}
                   </span>
