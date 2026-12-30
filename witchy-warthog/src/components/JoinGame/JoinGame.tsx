@@ -14,7 +14,7 @@ import InviteFriends from './InviteFriends';
 import HallPage from './HallPage';
 import LobbyChat from './LobbyChat';
 import type { HouseRuleId } from '../../houseRules';
-import HouseRulePicker from '../HouseRules/HouseRulePicker';
+import HouseRulesSetting from '../HouseRules/HouseRulesSetting';
 import LengthPicker from '../HouseRules/LengthPicker';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
@@ -326,6 +326,7 @@ const JoinGame: React.FC = () => {
   return (
     <HallPage
       title="Game lobby"
+      isWide
       subtitle={room?.queen ? 'Pick a kingdom while your friends gather' : 'Pick a kingdom while your rivals gather'}
       aside={(
         <section className="hall-panel lobby-code" aria-label="Invite code">
@@ -344,42 +345,45 @@ const JoinGame: React.FC = () => {
     >
       {joinError && <p className="hall-error" role="alert">{joinError}</p>}
 
-      <Campfire room={room} uid={uid} onRemove={isHost ? handleRemovePlayer : undefined} />
+      <div className="lobby-columns">
+        <div className="lobby-main">
+          <Campfire room={room} uid={uid} onRemove={isHost ? handleRemovePlayer : undefined} />
+          <KingdomPicker selectedId={myKingdom} takenIds={takenIds} onSelect={handleKingdomSelect} />
+        </div>
 
-      <QueenPicker value={room?.queen ?? null} onChange={isHost ? handleQueenChange : undefined} />
+        <div className="lobby-setup">
+          <section className="hall-panel lobby-settings" aria-labelledby="lobby-settings-heading">
+            <h2 id="lobby-settings-heading">Your game</h2>
+            <QueenPicker value={room?.queen ?? null} onChange={isHost ? handleQueenChange : undefined} />
+            {isHost && (
+              <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
+            )}
+            <LengthPicker rules={room?.houseRules ?? []} onChange={handleHouseRulesChange} disabled={!isHost} isTeam={Boolean(room?.queen)} />
+            <FriendlyPicker value={room?.friendly ?? false} onChange={handleFriendlyChange} disabled={!isHost} />
+            <HouseRulesSetting value={room?.houseRules ?? []} onChange={isHost ? handleHouseRulesChange : undefined} />
+          </section>
 
-      <div className="hall-columns lobby-columns">
-        <KingdomPicker selectedId={myKingdom} takenIds={takenIds} onSelect={handleKingdomSelect} />
+          <footer className="lobby-footer">
+            {isHost ? (
+              <button type="button" className="hall-btn hall-start-btn" onClick={handleStart} disabled={!hostReady}>
+                {hostReady ? 'Begin the journey!' : needsFriend && allPicked ? 'Waiting for a friend to join' : 'Waiting for everyone to pick a kingdom'}
+              </button>
+            ) : (
+              <p role="status">
+                {allPicked ? 'All kingdoms chosen! Waiting for the host to start…' : myKingdom ? 'Waiting for the others to pick a kingdom…' : 'Pick your kingdom'}
+              </p>
+            )}
+            <button type="button" className="hall-quiet-btn" onClick={handleLeave} disabled={busy}>
+              {isHost ? 'Close this game' : 'Leave this game'}
+            </button>
+          </footer>
+        </div>
 
-        {uid && room && <LobbyChat key={roomCode} roomCode={roomCode} uid={uid} players={room.players} />}
-
-        <section className="hall-panel lobby-invites" aria-label="Game settings and invites">
-          {isHost && (
-            <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
-          )}
-          <LengthPicker rules={room?.houseRules ?? []} onChange={handleHouseRulesChange} disabled={!isHost} isTeam={Boolean(room?.queen)} />
-          <FriendlyPicker value={room?.friendly ?? false} onChange={handleFriendlyChange} disabled={!isHost} />
-
+        <div className="lobby-social">
           {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
-        </section>
+          {uid && room && <LobbyChat key={roomCode} roomCode={roomCode} uid={uid} players={room.players} />}
+        </div>
       </div>
-
-      <HouseRulePicker value={room?.houseRules ?? []} onChange={isHost ? handleHouseRulesChange : undefined} />
-
-      <footer className="hall-footer lobby-footer">
-        <button type="button" className="hall-quiet-btn" onClick={handleLeave} disabled={busy}>
-          {isHost ? 'Close this game' : 'Leave this game'}
-        </button>
-        {isHost ? (
-          <button type="button" className="hall-btn hall-start-btn" onClick={handleStart} disabled={!hostReady}>
-            {hostReady ? 'Begin the journey!' : needsFriend && allPicked ? 'Waiting for a friend to join' : 'Waiting for everyone to pick a kingdom'}
-          </button>
-        ) : (
-          <p role="status">
-            {allPicked ? 'All kingdoms chosen! Waiting for the host to start…' : myKingdom ? 'Waiting for the others to pick a kingdom…' : 'Pick your kingdom'}
-          </p>
-        )}
-      </footer>
     </HallPage>
   );
 };

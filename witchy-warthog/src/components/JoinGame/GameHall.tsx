@@ -60,42 +60,45 @@ const GameHall: React.FC<GameHallProps> = ({
   return (
     <HallPage
       title="Witchy Warthog"
+      isWide
       subtitle="Gather your allies and claim arcane glory"
       aside={<div className="hall-profile">{uid && <ProfileChip uid={uid} />}</div>}
     >
       {error && <p className="hall-error" role="alert">{error}</p>}
-      {canReturnToGame && (
-        <section className="hall-return" aria-label="Your game">
-          <p>Your online game {activeRoomCode} is waiting for you</p>
-          <Link to="/game" className="hall-btn">Return to game</Link>
-        </section>
-      )}
-      {hasLeftRoom && (
-        <section className="hall-return" aria-label="Your other online game">
-          <p>Your online game {leftRoom.code} is waiting for you</p>
-          <button type="button" className="hall-btn" onClick={() => onJoin(leftRoom.code)} disabled={busy}>Return to game</button>
-        </section>
-      )}
-      {soloGame && !soloGame.gameEnded && (
-        <section className="hall-return" aria-label="Your solo game">
-          <p>Your solo game is waiting in round {soloGame.turnNumber}</p>
-          <button type="button" className="hall-btn" onClick={returnToSolo}>Return to solo game</button>
-        </section>
-      )}
-      {uid && <FirstGameInvite uid={uid} />}
-      {storyGame && !storyGame.gameEnded && (
-        <section className="hall-return" aria-label="Your story">
-          <p>{chapterOf(storyGame)?.title} is waiting in round {storyGame.turnNumber}</p>
-          <button type="button" className="hall-btn" onClick={returnToStory}>Return to the story</button>
-        </section>
-      )}
-      {uid && <FriendsPlaying uid={uid} />}
+      <div className="hall-returns">
+        {canReturnToGame && (
+          <section className="hall-return" aria-label="Your game">
+            <p>Your online game {activeRoomCode} is waiting for you</p>
+            <Link to="/game" className="hall-btn">Return to game</Link>
+          </section>
+        )}
+        {hasLeftRoom && (
+          <section className="hall-return" aria-label="Your other online game">
+            <p>Your online game {leftRoom.code} is waiting for you</p>
+            <button type="button" className="hall-btn" onClick={() => onJoin(leftRoom.code)} disabled={busy}>Return to game</button>
+          </section>
+        )}
+        {soloGame && !soloGame.gameEnded && (
+          <section className="hall-return" aria-label="Your solo game">
+            <p>Your solo game is waiting in round {soloGame.turnNumber}</p>
+            <button type="button" className="hall-btn" onClick={returnToSolo}>Return to solo game</button>
+          </section>
+        )}
+        {uid && <FirstGameInvite uid={uid} />}
+        {storyGame && !storyGame.gameEnded && (
+          <section className="hall-return" aria-label="Your story">
+            <p>{chapterOf(storyGame)?.title} is waiting in round {storyGame.turnNumber}</p>
+            <button type="button" className="hall-btn" onClick={returnToStory}>Return to the story</button>
+          </section>
+        )}
+        {uid && <FriendsPlaying uid={uid} />}
+      </div>
       {uid && <LetterPile uid={uid} />}
 
       <VillageSquare uid={uid} isStill={isSlow} />
       {uid && <HolidayBanner uid={uid} />}
 
-      <div className="hall-columns">
+      <div className="hall-columns join-columns">
         <section className="hall-panel hall-join notice-board" aria-labelledby="hall-join-heading">
           <h2 id="hall-join-heading">Join a game</h2>
           <form className="hall-code" onSubmit={handleSubmit}>
@@ -119,21 +122,23 @@ const GameHall: React.FC<GameHallProps> = ({
           {uid && <PublicGames uid={uid} busy={busy} onJoin={onJoin} />}
         </section>
 
-        <div className="hall-start">
-          <section className="hall-panel cauldron-corner" aria-labelledby="hall-create-heading">
-            <h2 id="hall-create-heading">Create a game</h2>
-            <Cauldron label={`Create ${newVisibility} game`} disabled={busy || !uid} isStill={isSlow} onPress={onCreate} />
-            <VisibilityPicker value={newVisibility} onChange={onVisibilityChange} disabled={busy} />
-            {uid && <BrewCorner uid={uid} isStill={isSlow} />}
-          </section>
+        <section className="hall-panel cauldron-corner" aria-labelledby="hall-create-heading">
+          <h2 id="hall-create-heading">Create a game</h2>
+          <Cauldron label={`Create ${newVisibility} game`} disabled={busy || !uid} isStill={isSlow} onPress={onCreate} />
+          <VisibilityPicker value={newVisibility} onChange={onVisibilityChange} disabled={busy} />
+          {uid && <BrewCorner uid={uid} isStill={isSlow} />}
+        </section>
 
+        <div className="hall-start">
           <DailyPanel uid={uid} />
 
           <section className="hall-panel hall-parchment" aria-labelledby="hall-solo-heading">
             <h2 id="hall-solo-heading">Play solo</h2>
             <p>Face 1 to 5 AI players, from beginner to expert.</p>
-            <Link to="/story" className="hall-btn hall-btn-wide">Play the story</Link>
-            <Link to="/solo" className="hall-btn hall-btn-wide">Set up a solo game</Link>
+            <div className="solo-ways">
+              <Link to="/story" className="hall-btn hall-btn-wide">Play the story</Link>
+              <Link to="/solo" className="hall-btn hall-btn-wide">Set up a solo game</Link>
+            </div>
           </section>
         </div>
       </div>

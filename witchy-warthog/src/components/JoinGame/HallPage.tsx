@@ -11,14 +11,16 @@ interface HallPageProps {
   scene?: 'village' | 'valley' | 'study';
   // Shown beside the title, or below it on phones.
   aside?: React.ReactNode;
+  // Uses more of a wide window, for pages with three columns.
+  isWide?: boolean;
   children?: React.ReactNode;
 }
 
 // The frame that the join page, the lobby and the solo setup share.
-const HallPage: React.FC<HallPageProps> = ({ title, subtitle, scene = 'village', aside, children }) => {
+const HallPage: React.FC<HallPageProps> = ({ title, subtitle, scene = 'village', aside, isWide, children }) => {
   useScene(scene);
   return (
-    <main className="join-game hall">
+    <main className={`join-game hall ${isWide ? 'hall-wide' : ''}`}>
       <div className="hall-content">
         <header className="hall-header">
           <div className="hall-brand">

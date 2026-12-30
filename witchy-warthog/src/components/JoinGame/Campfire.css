@@ -3,8 +3,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin-bottom: 24px;
-  padding: 16px 20px 20px;
+  padding: 14px 20px 16px;
   border: 2px solid var(--ww-gold);
   border-radius: 14px;
   background: #0d0a24;
@@ -114,23 +113,24 @@
 @keyframes camp-flare { 0% { opacity: 0; transform: scale(0.8); } 15% { opacity: 1; transform: scale(1.35); } 60% { opacity: 1; } to { opacity: 0; transform: scale(1); } }
 @keyframes camp-ember { 0% { opacity: 0; } 12% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), -170px) scale(0.4); } }
 
-/* A guest has nothing above the friends to invite. */
-.hall .lobby-invites > .lobby-players:first-child { margin: 0; padding: 0; border: 0; }
-
-/* The start button stays in view below the campfire. */
-@media (min-width: 861px) {
-  /* Otherwise the page counts as its own scroll area, and nothing in it can stay in view. */
-  .join-game:has(.lobby-footer) { overflow: visible; }
-  /* The two ends of the footer go their own way: only starting has to stay in view. */
-  .hall-content:has(.lobby-footer) { position: relative; }
-  .hall-footer.lobby-footer { display: contents; }
-  .hall-footer.lobby-footer > :last-child { position: sticky; bottom: 16px; z-index: 1; display: flex; width: 400px; margin: 24px 0 0 auto; justify-content: center; }
-  .hall-footer.lobby-footer > .hall-quiet-btn { position: absolute; left: 0; bottom: 0; }
+/* Room for all of it in one window. */
+@media (min-width: 761px) {
+  .lobby-main .camp-seats { grid-template-columns: 1fr 1fr 104px 1fr 1fr; gap: 0 6px; }
+  .lobby-main .camp-wizard { --figure: 124px; --hex: 124px; }
+  .lobby-main .camp-seat.empty .camp-figure { height: 124px; }
+  .lobby-main .camp-figure .magic-star { bottom: -58px; width: 138px; height: 138px; }
+  .lobby-main .camp-fire { top: 98px; transform: scale(0.85); }
+  .lobby-main .camp-smoke { top: 66px; }
+  .lobby-main .camp-label { margin-top: 20px; font-size: 0.8rem; }
+  .lobby-main .camp-label strong { font-size: 0.98rem; }
+  .lobby-main .camp-avatar { width: 24px; height: 24px; }
+  .lobby-main .camp-buttons { flex-wrap: nowrap; margin: 6px -12px 0; }
+  .hall .lobby-main .camp-buttons button { padding: 4px 8px; font-size: 0.78rem; white-space: nowrap; }
 }
 
 /* On phones, two sit on each side with the fire between them. */
 @media (max-width: 760px) {
-  .camp { margin-bottom: 16px; padding: 14px 10px 16px; }
+  .camp { padding: 14px 10px 16px; }
   .camp h2 { flex-direction: column; align-items: flex-start; min-height: 52px; padding: 0 6px; }
   .camp .hall-count { margin: 0; }
   .camp::before { background-position: 0 0, center; }
@@ -139,6 +139,8 @@
   .camp-seat:nth-child(odd) { grid-column: 1; }
   .camp-seat:nth-child(even) { grid-column: 3; }
   .camp-seat:nth-child(n + 3) { grid-row: 2; }
+  /* The second row waits until somebody needs it. */
+  .camp-seats:not(:has(> .camp-seat:nth-child(n + 3):not(.empty))) > .camp-seat:nth-child(n + 3) { display: none; }
   .camp-wizard { --figure: 104px; --hex: 104px; }
   .camp-figure .magic-star { bottom: -52px; width: 120px; height: 120px; }
   .camp-seat.empty .camp-figure { height: 104px; }
