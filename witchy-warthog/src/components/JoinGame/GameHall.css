@@ -249,7 +249,10 @@
   background: #f8eed3;
   color: #33210f;
 }
-.lobby-chat h2 { margin: 0; padding: 12px 16px 10px; border-bottom: 1px solid rgba(51, 33, 15, 0.25); font-family: var(--ww-serif); font-size: 1.4rem; line-height: 1.2; color: var(--ww-ink); }
+.lobby-chat header { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 4px 16px; border-bottom: 1px solid rgba(51, 33, 15, 0.25); }
+.hall .lobby-chat .ww-mute { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #3a2550; font-size: 1.15rem; line-height: 1; }
+.hall .lobby-chat .ww-mute:hover { background: #55397a; }
+.lobby-chat h2 { margin: 0; font-family: var(--ww-serif); font-size: 1.4rem; line-height: 1.2; color: var(--ww-ink); }
 .hall .lobby-chat .chat-note { margin: auto; }
 .hall .lobby-chat .chat-form button { min-height: 44px; }
 /* Keeps the box clear of the start button, which stays in view at the bottom. */
