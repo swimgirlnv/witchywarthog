@@ -18,6 +18,7 @@ import HallPage from '../JoinGame/HallPage';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 import Companion from '../WizardRoom/Companion';
 import FamiliarGrowth from '../WizardRoom/FamiliarGrowth';
+import CurioShelf from '../Merchant/CurioShelf';
 import SpellbookPanel from '../Spellbook/SpellbookPanel';
 import Wardrobe from '../WizardRoom/Wardrobe';
 import Tower from '../WizardRoom/Tower';
@@ -168,6 +169,7 @@ const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
             : <button type="button" className="profile-btn" onClick={() => setEditing('profile')}>Edit profile</button>}
         </Header>
         <TrophyShelf stats={card.stats} secrets={card.profile?.secrets} />
+        <CurioShelf shelf={card.profile?.curios} />
         <StatsPanel stats={card.stats} />
         <RecentGames uid={uid} />
       </div>
@@ -192,6 +194,7 @@ export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid
           <AddFriendButton uid={viewerUid} otherUid={uid} showStatus />
         </Header>
         <TrophyShelf stats={card.stats} secrets={card.profile?.secrets} />
+        <CurioShelf shelf={card.profile?.curios} />
         <StatsPanel stats={card.stats} />
       </div>
       <div className="profile-side">

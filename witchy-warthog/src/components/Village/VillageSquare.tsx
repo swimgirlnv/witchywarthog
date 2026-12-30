@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SECRETS } from '../../profile/secrets';
 import { saveSecret, subscribeToProfile, type Profile } from '../../services/profiles';
+import Merchant, { useMerchantDay } from '../Merchant/Merchant';
 import Relic from '../WizardRoom/Relic';
 import Cat from './Cat';
 import CrystalBall from './CrystalBall';
@@ -51,6 +52,7 @@ const useSecrets = (uid: string | null) => {
 // The open space above the panels on the join page, with everything in it that can be touched.
 const VillageSquare: React.FC<{ uid: string | null; isStill: boolean }> = ({ uid, isStill }) => {
   const { find, found } = useSecrets(uid);
+  const isMerchantHere = useMerchantDay();
   const pets = useRef(0);
 
   const handlePet = () => {
@@ -64,6 +66,7 @@ const VillageSquare: React.FC<{ uid: string | null; isStill: boolean }> = ({ uid
         <Fireflies onCatch={() => find('secret-firefly')} />
         <div className="village-ledge">
           <Cat onPet={handlePet} />
+          {uid && isMerchantHere && <Merchant uid={uid} />}
           <SeasonFind onFinish={find} />
         </div>
         <CrystalBall />

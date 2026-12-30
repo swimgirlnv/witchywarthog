@@ -1,3 +1,4 @@
+import type { CurioShelf } from '../merchant';
 import { isUnlocked, type Unlockable } from './rewards';
 import type { PlayerStats } from './stats';
 
@@ -13,13 +14,10 @@ export type Slot = (typeof SLOTS)[number]['id'];
 // The id of a piece for each place, as saved on the profile. Empty or missing for none.
 export type Outfit = Partial<Record<Slot, string>>;
 
-// What the traveling merchant gave a player. The keys are the ids of the gifts.
-export type Curios = Record<string, unknown>;
-
 export interface Wearable extends Unlockable {
   slot: Slot;
   name: string;
-  // The gift of the merchant that it comes with. It stays out of the wardrobe until then.
+  // The gift from merchant.ts that it comes with. It stays out of the wardrobe until then.
   curio?: string;
 }
 
@@ -50,11 +48,11 @@ export const WEARABLES: Wearable[] = [
   { slot: 'neck', id: 'mossy', name: 'Mossy Scarf', unlockedBy: 'Forest Elder' },
 ];
 
-export const isOwned = (piece: Wearable, stats: PlayerStats, curios: Curios = {}) =>
+export const isOwned = (piece: Wearable, stats: PlayerStats, curios: CurioShelf = {}) =>
   (piece.curio ? piece.curio in curios : isUnlocked(piece, stats));
 
 // Checked when shown, so a familiar can't wear what its player hasn't earned.
-export const wornOutfit = ({ outfit = {}, curios }: { outfit?: Outfit; curios?: Curios }, stats: PlayerStats): Outfit =>
+export const wornOutfit = ({ outfit = {}, curios }: { outfit?: Outfit; curios?: CurioShelf }, stats: PlayerStats): Outfit =>
   Object.fromEntries(WEARABLES
     .filter(piece => outfit[piece.slot] === piece.id && isOwned(piece, stats, curios))
     .map(({ slot, id }) => [slot, id]));

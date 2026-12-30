@@ -1,6 +1,7 @@
+import type { CurioShelf } from '../merchant';
 import { companionOf, type Companion } from './familiars';
 import { growthOf } from './growth';
-import { WEARABLES, wornOutfit, type Curios, type Outfit } from './outfit';
+import { WEARABLES, wornOutfit, type Outfit } from './outfit';
 import type { PlayerStats } from './stats';
 import { AVATARS, shownTitle, isUnlocked, type Unlockable } from './rewards';
 
@@ -72,7 +73,7 @@ export interface Flair {
 
 export const PLAIN_FLAIR: Flair = { cardBack: CARD_BACK_STYLES[0], circle: CIRCLE_STYLES[0], title: '', familiarLevel: 1, outfit: {} };
 
-export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string; outfit?: Outfit; curios?: Curios }, stats: PlayerStats): Flair => {
+export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string; outfit?: Outfit; curios?: CurioShelf }, stats: PlayerStats): Flair => {
   const familiar = companionOf(profile.familiar);
   return {
     cardBack: shown(CARD_BACK_STYLES, profile.cardBack, stats),
