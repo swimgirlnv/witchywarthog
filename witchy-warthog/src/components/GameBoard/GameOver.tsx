@@ -15,6 +15,7 @@ import Confetti from '../Progress/Confetti';
 import { useFlairs } from '../Flair/FlairContext';
 import { lastWord } from '../../ai/remarks';
 import { kingdomBeside, kingdomOf, kingdomTint } from '../Kingdom/kingdom';
+import ReplayLink from '../Replay/ReplayLink';
 import SoundButtons from '../../sound/SoundButtons';
 import { useOpeningSound } from '../../sound/sound';
 import { playerPicture } from '../Kingdom/portrait';
@@ -86,6 +87,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
             </tbody>
           </table>
         </div>
+        <ReplayLink />
         {!endedEarly && <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />}
         {gameState.daily && !watcherUid && <DailyResult />}
         <GameRewards />

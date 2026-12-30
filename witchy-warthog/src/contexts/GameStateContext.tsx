@@ -15,6 +15,7 @@ import type { AiDifficulty } from '../ai/difficulty';
 import { subscribeToRoom, type GameRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
+import { noteDecision, noteState } from '../replay/recorder';
 import { claimAchievements } from '../scoring';
 import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, SHORT_GAME_ROUNDS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
@@ -986,6 +987,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
   const setGameState = useCallback((update: React.SetStateAction<GameState>) => {
     latestState.current = typeof update === 'function' ? withDailyLuck(latestState.current, () => update(latestState.current)) : update;
     setRenderedState(latestState.current);
+    noteState(latestState.current, localStorage.getItem(ACTIVE_ROOM_KEY), localStorage.getItem(ACTIVE_UID_KEY));
   }, []);
 
   // Saved after every move, so that reloading the page doesn't take one back.
@@ -1125,22 +1127,38 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     return result;
   };
 
+  // For the replay after the game.
+  const note = (before: GameState, playerId: string, action: string, payload: any, message: string) => {
+    if (playerId === viewerPlayerId) noteDecision(before, activeRoomCode, viewerPlayerId, { action, payload, message });
+  };
+
   const takeTurn = async (playerId: string, action: string, payload: any = {}) => {
     const update = (state: GameState) => applyPlayerAction(state, playerId, action, payload);
     if (activeRoomCode && playerId !== viewerPlayerId) {
       await onlineGame.current?.actForOther(update);
       return { ok: true, message: '' };
     }
-    return change(update);
+    const before = latestState.current;
+    const result = await change(update);
+    if (result.ok) note(before, playerId, action, payload, result.message);
+    return result;
   };
 
-  const drawDungeonCard = (playerId: string) => change(state => {
-    const { nextState, drawnCard } = drawDungeonCardState(state, playerId);
-    return { nextState, result: drawnCard };
-  });
+  const drawDungeonCard = async (playerId: string) => {
+    const before = latestState.current;
+    const card = await change(state => {
+      const { nextState, drawnCard } = drawDungeonCardState(state, playerId);
+      return { nextState, result: drawnCard };
+    });
+    note(before, playerId, 'drawDungeonCard', {}, '');
+    return card;
+  };
 
-  const endDungeonExpedition = (playerId: string) =>
-    change(state => ({ nextState: endDungeonExpeditionState(state, playerId), result: undefined }));
+  const endDungeonExpedition = async (playerId: string) => {
+    const before = latestState.current;
+    await change(state => ({ nextState: endDungeonExpeditionState(state, playerId), result: undefined }));
+    note(before, playerId, 'endDungeonExpedition', {}, '');
+  };
 
   const playForOther = async (update: (state: GameState) => GameState) => {
     await onlineGame.current?.actForOther(state => ({ nextState: update(state), result: undefined }));

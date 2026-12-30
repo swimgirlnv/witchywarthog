@@ -134,7 +134,7 @@ export interface Progress {
 }
 
 // The picks before the first turn count as one step, however many players there are.
-const turnCount = (state: GameState) => state.turnNumber * state.players.length + (isPickingStart(state) ? -1 : state.currentPlayerIndex);
+export const turnCount = (state: GameState) => state.turnNumber * state.players.length + (isPickingStart(state) ? -1 : state.currentPlayerIndex);
 
 const lookAt = (gameKey: string, state: GameState): Seen => ({
   gameKey,

@@ -10,11 +10,13 @@ import type { ActionType } from '../PlayerActions/actions';
 interface MarketProps {
   // The card that the active player has picked, but not taken yet.
   watched?: { cardId: string; by: Player };
+  // The card that an expert would go for.
+  advisedId?: string;
   canAct: boolean;
   onPick: (action: ActionType, cardId: string) => void;
 }
 
-const Market: React.FC<MarketProps> = ({ canAct, onPick, watched }) => {
+const Market: React.FC<MarketProps> = ({ canAct, onPick, watched, advisedId }) => {
   const { gameState: state } = useGameState();
   const { cardBack } = useMyFlair();
   const stations: { title: string; name: DeckName; back: string; action: ActionType; items: AnyCard[] }[] = [
@@ -51,6 +53,7 @@ const Market: React.FC<MarketProps> = ({ canAct, onPick, watched }) => {
                 key={item.card.id}
                 {...item}
                 watchedBy={watched?.cardId === item.card.id ? watched.by : undefined}
+                advised={item.card.id === advisedId}
                 onClick={canAct ? () => onPick(action, item.card.id) : undefined}
               />
             ))}

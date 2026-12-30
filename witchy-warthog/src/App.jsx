@@ -13,6 +13,7 @@ import LiveNotices from './components/LiveNotices';
 import ProfilePage from './components/Profile/ProfilePage';
 import FriendLinkPage from './components/Profile/FriendLinkPage';
 import OwlPost from './components/OwlPost/OwlPost';
+import ReplayPage from './components/Replay/ReplayPage';
 import SpellbookKeeper from './components/Spellbook/SpellbookKeeper';
 import SpellbookPage from './components/Spellbook/SpellbookPage';
 import StatusKeeper from './components/Profile/StatusKeeper';
@@ -32,6 +33,7 @@ const App = () => {
           <Routes>
             <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /><SoloShare /><SpellbookKeeper /></FlairProvider>} />
             <Route path="/watch/:friendId/:code" element={<WatchPage />} />
+            <Route path="/replay/:id" element={<ReplayPage />} />
             <Route path="/join/:code?" element={<JoinGame />} />
             <Route path="/solo" element={<SoloSetup />} />
             <Route path="/story" element={<StoryPage />} />
