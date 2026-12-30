@@ -7,15 +7,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
   align-items: end;
   gap: 24px;
-  min-height: clamp(100px, calc(100vh - 710px), 260px);
 }
-/* The crystal ball stands on the panel with the cauldron. */
-@media (min-width: 1240px) { .village-square { grid-template-columns: minmax(0, 1fr) 380px 340px; } }
-/* A game that is waiting is more important than the view. */
-.hall-returns:not(:empty) ~ .village-square, .owl-pile ~ .village-square { min-height: 0; }
 
 /* ── Cat ── */
-.cat-walk { --cat-end: 100px; height: 64px; overflow: hidden; container-type: inline-size; }
+.cat-walk { --cat-end: 100px; position: relative; height: 64px; overflow: hidden; container-type: inline-size; }
 .cat { position: relative; display: block; width: 92px; height: 64px; padding: 0; border: none; background: none; cursor: pointer; animation: cat-stroll 44s linear 2s infinite both; }
 .cat svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 1px rgba(205, 182, 255, 0.8)); }
 .cat-walking { animation: cat-walks 44s step-end 2s infinite both; }
@@ -139,6 +134,9 @@
 }
 .crystal-fortune::after { content: ''; position: absolute; right: -9px; bottom: 16px; width: 14px; height: 14px; border: solid var(--ww-gold); border-width: 2px 2px 0 0; background: var(--ww-parchment-deep); transform: rotate(45deg); }
 .crystal-fortune span { display: inline-block; animation: crystal-words 0.7s ease-out; }
+/* It has said its piece. */
+@media (prefers-reduced-motion: no-preference) { .crystal-fortune:not(:empty) { animation: crystal-hush 1s ease-in 9s both; } }
+@keyframes crystal-hush { to { opacity: 0; visibility: hidden; } }
 @keyframes crystal-swirl { to { transform: rotate(360deg); } }
 @keyframes crystal-flash { from { opacity: 1; } to { opacity: 0; } }
 @keyframes crystal-words { from { opacity: 0; transform: translateX(12px); } }
@@ -199,23 +197,16 @@
 .hall .notice-board .notice-empty { margin: 12px auto 4px; padding: 26px 20px; max-width: 320px; transform: rotate(-0.8deg); display: block; color: var(--ww-ink-soft); font-family: var(--ww-serif); font-size: 1.05rem; font-style: italic; text-align: center; }
 
 .hall-header p { text-shadow: 0 1px 4px rgba(20, 9, 48, 0.9); }
-.join-columns > .cauldron-corner { padding: 18px 22px 20px; }
 
 /* ── Cauldron ── */
-.hall-panel.cauldron-corner { background: radial-gradient(ellipse at 50% 72%, rgba(255, 150, 50, 0.24), transparent 62%), var(--ww-panel); border: 2px solid var(--ww-gold); }
-.cauldron { display: block; width: 100%; padding: 0; border: none; border-radius: 12px; background: none; font: inherit; cursor: pointer; }
 .cauldron:disabled { cursor: not-allowed; }
-.cauldron-art { display: block; width: min(210px, 80%); margin: -14px auto 0; overflow: visible; }
-.cauldron-label { position: relative; }
-.hall .cauldron-corner .visibility-picker { margin: 14px 0 0; }
-.cauldron:hover:not(:disabled) .cauldron-label { background: var(--ww-action-hover); }
+.cauldron-art { display: block; overflow: visible; }
 .cauldron-bubbles g { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0.45); animation: cauldron-bubble 1.4s ease-out infinite paused; }
 .cauldron-flames > g { transform-box: fill-box; transform-origin: 50% 100%; animation: cauldron-flame 0.7s ease-in-out infinite alternate; }
 .cauldron-flames > g:nth-child(even) { animation-duration: 0.53s; }
 .cauldron-glow { opacity: 0.45; transition: opacity 0.3s; }
 .cauldron:is(:hover, :focus-visible, :active, :disabled) .cauldron-bubbles g { animation-play-state: running; }
 .cauldron:is(:hover, :focus-visible, :active) .cauldron-glow { opacity: 1; }
-.cauldron:active .cauldron-art { transform: scale(0.97); }
 @keyframes cauldron-bubble {
   0% { transform: translateY(6px) scale(0.1); opacity: 0; }
   20% { opacity: 1; }

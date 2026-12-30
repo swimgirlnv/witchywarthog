@@ -3,7 +3,7 @@ import { signOut } from 'firebase/auth';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
-import { useAuthUser, useMyProfile, usePlayerCard, useRequest, useSpellbook } from '../../profile/hooks';
+import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../profile/hooks';
 import { flairOf } from '../../profile/flair';
 import { companionOf } from '../../profile/familiars';
 import { growthOf, type Trick } from '../../profile/growth';
@@ -18,27 +18,34 @@ import HallPage from '../JoinGame/HallPage';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 import Companion from '../WizardRoom/Companion';
 import FamiliarGrowth from '../WizardRoom/FamiliarGrowth';
-import CurioShelf from '../Merchant/CurioShelf';
-import PotionShelf from '../Potions/PotionShelf';
-import SpellbookPanel from '../Spellbook/SpellbookPanel';
+import Shelf from '../WizardRoom/Shelf';
 import Wardrobe from '../WizardRoom/Wardrobe';
 import Tower from '../WizardRoom/Tower';
-import TrophyShelf from '../WizardRoom/TrophyShelf';
+import Dialog from '../ui/Dialog';
 import { useWorkingPotion } from '../Potions/activePotion';
 import Hexed from '../Potions/Hexed';
 import HexName from '../Potions/HexName';
 import AddFriendButton from './AddFriendButton';
 import FriendsPanel from './FriendsPanel';
-import ProfileEditor from './ProfileEditor';
+import ProfileEditor, { type EditorTab } from './ProfileEditor';
 import RecentGames from './RecentGames';
 import './Profile.css';
 
-export const Page: React.FC<{ title?: string; children: React.ReactNode }> = ({ title = 'Player profile', children }) => (
+interface PageProps {
+  title?: string;
+  // Has a third column, with the player's friends.
+  isWide?: boolean;
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+}
+
+export const Page: React.FC<PageProps> = ({ title = 'Player profile', isWide, aside, children }) => (
   <HallPage
     title={title}
     subtitle="Badges, stats and arcane glory"
     scene="study"
-    aside={<Link to="/join" className="hall-back">← Back to games</Link>}
+    isWide={isWide}
+    aside={<div className="profile-ways">{aside}<Link to="/join" className="hall-back">← Back to games</Link></div>}
   >
     <div className="profile-page">{children}</div>
   </HallPage>
@@ -52,17 +59,16 @@ interface HeaderProps {
   // Only on a player's own profile, which has an empty cushion until they pick a familiar.
   onPickFamiliar?: () => void;
   // Only on a player's own profile, whose familiar can be dressed up.
-  ownUid?: string;
+  onDressUp?: () => void;
   children: React.ReactNode;
 }
 
-const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, ownUid, children }) => {
+const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, onDressUp, children }) => {
   const { title, circle } = flairOf(profile, stats);
   const kingdom = kingdomOf(profile);
   const companion = companionOf(profile.familiar);
   const hex = useWorkingPotion(profile.hex);
   const [show, setShow] = useState<{ trick: Trick; count: number }>();
-  const [isDressing, setIsDressing] = useState(false);
   return (
     <section className="hall-panel hall-parchment" aria-label="About this player">
       <div className="profile-header">
@@ -78,6 +84,10 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, ownUid,
           {hex && <p><HexName potion={hex} /></p>}
           {kingdom && <p>Loyal to {kingdom.name} <img className="kingdom-mark" src={kingdom.emblem} alt="" /></p>}
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
+          <div className="profile-actions">
+            {children}
+            {companion && onDressUp && <button type="button" className="profile-btn plain" aria-haspopup="dialog" onClick={onDressUp}>Wardrobe</button>}
+          </div>
         </div>
         {companion && <Companion key={companion.id} companion={companion} level={growthOf(stats, companion.id).level} outfit={wornOutfit(profile, stats)} show={show} />}
         {!companion && onPickFamiliar && (
@@ -87,14 +97,7 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, ownUid,
           </div>
         )}
       </div>
-      {companion && !isDressing && <FamiliarGrowth companion={companion} stats={stats} onShow={trick => setShow({ trick, count: (show?.count ?? 0) + 1 })} />}
-      {companion && ownUid && (
-        <>
-          <button type="button" className="profile-btn plain wardrobe-door" aria-expanded={isDressing} onClick={() => setIsDressing(!isDressing)}>{isDressing ? 'Close wardrobe' : `Dress up ${companion.name}`}</button>
-          {isDressing && <Wardrobe uid={ownUid} profile={profile} stats={stats} />}
-        </>
-      )}
-      {children}
+      {companion && <FamiliarGrowth companion={companion} stats={stats} onShow={trick => setShow({ trick, count: (show?.count ?? 0) + 1 })} />}
     </section>
   );
 };
@@ -128,6 +131,24 @@ const ModeRow: React.FC<{ label: string; stats: ModeStats }> = ({ label, stats }
   </tr>
 );
 
+// Opens the numbers in a window, with the games behind them on a player's own profile.
+const StatsButton: React.FC<{ stats: PlayerStats; ownUid?: string }> = ({ stats, ownUid }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="profile-btn plain" aria-haspopup="dialog" onClick={() => setIsOpen(true)}>Stats</button>
+      {isOpen && (
+        <Dialog title="Stats" tone="valley" behind="room" onClose={() => setIsOpen(false)}>
+          <div className="hall profile-page stats-window">
+            <StatsPanel stats={stats} />
+            {ownUid && <RecentGames uid={ownUid} />}
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+};
+
 const StatsPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
   const totals: [string, number][] = [
     ['Spells cast', stats.totals.spellsCast],
@@ -141,7 +162,6 @@ const StatsPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
   ];
   return (
     <section className="hall-panel">
-      <h2>Stats</h2>
       <div className="stats-table-wrap">
         <table className="stats-table">
           <thead>
@@ -160,45 +180,29 @@ const StatsPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
   );
 };
 
-// Everything this player has collected.
-const Shelves: React.FC<{ uid: string; profile: Profile | null; stats: PlayerStats }> = ({ uid, profile, stats }) => {
-  // The closed book beside it starts a new one where there is none, see SpellbookPanel.
-  const { book } = useSpellbook(uid, false);
-  const { potions, curios, secrets } = profile ?? {};
-  return (
-    <>
-      <TrophyShelf belongings={{ stats, potions, curios, book }} secrets={secrets} />
-      <CurioShelf stats={stats} shelf={curios} />
-      <PotionShelf potions={potions} />
-    </>
-  );
-};
-
 const LOAD_ERROR = 'Profiles are not available right now. You can still play, and try again later.';
 
 const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
   const { profile, failed } = useMyProfile(uid);
   const { card, failed: cardFailed } = usePlayerCard(uid);
-  const [editing, setEditing] = useState<'profile' | 'familiar' | null>(null);
+  const [editing, setEditing] = useState<EditorTab | null>(null);
+  const [isDressing, setIsDressing] = useState(false);
   if (failed || cardFailed) return <p className="hall-panel" role="alert">{LOAD_ERROR}</p>;
   if (!profile || !card) return <p className="hall-panel">Loading your profile…</p>;
+  const companion = companionOf(profile.familiar);
   return (
     <div className="profile-columns">
       <div className="profile-main">
-        <Header profile={profile} stats={card.stats} ownUid={uid} onPickFamiliar={editing ? undefined : () => setEditing('familiar')}>
-          {editing
-            ? <ProfileEditor uid={uid} profile={profile} stats={card.stats} startAtFamiliar={editing === 'familiar'} onClose={() => setEditing(null)} />
-            : <button type="button" className="profile-btn" onClick={() => setEditing('profile')}>Edit profile</button>}
+        <Header profile={profile} stats={card.stats} onPickFamiliar={() => setEditing('familiar')} onDressUp={() => setIsDressing(true)}>
+          <button type="button" className="profile-btn" aria-haspopup="dialog" onClick={() => setEditing('about')}>Edit profile</button>
+          <StatsButton stats={card.stats} ownUid={uid} />
         </Header>
-        <Shelves uid={uid} profile={card.profile} stats={card.stats} />
-        <StatsPanel stats={card.stats} />
-        <RecentGames uid={uid} />
+        <Shelf uid={uid} isOwn profile={card.profile} stats={card.stats} />
       </div>
-      <div className="profile-side">
-        <TowerPanel profile={profile} stats={card.stats} ownerUid={uid} />
-        <SpellbookPanel uid={uid} isOwn />
-        <FriendsPanel uid={uid} friendCode={profile.friendCode} />
-      </div>
+      <TowerPanel profile={profile} stats={card.stats} ownerUid={uid} />
+      <FriendsPanel uid={uid} friendCode={profile.friendCode} />
+      {editing && <ProfileEditor uid={uid} profile={profile} stats={card.stats} startAt={editing} onClose={() => setEditing(null)} />}
+      {isDressing && companion && <Wardrobe uid={uid} companion={companion} profile={profile} stats={card.stats} onClose={() => setIsDressing(false)} />}
     </div>
   );
 };
@@ -213,14 +217,11 @@ export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid
       <div className="profile-main">
         <Header profile={card.profile} stats={card.stats}>
           <AddFriendButton uid={viewerUid} otherUid={uid} showStatus />
+          <StatsButton stats={card.stats} />
         </Header>
-        <Shelves uid={uid} profile={card.profile} stats={card.stats} />
-        <StatsPanel stats={card.stats} />
+        <Shelf uid={uid} isOwn={uid === viewerUid} profile={card.profile} stats={card.stats} />
       </div>
-      <div className="profile-side">
-        <TowerPanel profile={card.profile} stats={card.stats} />
-        <SpellbookPanel uid={uid} isOwn={uid === viewerUid} />
-      </div>
+      <TowerPanel profile={card.profile} stats={card.stats} />
     </div>
   );
 };
@@ -235,10 +236,10 @@ const SignOutButton: React.FC = () => {
     if (activeRoomCode) leaveRoom();
   }, 'Could not sign you out. Please try again.');
   return (
-    <footer className="hall-footer">
+    <>
+      {error && <p className="join-error" role="alert">{error}</p>}
       <button type="button" className="hall-quiet-btn" onClick={handleSignOut} disabled={busy}>Sign out</button>
-      {error && <p role="alert">{error}</p>}
-    </footer>
+    </>
   );
 };
 
@@ -247,11 +248,8 @@ const ProfilePage: React.FC = () => {
   const { uid } = useParams();
   if (user === undefined) return <Page><p className="hall-panel">Checking your sign-in status…</p></Page>;
   if (!user) return <Navigate to="/" replace />;
-  return (
-    <Page title={!uid || uid === user.uid ? 'Your profile' : undefined}>
-      {!uid || uid === user.uid ? <><MyProfile uid={user.uid} /><SignOutButton /></> : <OtherProfile uid={uid} viewerUid={user.uid} />}
-    </Page>
-  );
+  if (uid && uid !== user.uid) return <Page><OtherProfile uid={uid} viewerUid={user.uid} /></Page>;
+  return <Page title="Your profile" isWide aside={<SignOutButton />}><MyProfile uid={user.uid} /></Page>;
 };
 
 export default ProfilePage;

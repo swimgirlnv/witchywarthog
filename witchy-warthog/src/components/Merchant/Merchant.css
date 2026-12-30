@@ -4,7 +4,7 @@
 .village-ledge { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; transition: min-height 0.8s ease-in-out; }
 .village-ledge:has(.cart) { --cart-width: min(300px, 47%); min-height: 194px; }
 /* The cat strolls past in front of it, and the space around the cat can be clicked through. */
-.village-ledge:has(.cart) .cat-walk { position: relative; z-index: 1; pointer-events: none; }
+.village-ledge:has(.cart) .cat-walk { z-index: 1; pointer-events: none; }
 .village-ledge:has(.cart) .cat { pointer-events: auto; }
 .cart { position: absolute; right: 102px; bottom: -4px; width: var(--cart-width); padding: 0; border: none; border-radius: 40px 40px 10px 10px; background: none; cursor: pointer; }
 .cart svg { display: block; width: 100%; overflow: visible; }
@@ -86,12 +86,10 @@ html:has(.cart.leaving) { overflow-x: hidden; }
 @keyframes curio-flutter { 0%, 100% { transform: none; } 20%, 60% { transform: translate(-1px, -3px) scaleX(0.8); } 40%, 80% { transform: translate(1px, -1px) scaleX(1.05); } }
 
 /* ── Shelf ── */
-.curio-shelf .trophy { padding: 0; border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
-.curio-shelf .curio { width: 88px; margin-top: 6px; }
-.curio-shelf .trophy .trophy-label strong { color: #ffe08a; }
 .curio-touched { transform-origin: 50% 97%; animation: relic-wobble 0.75s ease-out; }
-.curio-saying { min-height: 2.9em; margin: 12px 0 0; text-align: center; }
-.curio-saying span { display: inline-block; padding: 8px 18px; border-radius: 14px; background: #fbf3dc; color: #3a2416; font-family: var(--ww-serif); font-size: 1.05rem; font-style: italic; animation: curio-says 0.3s ease-out; }
+/* Above the curiosity that says it. */
+.shelf .curio-saying { position: absolute; z-index: 1; width: max-content; max-width: 100%; pointer-events: none; }
+.curio-saying span { display: inline-block; padding: 8px 18px; border-radius: 14px; background: #fbf3dc; box-shadow: 0 4px 14px rgba(8, 3, 26, 0.6); color: #3a2416; font-family: var(--ww-serif); font-size: 1.05rem; font-style: italic; animation: curio-says 0.3s ease-out; }
 @keyframes curio-says { from { opacity: 0; transform: translateY(-8px) scale(0.92); } }
 
 @media (max-width: 860px) {
