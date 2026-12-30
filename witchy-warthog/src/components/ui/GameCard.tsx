@@ -3,9 +3,9 @@ import { callName } from '../../names';
 import { REAGENT_LABELS } from '../../cardLists/reagents';
 import { SCHOOL_REAGENTS } from '../../cardLists/schools';
 import { variableCost } from '../../cardLists/spells';
-import { Familiar, Player, Spell, Tower, Wizard, useGameState } from '../../contexts/GameStateContext';
-import { familiarCost, researchCost } from '../../rules';
-import { GOLD_ICON, MANA_ICON, SCHOOLS, reagentEntries, schoolColor } from './gameInfo';
+import { Familiar, Player, ResourceOptions, Spell, Tower, Wizard, useGameState } from '../../contexts/GameStateContext';
+import { familiarPrice, researchCost, towerPrice } from '../../rules';
+import { GOLD_ICON, MANA_ICON, SCHOOLS, reagentEntries, reagentTotal, schoolColor } from './gameInfo';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { playerPicture } from '../Kingdom/portrait';
 import { art } from './art';
@@ -27,14 +27,23 @@ const Mana: React.FC<{ amount: React.ReactNode }> = ({ amount }) => (
   <span className="ww-cost"><img src={MANA_ICON} alt="mana" />{amount}</span>
 );
 
-// Cheaper under a full moon, with that house rule.
-const FamiliarCost: React.FC<{ familiar: Familiar }> = ({ familiar }) => <>{familiarCost(useGameState().gameState, familiar)}</>;
+// What the person looking pays, with their spells and the rules of this game taken into account.
+const useBuyer = () => {
+  const { gameState, viewerPlayerId } = useGameState();
+  return gameState.players.find(({ id }) => id === viewerPlayerId) ?? gameState.players[gameState.currentPlayerIndex];
+};
+
+const FamiliarCost: React.FC<{ familiar: Familiar }> = ({ familiar }) => <>{familiarPrice(useGameState().gameState, useBuyer(), familiar)}</>;
+
+const TowerReagents: React.FC<{ reagents: ResourceOptions; named?: boolean }> = ({ reagents, named }) =>
+  (reagentTotal(reagents) > 0 ? <Reagents bundle={reagents} named={named} /> : <>0 reagents</>);
 
 const Gold: React.FC<{ amount: React.ReactNode }> = ({ amount }) => (
   <span className="ww-cost"><img src={GOLD_ICON} alt="gold" />{amount}</span>
 );
 
 const Price: React.FC<AnyCard> = item => {
+  const buyer = useBuyer();
   const researchPrice = researchCost(useGameState().gameState);
   switch (item.kind) {
     case 'wizard':
@@ -43,14 +52,16 @@ const Price: React.FC<AnyCard> = item => {
       return <Mana amount={researchPrice} />;
     case 'familiar':
       return <Mana amount={<FamiliarCost familiar={item.card} />} />;
-    default:
+    default: {
+      const { gold, reagents } = towerPrice(buyer, item.card);
       return (
         <>
-          <Gold amount={item.card.cost} />
+          <Gold amount={gold} />
           <span className="ww-or">or</span>
-          <Reagents bundle={item.card.reagentCost} />
+          <TowerReagents reagents={reagents} />
         </>
       );
+    }
   }
 };
 
@@ -59,9 +70,12 @@ const CastCost: React.FC<{ spell: Spell }> = ({ spell }) => {
   return anyNumberOf ? <>any number of {REAGENT_LABELS[anyNumberOf]}</> : <Reagents bundle={spell.cost} named />;
 };
 
-export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = false, ...item }) => {
+// Printed shows the price on the card itself, for when it isn't part of a game.
+export const CardDetails: React.FC<AnyCard & { owned?: boolean; printed?: boolean }> = ({ owned = false, printed = false, ...item }) => {
   const school = item.card.power.name;
   const researchPrice = researchCost(useGameState().gameState);
+  const buyer = useBuyer();
+  const price = item.kind === 'tower' ? towerPrice(buyer, item.card) : null;
   return (
     <div className="ww-details">
       <strong className="ww-details-name">{item.card.name}</strong>
@@ -71,11 +85,11 @@ export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = f
       {item.kind === 'spell' && <p className="ww-details-effect">{item.card.description}</p>}
       <dl>
         {!owned && item.kind === 'wizard' && <><dt>Recruit</dt><dd>Bid mana</dd></>}
-        {!owned && item.kind === 'tower' && (
-          <><dt>Build</dt><dd>{item.card.cost} gold, or <Reagents bundle={item.card.reagentCost} named /></dd></>
+        {!owned && price && (
+          <><dt>Build</dt><dd>{price.gold} gold, or <TowerReagents reagents={price.reagents} named /></dd></>
         )}
         {!owned && item.kind === 'familiar' && (
-          <><dt>Summon</dt><dd><FamiliarCost familiar={item.card} /> mana</dd></>
+          <><dt>Summon</dt><dd>{printed ? item.card.cost : <FamiliarCost familiar={item.card} />} mana</dd></>
         )}
         {!owned && item.kind === 'spell' && <><dt>Research</dt><dd>{researchPrice} mana</dd></>}
         {item.kind === 'spell' && !item.card.isCast && (

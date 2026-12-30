@@ -25,7 +25,7 @@ import type { AiDifficulty } from './difficulty';
 import {
   ASSUMED_RIVAL_MANA, UNKNOWN_SPELL_VP, evaluate, expectedDungeonVp, isWorthDrawing, neededReagents, pickReagents, planCast, rivalStanding, type View,
 } from './worth';
-import { actionsPerTurn, areTeammates, foesOf, isQueen, isTeamGame } from '../team';
+import { actionsPerTurn, areTeammates, foesOf } from '../team';
 
 // How many of a turn's best moves the look-ahead follows up on.
 const SEARCH_WIDTH = 8;
@@ -198,9 +198,8 @@ export const listLegalActions = (state: GameState): AiAction[] => {
   const actions: AiAction[] = [...gatherMoves(state, player), ...convertMoves(state, player)];
 
   // chooseAiAction works out the real opening bid. After losing a duel, the AI does something else with its turn,
-  // so that it can't keep everyone bidding. A duel would also cut a bonus action from Haste short.
-  // The Queen has several actions, and duels with the last one.
-  const isLastAction = !state.bonusActions || (isTeamGame(state) && isQueen(player) && Boolean(state.hasActed) && state.bonusActions === 1);
+  // so that it can't keep everyone bidding. Winning ends the turn, so whoever has several actions duels with the last one.
+  const isLastAction = !state.bonusActions || (Boolean(state.hasActed) && state.bonusActions === 1);
   if (mana >= 1 && !lostOwnDuel(state) && isLastAction) {
     state.wizardsOnOffer.forEach(wizard => {
       actions.push({ action: 'recruitWizard', payload: { wizardId: wizard.id, bidAmount: 1 } });

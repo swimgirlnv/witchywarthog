@@ -16,7 +16,9 @@ interface ActionBarProps {
 }
 
 const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon, isPlan = false }) => {
-  const isResearchFree = researchCost(useGameState().gameState) === 0;
+  const { gameState } = useGameState();
+  const isResearchFree = researchCost(gameState) === 0;
+  const { obscured } = gameState.players[gameState.currentPlayerIndex];
   return (
     <div className={`ww-actions ${onEnterDungeon ? 'seven' : ''} ${isPlan ? 'planning' : ''}`} role="group" aria-label={isPlan ? 'Plan your next move' : 'Choose one action'}>
       {isPlan && <p className="ww-actions-title">Plan your next move</p>}
@@ -34,12 +36,12 @@ const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon, isPlan 
       ))}
       {onEnterDungeon && (
         <Tooltip
-          content={<div className="ww-details"><strong className="ww-details-name">Delve</strong><p>Enter the dungeon without a familiar.</p></div>}
+          content={<div className="ww-details"><strong className="ww-details-name">Delve</strong><p>{obscured ? 'A rival cast Obscure on you, so this trip will fail. The one after it will work again.' : 'Enter the dungeon without a familiar.'}</p></div>}
         >
           <button type="button" className="ww-action" data-guide="action-enterDungeon" onClick={onEnterDungeon}>
             <img className="ww-action-icon" src={DELVE_ICON} alt="" />
             <strong>Delve</strong>
-            <span className="ww-action-cost">Free</span>
+            <span className="ww-action-cost">{obscured ? 'Will fail' : 'Free'}</span>
           </button>
         </Tooltip>
       )}

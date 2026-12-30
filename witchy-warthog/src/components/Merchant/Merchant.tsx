@@ -28,8 +28,6 @@ const Stall: React.FC<StallProps> = ({ uid, day, profile, onClose }) => {
   const [opening, setOpening] = useState<Curio | null>(null);
   const shelf = profile.curios ?? {};
   const gift = giftOf(day, shelf);
-  // Opened before this visit, so there is nothing new to unwrap.
-  const [wasGiven] = useState(gift !== undefined);
   const parcels = parcelsFor(uid, day, opening ? Object.fromEntries(Object.entries(shelf).filter(([id]) => id !== opening.id)) : shelf);
 
   const open = async (curio: Curio, from: DOMRect) => {
@@ -47,15 +45,14 @@ const Stall: React.FC<StallProps> = ({ uid, day, profile, onClose }) => {
 
   if (gift && !opening) {
     return (
-      <Dialog title="The Traveling Merchant" size="small" tone="forest" onClose={onClose} footer={<button type="button" className="ww-confirm" onClick={onClose}>{wasGiven ? 'Farewell' : 'Thank you?'}</button>}>
-        <div className={`merchant-gift ${wasGiven ? '' : 'new'}`} role="status">
+      <Dialog title="The Traveling Merchant" size="small" tone="forest" onClose={onClose} footer={<button type="button" className="ww-confirm" onClick={onClose}>Thank you?</button>}>
+        <div className="merchant-gift" role="status">
           <CurioDrawing id={gift.id} />
           <div>
             <h3>{gift.name}</h3>
             <p>{gift.description}</p>
           </div>
-          {wasGiven && <blockquote>No refunds.</blockquote>}
-          {!wasGiven && CURIOS.every(({ id }) => id in shelf) && <TrophyWon id="all-curios" />}
+          {CURIOS.every(({ id }) => id in shelf) && <TrophyWon id="all-curios" />}
         </div>
       </Dialog>
     );
@@ -82,19 +79,31 @@ const Stall: React.FC<StallProps> = ({ uid, day, profile, onClose }) => {
   );
 };
 
+const Visit: React.FC<{ uid: string; day: string; profile: Profile }> = ({ uid, day, profile }) => {
+  const shelf = profile.curios ?? {};
+  const isGiven = giftOf(day, shelf) !== undefined;
+  // Whoever already has today's gift doesn't see the merchant again until the next visit.
+  const [isGone, setIsGone] = useState(isGiven);
+  const [isOpen, setIsOpen] = useState(false);
+  if (isGone) return null;
+  return (
+    <>
+      <Cart
+        hasGift={!isGiven && parcelsFor(uid, day, shelf).length > 0}
+        isDone={isGiven && !isOpen}
+        onVisit={() => setIsOpen(true)}
+        onGone={() => setIsGone(true)}
+      />
+      {isOpen && <Stall uid={uid} day={day} profile={profile} onClose={() => setIsOpen(false)} />}
+    </>
+  );
+};
+
 // The merchant's cart, on the days that it is in the village.
 const Merchant: React.FC<{ uid: string }> = ({ uid }) => {
   const [day] = useState(() => dayOf(new Date()));
   const { profile } = useMyProfile(uid);
-  const [isOpen, setIsOpen] = useState(false);
-  if (!profile) return null;
-  const shelf = profile.curios ?? {};
-  return (
-    <>
-      <Cart hasGift={!giftOf(day, shelf) && parcelsFor(uid, day, shelf).length > 0} onVisit={() => setIsOpen(true)} />
-      {isOpen && <Stall uid={uid} day={day} profile={profile} onClose={() => setIsOpen(false)} />}
-    </>
-  );
+  return profile && <Visit uid={uid} day={day} profile={profile} />;
 };
 
 export const useMerchantDay = () => useState(() => isMerchantDay(dayOf(new Date())))[0];

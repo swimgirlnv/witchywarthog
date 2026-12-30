@@ -1,14 +1,16 @@
 /* The traveling merchant: the cart above the notice board, the parcels, and the shelf of gifts on the profile page. */
 
 /* ── Cart ── */
-.village-ledge:has(.cart) { --cart-width: min(300px, 47%); display: flex; flex-direction: column; justify-content: flex-end; min-height: 194px; }
+.village-ledge { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; transition: min-height 0.8s ease-in-out; }
+.village-ledge:has(.cart) { --cart-width: min(300px, 47%); min-height: 194px; }
 /* The cat strolls past in front of it, and the space around the cat can be clicked through. */
 .village-ledge:has(.cart) .cat-walk { position: relative; z-index: 1; pointer-events: none; }
 .village-ledge:has(.cart) .cat { pointer-events: auto; }
 .cart { position: absolute; right: 102px; bottom: -4px; width: var(--cart-width); padding: 0; border: none; border-radius: 40px 40px 10px 10px; background: none; cursor: pointer; }
 .cart svg { display: block; width: 100%; overflow: visible; }
 .cart > svg { filter: drop-shadow(0 0 1px rgba(205, 182, 255, 0.8)) drop-shadow(0 4px 5px rgba(10, 4, 28, 0.5)); transition: transform 0.25s ease-out; }
-.cart:hover > svg { transform: translateY(-3px); }
+.cart:disabled { cursor: default; }
+.cart:hover:enabled > svg { transform: translateY(-3px); }
 .cart:active > svg { transform: scale(0.98); }
 
 .cart-hood { animation: cart-peek 6.5s ease-in-out infinite; }
@@ -21,9 +23,17 @@
 
 .cart.rolling { animation: cart-arrive 9s cubic-bezier(0.3, 0.4, 0.5, 1) both; }
 .cart.rolling .cart-wheel { animation: cart-wheel 9s cubic-bezier(0.3, 0.4, 0.5, 1) both; }
-.cart.rolling .cart-wagon { animation: cart-bump 0.55s ease-in-out infinite alternate; }
-.cart.rolling .cart-snail { transform-origin: 318px 204px; animation: cart-crawl 0.9s ease-in-out infinite alternate; }
+.cart:is(.rolling, .leaving) .cart-wagon { animation: cart-bump 0.55s ease-in-out infinite alternate; }
+.cart:is(.rolling, .leaving) .cart-snail { transform-origin: 318px 204px; animation: cart-crawl 0.9s ease-in-out infinite alternate; }
 
+/* The snail needs a moment to get going again. */
+.cart.leaving { animation: cart-leave 7s cubic-bezier(0.5, 0, 0.8, 0.7) both; }
+.cart.leaving .cart-wheel { animation: cart-roll-off 7s cubic-bezier(0.5, 0, 0.8, 0.7) both; }
+/* The page must not grow wider to follow it. */
+html:has(.cart.leaving) { overflow-x: hidden; }
+
+@keyframes cart-leave { to { transform: translateX(100vw); } }
+@keyframes cart-roll-off { to { transform: rotate(1680deg); } }
 @keyframes cart-arrive { from { transform: translateX(-75vw); } }
 @keyframes cart-wheel { from { transform: rotate(-1260deg); } }
 @keyframes cart-bump { from { transform: translateY(1px) rotate(-0.4deg); } to { transform: translateY(-1.5px) rotate(0.4deg); } }
@@ -35,7 +45,7 @@
 @keyframes cart-gift { 0%, 78%, 100% { transform: none; } 82%, 90% { transform: translateY(-3px) rotate(-1.5deg); } 86%, 94% { transform: rotate(1.5deg); } }
 
 /* ── Parcels ── */
-.merchant-line, .merchant-gift blockquote { margin: 0 auto; padding: 12px 18px; max-width: 320px; border-radius: 14px; background: #fbf3dc; color: #3a2416; font-family: var(--ww-serif); font-size: 1.1rem; font-style: italic; line-height: 1.35; text-align: center; }
+.merchant-line { margin: 0 auto; padding: 12px 18px; max-width: 320px; border-radius: 14px; background: #fbf3dc; color: #3a2416; font-family: var(--ww-serif); font-size: 1.1rem; font-style: italic; line-height: 1.35; text-align: center; }
 .merchant-parcels { display: grid; grid-template-columns: repeat(3, minmax(0, 116px)); justify-content: center; gap: 8px; margin-top: 16px; }
 .merchant-parcel { padding: 6px 4px; border: none; border-radius: 14px; background: none; cursor: pointer; }
 .merchant-parcel svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 95%; filter: drop-shadow(0 6px 6px rgba(8, 3, 26, 0.6)); transition: transform 0.2s ease-out, opacity 0.4s; }
@@ -51,11 +61,10 @@
 
 .merchant-gift { display: grid; justify-items: center; gap: 6px; color: #fff8e6; text-align: center; }
 .merchant-gift .curio { width: 190px; filter: drop-shadow(0 0 18px rgba(255, 224, 138, 0.65)); }
-.merchant-gift.new .curio { animation: curio-appear 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.merchant-gift .curio { animation: curio-appear 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .merchant-gift > div:not(.trophy-won) { padding: 10px 18px 12px; border-radius: 14px; background: rgba(14, 16, 38, 0.84); }
 .merchant-gift h3 { margin: 0 0 4px; color: #ffe08a; font-family: var(--ww-serif); font-size: 1.5rem; }
 .merchant-gift p { margin: 0; font-size: 1.05rem; }
-.merchant-gift blockquote { margin-top: 6px; }
 @keyframes curio-appear { from { transform: scale(0.1) rotate(-25deg); opacity: 0; } }
 
 /* ── The gifts themselves ── */
@@ -91,6 +100,9 @@
 }
 
 .village-square.still :is(.cart, .cart *) { animation: none; }
+.village-square.still .cart.leaving { opacity: 0; transition: opacity 0.8s; }
 @media (prefers-reduced-motion: reduce) {
+  .village-ledge { transition: none; }
+  .cart.leaving { opacity: 0; transition: opacity 0.8s; }
   .cart, .cart *, .curio *, .merchant-gift .curio, .merchant-parcel svg, .curio-touched, .curio-saying span { animation: none !important; }
 }

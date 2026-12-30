@@ -25,7 +25,7 @@ const colorOf = (entry: BookEntry) =>
 const dateOf = (time: number) => new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 const Details: React.FC<{ entry: BookEntry }> = ({ entry }) => {
-  if (entry.kind === 'spell' || entry.kind === 'familiar') return <CardDetails {...entry} />;
+  if (entry.kind === 'spell' || entry.kind === 'familiar') return <CardDetails {...entry} printed />;
   if (entry.kind === 'quest') {
     const full = questById(questIdOf(entry))?.description;
     const short = shortQuestOf(questIdOf(entry))?.description;
