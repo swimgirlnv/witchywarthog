@@ -17,7 +17,11 @@
   background: linear-gradient(rgba(10, 6, 30, 0.35), transparent 30% 45%, rgba(10, 6, 30, 0.82) 88%), url('../../assets/art/m6m7li4.webp') center 62% / cover;
 }
 .camp h2 { margin: 0; font-family: var(--ww-serif); font-size: 1.4rem; line-height: 1.2; color: #fff; text-shadow: 0 1px 6px #000; }
-.camp .hall-count { color: #fff; }
+.camp h2 { display: flex; align-items: center; justify-content: flex-start; min-height: 32px; }
+.camp .hall-count { margin-left: 12px; color: #fff; }
+
+.hall .camp .brew-open { position: absolute; top: 10px; right: 12px; z-index: 1; width: auto; min-height: 44px; margin: 0; padding: 2px 14px 2px 10px; }
+.camp .brew-open img { height: 34px; }
 
 /* ── Seats ── */
 /* The first two players sit beside the fire, and the next two on the outside, closer to the viewer. */
@@ -36,21 +40,11 @@
 .camp-figure .magic-star { position: absolute; bottom: -75px; width: 170px; height: 170px; color: var(--kingdom-glow, #d8c8ff); transform: scaleY(0.3); }
 .camp-seat.empty .magic-star { opacity: 0.55; animation: camp-waiting 2.8s ease-in-out infinite alternate; }
 .camp-seat.empty .camp-figure { height: 150px; }
-.camp-wizard { position: relative; display: block; isolation: isolate; height: 150px; aspect-ratio: 612 / 760; }
-.camp-wizard img { display: block; width: 100%; height: 100%; }
+.camp-wizard { --figure: 150px; --hex: 150px; position: relative; display: block; isolation: isolate; }
 /* Everyone faces the fire. The picture looks to the right. */
 .camp-seat:nth-child(even) .camp-wizard { transform: scaleX(-1); }
-/* Recolors the wizard's robes to the kingdom, and leaves the light and shadow of the painting. */
-.camper[data-kingdom] .camp-wizard::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--kingdom) 85%, #fff);
-  mix-blend-mode: color;
-  mask: url('../../assets/art/warthog-wizard.webp') center / 100% 100%;
-  animation: fade-in 0.8s ease-out;
-}
-.camper:not([data-kingdom]) .camp-wizard img { filter: grayscale(0.7) brightness(0.8); }
+.camp-seat:nth-child(even) .camp-wizard em { scale: -1 1; }
+.camper:not([data-kingdom]) .wizard-body img { filter: grayscale(0.7) brightness(0.8); }
 .camp-emblem { position: absolute; right: -14px; bottom: -4px; width: 46px; height: 46px; padding: 6px; border: 2px solid var(--kingdom-glow); border-radius: 50%; background: var(--kingdom-deep); object-fit: contain; }
 .camp-seat:nth-child(even) .camp-emblem { right: auto; left: -14px; }
 
@@ -137,14 +131,15 @@
 /* On phones, two sit on each side with the fire between them. */
 @media (max-width: 760px) {
   .camp { margin-bottom: 16px; padding: 14px 10px 16px; }
-  .camp h2 { padding: 0 6px; }
+  .camp h2 { flex-direction: column; align-items: flex-start; min-height: 52px; padding: 0 6px; }
+  .camp .hall-count { margin: 0; }
   .camp::before { background-position: 0 0, center; }
   .camp-seats { grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); gap: 14px 0; margin-top: 8px; }
   .camp-seat:nth-child(n) { margin-top: 0; }
   .camp-seat:nth-child(odd) { grid-column: 1; }
   .camp-seat:nth-child(even) { grid-column: 3; }
   .camp-seat:nth-child(n + 3) { grid-row: 2; }
-  .camp-wizard { height: 104px; }
+  .camp-wizard { --figure: 104px; --hex: 104px; }
   .camp-figure .magic-star { bottom: -52px; width: 120px; height: 120px; }
   .camp-seat.empty .camp-figure { height: 104px; }
   .camp-label { margin-top: 18px; }
@@ -158,6 +153,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .camp-smoke, .camp-ember, .camp-flare { display: none; }
-  .camp-glow, .camp-flames svg, .camp-seat.empty .magic-star, .camper > *, .camper.leaving > *, .camper[data-kingdom] .camp-wizard::after { animation: none; }
+  .camp-glow, .camp-flames svg, .camp-seat.empty .magic-star, .camper > *, .camper.leaving > *{ animation: none; }
   .camp-flames { transition: none; }
 }

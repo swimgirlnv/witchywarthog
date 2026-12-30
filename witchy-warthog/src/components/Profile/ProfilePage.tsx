@@ -24,6 +24,9 @@ import SpellbookPanel from '../Spellbook/SpellbookPanel';
 import Wardrobe from '../WizardRoom/Wardrobe';
 import Tower from '../WizardRoom/Tower';
 import TrophyShelf from '../WizardRoom/TrophyShelf';
+import { useWorkingPotion } from '../Potions/activePotion';
+import Hexed from '../Potions/Hexed';
+import HexName from '../Potions/HexName';
 import AddFriendButton from './AddFriendButton';
 import FriendsPanel from './FriendsPanel';
 import ProfileEditor from './ProfileEditor';
@@ -57,6 +60,7 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, ownUid,
   const { title, circle } = flairOf(profile, stats);
   const kingdom = kingdomOf(profile);
   const companion = companionOf(profile.familiar);
+  const hex = useWorkingPotion(profile.hex);
   const [show, setShow] = useState<{ trick: Trick; count: number }>();
   const [isDressing, setIsDressing] = useState(false);
   return (
@@ -64,11 +68,14 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, ownUid,
       <div className="profile-header">
         <span className="profile-emblem" style={{ color: kingdom?.color }} aria-hidden="true">
           <MagicStar colors={circle.colors} />
-          <span className="profile-avatar" style={kingdom ? { borderColor: kingdom.color } : {}}><Avatar id={shownAvatar(profile.avatar, stats).id} /></span>
+          <Hexed hexId={hex?.id} isFamiliar>
+            <span className="profile-avatar" style={kingdom ? { borderColor: kingdom.color } : {}}><Avatar id={shownAvatar(profile.avatar, stats).id} /></span>
+          </Hexed>
         </span>
         <div className="profile-about">
           <h2>{profile.displayName}</h2>
           <p className="profile-title">{title}</p>
+          {hex && <p><HexName potion={hex} /></p>}
           {kingdom && <p>Loyal to {kingdom.name} <img className="kingdom-mark" src={kingdom.emblem} alt="" /></p>}
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
         </div>

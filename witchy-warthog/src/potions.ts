@@ -30,6 +30,18 @@ export const POTIONS: Potion[] = [
 export const INGREDIENTS_NEEDED = 3;
 export const POTION_LASTS_MS = 24 * 60 * 60 * 1000;
 
+// The last potion a player drank, or an empty id once they took the antidote. It is on their profile, so that others see it too.
+export interface Drink {
+  id: string;
+  at: number;
+}
+
+export const wearsOffAt = ({ at }: Drink) => at + POTION_LASTS_MS;
+
+// The potion that is still working. A time in the far future can only be a mistake.
+export const workingPotion = (drink: Drink | null | undefined, now = Date.now()) =>
+  (drink && drink.at <= now + POTION_LASTS_MS && wearsOffAt(drink) > now ? potionOf(drink.id) : undefined);
+
 export const potionOf = (id: string | undefined) => POTIONS.find(potion => potion.id === id);
 
 const sorted = (reagents: Reagent[]) => [...reagents].sort((a, b) => REAGENTS.indexOf(a) - REAGENTS.indexOf(b)).join();

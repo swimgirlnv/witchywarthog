@@ -5,7 +5,7 @@ import { glitter } from './sparks';
 const BOX: Box = [-4, -4, 98, 66];
 const PURR_COLORS = ['#ff9ad0', '#ffd0ea', '#c9a4ff'];
 
-const CatHead: React.FC = () => (
+export const CatHead: React.FC = () => (
   <>
     <Painted name="stroller-head" box={BOX} />
     <g className="cat-eyes">

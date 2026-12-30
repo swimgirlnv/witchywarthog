@@ -17,12 +17,14 @@
 
 /* ── On a profile ── */
 .profile-emblem { position: relative; display: grid; flex: 0 0 auto; place-items: center; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, #2a1552 60%, #150b28); }
+.profile-emblem .hexed { --hex: 100px; }
+.hall-parchment .hex-name { color: #3a6a1c; }
 .profile-emblem .magic-star { position: absolute; inset: 4px; width: auto; height: auto; }
 .profile-emblem .profile-avatar { position: relative; width: 76px; height: 76px; font-size: 2.4rem; }
 
 /* ── In games ── */
 .player-title { color: inherit; font-size: 0.8rem; font-style: italic; font-weight: 400; }
-.ww-rival-bottom .player-title { flex: 0 0 auto; color: #ffe9a8; white-space: nowrap; }
+.ww-rival-bottom .player-title { flex: 0 1 auto; min-width: 0; overflow: hidden; color: #ffe9a8; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1180px) { .ww-rival-bottom .player-title { display: none; } }
 .ww-window-circle .magic-star { width: 100%; height: 100%; color: inherit; }
 .ww-mat-top h2 .player-title { margin-left: 10px; font-size: 0.95rem; }

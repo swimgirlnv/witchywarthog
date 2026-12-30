@@ -1,12 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import wizardArt from '../../assets/art/warthog-wizard.webp';
 import { usePlayerCard } from '../../profile/hooks';
 import { flairOf } from '../../profile/flair';
 import { shownAvatar, shownTitle } from '../../profile/rewards';
 import Avatar from '../Profile/Avatar';
 import { MAX_ROOM_PLAYERS, type GameRoom, type RoomPlayer } from '../../services/gameRooms';
+import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import MagicStar from '../Flair/MagicStar';
 import { kingdomTint } from '../Kingdom/kingdom';
+import WizardFigure from '../Kingdom/WizardFigure';
+import { useWorkingPotion } from '../Potions/activePotion';
+import BrewCorner from '../Potions/BrewCorner';
+import Hexed from '../Potions/Hexed';
+import HexName from '../Potions/HexName';
 import { painted } from '../ui/painted';
 import AddFriendButton from '../Profile/AddFriendButton';
 import { KINGDOMS } from './kingdoms';
@@ -91,15 +96,17 @@ const Camper: React.FC<CamperProps> = ({ player, isLeaving, isRoomHost, uid, onR
   const { card } = usePlayerCard(player.uid);
   const kingdom = KINGDOMS.find(({ id }) => id === player.kingdomId);
   const title = card?.profile && shownTitle(card.profile.title, card.stats);
+  const hex = useWorkingPotion(card?.profile?.hex);
   const isOther = player.uid !== uid;
   return (
     <div className={`camper ${isLeaving ? 'leaving' : ''}`} aria-hidden={isLeaving || undefined} {...kingdomTint(kingdom?.name)}>
       <div className="camp-figure" aria-hidden="true">
         <MagicStar colors={card?.profile ? flairOf(card.profile, card.stats).circle.colors : []} />
-        <span className="camp-wizard" key={kingdom?.id ?? 'none'}><img src={wizardArt} width="612" height="760" alt="" /></span>
+        <span className="camp-wizard" key={kingdom?.id ?? 'none'}><Hexed hexId={hex?.id}><WizardFigure hexId={hex?.id} /></Hexed></span>
         {kingdom && <img className="camp-emblem" src={kingdom.emblem} alt="" />}
       </div>
-      <Smoke key={isLeaving ? 'leaving' : 'arriving'} />
+      {/* They also change in a puff of smoke. */}
+      <Smoke key={isLeaving ? 'leaving' : hex?.id ?? 'arriving'} />
       <div className="camp-label">
         <strong>
           {card?.profile && <span className="camp-avatar" aria-hidden="true"><Avatar id={shownAvatar(card.profile.avatar, card.stats).id} /></span>}
@@ -108,6 +115,7 @@ const Camper: React.FC<CamperProps> = ({ player, isLeaving, isRoomHost, uid, onR
         {isRoomHost && <span className="host-badge">Host</span>}
         {title && <span className="player-title">{title}</span>}
         <span className="camp-kingdom">{kingdom?.name ?? 'Choosing a kingdom…'}</span>
+        {hex && <HexName potion={hex} />}
         {isOther && uid && !isLeaving && (
           <div className="camp-buttons">
             <AddFriendButton uid={uid} otherUid={player.uid} />
@@ -140,12 +148,14 @@ const NOBODY: RoomPlayer[] = [];
 const Campfire: React.FC<CampfireProps> = ({ room, uid, onRemove }) => {
   const players = room?.players ?? NOBODY;
   const seats = useSeats(players);
+  const isSlow = useSlowComputer();
   const isReady = players.length > 0 && players.every(({ kingdomId }) => kingdomId !== null);
   return (
     <section className="camp" aria-labelledby="lobby-players-heading">
       <h2 id="lobby-players-heading">
         Players <span className="hall-count">{players.length} of {MAX_ROOM_PLAYERS}</span>
       </h2>
+      {room && uid && <BrewCorner uid={uid} isStill={isSlow} />}
       {room && <Fire players={players} isReady={isReady} />}
       <ul className="camp-seats">
         {seats.map((seat, index) => (

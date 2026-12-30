@@ -251,6 +251,12 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { potions: arrayUnion('vintage') }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { potions: arrayUnion('love') }));
     await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { potions: arrayUnion('ghost') }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { hex: { id: 'ghost', at: 1798600000000 } }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { hex: { id: '', at: 1798600000001 } }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { hex: { id: 'love', at: 1798600000002 } }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { hex: { id: 'frog', at: 'now' } }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { hex: { id: 'frog', at: 1, note: 'hi' } }));
+    await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { hex: { id: 'frog', at: 1798600000003 } }));
     await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'curios.teapot': '2026-12-30' }));
     await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'curios.fez': '2027-01-02' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'curios.crown': '2027-01-02' }));

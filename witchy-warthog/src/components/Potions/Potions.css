@@ -88,7 +88,7 @@
 .potion-followers b { display: block; }
 .potion-followers img { display: block; width: 100%; }
 .facing-left img { scale: -1 1; }
-.potion-ghost b { width: 42px; margin: -74px 0 0 22px; opacity: 0.92; animation: potion-bob 2.6s ease-in-out infinite alternate; }
+.potion-ghost b { width: 50px; margin: -74px 0 0 22px; opacity: 0.92; animation: potion-bob 2.6s ease-in-out infinite alternate; }
 @keyframes potion-bob { from { transform: translateY(-7px) rotate(-5deg); } to { transform: translateY(9px) rotate(6deg); } }
 .potion-butterflies b { width: 38px; margin: -19px; animation: potion-flutter 5.2s ease-in-out infinite; }
 .potion-butterflies span:nth-child(2) b { width: 31px; animation-duration: 6.7s; animation-delay: -2s; }
@@ -118,8 +118,8 @@
 @keyframes potion-jelly { 15% { scale: 1.08 0.86; } 32% { scale: 0.93 1.1; } 50% { scale: 1.05 0.94; } 68% { scale: 0.97 1.04; } 84% { scale: 1.015 0.985; } }
 
 /* Only the scenery, so that cards and kingdoms keep the colors that tell them apart. */
-[data-potion='vintage'] .backdrop::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse, transparent 50%, rgba(40, 20, 4, 0.75)), #a5804e; mix-blend-mode: color; }
-[data-potion='vintage'] .backdrop::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse, rgba(255, 226, 170, 0.16) 40%, rgba(40, 20, 4, 0.7)); }
+html[data-potion='vintage'] body .backdrop::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse, transparent 50%, rgba(40, 20, 4, 0.75)), #a5804e; mix-blend-mode: color; }
+html[data-potion='vintage'] body .backdrop::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse, rgba(255, 226, 170, 0.16) 40%, rgba(40, 20, 4, 0.7)); }
 
 @media (prefers-reduced-motion: reduce) {
   .brew *, .potion-followers *, [data-potion='bigwig'] *, [data-potion='jelly'] * { animation: none !important; }

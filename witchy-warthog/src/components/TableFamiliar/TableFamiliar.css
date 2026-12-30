@@ -1,6 +1,7 @@
 /* Familiars at the table. How they breathe, sway and nap is in WizardRoom.css, and only their size and place are set here. */
 
-.table-familiar { flex: 0 0 auto; width: var(--companion-size); }
+.table-familiar { flex: 0 0 auto; width: var(--companion-size); --hex: var(--companion-size); }
+.table-wizard { --figure: calc(var(--companion-size) * 1.12); display: grid; justify-items: center; }
 .table-familiar .companion { display: block; padding: 0 0 calc(var(--companion-size) * 0.11); font-size: calc(var(--companion-size) * 0.12); }
 .table-familiar .companion-cushion { right: -2%; bottom: -2%; left: -2%; }
 .table-familiar .companion-snore { top: 0; right: 8%; }

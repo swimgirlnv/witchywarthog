@@ -1,0 +1,36 @@
+/* As tall as --figure. */
+.wizard-figure { position: relative; display: block; height: var(--figure); aspect-ratio: 612 / 760; }
+.wizard-body { position: absolute; inset: 0; isolation: isolate; }
+.wizard-figure img { display: block; width: 100%; height: 100%; }
+/* Recolors the robes to the kingdom, and leaves the light and shadow of the painting. */
+[data-kingdom] .wizard-body::after, [data-kingdom] .wizard-frog-hat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--kingdom) 85%, #fff);
+  mix-blend-mode: color;
+  mask: url('../../assets/art/warthog-wizard.webp') center / 100% 100%;
+  animation: fade-in 0.8s ease-out;
+}
+/* Not in the color of whoever is looking. */
+.camper:not([data-kingdom]) :is(.wizard-body, .wizard-frog-hat)::after { content: none; }
+/* Everything above the collar, once more and much larger. */
+.wizard-head { clip-path: polygon(0 0, 78% 0, 78% 50%, 62% 74%, 42% 60%, 28% 44%, 6% 38%); transform-origin: 46% 56%; animation: wizard-bighead 1.9s ease-in-out infinite alternate; }
+@keyframes wizard-bighead { from { transform: scale(1.5) rotate(-6deg); } to { transform: scale(1.62) rotate(6deg); } }
+
+.wizard-frog > img, .wizard-frog-hat { position: absolute; left: 50%; bottom: 0; width: auto; height: 100%; aspect-ratio: 100 / 128; translate: -50% 0; transform-origin: 50% 100%; animation: wizard-croak 3.4s ease-in-out infinite; }
+.wizard-frog-hat { isolation: isolate; }
+[data-kingdom] .wizard-frog-hat::after { mask-image: url('../../assets/painted/hexed-hat.webp'); }
+@keyframes wizard-croak {
+  0%, 52%, 100% { transform: none; }
+  8% { transform: scale(1.06, 0.93); }
+  16% { transform: none; }
+  62% { transform: scale(1.1, 0.84); }
+  72% { transform: translateY(-16%) scale(0.94, 1.08); }
+  82% { transform: scale(1.1, 0.88); }
+  90% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wizard-figure *, .wizard-figure *::after { animation: none !important; }
+  .wizard-head { transform: scale(1.5); }
+}

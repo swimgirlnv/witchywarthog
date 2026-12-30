@@ -413,10 +413,14 @@ service cloud.firestore {
       return id is string && id.size() <= 40;
     }
 
+    function potionIds() {
+      return ['frog', 'bubbles', 'paws', 'ghost', 'butterflies', 'rainbow', 'hiccup', 'coins', 'bigwig', 'topsy', 'jelly', 'vintage'];
+    }
+
     function isValidProfile(profile) {
       return profile.keys().hasOnly([
           'displayName', 'avatar', 'title', 'bio', 'favoriteKingdom', 'friendCode', 'createdAt', 'updatedAt',
-          'cardBack', 'circle', 'familiar', 'secrets', 'outfit', 'potions', 'curios'
+          'cardBack', 'circle', 'familiar', 'secrets', 'outfit', 'potions', 'hex', 'curios'
         ]) &&
         profile.displayName is string &&
         profile.displayName.size() >= 1 &&
@@ -435,7 +439,11 @@ service cloud.firestore {
         profile.get('secrets', []).hasOnly(['secret-cat', 'secret-firefly', 'secret-snow', 'secret-pumpkin', 'secret-blossom']) &&
         // The potions in src/potions.ts.
         profile.get('potions', []) is list && profile.get('potions', []).size() <= 40 &&
-        profile.get('potions', []).hasOnly(['frog', 'bubbles', 'paws', 'ghost', 'butterflies', 'rainbow', 'hiccup', 'coins', 'bigwig', 'topsy', 'jelly', 'vintage']) &&
+        profile.get('potions', []).hasOnly(potionIds()) &&
+        // The last one they drank, or an empty id after the antidote.
+        profile.get('hex', {'id': '', 'at': 0}).keys().hasOnly(['id', 'at']) &&
+        profile.get('hex', {'id': '', 'at': 0}).id in potionIds().concat(['']) &&
+        profile.get('hex', {'id': '', 'at': 0}).at is int &&
         // What the familiar wears, from src/profile/outfit.ts.
         profile.get('outfit', {}) is map &&
         profile.get('outfit', {}).keys().hasOnly(['hat', 'specs', 'neck']) &&
