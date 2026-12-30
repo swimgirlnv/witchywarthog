@@ -2,6 +2,7 @@ import type { GameState } from '../contexts/GameStateContext';
 import { calculateFinalScores, scorePlayer } from '../scoring';
 import { turnRecap } from '../progress';
 import { isPickingStart } from '../spellEffects';
+import { isTeamGame } from '../team';
 import { unpackState } from './pack';
 import type { SavedReplay } from './store';
 
@@ -70,7 +71,7 @@ export const stepsOf = ({ turns, end, cards, viewerId }: SavedReplay): Step[] =>
 // The turn after which the winner stayed ahead until the end. Null when nobody won, or when they led all along.
 export const decidingStep = (steps: Step[]): { index: number; winnerId: string } | null => {
   const last = steps[steps.length - 1];
-  if (!last || last.playerId !== null || last.state.endedEarly) return null;
+  if (!last || last.playerId !== null || last.state.endedEarly || isTeamGame(last.state)) return null;
   const winners = calculateFinalScores(last.state).filter(({ rank }) => rank === 1);
   if (winners.length !== 1) return null;
   const { id } = winners[0].player;

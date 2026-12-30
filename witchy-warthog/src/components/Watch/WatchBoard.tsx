@@ -33,6 +33,7 @@ import ProgressEffects from '../Progress/ProgressEffects';
 import RoundTrack from '../Progress/RoundTrack';
 import { useProgressEffects } from '../Progress/useProgressEffects';
 import TableFamiliar from '../TableFamiliar/TableFamiliar';
+import TeamScore from '../Team/TeamScore';
 import Watchers from './Watchers';
 import '../GameBoard/GameBoard.css';
 
@@ -89,6 +90,7 @@ const WatchBoard: React.FC<{ friendId: string }> = ({ friendId }) => {
         <Link to="/join" className="ww-stop-watching">Stop watching</Link>
       </header>
       <Watchers />
+      <TeamScore />
 
       <div className="ww-shared">
         <ReagentTracks />

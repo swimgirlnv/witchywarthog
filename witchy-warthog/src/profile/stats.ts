@@ -3,6 +3,7 @@ import { wonChapter } from '../campaign';
 import type { GameState } from '../contexts/GameStateContext';
 import { wonHoliday } from '../holidays';
 import { calculateFinalScores } from '../scoring';
+import { friendsIn, isTeamGame } from '../team';
 
 export type GameMode = 'online' | 'solo';
 
@@ -39,6 +40,8 @@ export interface PlayerStats {
   campaign?: Record<string, number>;
   // Holiday challenges that were won, by their id in holidays.ts. Missing until the first one.
   holidays?: Record<string, number>;
+  // Team games won against Queen Glitterhoof, by her mood. Missing until the first one.
+  queens?: Record<string, number>;
   // What each familiar has learned from the games it was along for, see growth.ts. Missing until the first one.
   familiarXp?: Record<string, number>;
 }
@@ -53,6 +56,8 @@ export interface GameResult {
   playerCount: number;
   hardestAi: AiDifficulty | null;
   totals: CardTotals;
+  // The mood of Queen Glitterhoof in a team game, won or lost.
+  queen?: string;
   // The chapter of the story that this game won.
   chapter?: string;
   // The holiday whose challenge this game won.
@@ -83,7 +88,7 @@ export const resultForPlayer = (state: GameState, playerId: string | null, roomC
 
   const { player, score, rank } = entry;
   const aiLevels = state.players.flatMap(other => (other.aiDifficulty ? [other.aiDifficulty] : []));
-  const mode: GameMode = aiLevels.length > 0 ? 'solo' : 'online';
+  const mode: GameMode = aiLevels.length > 0 && !isTeamGame(state) ? 'solo' : 'online';
   if (mode === 'online' && !roomCode) return null;
   // Solo games saved before start times existed can't be told apart, so counting one could count it twice.
   if (mode === 'solo' && !state.startedAt) return null;
@@ -95,14 +100,16 @@ export const resultForPlayer = (state: GameState, playerId: string | null, roomC
     // Firestore rejects undefined values.
     ...(chapter ? { chapter: chapter.id } : {}),
     ...(holiday ? { holiday: holiday.id } : {}),
+    ...(state.queen ? { queen: state.queen } : {}),
     roomCode: mode === 'online' ? roomCode : null,
     startedAt: state.startedAt ?? 0,
     kingdom: player.name,
     score: score.total,
     rank,
-    playerCount: state.players.length,
+    // The Queen isn't one of them.
+    playerCount: friendsIn(state).length,
     // Winning with the help of an expert doesn't count as beating one.
-    hardestAi: state.isLearning ? null : [...DIFFICULTY_ORDER].reverse().find(level => aiLevels.includes(level)) ?? null,
+    hardestAi: state.isLearning || mode === 'online' ? null : [...DIFFICULTY_ORDER].reverse().find(level => aiLevels.includes(level)) ?? null,
     totals: {
       spellsCast: player.spells.filter(spell => spell.isCast).length,
       towers: player.towers.length,
@@ -142,6 +149,7 @@ export const applyResult = (stats: PlayerStats, result: GameResult): PlayerStats
       : stats.soloWinsByDifficulty,
     kingdoms: { ...stats.kingdoms, [result.kingdom]: (stats.kingdoms[result.kingdom] ?? 0) + 1 },
     ...(result.chapter ? { campaign: { ...stats.campaign, [result.chapter]: (stats.campaign?.[result.chapter] ?? 0) + 1 } } : {}),
+    ...(won && result.queen ? { queens: { ...stats.queens, [result.queen]: (stats.queens?.[result.queen] ?? 0) + 1 } } : {}),
     ...(result.holiday ? { holidays: { ...stats.holidays, [result.holiday]: (stats.holidays?.[result.holiday] ?? 0) + 1 } } : {}),
   };
 };

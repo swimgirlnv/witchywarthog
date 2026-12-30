@@ -23,6 +23,7 @@ export const RELIC_GLOWS: Record<string, string> = {
   'tiles-20': '#ffb35e', // A medal on its stand.
   'all-kingdoms': '#ffd34d', // One jewel for each kingdom.
   campaign: '#ffcf6a', // The warthog's own hat.
+  queen: '#ff8ad0', // The Queen's golden horseshoe.
   'secret-cat': '#ffb0d8', // A bell from the cat's collar.
   'secret-firefly': '#d8ff5a', // Fireflies in a jar.
   'secret-snow': '#a9dcff', // Winter under glass.
@@ -44,6 +45,7 @@ const MOTIONS: Record<string, string> = {
   'wizards-50': 'twinkle',
   'secret-firefly': 'twinkle',
   campaign: 'twinkle',
+  queen: 'twinkle',
   'holiday-new-year': 'twinkle',
   'holiday-valentine': 'bubble',
   'holiday-halloween': 'flame',

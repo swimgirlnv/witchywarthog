@@ -1,5 +1,6 @@
 import type { GameState, Player } from '../../contexts/GameStateContext';
 import { callName } from '../../names';
+import { winnersLine } from '../../winners';
 import { recapMoments, roundsPlayed } from '../../recap';
 import { calculateFinalScores } from '../../scoring';
 import forestArt from '../../assets/art/6kHA8Dd.webp';
@@ -103,11 +104,10 @@ export const drawRecap = async (state: GameState): Promise<Blob> => {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
 
-  const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => callName(player));
   const rounds = roundsPlayed(state);
   const header = [
     ...wrap(ctx, 'WITCHY WARTHOG', sans(28, 700), GOLD, 42, INNER),
-    ...wrap(ctx, `${winners.join(' and ')} ${winners.length > 1 ? 'win' : 'wins'}!`, serif(58), '#fff', 66, WIDTH - EDGE - HEADER_TEXT_X),
+    ...wrap(ctx, winnersLine(state), serif(58), '#fff', 66, WIDTH - EDGE - HEADER_TEXT_X),
     ...wrap(ctx, `After ${rounds} round${rounds === 1 ? '' : 's'} of magic`, sans(28), PALE, 44, INNER),
   ];
   const cards = moments.map(({ title, headline, detail, player }) => {

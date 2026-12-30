@@ -7,6 +7,7 @@ import {
   canCastSpell, canCastTogether, dungeonIsOpen, gainGold, handSize, hasCast, payReagents, reagentTotal, removeCardFromOffer, storageLimit,
 } from './rules';
 import { familiarGold, largestSchoolCount, ownedCards } from './scoring';
+import { foesOf } from './team';
 
 // What the 65 spells do when they are cast, and the choices the active player still has to make.
 // Ongoing effects are in rules.ts, and effects that score are in scoring.ts.
@@ -64,7 +65,7 @@ const ask = (state: GameState, prompt: Prompt) => { state.prompts = [...(state.p
 const heldReagents = ({ resources }: Player): ResourceOptions =>
   Object.fromEntries(REAGENTS.map(reagent => [reagent, resources[reagent]])) as ResourceOptions;
 
-const rivalsOf = (state: GameState, player: Player) => state.players.filter(other => other.id !== player.id);
+const rivalsOf = foesOf;
 
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 

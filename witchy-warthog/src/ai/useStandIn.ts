@@ -20,7 +20,7 @@ export const useStandIn = (): 'away' | 'playing' | null => {
   const { gameState, activeRoomCode, viewerPlayerId, hasUnsavedMoves, playForOther, isPaused } = useGameState();
   const { players, gameEnded } = gameState;
   const mover = playerToMove(gameState);
-  const watchedId = !isPaused && activeRoomCode && viewerPlayerId && !gameEnded && mover.id !== viewerPlayerId ? mover.id : null;
+  const watchedId = !isPaused && activeRoomCode && viewerPlayerId && !gameEnded && mover.id !== viewerPlayerId && !mover.aiDifficulty ? mover.id : null;
   const [awayId, setAwayId] = useState<string | null>(null);
   const [playingFor, setPlayingFor] = useState<string | null>(null);
   // Those who have been away since an AI player first moved for them.

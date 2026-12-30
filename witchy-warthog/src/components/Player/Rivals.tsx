@@ -6,6 +6,7 @@ import { turnsAfterThis } from '../../progress';
 import { isFinalRound } from '../../rules';
 import type { ReactionKind } from '../../reactions';
 import { scorePlayer } from '../../scoring';
+import { actionsPerTurn, areTeammates, isQueen, moodOf } from '../../team';
 import { sendReaction } from '../../services/roomChat';
 import { GOLD_ICON, MANA_ICON, reagentTotal, storageLimit } from '../ui/gameInfo';
 import Dialog from '../ui/Dialog';
@@ -60,6 +61,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
     if (id === duel?.bidderId) return 'Bidding now';
     return id === activeId ? 'Playing now' : null;
   };
+  const seated = players.find(player => !rivals.includes(player));
   const open = rivals.find(rival => rival.id === openId);
 
   return (
@@ -80,7 +82,11 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
                 <ScoreDetails name={fullName(rival)} score={score} />
                 {flair && <p className="ww-details-more">Title: {flair.title}</p>}
                 {character && <p className="ww-details-more"><strong>{character.title}</strong> of {character.kingdom}. {character.style}.</p>}
-                {rival.aiDifficulty && <p className="ww-details-more">AI player, {AI_DIFFICULTY_LABELS[rival.aiDifficulty]} level.</p>}
+                {rival.aiDifficulty && (
+                  <p className="ww-details-more">
+                    {isQueen(rival) ? `${moodOf(gameState.queen)?.label}. ${actionsPerTurn(gameState, rival)} actions a turn.` : `AI player, ${AI_DIFFICULTY_LABELS[rival.aiDifficulty]} level.`}
+                  </p>
+                )}
                 {lastMove && <p className="ww-details-more"><strong>Last move:</strong> {lastMove}</p>}
                 <p className="ww-details-more">
                   Wizards: {rival.wizards.length}. Towers: {rival.towers.length}. Familiars: {rival.familiars.length}. Spells: {rival.spells.length}.
@@ -111,7 +117,8 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
                   {status ?? lastMove ?? waitingText(rival.id)}
                 </span>
                 {flair && <span className="player-title">{flair.title}</span>}
-                {rival.aiDifficulty && <span className="ww-badge">AI</span>}
+                {rival.aiDifficulty && !isQueen(rival) && <span className="ww-badge">AI</span>}
+                {seated && areTeammates(gameState, seated, rival) && <span className="ww-badge">Friend</span>}
               </span>
             </button>
           </Tooltip>

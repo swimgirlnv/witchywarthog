@@ -52,7 +52,8 @@ service cloud.firestore {
         (added.size() == 0 || added[0].uid == request.auth.uid) &&
         roomVisibility(request.resource.data) == roomVisibility(resource.data) &&
         houseRules(request.resource.data) == houseRules(resource.data) &&
-        request.resource.data.get('friendly', false) == resource.data.get('friendly', false);
+        request.resource.data.get('friendly', false) == resource.data.get('friendly', false) &&
+        request.resource.data.get('queen', null) == resource.data.get('queen', null);
     }
 
     function isLobbyUpdate() {
@@ -65,6 +66,8 @@ service cloud.firestore {
         roomVisibility(request.resource.data) in ['public', 'private'] &&
         hasValidHouseRules(request.resource.data) &&
         request.resource.data.get('friendly', false) is bool &&
+        // Her moods are in src/team.ts. Null when the players are rivals.
+        request.resource.data.get('queen', null) in [null, 'sleepy', 'grumpy', 'furious'] &&
         (request.auth.uid == resource.data.hostUid
           ? isParticipant(request.resource.data)
           : changesOnlyOwnEntry());
@@ -98,6 +101,11 @@ service cloud.firestore {
       );
     }
 
+    // In a team game, the players' browsers move for Queen Glitterhoof (QUEEN_ID in src/team.ts).
+    function isQueenMove() {
+      return moverUid(resource.data.gameState) == 'queen-glitterhoof' && isParticipant(resource.data);
+    }
+
     // When a bidder has been silent for 45 seconds (BID_SECONDS in src/duel.ts), any player
     // in the game can pass for them, so that nobody holds up the duel by leaving.
     function isOverduePass() {
@@ -126,6 +134,7 @@ service cloud.firestore {
         !request.resource.data.gameState.get('endedEarly', false) &&
         (
           request.auth.uid == moverUid(resource.data.gameState) ||
+          isQueenMove() ||
           isOverduePass() ||
           isStandInMove(gameCollection, roomCode)
         );

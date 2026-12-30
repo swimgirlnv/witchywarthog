@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { callName } from '../../names';
+import { winnersLine } from '../../winners';
 import { useGameState } from '../../contexts/GameStateContext';
 import { nightfall } from '../../progress';
 import { decidingStep, type Step } from '../../replay/course';
 import { gainsOf, isKeyLesson, keyTurns, type Lesson, type Review } from '../../replay/review';
-import { calculateFinalScores } from '../../scoring';
 import { isPickingStart } from '../../spellEffects';
 import { wildMagic } from '../../wildMagic';
 import { fullName, kingdomOf, kingdomTint, useKingdomPage } from '../Kingdom/kingdom';
@@ -64,7 +64,6 @@ const ReplayBoard: React.FC<ReplayBoardProps> = ({ steps, at, onGo, viewerId, re
   // What a rival's turn was good for.
   const gains = useMemo(() => (active && active.id !== viewerId && steps[at].missing === 0 && steps[at + 1]?.playerId
     ? gainsOf(gameState, steps[at + 1].state, active.id) : []), [active, at, gameState, steps, viewerId]);
-  const winners = isEnd && !gameState.endedEarly ? calculateFinalScores(gameState).filter(({ rank }) => rank === 1).map(({ player }) => callName(player)) : [];
   const picture = active && playerPicture(active);
   useKingdomPage(seated.name);
 
@@ -80,7 +79,7 @@ const ReplayBoard: React.FC<ReplayBoardProps> = ({ steps, at, onGo, viewerId, re
   }, [at, onGo, steps.length]);
 
   const title = isEnd
-    ? gameState.endedEarly ? 'The game ended early' : `${winners.join(' and ')} ${winners.length > 1 ? 'win' : 'wins'}!`
+    ? gameState.endedEarly ? 'The game ended early' : winnersLine(gameState)
     : isPickingStart(gameState) ? 'Before the first turn'
     : `Round ${gameState.turnNumber}, ${step.playerId === viewerId ? 'your' : `${callName(active!)}’s`} turn`;
 

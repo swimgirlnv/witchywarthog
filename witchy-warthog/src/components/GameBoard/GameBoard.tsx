@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { callName } from '../../names';
 import { useAiTurns } from '../../ai/useAiTurns';
 import { useRivalTalk } from '../../ai/useRivalTalk';
+import { useQueen } from '../../ai/useQueen';
 import { useStandIn } from '../../ai/useStandIn';
 import { useSayHere } from '../../services/useSayHere';
 import { playerToMove } from '../../ai/aiPlayer';
@@ -52,6 +53,9 @@ import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
 import SoundButtons from '../../sound/SoundButtons';
 import { useForestMusic } from '../../sound/sound';
+import GiftButton from '../Team/GiftButton';
+import GiftsReceived from '../Team/GiftsReceived';
+import TeamScore from '../Team/TeamScore';
 import Watchers from '../Watch/Watchers';
 import Guide from '../../firstGame/Guide';
 import GameOver from './GameOver';
@@ -80,6 +84,7 @@ const GameBoard: React.FC = () => {
   useForestMusic();
   const secondsLeft = useBidClock();
   const standIn = useStandIn();
+  useQueen();
   const isMyMove = !isPaused && viewerPlayerId !== null && !gameState.gameEnded && playerToMove(gameState).id === viewerPlayerId;
   const playsAt = useSayHere(activeRoomCode, viewerPlayerId, isMyMove, isPaused);
   const { banner, notes, justEnded } = useProgressEffects(useFlairs());
@@ -186,6 +191,7 @@ const GameBoard: React.FC = () => {
         <HelperSidekick />
       </header>
       <Watchers />
+      <TeamScore />
 
       <div className="ww-shared">
         <ReagentTracks />
@@ -208,6 +214,8 @@ const GameBoard: React.FC = () => {
         {missedTurn && (
           <p className="ww-waiting" role="status"><strong>Welcome back!</strong> While you were away, your last turn was played for you. {missedTurn}</p>
         )}
+
+        <GiftsReceived player={seated} />
 
         {isPaused ? (
           <div className="ww-turn-done" role="status">
@@ -236,6 +244,7 @@ const GameBoard: React.FC = () => {
             )}
             {planBar}
             <NextStep />
+            <GiftButton player={activePlayer} />
             <ActionBar
               onChoose={type => openAction({ type })}
               onEnterDungeon={canDelve(gameState, activePlayer) ? enterDungeon : undefined}

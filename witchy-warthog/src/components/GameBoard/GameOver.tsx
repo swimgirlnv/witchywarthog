@@ -1,8 +1,11 @@
 import React from 'react';
-import { callName, ownName } from '../../names';
+import { ownName } from '../../names';
+import { winnersLine } from '../../winners';
+import { isQueen, isTeamGame } from '../../team';
+import '../Team/Team.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
-import { calculateFinalScores } from '../../scoring';
+import { calculateFinalScores, sidePoints } from '../../scoring';
 import { chapterOf } from '../../campaign';
 import { holidayOf } from '../../holidays';
 import ChapterEnd from '../Campaign/ChapterEnd';
@@ -37,15 +40,16 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
   const flairs = useFlairs();
   const navigate = useNavigate();
   const scores = calculateFinalScores(gameState);
-  const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => callName(player));
   // What comes next is only for whoever played.
   const chapter = watcherUid ? undefined : chapterOf(gameState);
   const holiday = watcherUid ? undefined : holidayOf(gameState);
   const remark = endedEarly ? null : lastWord(gameState);
   const speaker = gameState.players.find(player => player.id === remark?.playerId);
+  // Everyone at the table lost together, so nobody feels like confetti.
+  const isDefeat = isTeamGame(gameState) && scores.some(({ player, rank }) => isQueen(player) && rank === 1);
   const winnerWait = CURTAIN_MS + scores.length * ROW_MS;
   useOpeningSound('gameOver', 0, isReveal);
-  useOpeningSound('victory', winnerWait, isReveal);
+  useOpeningSound('victory', winnerWait, isReveal && !isDefeat);
 
   return (
     <main className={`ww-board ww-game-over ${isReveal ? 'ww-reveal' : ''}`}>
@@ -55,10 +59,10 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
           <span>Counting the victory points…</span>
         </div>
       )}
-      {isReveal && <Confetti delayMs={winnerWait} />}
+      {isReveal && !isDefeat && <Confetti delayMs={winnerWait} />}
       <div className="ww-mat">
         <SoundButtons />
-        <h1 className="ww-revealed" style={wait(winnerWait)}>{endedEarly ? 'The game ended early' : `${winners.join(' and ')} ${winners.length > 1 ? 'win' : 'wins'}!`}</h1>
+        <h1 className="ww-revealed" style={wait(winnerWait)}>{endedEarly ? 'The game ended early' : winnersLine(gameState)}</h1>
         {endedEarly && <p>It doesn’t count for stats, badges or Renown.</p>}
         {remark && speaker && (
           <div className="ww-last-word ww-revealed" style={wait(winnerWait + ROW_MS)}>
@@ -79,11 +83,17 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
             <tbody>
               {scores.map(({ player, score, rank }, index) => (
                 <tr key={player.id} className={`ww-revealed ${rank === 1 && !endedEarly ? 'winner' : ''}`} data-kingdom={kingdomOf(player.name)?.id} style={{ ...kingdomTint(player.name).style, ...wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS) }}>
-                  <th scope="row">{rank === 1 && !endedEarly ? <Icon name="trophy" /> : `${rank}.`} {playerPicture(player) && <img className={playerPicture(player)!.className} src={playerPicture(player)!.src} alt="" />}{ownName(player)}{player.id === viewerPlayerId && ' (you)'}{kingdomBeside(player) && <span className="ww-scores-kingdom"><i> · </i>{kingdomBeside(player)}</span>}{flairs[player.id] && <span className="player-title">{flairs[player.id].title}</span>}</th>
+                  <th scope="row">{rank === 1 && !endedEarly ? <Icon name="trophy" /> : isTeamGame(gameState) ? '' : `${rank}.`} {playerPicture(player) && <img className={playerPicture(player)!.className} src={playerPicture(player)!.src} alt="" />}{ownName(player)}{player.id === viewerPlayerId && ' (you)'}{kingdomBeside(player) && <span className="ww-scores-kingdom"><i> · </i>{kingdomBeside(player)}</span>}{flairs[player.id] && <span className="player-title">{flairs[player.id].title}</span>}</th>
                   {SCORE_LABELS.map(([key]) => <td key={key}>{score[key]}</td>)}
                   <td><strong>{score.total} VP</strong></td>
                 </tr>
               ))}
+              {isTeamGame(gameState) && (
+                <tr className="ww-revealed team-total" style={wait(winnerWait)}>
+                  <th scope="row" colSpan={SCORE_LABELS.length + 1}>Your team together</th>
+                  <td><strong>{sidePoints(gameState).team} VP</strong></td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

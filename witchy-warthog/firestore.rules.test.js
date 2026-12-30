@@ -128,6 +128,36 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertFails(getDoc(at('cat', daily)));
   });
 
+  it('lets anyone in a team game move for the Queen, and nobody else', async () => {
+    const players = [{ id: 'ann' }, { id: 'bob' }, { id: 'queen-glitterhoof' }];
+    const state = { queen: 'grumpy', gameEnded: false, currentPlayerIndex: 2, players };
+    const room = uid => doc(as(uid), 'games_test/ROOM01');
+    const move = (changes = {}) => ({ 'gameState.currentPlayerIndex': 0, moveNumber: 1, lastMoveId: 'm', updatedAt: 2, movedAt: serverTimestamp(), ...changes });
+    await seedRoom(state);
+    await assertFails(updateDoc(room('cat'), move()));
+    await assertSucceeds(updateDoc(room('bob'), move()));
+    // Now it is Ann's turn.
+    await assertFails(updateDoc(room('bob'), move({ 'gameState.currentPlayerIndex': 1 })));
+    // She can also be the one to bid.
+    await seedRoom({ ...state, currentPlayerIndex: 0, duel: { bidderId: 'queen-glitterhoof', highestBid: 1, passedIds: [] } });
+    await assertSucceeds(updateDoc(room('bob'), move({ 'gameState.duel': null })));
+    await seedRoom({ ...state, endedEarly: true });
+    await assertFails(updateDoc(room('ann'), move()));
+  });
+
+  it('lets only the host choose the Queen', async () => {
+    await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), 'games_test/ROOM01'), {
+      code: 'ROOM01', hostUid: 'ann', status: 'lobby', players: [{ uid: 'ann' }, { uid: 'bob' }], gameState: null,
+    }));
+    const room = uid => doc(as(uid), 'games_test/ROOM01');
+    await assertFails(updateDoc(room('bob'), { queen: 'sleepy' }));
+    await assertFails(updateDoc(room('ann'), { queen: 'hungry' }));
+    await assertSucceeds(updateDoc(room('ann'), { queen: 'furious' }));
+    await assertFails(updateDoc(room('bob'), { queen: null }));
+    await assertSucceeds(updateDoc(room('bob'), { players: [{ uid: 'ann' }, { uid: 'bob', kingdomId: 'x' }] }));
+    await assertSucceeds(updateDoc(room('ann'), { queen: null }));
+  });
+
   it('lets nobody watch a game that has not started', async () => {
     await env.withSecurityRulesDisabled(async context => {
       const db = context.firestore();

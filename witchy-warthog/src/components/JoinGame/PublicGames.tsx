@@ -57,6 +57,7 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
                 <span className="wax-seal" style={{ '--seal': kingdom?.color } as React.CSSProperties}>
                   {kingdom ? <img src={kingdom.emblem} alt={kingdom.name} /> : <span aria-hidden="true">★</span>}
                 </span>
+                {room.queen && <span className="notice-rules">Together against Queen Glitterhoof</span>}
                 {rules.length > 0 && <span className="notice-rules">House rules: {rules.join(', ')}</span>}
                 <span className="notice-count">{room.players.length} of {MAX_ROOM_PLAYERS} players{room.friendly && ', friendly'}</span>
                 <button
