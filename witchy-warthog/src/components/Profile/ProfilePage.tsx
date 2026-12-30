@@ -151,7 +151,7 @@ const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
             ? <ProfileEditor uid={uid} profile={profile} stats={card.stats} startAtFamiliar={editing === 'familiar'} onClose={() => setEditing(null)} />
             : <button type="button" className="profile-btn" onClick={() => setEditing('profile')}>Edit profile</button>}
         </Header>
-        <TrophyShelf stats={card.stats} />
+        <TrophyShelf stats={card.stats} secrets={card.profile?.secrets} />
         <StatsPanel stats={card.stats} />
         <RecentGames uid={uid} />
       </div>
@@ -175,7 +175,7 @@ export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid
         <Header profile={card.profile} stats={card.stats}>
           <AddFriendButton uid={viewerUid} otherUid={uid} />
         </Header>
-        <TrophyShelf stats={card.stats} />
+        <TrophyShelf stats={card.stats} secrets={card.profile?.secrets} />
         <StatsPanel stats={card.stats} />
       </div>
       <div className="profile-side">

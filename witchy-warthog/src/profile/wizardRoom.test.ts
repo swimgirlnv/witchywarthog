@@ -5,6 +5,8 @@ import { cardPicture } from '../components/WizardRoom/cardPictures';
 import { bend, LIVING, NET, restingNet, weigh, type Mood } from '../components/WizardRoom/living';
 import { COMPANIONS, companionOf, type CompanionId } from './familiars';
 import { BADGES, RANKS } from './rewards';
+import rules from '../../firestore.rules?raw';
+import { SECRETS } from './secrets';
 import { towerFor } from './tower';
 
 describe('towerFor', () => {
@@ -39,10 +41,14 @@ describe('companionOf', () => {
 
 describe('painted parts', () => {
   it('has a relic for every badge', () => {
-    BADGES.forEach(({ id }) => {
+    [...BADGES, ...SECRETS].forEach(({ id }) => {
       expect(painted(`relic-${id}-still`), id).toBeTruthy();
       expect(RELIC_GLOWS[id], id).toBeTruthy();
     });
+  });
+
+  it('lets every hidden trophy be saved', () => {
+    SECRETS.forEach(({ id }) => expect(rules).toContain(`'${id}'`));
   });
 
   it('has a card picture that can move, or every painted part, for each familiar', () => {

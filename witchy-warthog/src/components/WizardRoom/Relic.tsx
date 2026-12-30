@@ -2,7 +2,7 @@ import React from 'react';
 import { Painted, painted, type Box } from '../ui/painted';
 import './WizardRoom.css';
 
-// A potion or relic for each badge, by badge id, and the color it glows in. Each is painted from art/painted/relic-<badge id>.svg.
+// A potion or relic for each badge and hidden trophy, by its id, and the color it glows in. Each is painted from art/painted/relic-<id>.svg.
 export const RELIC_GLOWS: Record<string, string> = {
   'first-game': '#3fe0dc', // A round flask with a paw print.
   'games-10': '#ffb84a', // A candle that has burned for a while.
@@ -22,6 +22,11 @@ export const RELIC_GLOWS: Record<string, string> = {
   'treasures-25': '#59e0ff', // A jewel on its cushion.
   'tiles-20': '#ffb35e', // A medal on its stand.
   'all-kingdoms': '#ffd34d', // One jewel for each kingdom.
+  'secret-cat': '#ffb0d8', // A bell from the cat's collar.
+  'secret-firefly': '#d8ff5a', // Fireflies in a jar.
+  'secret-snow': '#a9dcff', // Winter under glass.
+  'secret-pumpkin': '#ff9a3c', // A pumpkin with a candle in it.
+  'secret-blossom': '#ff9fcb', // The first branch of spring.
 };
 
 // How the part that moves does so, for the relics that have one.
@@ -31,6 +36,7 @@ const MOTIONS: Record<string, string> = {
   'full-table': 'bubble',
   'score-100': 'twinkle',
   'wizards-50': 'twinkle',
+  'secret-firefly': 'twinkle',
 };
 
 const BOX: Box = [-6, -4, 84, 78];
@@ -46,6 +52,11 @@ const Relic: React.FC<{ badgeId: string; isEarned: boolean }> = ({ badgeId, isEa
     <Painted name={`relic-${badgeId}-still`} box={BOX} />
     {painted(`relic-${badgeId}-moving`) && <Painted className={MOTIONS[badgeId]} name={`relic-${badgeId}-moving`} box={BOX} />}
   </svg>
+);
+
+// A hidden trophy that nobody has found yet, under its cloth.
+export const CoveredRelic: React.FC = () => (
+  <svg className="relic covered" viewBox="-4 -2 80 74" aria-hidden="true"><Painted name="relic-secret-hidden-still" box={BOX} /></svg>
 );
 
 export default Relic;
