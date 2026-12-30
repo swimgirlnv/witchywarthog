@@ -19,7 +19,7 @@ const FamiliarPower: React.FC<FamiliarPowerProps> = ({ familiar, player, onConfi
   const [power, setPower] = useState<FamiliarPowerId | null>(null);
 
   const school = familiar.power.name;
-  const price = familiarPrice(player, familiar);
+  const price = familiarPrice(gameState, player, familiar);
   const missingMana = price - player.resources.mana;
   // The new familiar counts toward its own school (rulebook page 12).
   const schoolGold = familiarGold({ ...player, familiars: [...player.familiars, familiar] }, school);

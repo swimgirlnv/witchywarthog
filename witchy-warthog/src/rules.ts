@@ -3,6 +3,7 @@ import { REAGENTS, noReagents, reagentBundle, type Reagent } from './cardLists/r
 import { SCHOOL_REAGENTS } from './cardLists/schools';
 import { SPELL_RESEARCH_COST, variableCost } from './cardLists/spells';
 import { SHORT_GAME_ROUNDS, hasRule } from './houseRules';
+import { wildMagic, type WildMagic } from './wildMagic';
 
 // What a player can do and what it costs them, with their ongoing spells taken into account.
 // Page numbers refer to the official rulebook linked in the README.
@@ -41,9 +42,21 @@ export const storageLimit = (player: Player) => 10 + player.towers.length + 10 *
 // Page 9.
 export const handSize = (player: Player) => (hasCast(player, 'crystalBall') ? 5 : 3);
 
+// The night that changes this round, in games with wild magic nights as a house rule. Otherwise they are only for looks.
+export const wildNight = (state: GameState) => (hasRule(state, 'wildNights') ? wildMagic(state) : null);
+
+export const NIGHT_EFFECTS: Record<WildMagic, { name: string; effect: string }> = {
+  'full-moon': { name: 'Full moon', effect: 'Familiars cost half this round.' },
+  meteors: { name: 'Meteor shower', effect: 'Gather cards give everything twice this round.' },
+};
+
+// What a gather card gives. A meteor shower doubles it.
+export const shownReagents = (state: GameState, half: ResourceOptions): ResourceOptions =>
+  (wildNight(state) === 'meteors' ? reagentBundle(reagent => 2 * half[reagent]) : half);
+
 const GATHER_LIMIT = 3;
-export const gatherLimit = (player: Player, shown: ResourceOptions) =>
-  (hasCast(player, 'maximumGather') ? reagentTotal(shown) : Math.min(GATHER_LIMIT, reagentTotal(shown)));
+export const gatherLimit = (state: GameState, player: Player, shown: ResourceOptions) =>
+  (hasCast(player, 'maximumGather') || wildNight(state) === 'meteors' ? reagentTotal(shown) : Math.min(GATHER_LIMIT, reagentTotal(shown)));
 
 // Page 10: each wizard brings 1 extra reagent of their school when you gather.
 export const wizardReagents = (player: Player): ResourceOptions =>
@@ -71,11 +84,15 @@ export const towerPrice = (player: Player, tower: Tower): { gold: number; reagen
   return { gold: Math.max(0, tower.cost - castCount(player, 'inexpensive')), reagents };
 };
 
-export const familiarPrice = (player: Player, familiar: Familiar) =>
-  Math.max(0, familiar.cost - 5 * castCount(player, 'summonHelper'));
+// A full moon halves it, before any discount from spells.
+export const familiarCost = (state: GameState, familiar: Familiar) =>
+  (wildNight(state) === 'full-moon' ? Math.ceil(familiar.cost / 2) : familiar.cost);
+
+export const familiarPrice = (state: GameState, player: Player, familiar: Familiar) =>
+  Math.max(0, familiarCost(state, familiar) - 5 * castCount(player, 'summonHelper'));
 
 // Page 12: a second hit defeats you.
-export const hitsToDefeat = (player: Player) => 2 + castCount(player, 'spiritShield');
+export const hitsToDefeat = (player: Player) => (player.hitsAllowed ?? 2) + castCount(player, 'spiritShield');
 
 const isTreasure = (card: DungeonCard) => card.type === 'treasure' || card.type === 'item';
 

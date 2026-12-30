@@ -15,6 +15,7 @@ const BORROWED = {
   trophy: painted('relic-online-win-still'),
   cackle: avatarPicture('vulture-vexer'),
   medal: painted('relic-tiles-20-still'),
+  moon: painted('cast-moon-gold'),
 };
 
 // The rest are painted by art/paint.py from art/painted/icon.svg, one for each group in it.

@@ -21,7 +21,7 @@ import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from
 import {
   bestTake, canDelve, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
   onFamiliarSummoned, onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, researchCost,
-  towerPrice, wizardReagents,
+  shownReagents, towerPrice, wizardReagents,
 } from '../rules';
 import {
   FAMILIAR_POWERS, answerPrompt, applyFamiliarPower, askForStart, castSpell, divineDungeon, familiarPowerIsOpen, isInDungeon,
@@ -139,6 +139,8 @@ export interface Player {
   obscured?: boolean;
   // Records for the recap at the end. Games started before these existed fill them in from then on.
   feats?: Feats;
+  // How many hits end a trip into the dungeon, when it isn't the usual 2.
+  hitsAllowed?: number;
   // Only set on computer players.
   aiDifficulty?: AiDifficulty;
 }
@@ -361,8 +363,12 @@ export const buildInitialGameState = (players: InitializePlayer[], { friendly, h
   const wizards = dealOffer(shuffleArray(keepPerSchool(shuffleArray(dealWizards()), wizardsPerSchool)), 2);
   const familiars = dealOffer(stackByCost(allFamiliars, familiarCosts), 2);
   const spells = dealOffer(shuffleArray(friendly ? allSpells.filter(spell => !isStarred(spell)) : allSpells), 4);
+  const isCursed = houseRules.includes('cursedDungeon');
   const state = cloneState({
-    players: seats.map((seat, index) => createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE))),
+    players: seats.map((seat, index) => ({
+      ...createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE)),
+      ...(isCursed ? { hitsAllowed: 1 } : {}),
+    })),
     resourceDeck: gatherCards.slice(seats.length * HAND_SIZE),
     resourceDiscard: [],
     resources: { ...lowestValues(), gold: 0, mana: 0 },
@@ -374,7 +380,7 @@ export const buildInitialGameState = (players: InitializePlayer[], { friendly, h
     familiarsOnOffer: familiars.offer,
     spellDeck: spells.deck,
     spellsOnOffer: spells.offer,
-    dungeonDeck: shuffleArray(dungeonCards),
+    dungeonDeck: shuffleArray(isCursed ? dungeonCards.map(card => (card.value ? { ...card, value: 2 * card.value } : card)) : dungeonCards),
     achievementsPool: [...achievementsPool],
     achievementsOnOffer: shuffleArray(achievementsPool).slice(0, houseRules.includes('manyMedals') ? MANY_MEDALS : 4),
     currentPlayerIndex: 0,
@@ -576,8 +582,9 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       const card = player.resourceCards.find(resourceCard => resourceCard.id === payload.cardId);
       if (!card) return refuse('Choose a valid reagent card.');
       if (payload.swapHalves && !hasCast(player, 'miracle')) return refuse('Only the spell Miracle can swap the halves of a card.');
-      const [shown, raised] = payload.swapHalves ? [card.increase, card.gather] : [card.gather, card.increase];
-      const limit = gatherLimit(player, shown);
+      const [half, raised] = payload.swapHalves ? [card.increase, card.gather] : [card.gather, card.increase];
+      const shown = shownReagents(nextState, half);
+      const limit = gatherLimit(nextState, player, shown);
       const take: ResourceOptions = payload.take ?? bestTake(shown, limit, nextState.resources);
       if (REAGENTS.some(reagent => !(take[reagent] >= 0 && take[reagent] <= shown[reagent])) || reagentTotal(take) !== limit) {
         return refuse(`Choose ${limit} of the reagents on the card.`);
@@ -712,7 +719,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       if (!familiarPowerIsOpen(nextState, power)) {
         return refuse(power === 'newResearch' ? 'There are no new spells left to research.' : 'There is no treasure left in the dungeon.');
       }
-      const price = familiarPrice(player, familiar);
+      const price = familiarPrice(nextState, player, familiar);
       if (player.resources.mana < price) return refuse(`You need ${price} mana to summon ${familiar.name}.`);
       player.resources.mana -= price;
       player.familiars.push(familiar);
@@ -830,6 +837,15 @@ export const turnIsDone = (state: GameState) => {
   return wonOwnDuel(state) || (Boolean(state.hasActed) && !state.bonusActions);
 };
 
+// The old offer goes to the bottom of its deck, so no card is lost and the decks run out as fast as ever.
+const restockMarket = (state: GameState) => {
+  const wizards = dealOffer([...state.wizardsOnOffer, ...state.wizardDeck], 2);
+  const spells = dealOffer([...state.spellsOnOffer, ...state.spellDeck], 4);
+  Object.assign(state, {
+    wizardDeck: wizards.deck, wizardsOnOffer: wizards.offer, spellDeck: spells.deck, spellsOnOffer: spells.offer,
+  });
+};
+
 export const endTurnState = (state: GameState): GameState => {
   if (state.pendingResearch || state.duel || state.prompts?.length) return state;
   const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
@@ -849,7 +865,10 @@ export const endTurnState = (state: GameState): GameState => {
     // Finish the round first, so that every player gets the same number of turns.
     gameEnded: state.gameEnded || (nextPlayerIndex === 0 && isFinalRound(state)),
   };
-  if (nextPlayerIndex === 0 && !ended.gameEnded) strikeMarket(ended);
+  if (nextPlayerIndex === 0 && !ended.gameEnded) {
+    strikeMarket(ended);
+    if (hasRule(ended, 'restlessMarket')) restockMarket(ended);
+  }
   return ended;
 };
 

@@ -24,6 +24,15 @@ service cloud.firestore {
       return room.get('visibility', 'private');
     }
 
+    // The ids in src/houseRules.ts. Only the host chooses them.
+    function houseRules(room) {
+      return room.get('houseRules', []);
+    }
+
+    function hasValidHouseRules(room) {
+      return houseRules(room) is list && houseRules(room).size() <= 20;
+    }
+
     function canReadRoom() {
       return signedIn() && (
         resource == null ||
@@ -42,6 +51,7 @@ service cloud.firestore {
         (removed.size() == 0 || removed[0].uid == request.auth.uid) &&
         (added.size() == 0 || added[0].uid == request.auth.uid) &&
         roomVisibility(request.resource.data) == roomVisibility(resource.data) &&
+        houseRules(request.resource.data) == houseRules(resource.data) &&
         request.resource.data.get('friendly', false) == resource.data.get('friendly', false);
     }
 
@@ -53,6 +63,7 @@ service cloud.firestore {
         request.resource.data.gameState == null &&
         request.resource.data.players.size() <= 4 &&
         roomVisibility(request.resource.data) in ['public', 'private'] &&
+        hasValidHouseRules(request.resource.data) &&
         request.resource.data.get('friendly', false) is bool &&
         (request.auth.uid == resource.data.hostUid
           ? isParticipant(request.resource.data)
@@ -229,6 +240,7 @@ service cloud.firestore {
         request.resource.data.players.size() == 1 &&
         request.resource.data.players[0].uid == request.auth.uid &&
         roomVisibility(request.resource.data) in ['public', 'private'] &&
+        hasValidHouseRules(request.resource.data) &&
         request.resource.data.gameState == null;
 
       allow update: if isGameCollection(gameCollection) &&
