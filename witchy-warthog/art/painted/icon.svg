@@ -69,4 +69,23 @@
     <circle t="glow" ink=".7" fill="#35c26f" cx="32" cy="32" r="11" />
     <path t="flat" fill="#160a22" d="M32 23q4 9 0 18-4-9 0-18z" />
   </g>
+  <g id="cheer">
+    <path t="metal" round="4" fill="#d79a24" d="M43 24h8q9 0 9 10 0 13-17 15v-7q10-2 10-8 0-3-3-3h-7z" />
+    <path t="wood" a="90" round="9" fill="#b3702f" d="M9 20h36l-2 36q0 3-3 3H14q-3 0-3-3z" />
+    <path t="metal" round="3" fill="#f2b92f" d="M9 27h36l-.5 7h-35zM11 48h32.500l-.5 6h-31.500z" />
+    <path t="cloth" a="0" round="6" fill="#fdf1cf" d="M7 24q-5-7 2-11 1-8 10-6 5-6 12-1 9-3 11 5 9 1 7 9-1 6-7 5-2 7-6 1-5 4-9-1-5 6-9 1-7 4-11-2z" />
+  </g>
+  <g id="gasp">
+    <path t="feather" a="90" size="8" round="14" fill="#a5692f" d="M8 5q8 7 24 7t24-7q3 12-1 20 5 9 3 19-5 16-26 16T6 44q-2-10 3-19-4-8-1-20z" />
+    <circle t="glow" round="8" ink="1" fill="#ffc93d" cx="19" cy="28" r="12" />
+    <circle t="glow" round="8" ink="1" fill="#ffc93d" cx="45" cy="28" r="12" />
+    <path t="flat" fill="#1c0f26" d="M19 23.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM45 23.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z" />
+    <path t="flat" fill="#4a1420" d="M32 38q8 2 7 9-2 7-7 8-5-1-7-8-1-7 7-9z" />
+    <path t="metal" round="3" ink="1" fill="#f2a52f" d="M32 32q8 5 8 12-8-6-16 0 0-7 8-12z" />
+  </g>
+  <g id="hat">
+    <path t="cloth" a="20" round="7" fill="#7a45c4" d="M3 48q3-7 15-8 3-20 14-30 8-7 19-3-7 3-7 9 0 12 4 24 11 2 13 8 0 10-29 10T3 48z" />
+    <path t="metal" round="3" fill="#f2b92f" d="M17 41l2-9q14 6 27 0l2 9q-15 7-31 0z" />
+    <path t="glow" ink=".7" fill="#ffd96b" d="M33 14q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7z" />
+  </g>
 </svg>

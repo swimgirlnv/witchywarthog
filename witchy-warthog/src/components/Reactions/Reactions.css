@@ -12,9 +12,10 @@
 .ww-toss-choices .ww-icon { width: 32px; height: 32px; }
 
 /* Moved by playReaction in magic.ts. In front of the details that show while the mouse is on a rival. */
-.ww-tossed, .ww-tossed-bit, .ww-reaction { z-index: 2100; }
+.ww-tossed, .ww-tossed-bit, .ww-floating, .ww-reaction { z-index: 2100; }
 .ww-tossed { width: 56px; height: 56px; }
 .ww-tossed-bit { width: 28px; height: 28px; }
+.ww-floating { width: 48px; height: 48px; }
 .ww-reaction { width: max-content; max-width: 230px; padding: 6px 14px; border: 2px solid var(--kingdom-glow, var(--ww-gold)); border-radius: 14px; background: var(--ww-parchment); color: var(--ww-ink); font-size: 0.85rem; line-height: 1.25; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); }
 .ww-reaction strong { display: block; font-family: var(--ww-serif); font-size: 1.1rem; }
 

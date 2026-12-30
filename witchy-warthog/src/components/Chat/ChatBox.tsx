@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChatMessage, MAX_MESSAGE_LENGTH, sendChatMessage, subscribeToChat } from '../../services/roomChat';
-import { describeReaction, readReaction } from '../../reactions';
+import { ChatMessage, MAX_MESSAGE_LENGTH, sendChatMessage, sendTableReaction, subscribeToChat } from '../../services/roomChat';
+import { describeReaction, readReaction, TABLE_REACTIONS, type TableReactionKind } from '../../reactions';
 import Icon from '../ui/Icon';
 import './Chat.css';
 
 const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+// Nobody can flood the chat with reactions.
+const REACTION_REST_MS = 3000;
 
 // The messages of one room, and the message being written. Kept apart from ChatBox, so that closing the chat loses neither.
 export const useRoomChat = (roomCode: string, uid: string) => {
@@ -13,6 +16,13 @@ export const useRoomChat = (roomCode: string, uid: string) => {
   const [sendError, setSendError] = useState('');
   const [disconnected, setDisconnected] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [isResting, setIsResting] = useState(false);
+
+  useEffect(() => {
+    if (!isResting) return;
+    const timer = setTimeout(() => setIsResting(false), REACTION_REST_MS);
+    return () => clearTimeout(timer);
+  }, [isResting]);
 
   useEffect(() => {
     setDisconnected(false);
@@ -41,7 +51,19 @@ export const useRoomChat = (roomCode: string, uid: string) => {
     }
   };
 
-  return { messages, draft, setDraft, sendError, disconnected, send, retry: () => setAttempt(current => current + 1) };
+  const react = async (kind: TableReactionKind) => {
+    if (isResting) return;
+    setIsResting(true);
+    setSendError('');
+    try {
+      await sendTableReaction(roomCode, uid, kind);
+    } catch (error) {
+      console.error('Could not send the reaction:', error);
+      setSendError('Your reaction was not sent. Please try again.');
+    }
+  };
+
+  return { messages, draft, setDraft, sendError, disconnected, send, react, isResting, retry: () => setAttempt(current => current + 1) };
 };
 
 interface ChatBoxProps {
@@ -54,7 +76,7 @@ interface ChatBoxProps {
 
 // The messages and the form, for the chat window in a game and the chat in the lobby.
 const ChatBox: React.FC<ChatBoxProps> = ({ chat, uid, names, focusOnOpen = false }) => {
-  const { messages, draft, setDraft, sendError, disconnected, send, retry } = chat;
+  const { messages, draft, setDraft, sendError, disconnected, send, react, isResting, retry } = chat;
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -81,7 +103,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ chat, uid, names, focusOnOpen = false
           if (found) {
             return (
               <p key={message.id} className="chat-reaction">
-                <Icon name={found.reaction.icon} /> {describeReaction(found.reaction, message.uid, found.toId, uid, names)}
+                <Icon name={found.reaction.icon} /> {describeReaction(found, message.uid, uid, names)}
               </p>
             );
           }
@@ -104,6 +126,21 @@ const ChatBox: React.FC<ChatBoxProps> = ({ chat, uid, names, focusOnOpen = false
         </p>
       )}
       {sendError && <p className="chat-error" role="alert">{sendError}</p>}
+
+      <div className="chat-reactions" role="group" aria-label="React to everyone">
+        {TABLE_REACTIONS.map(({ kind, icon, label }) => (
+          <button
+            key={kind}
+            type="button"
+            onClick={() => { if (!disconnected) react(kind); }}
+            aria-disabled={isResting || disconnected}
+            aria-label={label}
+            title={label}
+          >
+            <Icon name={icon} />
+          </button>
+        ))}
+      </div>
 
       <form className="chat-form" onSubmit={handleSend}>
         <input

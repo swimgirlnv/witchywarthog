@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { describeReaction, readReaction } from '../../reactions';
 import type { ChatMessage } from '../../services/roomChat';
-import { playReaction } from '../Progress/magic';
+import { playReaction, playTableReaction } from '../Progress/magic';
 import { useBoardInView } from '../Progress/useBoardInView';
+import './Reactions.css';
 
 const MOST_AT_ONCE = 3;
 const BETWEEN_MS = 500;
@@ -26,13 +27,21 @@ export const useReactionEffects = (messages: ChatMessage[] | null, viewerId: str
 
     const fresh = messages.filter(({ id }) => !seen.has(id)).flatMap(message => {
       const found = readReaction(message, latestNames.current);
-      return found ? [{ ...found, fromId: message.uid }] : [];
+      return found ? [{ found, fromId: message.uid }] : [];
     }).slice(-MOST_AT_ONCE);
-    fresh.forEach(({ reaction, fromId, toId }, index) => {
-      const text = describeReaction(reaction, fromId, toId, viewerId, latestNames.current);
+    fresh.forEach(({ found, fromId }, index) => {
+      const text = describeReaction(found, fromId, viewerId, latestNames.current);
       const fromName = latestNames.current[fromId];
+      const details = { fromId, fromName, text, delay: index * BETWEEN_MS };
+      // For everyone, so it plays in front of any window. One tossed at a player waits until the board can be seen.
+      if (found.toId === null) {
+        playTableReaction({ ...details, reaction: found.reaction });
+        setAnnouncement(text);
+        return;
+      }
+      const { reaction, toId } = found;
       whenBoardInView(() => {
-        playReaction({ reaction, fromId, toId, fromName, text, delay: index * BETWEEN_MS });
+        playReaction({ ...details, reaction, toId });
         setAnnouncement(text);
       }, MAX_WAIT_MS);
     });
