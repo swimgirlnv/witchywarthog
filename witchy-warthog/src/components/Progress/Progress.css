@@ -82,7 +82,8 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
 /* ── Before an AI player moves for someone who has gone quiet. Above every window. ── */
 .ww-still-there {
   position: fixed;
-  top: 20px;
+  /* Leaves room above for a request to pause and other notices. */
+  top: max(150px, 22vh);
   left: 50%;
   z-index: 2040;
   display: flex;

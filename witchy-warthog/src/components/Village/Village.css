@@ -66,6 +66,8 @@
 @keyframes village-blink { 0%, 12% { opacity: 0.1; } 50%, to { opacity: 1; } }
 
 /* ── A hidden trophy, just found ── */
+/* Takes no room in the page. */
+.trophy-news { position: absolute; }
 .trophy-found {
   position: fixed;
   left: 50%;
@@ -231,7 +233,8 @@
   .hall .crystal-fortune { margin-bottom: 20px; font-size: 1rem; }
   .cat-walk { height: 46px; margin-top: 4px; }
   .cat { width: 68px; height: 46px; }
-  .season-find { width: 64px; }
+  .season-find { width: 58px; }
+  .village-ledge { margin-top: 10px; }
   .hall-panel.notice-board { border-width: 8px; }
   .notices { max-height: 310px; }
 }

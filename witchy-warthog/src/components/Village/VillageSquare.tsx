@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useMyProfile } from '../../profile/hooks';
 import { SECRETS } from '../../profile/secrets';
-import { saveSecret } from '../../services/profiles';
+import { saveSecret, subscribeToProfile, type Profile } from '../../services/profiles';
 import Relic from '../WizardRoom/Relic';
 import Cat from './Cat';
 import CrystalBall from './CrystalBall';
@@ -14,11 +13,17 @@ const SHOWN_MS = 6500;
 
 // Saves what was found, and returns the trophy to show for as long as it is news.
 const useSecrets = (uid: string | null) => {
-  const { profile } = useMyProfile(uid);
+  const [profile, setProfile] = useState<Profile | null>(null);
   // Found on this visit, in case the profile hasn't loaded yet.
   const [waiting, setWaiting] = useState<string[]>([]);
   const [shown, setShown] = useState<string | null>(null);
   const saving = useRef(new Set<string>());
+
+  useEffect(() => {
+    setProfile(null);
+    if (!uid) return;
+    return subscribeToProfile(uid, setProfile, () => {});
+  }, [uid]);
 
   useEffect(() => {
     if (!uid || !profile) return;
@@ -54,14 +59,16 @@ const VillageSquare: React.FC<{ uid: string | null; isStill: boolean }> = ({ uid
   };
 
   return (
-    <div className={`village-square ${isStill ? 'still' : ''}`}>
-      <Fireflies onCatch={() => find('secret-firefly')} />
-      <div className="village-ledge">
-        <Cat onPet={handlePet} />
-        <SeasonFind onFinish={find} />
+    <>
+      <div className={`village-square ${isStill ? 'still' : ''}`}>
+        <Fireflies onCatch={() => find('secret-firefly')} />
+        <div className="village-ledge">
+          <Cat onPet={handlePet} />
+          <SeasonFind onFinish={find} />
+        </div>
+        <CrystalBall />
       </div>
-      <CrystalBall />
-      <div role="status">
+      <div className="trophy-news" role="status">
         {found && (
           <div key={found.id} className="trophy-found">
             <Relic badgeId={found.id} isEarned />
@@ -69,7 +76,7 @@ const VillageSquare: React.FC<{ uid: string | null; isStill: boolean }> = ({ uid
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 };
 

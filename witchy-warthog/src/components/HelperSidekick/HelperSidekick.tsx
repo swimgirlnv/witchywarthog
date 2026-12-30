@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { TRACK_MAX } from '../ui/gameInfo';
 import Dialog from '../ui/Dialog';
+import Icon, { type IconName } from '../ui/Icon';
 
-const RULES_SECTIONS = [
+const ACTION_ICONS: IconName[] = ['gather', 'convert', 'recruit', 'research', 'build', 'summon'];
+
+const RULES_SECTIONS: { heading: string; icons?: IconName[]; items: string[] }[] = [
   {
     heading: 'Goal',
     items: [
@@ -11,13 +14,15 @@ const RULES_SECTIONS = [
   },
   {
     heading: 'On your turn, choose one action',
+    // One for each item.
+    icons: ACTION_ICONS,
     items: [
-      '🌿 Gather: play one of your gather cards, take 3 of the reagents it shows and raise the values it lists. Each of your wizards brings 1 more of their school\'s reagent. Then you can cast one spell. You can store 10 reagents, plus 1 for each tower you own.',
-      '✨ Convert: turn in one kind of reagent for its current value in mana each.',
-      '🧙 Recruit: start a duel for a wizard. Wizards score best next to a tower of the same school.',
-      '📜 Research: pay 5 mana for a spell. You can cast it right away if you have its reagents, or later, after you gather or with a familiar.',
-      '🏰 Build: pay gold or reagents for a tower.',
-      '🦎 Summon: pay mana for a familiar, then use one of its four powers right away.',
+      'Gather: play one of your gather cards, take 3 of the reagents it shows and raise the values it lists. Each of your wizards brings 1 more of their school\'s reagent. Then you can cast one spell. You can store 10 reagents, plus 1 for each tower you own.',
+      'Convert: turn in one kind of reagent for its current value in mana each.',
+      'Recruit: start a duel for a wizard. Wizards score best next to a tower of the same school.',
+      'Research: pay 5 mana for a spell. You can cast it right away if you have its reagents, or later, after you gather or with a familiar.',
+      'Build: pay gold or reagents for a tower.',
+      'Summon: pay mana for a familiar, then use one of its four powers right away.',
     ],
   },
   {
@@ -94,7 +99,9 @@ export const HelperSidekick: React.FC = () => {
           {RULES_SECTIONS.map(section => (
             <section key={section.heading} className="ww-rules">
               <h3>{section.heading}</h3>
-              <ul>{section.items.map(item => <li key={item}>{item}</li>)}</ul>
+              <ul className={section.icons && 'with-icons'}>
+                {section.items.map((item, index) => <li key={item}>{section.icons && <Icon name={section.icons[index]} />}<span>{item}</span></li>)}
+              </ul>
             </section>
           ))}
         </Dialog>

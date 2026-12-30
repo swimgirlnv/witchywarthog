@@ -84,6 +84,8 @@
 .familiar-iris-edge { fill: color-mix(in srgb, var(--iris) 45%, #1c0f3c); }
 .familiar-iris { fill: var(--iris); }
 .familiar-iris-light { fill: color-mix(in srgb, var(--iris) 45%, #fffbe0); opacity: 0.85; }
+/* The shadow of the lid, over the top of the eye. */
+.familiar-drawing .familiar-lid-shade { fill: #160c22; opacity: 0.45; }
 .familiar-brow { stroke: #160c22; }
 .familiar-shadow { fill: #1b0a2c; opacity: 0.3; }
 .familiar-lids { fill: none; stroke-width: 3; opacity: 0; }
@@ -91,8 +93,14 @@
 /* Light enough for the black ones. */
 .flair-option:has(.familiar-drawing), .flair-option:has(.familiar-drawing):hover { background: radial-gradient(circle at 50% 38%, #8f74cf, #3a1f6e 75%); }
 
-.companion { position: relative; flex: 0 0 auto; width: 158px; padding: 0 0 20px; border: 0; background: none; color: var(--ww-ink); font-size: 1rem; --look-x: 0; --look-y: 0; }
-.companion-familiar { position: relative; z-index: 1; display: block; width: 138px; margin: 0 auto; }
+.companion { position: relative; flex: 0 0 auto; width: var(--companion-size, 184px); padding: 0 0 20px; border: 0; background: none; color: var(--ww-ink); font-size: 1rem; --look-x: 0; --look-y: 0; }
+.companion-familiar { position: relative; z-index: 1; display: block; width: 96%; margin: 0 auto; transform-origin: 50% 100%; }
+.companion-familiar:has(svg) { width: 84%; }
+/* The canvas is wider than the picture by ROOM in LivingFamiliar.tsx on every side. */
+.living-familiar { position: relative; display: block; aspect-ratio: 1; }
+.living-familiar img { display: block; width: 100%; height: 100%; }
+.living-familiar canvas { position: absolute; top: -6%; left: -6%; width: 112%; height: 112%; pointer-events: none; }
+.living-familiar.alive img { visibility: hidden; }
 .companion-cushion { position: absolute; right: -4px; bottom: -4px; left: -4px; aspect-ratio: 170 / 54; background: url('../../assets/painted/cushion-velvet.webp') center / 100% 100%; filter: drop-shadow(0 4px 4px rgba(60, 30, 10, 0.4)); }
 .companion .familiar-body { transform-origin: 60px 112px; animation: familiar-breathe 3.6s ease-in-out infinite; }
 .companion .familiar-tail { transform-origin: 74px 100px; animation: familiar-sway 4.4s ease-in-out infinite; }
@@ -114,7 +122,6 @@
 .companion.napping .companion-snore i:nth-child(2) { animation-delay: 0.6s; }
 .companion.napping .companion-snore i:nth-child(3) { animation-delay: 1.2s; }
 
-.companion-familiar.petted { animation: familiar-hop 0.6s ease-out; }
 .companion-hearts i { position: absolute; top: 14px; left: 50%; color: #d8315f; font-size: 1.3rem; font-style: normal; opacity: 0; animation: familiar-heart 1.1s ease-out; }
 .companion-hearts i:nth-child(1) { --drift: -52px; }
 .companion-hearts i:nth-child(2) { --drift: -4px; color: #b97a10; animation-delay: 0.1s; }
@@ -128,7 +135,6 @@
 @keyframes familiar-sway { 50% { transform: rotate(7deg); } }
 @keyframes familiar-blink { 0%, 46%, 49%, 90%, 93%, 96%, 100% { transform: scaleY(1); } 47.5%, 91.5%, 94.5% { transform: scaleY(0.06); } }
 @keyframes familiar-snore { 0% { opacity: 0; transform: translate(-16px, 14px) scale(0.6); } 30% { opacity: 0.85; } 100% { opacity: 0; transform: translate(12px, -26px); } }
-@keyframes familiar-hop { 30% { transform: translateY(-15px) scale(0.97, 1.04); } 60% { transform: translateY(0) scale(1.05, 0.94); } }
 @keyframes familiar-heart { 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -52px) scale(1.2); } }
 
 @media (max-width: 860px) {
@@ -140,9 +146,9 @@
   /* The familiar sits beside the emblem, with the name below them. */
   .profile-header { justify-content: space-between; }
   .profile-emblem { width: 130px; height: 130px; }
-  .companion, .companion-empty { width: 150px; }
+  .companion { width: var(--companion-size, 150px); }
+  .companion-empty { width: 150px; }
   .companion-empty .companion-cushion { width: 140px; }
-  .companion-familiar { width: 126px; }
   .profile-about { flex-basis: 100%; order: 1; }
 }
 
