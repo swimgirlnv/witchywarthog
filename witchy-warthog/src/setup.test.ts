@@ -6,6 +6,7 @@ import { allSpells, isStarred } from './cardLists/spells';
 import { applyPlayerAction, buildInitialGameState, buildSoloGameState, type GameState } from './contexts/GameStateContext';
 import { makePlan, checkPlan } from './plan';
 import { noticeProgress } from './progress';
+import { withSeed } from './random';
 import { reagentTotal } from './rules';
 import { askForStart, isPickingStart } from './spellEffects';
 
@@ -47,10 +48,14 @@ describe('starting reagents (page 6)', () => {
   });
 
   it('gives good AI players a pair that helps with a spell on offer', () => {
-    const state = askForStart(buildInitialGameState([{ uid: 'ai', name: 'AI', aiDifficulty: 'expert' }, { uid: 'b', name: 'B' }]));
     const spell = allSpells.find(({ effect }) => effect === 'summonHelper')!;
-    const picked = chooseStart({ ...state, currentPlayerIndex: 0, spellsOnOffer: [spell] }, 'expert', () => 0.5);
-    expect(REAGENTS.some(reagent => picked[reagent] > 0 && spell.cost[reagent] > 0)).toBe(true);
+    // The same 20 deals every time. In a few, such as 15 and 16, the hand makes another pair worth slightly more.
+    const helpful = Array.from({ length: 20 }, (_, deal) => {
+      const state = withSeed(`setup-${deal}`, () => askForStart(buildInitialGameState([{ uid: 'ai', name: 'AI', aiDifficulty: 'expert' }, { uid: 'b', name: 'B' }])));
+      const picked = chooseStart({ ...state, currentPlayerIndex: 0, spellsOnOffer: [spell] }, 'expert', () => 0.5);
+      return REAGENTS.some(reagent => picked[reagent] > 0 && spell.cost[reagent] > 0);
+    }).filter(Boolean);
+    expect(helpful.length).toBeGreaterThanOrEqual(17);
   });
 
   it('announces the first turn once, and every turn after it', () => {
