@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 200" width="468" unit="156">
+  <g id="closed">
+    <path t="cloth" a="0" round="5" fill="#f1dfae" ink="1" rim="none" d="M22 14h124v177H22z" />
+    <path t="flat" fill="none" stroke="#8a6a3c" stroke-width=".7" d="M24 187.500h120M24 189.500h120M143.500 20v166M145 20v166" />
+    <path t="smooth" round="9" fill="#5b2f9c" ink="1.400" d="M24 5h112q7 0 7 7v168q0 7-7 7H24q-11 0-11-10V15Q13 5 24 5z" />
+    <path t="smooth" round="7" fill="#43217a" ink="1.100" d="M24 5h7v182h-7q-11 0-11-10V15Q13 5 24 5z" />
+    <path t="metal" round="2.500" fill="#d9a03a" ink=".9" d="M13 34h19v8H13z" /><path t="metal" round="2.500" fill="#d9a03a" ink=".9" d="M13 92h19v8H13z" /><path t="metal" round="2.500" fill="#d9a03a" ink=".9" d="M13 150h19v8H13z" />
+    <path t="flat" fill="none" stroke="#e8b84a" stroke-width="1.300" d="M43 20h70M43 172h70M41 22v148M130 44v104" />
+    <path t="metal" round="4" fill="#e0a83c" ink="1" d="M141.0 7.0L111.0 7.0Q114.0 16.0 123.0 16.0Q124.0 24.0 132.0 25.0Q132.0 34.0 141.0 37.0z" /><path t="glass" round="4" fill="#e0567f" ink=".8" d="M127.4 17a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0-7.200 0z" /><path t="metal" round="4" fill="#e0a83c" ink="1" d="M141.0 185.0L111.0 185.0Q114.0 176.0 123.0 176.0Q124.0 168.0 132.0 167.0Q132.0 158.0 141.0 155.0z" /><path t="glass" round="4" fill="#4fb6e8" ink=".8" d="M127.4 175a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0-7.200 0z" />
+    <path t="metal" round="5" fill="#dfa53a" ink="1.100" fill-rule="evenodd" d="M86 57a39 39 0 1 0 .1 0zM86 65a31 31 0 1 1-.1 0z" />
+    <path t="metal" round="8" fill="#ffd265" ink="1.100" d="M86.0 63.0L89.8 86.8L100.5 81.5L95.2 92.2L119.0 96.0L95.2 99.8L100.5 110.5L89.8 105.2L86.0 129.0L82.2 105.2L71.5 110.5L76.8 99.8L53.0 96.0L76.8 92.2L71.5 81.5L82.2 86.8z" />
+    <path t="glass" round="8" fill="#38c7b4" ink="1" d="M86 86a10 10 0 1 0 .1 0z" />
+    <path t="metal" round="4" fill="#f4e3b0" ink=".9" d="M92 146a12 12 0 1 0 0 22a10 10 0 1 1 0-22z" />
+    <path t="metal" round="3" fill="#e0a83c" ink="1" d="M128 88h20q5 0 5 5v8q0 5-5 5h-20q4-9 0-18z" />
+  </g>
+</svg>

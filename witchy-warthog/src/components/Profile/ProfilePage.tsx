@@ -13,6 +13,7 @@ import MagicStar from '../Flair/MagicStar';
 import HallPage from '../JoinGame/HallPage';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 import Companion from '../WizardRoom/Companion';
+import SpellbookPanel from '../Spellbook/SpellbookPanel';
 import Tower from '../WizardRoom/Tower';
 import TrophyShelf from '../WizardRoom/TrophyShelf';
 import AddFriendButton from './AddFriendButton';
@@ -155,6 +156,7 @@ const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
       </div>
       <div className="profile-side">
         <TowerPanel profile={profile} stats={card.stats} ownerUid={uid} />
+        <SpellbookPanel uid={uid} isOwn />
         <FriendsPanel uid={uid} friendCode={profile.friendCode} />
       </div>
     </div>
@@ -177,6 +179,7 @@ export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid
       </div>
       <div className="profile-side">
         <TowerPanel profile={card.profile} stats={card.stats} />
+        <SpellbookPanel uid={uid} isOwn={uid === viewerUid} />
       </div>
     </div>
   );
