@@ -3,7 +3,6 @@ import {
   drawDungeonCardState,
   endDungeonExpeditionState,
   endTurnState,
-  isDeckDepleted,
   turnIsDone,
   type GameState,
   type Player,
@@ -13,8 +12,10 @@ import {
 import { REAGENTS, reagentBundle, type Reagent } from '../cardLists/reagents';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../duel';
 import {
-  canCastSpell, canPay, castCount, dungeonIsOpen, familiarPrice, gatherLimit, hasCast, reagentTotal, storageLimit, towerPrice,
+  canCastSpell, canDelve, canPay, castCount, familiarPrice, gatherLimit, hasCast, isFinalRound, reagentTotal, researchCost,
+  roundsUntilTimeIsUp, storageLimit, towerPrice,
 } from '../rules';
+import { DUEL_PRIZE_GOLD, hasRule } from '../houseRules';
 import { claimAchievements } from '../scoring';
 import { FAMILIAR_POWERS, familiarPowerIsOpen, isInDungeon, promptFor, type PromptView } from '../spellEffects';
 import { random as luck } from '../random';
@@ -70,7 +71,7 @@ const hideDecks = (state: GameState): View => ({
 // How many more turns each player is likely to get. Only uses deck sizes, which everyone can see.
 const estimateTurnsLeft = (state: GameState) => {
   // The game ends with this round.
-  if (isDeckDepleted(state)) return 1;
+  if (isFinalRound(state)) return 1;
   const smallestPile = Math.min(
     state.wizardDeck.length + state.wizardsOnOffer.length,
     state.towerDeck.length + state.towersOnOffer.length,
@@ -78,7 +79,8 @@ const estimateTurnsLeft = (state: GameState) => {
     state.familiarDeck.length + state.familiarsOnOffer.length,
   );
   // Roughly two of every five turns take a card from the pile that runs out first.
-  return Math.max(1, Math.round(smallestPile / (state.players.length * 0.4)));
+  const rounds = Math.max(1, Math.round(smallestPile / (state.players.length * 0.4)));
+  return Math.min(rounds, 1 + roundsUntilTimeIsUp(state));
 };
 
 // The position after the active player of the view wins a wizard at this price.
@@ -88,7 +90,11 @@ const winWizard = (view: View, wizard: Wizard, price: number): View => {
     ...before,
     wizards: [...before.wizards, wizard],
     achievements: [...before.achievements],
-    resources: { ...before.resources, mana: before.resources.mana - price },
+    resources: {
+      ...before.resources,
+      mana: before.resources.mana - price,
+      gold: before.resources.gold + (hasRule(view, 'duelPrize') ? DUEL_PRIZE_GOLD : 0),
+    },
   };
   const after = {
     ...view,
@@ -187,7 +193,7 @@ export const listLegalActions = (state: GameState): AiAction[] => {
   }
 
   state.spellsOnOffer.forEach(spell => {
-    if (mana < spell.manaCost) return;
+    if (mana < researchCost(state)) return;
     const canCast = canCastSpell(player, { ...spell, isCast: false });
     (canCast ? [true, false] : [false]).forEach(castNow => {
       actions.push({ action: 'researchSpell', payload: { spellId: spell.id, castNow } });
@@ -208,7 +214,7 @@ export const listLegalActions = (state: GameState): AiAction[] => {
     });
   });
 
-  if (hasCast(player, 'divination') && dungeonIsOpen(state)) actions.push({ action: 'enterDungeon', payload: {} });
+  if (canDelve(state, player)) actions.push({ action: 'enterDungeon', payload: {} });
 
   return actions;
 };
@@ -448,7 +454,7 @@ export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: 
     dungeonVp: expectedDungeonVp(state.players[seat], state.dungeonDeck), wizardPrices: expectedPrices(view, turnsLeft),
   };
   // Winning uses up the starter's turn. In the last round, players who sit before the starter have had their final turn.
-  const isOutOfTurns = isDeckDepleted(state) && seat < state.currentPlayerIndex;
+  const isOutOfTurns = isFinalRound(state) && seat < state.currentPlayerIndex;
   const turnsAfter = isStarter ? turnsLeft - 1 : isOutOfTurns ? 0 : turnsLeft;
   const judge = (after: View) => lookAhead(after, evaluate(after, turnsAfter), turnsAhead - 1, turnsAfter, outlook);
 

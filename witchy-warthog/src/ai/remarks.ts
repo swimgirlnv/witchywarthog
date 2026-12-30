@@ -1,6 +1,6 @@
 import type { GameState, Player } from '../contexts/GameStateContext';
 import type { Duel } from '../duel';
-import { emptyDeck } from '../progress';
+import { isFinalRound } from '../rules';
 import { calculateFinalScores } from '../scoring';
 import { characterOf, type Occasion } from './characters';
 
@@ -67,7 +67,7 @@ const onTurnEnd = (before: GameState, after: GameState): Remark | null => {
 // What one of the rivals has to say about the last change to the game, if anything. The most special event wins.
 export const remarkOn = (before: GameState, after: GameState): Remark | null => {
   if (after.gameEnded) return null;
-  if (emptyDeck(after) && !emptyDeck(before)) {
+  if (isFinalRound(after) && !isFinalRound(before)) {
     const speaker = heckler(after);
     return speaker ? say(after, speaker, 'finalRound') : null;
   }

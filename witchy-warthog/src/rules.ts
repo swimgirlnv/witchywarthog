@@ -1,7 +1,8 @@
 import type { DungeonCard, Familiar, GameState, Player, ResourceOptions, Spell, Tower } from './contexts/GameStateContext';
 import { REAGENTS, noReagents, reagentBundle, type Reagent } from './cardLists/reagents';
 import { SCHOOL_REAGENTS } from './cardLists/schools';
-import { variableCost } from './cardLists/spells';
+import { SPELL_RESEARCH_COST, variableCost } from './cardLists/spells';
+import { SHORT_GAME_ROUNDS, hasRule } from './houseRules';
 
 // What a player can do and what it costs them, with their ongoing spells taken into account.
 // Page numbers refer to the official rulebook linked in the README.
@@ -70,6 +71,26 @@ const isTreasure = (card: DungeonCard) => card.type === 'treasure' || card.type 
 
 // Page 13: nobody can enter once all the treasure is gone.
 export const dungeonIsOpen = (state: GameState) => state.dungeonDeck.some(isTreasure);
+
+// Without a familiar, as an action of its own.
+export const canDelve = (state: GameState, player: Player) =>
+  (hasCast(player, 'divination') || hasRule(state, 'openDungeon')) && dungeonIsOpen(state);
+
+export const researchCost = (state: GameState) => (hasRule(state, 'freeResearch') ? 0 : SPELL_RESEARCH_COST);
+
+// A deck is depleted once its face-up cards are taken too.
+const isDeckDepleted = (state: GameState) =>
+  state.wizardDeck.length + state.wizardsOnOffer.length === 0 ||
+  state.towerDeck.length + state.towersOnOffer.length === 0 ||
+  state.spellDeck.length + state.spellsOnOffer.length === 0 ||
+  state.familiarDeck.length + state.familiarsOnOffer.length === 0;
+
+// The rounds still to come after this one, in a game that ends after a set number of them.
+export const roundsUntilTimeIsUp = (state: GameState) =>
+  (hasRule(state, 'shortGame') ? Math.max(0, SHORT_GAME_ROUNDS - state.turnNumber) : Infinity);
+
+// Everyone finishes the round, and then the game ends.
+export const isFinalRound = (state: GameState) => isDeckDepleted(state) || roundsUntilTimeIsUp(state) === 0;
 
 export const gainGold = (player: Player, amount: number) => {
   player.resources.gold += amount;
