@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="300" unit="78">
+  <g id="still">
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.1" far="#c8741c" d="M58 34Q74 30 72 46Q70 60 54 60L54 54Q64 54 65.500 46Q66 38 57 41Z" />
+    <path t="cel" fill="#ff8cb8" lit="1.2" cool="#58d8ff" coolsun="185" coolwide="1.2" far="#90206c" d="M17 44Q8 42 5 30L-1 30Q2 24 10 25Q14 34 20 34Z" />
+    <path t="cel" fill="#ff9cc4" a="70" ink="1.4" lit="2" sun="-50" glint="#ffe8f4" cool="#58d8ff" coolsun="185" coolwide="2" dark="2.4" far="#7c1c6c" d="M18 30L56 30Q66 46 58 60Q50 68 37 68Q24 68 16 60Q8 46 18 30Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M22 65L52 65L55 71L19 71Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M16 28Q37 34 58 28L58 33Q37 39 16 33Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.8" stroke-linejoin="round" d="M25 43L35 47L34 49L24 45.500Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.8" stroke-linejoin="round" d="M49 43L39 47L40 49L50 45.500Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.5" stroke-linejoin="round" d="M30.5 49.3a1.7 1.7 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.5" stroke-linejoin="round" d="M43.5 49.3a1.7 1.7 0 1 0 .1 0Z" />
+    <circle t="glow" cx="31.1" cy="50.4" r="0.6" fill="#ffffff" ink="0" rim="none" />
+    <circle t="glow" cx="44.1" cy="50.4" r="0.6" fill="#ffffff" ink="0" rim="none" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="1.8" stroke-linecap="round" d="M32 60Q37 55.500 42 60" />
+  </g>
+  <g id="moving">
+    <path t="cel" fill="#ffb4d4" ink="1.2" lit="1.3" glint="#ffffff" cool="#58d8ff" coolsun="190" coolwide="1.2" far="#a02c7c" d="M20 28Q22 16 37 15Q52 16 54 28Q37 33 20 28Z" />
+    <path t="cel" fill="#a0fff0" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="1" far="#1880a0" d="M37 6.4a4.6 4.6 0 1 0 .1 0Z" />
+  </g>
+</svg>

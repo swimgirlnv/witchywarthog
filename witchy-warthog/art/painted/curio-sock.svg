@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="300" unit="78">
+  <g id="still">
+    <path t="cel" fill="#58b8f0" a="70" ink="1.4" lit="1.8" sun="-50" glint="#d8f4ff" cool="#58d8ff" coolsun="185" coolwide="1.8" dark="2.2" far="#28307c" d="M24 16L49 16L48 40Q52 44 60 47Q70 52 66 61Q61 68 46 66Q28 64 25 52Z" />
+    <path t="cel" fill="#ffdc74" ink="0.7" lit="0" dark="0" far="#e08c30" d="M24.500 23L49 23L48.800 29L24.700 29Z" />
+    <path t="cel" fill="#ff8cb8" ink="0.7" lit="0" dark="0" far="#a82c78" d="M24.900 34L48.600 34L48.300 40L25 40Z" />
+    <path t="cel" fill="#ffdc74" ink="0.9" lit="0.8" dark="1.4" far="#c8741c" d="M58 46.500Q70 52 66 61Q62 67.500 53 66.500Q52 54 58 46.500Z" />
+    <path t="cel" fill="#ffdc74" ink="0.8" lit="0" dark="0" far="#c8741c" d="M25 50Q34 50 35 62Q26 60 25 50Z" />
+    <path t="cel" fill="#f0f4ff" ink="1.3" lit="1" sun="-90" far="#8c98d8" d="M21 7Q36 3 52 7L52 17Q36 20 21 17Z" />
+    <path t="flat" fill="none" stroke="#6c74b8" stroke-width="0.9" stroke-linecap="round" d="M27 7.500L27 16.500" />
+    <path t="flat" fill="none" stroke="#6c74b8" stroke-width="0.9" stroke-linecap="round" d="M33 7.500L33 16.500" />
+    <path t="flat" fill="none" stroke="#6c74b8" stroke-width="0.9" stroke-linecap="round" d="M39 7.500L39 16.500" />
+    <path t="flat" fill="none" stroke="#6c74b8" stroke-width="0.9" stroke-linecap="round" d="M45 7.500L45 16.500" />
+    <path t="glow" fill="#ffe890" ink="0.6" d="M43.00 48.50L44.11 51.47L47.28 51.61L44.80 53.58L45.65 56.64L43.00 54.89L40.35 56.64L41.20 53.58L38.72 51.61L41.89 51.47Z" />
+  </g>
+  <g id="moving">
+    <path t="glow" fill="#fff0a0" ink="0.6" d="M63.00 19.00L63.94 22.71L67.76 22.45L64.52 24.49L65.94 28.05L63.00 25.60L60.06 28.05L61.48 24.49L58.24 22.45L62.06 22.71Z" />
+    <path t="glow" fill="#a0f0ff" ink="0.6" d="M12.00 36.00L12.75 38.96L15.80 38.76L13.22 40.40L14.35 43.24L12.00 41.28L9.65 43.24L10.78 40.40L8.20 38.76L11.25 38.96Z" />
+    <path t="glow" fill="#ffb0e0" ink="0.5" d="M69.00 35.00L69.56 37.22L71.85 37.07L69.91 38.30L70.76 40.43L69.00 38.96L67.24 40.43L68.09 38.30L66.15 37.07L68.44 37.22Z" />
+  </g>
+</svg>
