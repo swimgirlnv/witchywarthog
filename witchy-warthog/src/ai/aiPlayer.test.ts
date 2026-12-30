@@ -68,6 +68,14 @@ describe('AI turns', () => {
     expect(playAiStep(state)).toBe(state);
   });
 
+  it('can start a duel with the extra action of Haste, but not before that one is all that is left', () => {
+    const state = aiGame(['expert', 'expert']);
+    const duels = (changes: Partial<GameState>) => listLegalActions({ ...state, ...changes }).filter(({ action }) => action === 'recruitWizard').length;
+    expect(duels({ hasActed: true, bonusActions: 1 })).toBe(2);
+    expect(duels({ hasActed: false, bonusActions: 1 })).toBe(0);
+    expect(duels({ hasActed: true, bonusActions: 2 })).toBe(0);
+  });
+
   it('lists each rival once in the latest moves', () => {
     let state = aiGame(['medium', 'medium', 'medium']);
     while (state.turnNumber < 3 || state.currentPlayerIndex !== 1) state = playAiStep(state);

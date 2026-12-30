@@ -191,6 +191,21 @@ describe('achievements', () => {
     expect(state.achievementsOnOffer).toHaveLength(1);
   });
 
+  it('gives a tile that was met between turns before the action spends what it takes', () => {
+    const state = newGame(['tile-mana']);
+    state.players[0].resources.mana = 100;
+    const research = { ...state, spellsOnOffer: [{ ...allSpells[0], id: 'wanted' }] };
+    const { nextState, result } = applyPlayerAction(research, 'p1', 'researchSpell', { spellId: 'wanted' });
+    expect(nextState.players[0].resources.mana).toBe(95);
+    expect(nextState.players[0].achievements).toHaveLength(1);
+    expect(result.message).toContain('Achievement claimed: 100 Mana');
+    // Nor does a bid lose it, and a refused move changes nothing.
+    const [wizard] = state.wizardsOnOffer;
+    expect(applyPlayerAction(state, 'p1', 'recruitWizard', { wizardId: wizard.id, bidAmount: 50 }).nextState.players[0].achievements).toHaveLength(1);
+    expect(applyPlayerAction(state, 'p1', 'recruitWizard', { wizardId: wizard.id, bidAmount: 101 }).nextState).toBe(state);
+    expect(state.players[0].achievements).toHaveLength(0);
+  });
+
   it('tracks conversions, tower turns and gold earned this turn during play', () => {
     let state = newGame();
     state.players[0].resources.horn = 3;
