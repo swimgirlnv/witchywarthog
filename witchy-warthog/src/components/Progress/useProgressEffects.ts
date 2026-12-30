@@ -189,13 +189,3 @@ export const useProgressEffects = (flairs: Flairs) => {
 
   return { banner, notes, justEnded };
 };
-
-// Shows in the browser tab when it is your turn, for players who are looking at something else.
-export const useTurnTitle = (isYourTurn: boolean) => {
-  useEffect(() => {
-    if (!isYourTurn) return;
-    const title = document.title;
-    document.title = `⭐ Your turn! ${title}`;
-    return () => { document.title = title; };
-  }, [isYourTurn]);
-};

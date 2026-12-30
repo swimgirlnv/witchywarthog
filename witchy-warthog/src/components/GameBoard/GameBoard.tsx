@@ -34,7 +34,9 @@ import ProgressEffects from '../Progress/ProgressEffects';
 import TalkLog from '../Rival/TalkLog';
 import RoundTrack from '../Progress/RoundTrack';
 import TurnDone from '../Progress/TurnDone';
-import { useProgressEffects, useTurnTitle } from '../Progress/useProgressEffects';
+import StillThere from '../Progress/StillThere';
+import { useProgressEffects } from '../Progress/useProgressEffects';
+import { useTurnTitle } from '../Progress/useTurnTitle';
 import { useFlair, useFlairs } from '../Flair/FlairContext';
 import { fullName, kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
 import ActionBar from '../PlayerActions/ActionBar';
@@ -71,9 +73,9 @@ const GameBoard: React.FC = () => {
   const secondsLeft = useBidClock();
   const standIn = useStandIn();
   const isMyMove = !isPaused && viewerPlayerId !== null && !gameState.gameEnded && playerToMove(gameState).id === viewerPlayerId;
-  const seemsAway = useSayHere(activeRoomCode, viewerPlayerId, isMyMove);
+  const playsAt = useSayHere(activeRoomCode, viewerPlayerId, isMyMove, isPaused);
   const { banner, notes, justEnded } = useProgressEffects(useFlairs());
-  useTurnTitle(isMyTurn && viewerPlayerId !== null && !gameState.gameEnded && gameState.players.length > 1);
+  useTurnTitle(isMyMove && gameState.players.length > 1, playsAt);
 
   // Each turn starts fresh, and so does one whose last move was turned down.
   const { turnNumber, currentPlayerIndex } = gameState;
@@ -190,9 +192,6 @@ const GameBoard: React.FC = () => {
           <PlayerStats key={seated.id} player={seated} />
         </div>
 
-        {seemsAway && isMyMove && (
-          <p className="ww-waiting" role="alert"><strong>Are you still there?</strong> Move or tap anywhere, or an AI player will soon play for you.</p>
-        )}
         {missedTurn && (
           <p className="ww-waiting" role="status"><strong>Welcome back!</strong> While you were away, your last turn was played for you. {missedTurn}</p>
         )}
@@ -248,6 +247,7 @@ const GameBoard: React.FC = () => {
       </section>
 
       <ProgressEffects banner={banner} notes={notes} held={isHeld && talk.last ? { line: talk.last.line, onNext: talk.skip } : undefined} />
+      {playsAt !== null && <StillThere playsAt={playsAt} />}
       <DuelOutcome />
       {duel && !isPaused && hiddenDuel !== duelView && (
         <DuelDialog duel={duel} secondsLeft={secondsLeft} bidLine={bidLine} onClose={() => setHiddenDuel(duelView)} />
