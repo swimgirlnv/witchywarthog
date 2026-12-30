@@ -1,9 +1,13 @@
 /* The living board. Only opacity and transform ever change, because those don't make the browser draw the page again. */
 
-/* ── Sky, from dusk (--night: 0) to midnight (--night: 1) ── */
+/* ── Sky: a game starts in the light of the player's own time of day, passes through dusk (--night: 0.5), and ends at midnight (--night: 1) ── */
 .sky, .sky > div, .sky-stars { position: absolute; inset: 0; }
-.sky-dusk { background: linear-gradient(rgba(58, 22, 92, 0.55), rgba(222, 78, 84, 0.58) 45%, rgba(250, 146, 66, 0.55) 65%, rgba(84, 28, 78, 0.6)); opacity: calc(1 - var(--night, 0)); transition: opacity 4s ease-in-out; }
+.sky-dusk { background: linear-gradient(rgba(58, 22, 92, 0.55), rgba(222, 78, 84, 0.58) 45%, rgba(250, 146, 66, 0.55) 65%, rgba(84, 28, 78, 0.6)); opacity: calc(4 * var(--night, 0) * (1 - var(--night, 0))); transition: opacity 4s ease-in-out; }
+/* These pictures already have their own dusk or night. */
+.part-dusk .sky-dusk { opacity: calc((1 - var(--night, 0)) * 0.3); }
+.part-night .sky-dusk { opacity: 0; }
 .sky-midnight { background: linear-gradient(rgba(3, 5, 26, 0.86), rgba(8, 14, 54, 0.74) 50%, rgba(3, 6, 24, 0.84)); opacity: var(--night, 0); transition: opacity 4s ease-in-out; }
+.part-night .sky-midnight { opacity: max(0.4, var(--night, 0)); }
 .sky-stars {
   background-image:
     radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.8px),

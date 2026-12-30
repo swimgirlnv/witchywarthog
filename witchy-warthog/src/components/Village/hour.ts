@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+import { previewed } from '../../preview';
 
-export type PartOfDay = 'dawn' | 'day' | 'dusk' | 'night';
+export const PARTS_OF_DAY = ['dawn', 'day', 'dusk', 'night'] as const;
+export type PartOfDay = typeof PARTS_OF_DAY[number];
 
 export const partOfDay = (hour: number): PartOfDay => {
   if (hour >= 5 && hour < 8) return 'dawn';
@@ -10,13 +12,13 @@ export const partOfDay = (hour: number): PartOfDay => {
 };
 
 const CHECK_MS = 60 * 1000;
+const PREVIEW = previewed('time', PARTS_OF_DAY);
+
+const now = () => PREVIEW ?? partOfDay(new Date().getHours());
+const everyMinute = (check: () => void) => {
+  const timer = setInterval(check, CHECK_MS);
+  return () => clearInterval(timer);
+};
 
 // Follows the player's own clock, for as long as the page stays open.
-export const usePartOfDay = () => {
-  const [part, setPart] = useState(() => partOfDay(new Date().getHours()));
-  useEffect(() => {
-    const timer = setInterval(() => setPart(partOfDay(new Date().getHours())), CHECK_MS);
-    return () => clearInterval(timer);
-  }, []);
-  return part;
-};
+export const usePartOfDay = () => useSyncExternalStore(everyMinute, now);

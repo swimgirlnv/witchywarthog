@@ -9,6 +9,7 @@ import './LoginPage.css';
 import { auth } from '../../firebaseConfig';
 import { useAuthUser } from '../../profile/hooks';
 import { returnPathOf } from '../../shareLinks';
+import WeatherCredit from '../Backdrop/WeatherCredit';
 import { useScene } from '../Backdrop/Backdrop';
 import MagicCircle, { CRYSTAL_COUNT } from './MagicCircle';
 import wizardArt from '../../assets/art/warthog-wizard.webp';
@@ -183,6 +184,7 @@ const LoginPage: React.FC = () => {
           )}
         </>}
       </div>
+      <WeatherCredit />
     </main>
   );
 };

@@ -14,13 +14,17 @@
 .backdrop-layer.ready { opacity: 1; animation: fade-in 0.6s ease; }
 .backdrop-layer img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* Shades that keep the text on top readable. */
+/* Shades that keep the text on top readable: --top behind the title, --page behind the rest. The pictures are already as dark as their hour. */
+.backdrop-layer { --top: rgba(20, 9, 48, 0.52); --page: rgba(20, 9, 48, 0.4); }
+.part-dawn { --page: rgba(48, 20, 62, 0.26); }
+.part-day { --page: rgba(24, 16, 62, 0.14); }
+.part-dusk { --page: rgba(36, 10, 52, 0.32); }
 .backdrop-layer::after { content: ''; position: absolute; inset: 0; }
-.backdrop-login::after { background: radial-gradient(circle at 35% 55%, rgba(76, 38, 150, 0.35), rgba(15, 7, 38, 0.88) 75%); }
+.backdrop-login::after { background: radial-gradient(circle at 30% 14%, var(--top), transparent 40%), radial-gradient(circle at 35% 55%, var(--page), rgba(15, 7, 38, 0.62) 95%); }
 /* The village has its own light, which follows the time of day. This is only for the title. */
 .backdrop-village::after { background: linear-gradient(rgba(20, 9, 48, 0.55), rgba(20, 9, 48, 0.08) 170px); }
 .backdrop-valley::after,
-.backdrop-study::after { background: linear-gradient(rgba(20, 9, 48, 0.5), rgba(20, 9, 48, 0.7)); }
+.backdrop-study::after { background: linear-gradient(var(--top) 60px, var(--page) 220px); }
 
 /* In a game, the color of whoever looks at the board. */
 .backdrop::after { content: ''; position: absolute; inset: 0; transition: background-color 0.6s ease-in-out; }

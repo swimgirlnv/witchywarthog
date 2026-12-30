@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
-import { Painted, painted } from '../ui/painted';
+import type { Weather } from '../../services/weather';
+import Falling, { type Flake } from '../Backdrop/Falling';
+import { WeatherSky } from '../Backdrop/Weather';
+import { Painted } from '../ui/painted';
 import Fireworks from '../Holiday/Fireworks';
 import { useHoliday } from '../Holiday/hooks';
 import { usePartOfDay } from './hour';
@@ -33,46 +36,20 @@ const Chimney: React.FC = () => (
   <svg viewBox="0 0 40 60" className="village-chimney"><Painted name="chimney-stack" box={[0, 0, 40, 60]} />{SEASON === 'winter' && <Painted name="chimneysnow-cap" box={[0, 0, 40, 60]} />}</svg>
 );
 
-// What falls from the sky or the trees, and how much of it.
-const FALLING: Record<Season, { count: number; kinds: string[] }> = {
+// What the season brings down. Snow only when nobody knows the weather, because otherwise the weather decides.
+const FALLING: Record<Season, { count: number; kinds: Flake[] } | null> = {
   spring: { count: 16, kinds: ['petal'] },
-  summer: { count: 0, kinds: [] },
+  summer: null,
   autumn: { count: 16, kinds: ['leaf', 'gold'] },
   winter: { count: 44, kinds: ['snow'] },
 };
 
-const between = (low: number, high: number) => low + Math.random() * (high - low);
-
-const newFalling = () => {
-  const { count, kinds } = FALLING[SEASON];
-  return Array.from({ length: count }, (_, index) => {
-    const kind = kinds[index % kinds.length];
-    const isSnow = kind === 'snow';
-    // The larger ones are nearer, and fall faster.
-    const near = Math.random();
-    const time = isSnow ? 24 - near * 13 : between(13, 22);
-    return {
-      kind,
-      style: {
-        left: `${between(-6, 98)}%`,
-        width: `${isSnow ? 4 + near * 7 : 13 + near * 10}px`,
-        '--drift': `${between(isSnow ? 10 : 60, isSnow ? 90 : 260)}px`,
-        '--fall-time': `${time}s`,
-        // Negative, so that they are already in the air when the page opens.
-        '--fall-start': `${-Math.random() * time}s`,
-        '--sway-time': `${between(2.2, 4.5)}s`,
-        backgroundImage: isSnow ? undefined : `url(${painted(`falling-${kind}`)})`,
-      } as React.CSSProperties,
-    };
-  });
-};
-
 // The sky, lights and smoke over the village picture. Drawn by Backdrop.
-const VillageScene: React.FC = () => {
+const VillageScene: React.FC<{ weather: Weather | null | undefined }> = ({ weather }) => {
   const part = usePartOfDay();
   const isSlow = useSlowComputer();
   const isNewYear = useHoliday()?.id === 'new-year';
-  const [falling] = useState(newFalling);
+  const falling = SEASON === 'winter' && weather !== null ? null : FALLING[SEASON];
   return (
     <div className={`village village-${part} ${isSlow ? 'still' : ''}`}>
       <div className="village-stage">
@@ -81,6 +58,7 @@ const VillageScene: React.FC = () => {
           {(['dawn', 'day', 'dusk', 'night'] as const).map(name => (
             <div key={name} className={`village-sky-${name} ${name === part ? 'now' : ''}`}><i /></div>
           ))}
+          {weather && <WeatherSky weather={weather} />}
         </div>
         {isNewYear && (part === 'dusk' || part === 'night') && <div className="village-fireworks"><Fireworks count={5} /></div>}
         {CHIMNEYS.map(([x, y]) => (
@@ -102,11 +80,7 @@ const VillageScene: React.FC = () => {
           );
         })}
       </div>
-      <div className="village-falling">
-        {falling.map(({ kind, style: { backgroundImage, ...style } }, index) => (
-          <i key={index} className={`falling-${kind}`} style={style}><b style={{ backgroundImage }} /></i>
-        ))}
-      </div>
+      {falling && <Falling {...falling} />}
     </div>
   );
 };
