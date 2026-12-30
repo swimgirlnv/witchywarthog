@@ -4,6 +4,7 @@ import { iconPicture } from '../ui/Icon';
 import { painted } from '../ui/painted';
 
 const PICTURES: Record<HouseRuleId, string | undefined> = {
+  secretQuests: painted('wax-plain'),
   wildNights: painted('moon-full'),
   cursedDungeon: painted('cast-skull-bone'),
   restlessMarket: painted('cast-swirl-pink'),
@@ -16,6 +17,7 @@ const PICTURES: Record<HouseRuleId, string | undefined> = {
   manyMedals: iconPicture('medal'),
   shortGame: painted('cast-flame-tall'),
   wildHat: iconPicture('sparkle'),
+  fireworks: painted('firework-gold'),
 };
 
 const RuleText: React.FC<{ rule: HouseRule }> = ({ rule }) => (

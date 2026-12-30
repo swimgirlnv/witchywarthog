@@ -1,5 +1,6 @@
 import type { GameState } from './contexts/GameStateContext';
 import { REAGENTS, TRACK_MAX, type Reagent } from './cardLists/reagents';
+import { SECRET_QUEST_VP } from './secretQuests';
 import { mixed } from './wildMagic';
 
 // Twists on the printed rules that a game can be played with. They are kept in gameState.houseRules, which a normal
@@ -7,7 +8,7 @@ import { mixed } from './wildMagic';
 
 export type HouseRuleId =
   | 'freeResearch' | 'openDungeon' | 'duelPrize' | 'familiarGifts' | 'storm' | 'richHarvest' | 'manyMedals' | 'shortGame'
-  | 'wildNights' | 'cursedDungeon' | 'restlessMarket' | 'wildHat' | 'fireworks';
+  | 'wildNights' | 'cursedDungeon' | 'restlessMarket' | 'wildHat' | 'fireworks' | 'secretQuests';
 
 export interface HouseRule {
   id: HouseRuleId;
@@ -22,6 +23,7 @@ export const MANY_MEDALS = 8;
 export const FIREWORK_ROUNDS = 3;
 
 export const HOUSE_RULES: HouseRule[] = [
+  { id: 'secretQuests', name: 'Secret Quests', description: `Everyone gets a hidden goal, worth ${SECRET_QUEST_VP} VP at the end.` },
   { id: 'wildNights', name: 'Wild Magic Nights', description: 'Under a full moon, familiars cost half. In a meteor shower, your gather card gives everything on it twice.' },
   { id: 'cursedDungeon', name: 'Cursed Dungeon', description: 'Gold in the dungeon is worth double, but a single hit defeats you.' },
   { id: 'restlessMarket', name: 'Restless Market', description: 'The wizards and spells on offer change after every round.' },

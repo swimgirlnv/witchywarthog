@@ -1,6 +1,7 @@
 import { setDoc, updateDoc } from 'firebase/firestore';
 import { useSyncExternalStore } from 'react';
 import { SOLO_PLAYER_ID, useGameState, type GameState } from '../contexts/GameStateContext';
+import { hideSecretQuests } from '../secretQuests';
 import { changedParts, roomRef, type GameRoom } from './gameRooms';
 
 // A game against AI players is saved in the player's browser. So that friends can watch it, the game has a room of its own too.
@@ -19,9 +20,9 @@ export const soloCode = (state: GameState, uid: string) =>
 // The day of the daily challenge that is played in a room, or null for any other game.
 export const dailyDayOf = (code: string): string | null => /^daily-(\d{4}-\d{2}-\d{2})-/.exec(code)?.[1] ?? null;
 
-// The game as the others see it, where the player goes by their account. Firestore rejects undefined values, and JSON drops them.
+// The game as the others see it, where the player goes by their account and quests are secret until the end. Firestore rejects undefined values, and JSON drops them.
 export const asShared = (state: GameState, uid: string): GameState =>
-  JSON.parse(JSON.stringify(state).split(JSON.stringify(SOLO_PLAYER_ID)).join(JSON.stringify(uid)));
+  JSON.parse(JSON.stringify(state.gameEnded ? state : { ...state, players: hideSecretQuests(state.players) }).split(JSON.stringify(SOLO_PLAYER_ID)).join(JSON.stringify(uid)));
 
 let shared: SharedSolo | null = null;
 const listeners = new Set<() => void>();

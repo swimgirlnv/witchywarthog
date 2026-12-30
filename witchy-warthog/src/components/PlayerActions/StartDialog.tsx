@@ -7,11 +7,12 @@ import Dialog from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
 import Reagents from '../ui/Reagents';
 import { REAGENTS, REAGENT_INFO, type Reagent } from '../ui/gameInfo';
+import SecretQuestCard from '../SecretQuest/SecretQuestCard';
 import { ConfirmButton } from './controls';
 
 // The last step of the setup: 2 different reagents of your choice, with what you can plan around next to them.
 const StartDialog: React.FC<{ onAnswered: (message: string) => void }> = ({ onAnswered }) => {
-  const { gameState, takeTurn } = useGameState();
+  const { gameState, takeTurn, viewerPlayerId } = useGameState();
   const [picked, setPicked] = useState<Reagent[]>([]);
   const [busy, setBusy] = useState(false);
   const player = gameState.players[gameState.currentPlayerIndex];
@@ -41,6 +42,7 @@ const StartDialog: React.FC<{ onAnswered: (message: string) => void }> = ({ onAn
         </ConfirmButton>
       )}
     >
+      {player.id === viewerPlayerId && <SecretQuestCard player={player} />}
       <div className="ww-start-reagents" role="group" aria-label="Reagents">
         {REAGENTS.map(reagent => (
           <button
