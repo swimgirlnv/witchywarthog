@@ -28,8 +28,9 @@ const ResearchChoice: React.FC<{ onDone: (message: string) => void; onLook: (car
       footer={<ConfirmButton disabled={!spell} onClick={keep}>{spell ? `Keep ${spell.name}` : 'Choose a spell to keep'}</ConfirmButton>}
     >
       <div className="ww-offer">
+        {/* The spell is free, so the card shows what it takes to cast it. */}
         {gameState.spellsOnOffer.map(card => (
-          <GameCard key={card.id} kind="spell" card={card} size="large" selected={card.id === spellId} onClick={() => { setSpellId(card.id); onLook(card.id); }} />
+          <GameCard key={card.id} kind="spell" card={card} size="large" owned selected={card.id === spellId} onClick={() => { setSpellId(card.id); onLook(card.id); }} />
         ))}
       </div>
       {error && <ErrorModal message={error} onClose={() => setError(null)} />}
