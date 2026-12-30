@@ -6,6 +6,7 @@ import {
   applyPlayerAction, buildInitialGameState, drawDungeonCardState, endDungeonExpeditionState, endTurnState,
   type DungeonCard, type GameState,
 } from './contexts/GameStateContext';
+import { allSpells } from './cardLists/spells';
 import { NO_GLANCE, dungeonEnding, publicRecap, sightOf } from './follow';
 import { checkPlan, hasTurnsLeft, makePlan } from './plan';
 
@@ -53,6 +54,23 @@ describe('following a turn', () => {
     expect(two.players[0].beatenBy).toBeUndefined();
     expect(beaten.players[0].beatenBy?.hits).toBeGreaterThan(0);
     expect(endTurnState(beaten).players[0]).not.toHaveProperty('beatenBy');
+  });
+
+  it('counts the gold for blocked monsters, which a defeat doesn\'t take', () => {
+    const lich = (id: string): DungeonCard => ({ ...monster(id), monsterKind: 'Undead' });
+    const giant: DungeonCard = { ...monster('ogre'), monsterKind: 'Giant' };
+    const delve = (...cards: DungeonCard[]) => {
+      let state = inDungeon([...cards].reverse());
+      state.players[0].spells = [{ ...allSpells.find(({ effect }) => effect === 'blockGiant')!, isCast: true }];
+      return cards.map(() => { const before = state; state = drawDungeonCardState(state, 'a').nextState; return [before, state]; }).pop()!;
+    };
+    const leave = (state: GameState) => dungeonEnding(state, endDungeonExpeditionState(state, 'a'));
+    expect(leave(delve(giant)[1])).toBe('got out of the dungeon with 1 gold!');
+    expect(leave(delve(giant, gold('g1'))[1])).toBe('got out of the dungeon with 5 gold!');
+    const [before, after] = delve(giant, lich('l1'), lich('l2'));
+    expect(dungeonEnding(before, after)).toBe('was beaten in the dungeon but kept 1 gold!');
+    const [rich, robbed] = delve(giant, gold('g1'), lich('l1'), lich('l2'));
+    expect(dungeonEnding(rich, robbed)).toBe('was beaten in the dungeon and lost 4 gold!');
   });
 
   it('sums up a turn without mana or gold', () => {

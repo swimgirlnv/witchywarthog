@@ -158,6 +158,8 @@ export interface DungeonCard {
   monsterKind?: MonsterKind;
   // How many hits the card gave the last time it was drawn.
   hits?: number;
+  // The gold that a Block spell paid for it the last time it was drawn. Unlike treasure, it is paid at once and never lost.
+  bounty?: number;
 }
 
 // Set once a familiar has been paid for and the spell offer refreshed, until the player keeps a spell.
@@ -823,11 +825,13 @@ export const drawDungeonCardState = (state: GameState, playerId: string) => {
   const card = nextState.dungeonDeck.pop();
   if (player?.id !== playerId || !isInDungeon(state) || !card) return { nextState: state, drawnCard: null };
 
-  const drawnCard = { ...card, hits: drawnHits(player, card) };
+  const hits = drawnHits(player, card);
+  // A blocked monster gives 1 gold instead of a hit. With Control Undead the monster itself is kept.
+  const bounty = card.type === 'monster' && hits === 0 && !controlsUndead(player, card) ? 1 : 0;
+  const drawnCard = { ...card, hits, bounty };
   player.dungeonDrawnThisExpedition.push(drawnCard);
   player.dungeonHits += drawnCard.hits;
-  // A blocked monster gives 1 gold instead of a hit. With Control Undead the monster itself is kept.
-  if (card.type === 'monster' && drawnCard.hits === 0 && !controlsUndead(player, card)) gainGold(player, 1);
+  if (bounty > 0) gainGold(player, bounty);
 
   if (player.dungeonHits >= hitsToDefeat(player)) {
     noteDefeat(player, player.dungeonDrawnThisExpedition, card);

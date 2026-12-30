@@ -1,6 +1,6 @@
 import type { DungeonCard, GameState, Player, Wizard } from './contexts/GameStateContext';
 import { REAGENT_LABELS, type Reagent } from './cardLists/reagents';
-import { reagentTotal } from './rules';
+import { dungeonGold, reagentTotal } from './rules';
 import { calculateFinalScores, scorePlayer, spellVp } from './scoring';
 
 // The best moments of a game, for the recap after the final scores.
@@ -46,7 +46,7 @@ const lootOf = (cards: DungeonCard[]) => ({
 });
 
 export const noteRun = (player: Player, drawn: DungeonCard[]) => {
-  if (drawn.length > 0) keepBest(player, 'run', { cards: drawn.length, hits: player.dungeonHits, ...lootOf(drawn) });
+  if (drawn.length > 0) keepBest(player, 'run', { cards: drawn.length, hits: player.dungeonHits, ...lootOf(drawn), gold: dungeonGold(drawn) });
 };
 
 export const noteDefeat = (player: Player, drawn: DungeonCard[], foe: DungeonCard) => {
