@@ -14,8 +14,8 @@ const TalkLog: React.FC<{ said: Said[]; isOpen: boolean; onToggle: (isOpen: bool
     <div className="ww-sound">
       <button type="button" onClick={() => onToggle(true)} aria-label={label} title={label}><span aria-hidden="true">💬</span></button>
       {isOpen && (
-        <Dialog title={label} hint="The newest line is on top. The game waits while you read." size="medium" onClose={() => onToggle(false)}>
-          {said.length === 0 && <p>Nobody has said a word yet. Give them a moment.</p>}
+        <Dialog title={label} size="medium" onClose={() => onToggle(false)}>
+          {said.length === 0 && <p>Nobody has said a word yet.</p>}
           <ol className="ww-talk">
             {[...said].reverse().map(({ id, playerId, line, round }) => {
               const player = players.find(other => other.id === playerId);

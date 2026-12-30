@@ -2,13 +2,14 @@ import { characterOf } from '../../ai/characters';
 import { art } from '../ui/art';
 import { kingdomOf } from './kingdom';
 import croak from '../../assets/rivals/croak.svg';
-import clankalot from '../../assets/rivals/clankalot.svg';
-import hexwick from '../../assets/rivals/hexwick.svg';
-import mirabel from '../../assets/rivals/mirabel.svg';
-import pip from '../../assets/rivals/pip.svg';
-import zephyra from '../../assets/rivals/zephyra.svg';
+import bramble from '../../assets/rivals/bramble.webp';
+import clankalot from '../../assets/rivals/clankalot.webp';
+import hexwick from '../../assets/rivals/hexwick.webp';
+import mirabel from '../../assets/rivals/mirabel.webp';
+import pip from '../../assets/rivals/pip.webp';
+import zephyra from '../../assets/rivals/zephyra.webp';
 
-// Pictures of the AI rivals: art from elsewhere in the game, or a simple drawing until there is something better.
+// Pictures of the AI rivals. All but the toad are art from elsewhere in the game, and the .webp files are faces cut from the wizard cards.
 export const PORTRAITS: Record<string, string> = {
   grumbleroot: art('https://i.imgur.com/OBRVBHq.png'),
   croak,
@@ -16,7 +17,7 @@ export const PORTRAITS: Record<string, string> = {
   snaggle: art('https://i.imgur.com/aM39ntn.png'),
   nocturne: art('https://i.imgur.com/uH2NLzg.png'),
   grimm: art('https://i.imgur.com/56UpjaA.png'),
-  bramble: art('https://i.imgur.com/0zqogTq.png'),
+  bramble,
   hexwick,
   zephyra,
   clankalot,

@@ -30,12 +30,11 @@ const BidForm: React.FC<{ duel: Duel; bidder: Player; onError: (message: string)
   return (
     <>
       <Stepper label="Your bid" value={bid} min={lowest} max={mana} onChange={setBid} />
-      <p>If you win, you keep {mana - bid} of your {mana} mana. If you lose, you pay nothing.</p>
+      <p>You keep {mana - bid} of your {mana} mana if you win.</p>
       <div className="ww-duel-buttons">
         <button type="button" className="ww-secondary" disabled={isSending} onClick={() => send('passDuel')}>Pass</button>
         <ConfirmButton disabled={isSending} onClick={() => send('bidInDuel', { bidAmount: bid })}>Bid {bid} mana</ConfirmButton>
       </div>
-      <p>Once you pass, you can't bid for this wizard again.</p>
     </>
   );
 };
@@ -58,7 +57,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
   return (
     <Dialog
       title="⚔️ Wizard's Duel"
-      hint={`${starter?.name} wants ${wizard.name}. The highest bid wins.`}
+      hint={`${starter?.name} wants ${wizard.name}`}
       tone="forest"
       kingdom={starter?.name}
       onClose={onClose}
@@ -84,7 +83,6 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
           )}
           <p>
             {school} cards you own: {ownOfSchool(viewer.towers)} towers, {ownOfSchool(viewer.wizards)} wizards.
-            Close this window to look around the board.
           </p>
         </aside>
       </div>

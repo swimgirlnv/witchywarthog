@@ -81,7 +81,6 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
                 {lastMove && <p className="ww-details-more"><strong>Last move:</strong> {lastMove}</p>}
                 <p className="ww-details-more">
                   Wizards: {rival.wizards.length}. Towers: {rival.towers.length}. Familiars: {rival.familiars.length}. Spells: {rival.spells.length}.
-                  Select to see the cards.
                 </p>
               </>
             )}

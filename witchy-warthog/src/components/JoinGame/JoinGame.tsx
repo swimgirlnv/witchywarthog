@@ -343,16 +343,13 @@ const JoinGame: React.FC = () => {
             })}
             {!isFull && (
               <li className="lobby-waiting-slot">
-                {room?.visibility === 'public' ? 'Waiting for players to join from the public list…' : 'Waiting for players. Share the link or code above.'}
+                Waiting for players…
               </li>
             )}
           </ul>
 
           {isHost && (
             <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
-          )}
-          {!isHost && room?.visibility === 'public' && (
-            <p className="public-games-empty">This is a public game, so anyone can join.</p>
           )}
 
           {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
@@ -369,7 +366,7 @@ const JoinGame: React.FC = () => {
           </button>
         ) : (
           <p role="status">
-            {allPicked ? 'All kingdoms chosen! Waiting for the host to start…' : myKingdom ? 'Waiting for the others to pick a kingdom…' : 'Pick your kingdom, then wait for the host to begin.'}
+            {allPicked ? 'All kingdoms chosen! Waiting for the host to start…' : myKingdom ? 'Waiting for the others to pick a kingdom…' : 'Pick your kingdom'}
           </p>
         )}
       </footer>

@@ -258,7 +258,7 @@ export const CHARACTERS: Character[] = [
     name: 'Sir Clankalot',
     shortName: 'Clankalot',
     kingdom: 'The Golden Griffin',
-    title: 'The Haunted Suit of Armor',
+    title: 'The Haunted Knight',
     style: 'Charges into the dungeon and narrates his own bravery',
     likes: move => move.action === 'enterDungeon' || summonsFor('enterDungeon')(move),
     isProud: gainedGold,

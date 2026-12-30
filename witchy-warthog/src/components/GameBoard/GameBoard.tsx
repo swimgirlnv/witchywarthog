@@ -103,7 +103,7 @@ const GameBoard: React.FC = () => {
   // Haste gives another action after the first. Using it is up to the player, so only then do they end the turn themselves.
   const hasBonusAction = !isDone && !isBusy && Boolean(gameState.hasActed && gameState.bonusActions);
   const canAct = isMyTurn && !isBusy && !duel && !isDone;
-  const turnMessage = (wonOwnDuel(gameState) ? gameState.lastDuel?.message : report.join(' ')) || (isDone ? 'That was your action for this turn.' : 'Make your choice to go on.');
+  const turnMessage = (wonOwnDuel(gameState) ? gameState.lastDuel?.message : report.join(' ')) || (isDone ? 'That was your action for this turn.' : 'Make your choice.');
   const finishAction = (message: string) => {
     if (message) setReport(lines => [...lines, message]);
     setAction(null);
@@ -156,10 +156,10 @@ const GameBoard: React.FC = () => {
           <div className="ww-turn-done"><p>{turnMessage}</p></div>
         ) : isMyTurn ? (
           <>
-            {lostOwnDuel(gameState) && <p className="ww-waiting" role="status">{gameState.lastDuel?.message} It is still your turn, so choose another action.</p>}
+            {lostOwnDuel(gameState) && <p className="ww-waiting" role="status">{gameState.lastDuel?.message} It is still your turn.</p>}
             {hasBonusAction && (
               <div className="ww-turn-done" role="status">
-                <p>{report.join(' ')} You have an extra action. Choose one, or end your turn.</p>
+                <p>{report.join(' ')} You have an extra action.</p>
                 <button type="button" className="ww-confirm" onClick={endTurn}>End your turn</button>
               </div>
             )}
@@ -170,7 +170,7 @@ const GameBoard: React.FC = () => {
           </>
         ) : (
           <p className="ww-waiting" role="status">
-            {!standIn && `Waiting for ${activePlayer.name}. You can look around the board in the meantime.`}
+            {!standIn && `Waiting for ${activePlayer.name}`}
             {standIn === 'away' && `${activePlayer.name} seems to be away. An AI player will soon take this turn if they don't come back.`}
             {standIn === 'playing' && `${activePlayer.name} is away, so an AI player is taking this turn. They get their seat back when they return.`}
           </p>
