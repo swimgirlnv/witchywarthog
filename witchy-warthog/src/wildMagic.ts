@@ -1,5 +1,4 @@
 import type { GameState } from './contexts/GameStateContext';
-import { hasRule } from './houseRules';
 
 // Now and then the night goes wild for a round. That only changes how the board looks, unless the players chose
 // the house rule that gives these nights their power, see wildNight in rules.ts.
@@ -25,7 +24,7 @@ export const wildMagic = (state: GameState): WildMagic | null => {
   // The first round is always quiet.
   const round = turnNumber - 2;
   if (gameEnded || round < 0) return null;
-  const length = hasRule(state, 'wildNights') ? HOUSE_CYCLE : CYCLE;
+  const length = state.houseRules?.includes('wildNights') ? HOUSE_CYCLE : CYCLE;
   const cycle = Math.floor(round / length);
   const seed = mixed(startedAt);
   if (round % length !== mixed(seed + cycle) % (length - 1)) return null;

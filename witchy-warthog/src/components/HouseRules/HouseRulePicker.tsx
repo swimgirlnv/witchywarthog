@@ -12,26 +12,33 @@ interface HouseRulePickerProps {
 // Folded away at first, because a normal game follows the rulebook.
 const HouseRulePicker: React.FC<HouseRulePickerProps> = ({ value, onChange }) => {
   const chosen = HOUSE_RULES.filter(({ id }) => value.includes(id));
-  if (!onChange && chosen.length === 0) return null;
+  if (!onChange) {
+    return chosen.length > 0 && (
+      <section className="hall-panel house-rules" aria-labelledby="house-rules-heading">
+        <h2 id="house-rules-heading">House rules</h2>
+        <ul className="house-rules-list">
+          {chosen.map(rule => <li key={rule.id} className="house-rule"><RuleText rule={rule} /></li>)}
+        </ul>
+      </section>
+    );
+  }
+
   // Kept in the order of the list, so that the same choice is always saved the same way.
-  const toggle = (id: HouseRuleId) => onChange?.(
+  const toggle = (id: HouseRuleId) => onChange(
     HOUSE_RULES.map(rule => rule.id).filter(other => (other === id ? !value.includes(id) : value.includes(other))),
   );
-
   return (
-    <details className="hall-panel house-rules" open={!onChange || undefined}>
+    <details className="hall-panel house-rules">
       <summary>
         <h2>House rules</h2>
         <span className="house-rules-chosen">{chosen.map(({ name }) => name).join(', ') || 'None'}</span>
       </summary>
       <ul className="house-rules-list">
-        {(onChange ? HOUSE_RULES : chosen).map(rule => (
+        {HOUSE_RULES.map(rule => (
           <li key={rule.id}>
-            {onChange ? (
-              <button type="button" className="house-rule" aria-pressed={value.includes(rule.id)} onClick={() => toggle(rule.id)}>
-                <RuleText rule={rule} />
-              </button>
-            ) : <div className="house-rule"><RuleText rule={rule} /></div>}
+            <button type="button" className="house-rule" aria-pressed={value.includes(rule.id)} onClick={() => toggle(rule.id)}>
+              <RuleText rule={rule} />
+            </button>
           </li>
         ))}
       </ul>

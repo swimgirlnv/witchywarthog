@@ -1,6 +1,13 @@
 import type { GameState } from './contexts/GameStateContext';
+import { REAGENTS, TRACK_MAX, type Reagent } from './cardLists/reagents';
+import { mixed } from './wildMagic';
 
-export type HouseRuleId = 'wildNights' | 'cursedDungeon' | 'restlessMarket';
+// Twists on the printed rules that a game can be played with. They are kept in gameState.houseRules, which a normal
+// game doesn't have. Everything that a twist changes asks hasRule, so AI players follow it too.
+
+export type HouseRuleId =
+  | 'freeResearch' | 'openDungeon' | 'duelPrize' | 'familiarGifts' | 'storm' | 'richHarvest' | 'manyMedals' | 'shortGame'
+  | 'wildNights' | 'cursedDungeon' | 'restlessMarket' | 'wildHat';
 
 export interface HouseRule {
   id: HouseRuleId;
@@ -8,10 +15,57 @@ export interface HouseRule {
   description: string;
 }
 
+export const DUEL_PRIZE_GOLD = 3;
+export const FAMILIAR_GIFT_GOLD = 2;
+export const SHORT_GAME_ROUNDS = 12;
+export const MANY_MEDALS = 8;
+
 export const HOUSE_RULES: HouseRule[] = [
-  { id: 'wildNights', name: 'Wild magic nights', description: 'Some rounds bring a full moon, when familiars cost half, or a meteor shower, when your gather card gives everything on it twice.' },
-  { id: 'cursedDungeon', name: 'Cursed dungeon', description: 'Gold in the dungeon is worth double, but a single hit defeats you.' },
-  { id: 'restlessMarket', name: 'Restless market', description: 'The wizards and spells on offer change after every round.' },
+  { id: 'wildNights', name: 'Wild Magic Nights', description: 'Under a full moon, familiars cost half. In a meteor shower, your gather card gives everything on it twice.' },
+  { id: 'cursedDungeon', name: 'Cursed Dungeon', description: 'Gold in the dungeon is worth double, but a single hit defeats you.' },
+  { id: 'restlessMarket', name: 'Restless Market', description: 'The wizards and spells on offer change after every round.' },
+  { id: 'freeResearch', name: 'Open Library', description: 'Researching a spell costs no mana.' },
+  { id: 'openDungeon', name: 'Open Dungeon', description: 'Anyone can enter the dungeon as their action, without a familiar.' },
+  { id: 'duelPrize', name: 'Prize Duels', description: `Whoever wins a duel also gets ${DUEL_PRIZE_GOLD} gold.` },
+  { id: 'familiarGifts', name: 'Midnight Presents', description: `Every familiar you summon brings you ${FAMILIAR_GIFT_GOLD} gold.` },
+  { id: 'storm', name: 'Lightning Market', description: `Each round, lightning sends one reagent to ${TRACK_MAX} mana. The next round it crashes to 1.` },
+  { id: 'richHarvest', name: 'Rich Harvest', description: 'Everyone starts with 1 of every reagent.' },
+  { id: 'manyMedals', name: 'Medal Rush', description: `There are ${MANY_MEDALS} achievements to claim instead of 4.` },
+  { id: 'shortGame', name: 'Borrowed Time', description: `The game ends after round ${SHORT_GAME_ROUNDS}, if no deck runs out first.` },
 ];
 
-export const hasRule = (state: Pick<GameState, 'houseRules'>, id: HouseRuleId) => Boolean(state.houseRules?.includes(id));
+// Only for the last chapter of the story, so the setup screens don't offer it.
+const STORY_RULES: HouseRule[] = [
+  { id: 'wildHat', name: 'The Wild Hat', description: 'Every 2 rounds, the hat changes the rules.' },
+];
+
+export const houseRule = (id: HouseRuleId): HouseRule => [...HOUSE_RULES, ...STORY_RULES].find(rule => rule.id === id)!;
+
+type RuledGame = Pick<GameState, 'houseRules' | 'turnNumber'>;
+
+const HAT_ROUNDS = 2;
+const HAT_RULES: HouseRuleId[] = ['freeResearch', 'duelPrize', 'openDungeon', 'storm', 'familiarGifts'];
+
+// The rule that the hat has picked for a round.
+export const hatRule = (round: number): HouseRuleId =>
+  HAT_RULES[Math.floor((Math.max(1, round) - 1) / HAT_ROUNDS) % HAT_RULES.length];
+
+export const hasRule = ({ houseRules, turnNumber }: RuledGame, id: HouseRuleId) =>
+  Boolean(houseRules && (houseRules.includes(id) || (houseRules.includes('wildHat') && hatRule(turnNumber) === id)));
+
+// The reagent that lightning strikes in a round. It is the same for every player, and never the same twice in a row.
+export const struckReagent = (startedAt: number, round: number): Reagent => {
+  const step = (seed: number) => 1 + (mixed(startedAt + seed) % (REAGENTS.length - 1));
+  let index = mixed(startedAt) % REAGENTS.length;
+  for (let passed = 1; passed < round; passed += 1) index = (index + step(passed)) % REAGENTS.length;
+  return REAGENTS[index];
+};
+
+// Call when a round begins. Mutates the given state.
+export const strikeMarket = (state: GameState) => {
+  const { startedAt = 0, turnNumber } = state;
+  if (turnNumber > 1 && hasRule({ ...state, turnNumber: turnNumber - 1 }, 'storm')) {
+    state.resources[struckReagent(startedAt, turnNumber - 1)] = 1;
+  }
+  if (hasRule(state, 'storm')) state.resources[struckReagent(startedAt, turnNumber)] = TRACK_MAX;
+};

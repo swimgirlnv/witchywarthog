@@ -4,8 +4,8 @@ import { REAGENT_LABELS } from '../../cardLists/reagents';
 import { SCHOOL_REAGENTS } from '../../cardLists/schools';
 import { variableCost } from '../../cardLists/spells';
 import { Familiar, Player, Spell, Tower, Wizard, useGameState } from '../../contexts/GameStateContext';
-import { familiarCost } from '../../rules';
-import { GOLD_ICON, MANA_ICON, RESEARCH_COST, SCHOOLS, reagentEntries, schoolColor } from './gameInfo';
+import { familiarCost, researchCost } from '../../rules';
+import { GOLD_ICON, MANA_ICON, SCHOOLS, reagentEntries, schoolColor } from './gameInfo';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { playerPicture } from '../Kingdom/portrait';
 import { art } from './art';
@@ -35,11 +35,12 @@ const Gold: React.FC<{ amount: React.ReactNode }> = ({ amount }) => (
 );
 
 const Price: React.FC<AnyCard> = item => {
+  const researchPrice = researchCost(useGameState().gameState);
   switch (item.kind) {
     case 'wizard':
       return <Mana amount="Bid" />;
     case 'spell':
-      return <Mana amount={item.card.manaCost ?? RESEARCH_COST} />;
+      return <Mana amount={researchPrice} />;
     case 'familiar':
       return <Mana amount={<FamiliarCost familiar={item.card} />} />;
     default:
@@ -60,6 +61,7 @@ const CastCost: React.FC<{ spell: Spell }> = ({ spell }) => {
 
 export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = false, ...item }) => {
   const school = item.card.power.name;
+  const researchPrice = researchCost(useGameState().gameState);
   return (
     <div className="ww-details">
       <strong className="ww-details-name">{item.card.name}</strong>
@@ -75,7 +77,7 @@ export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = f
         {!owned && item.kind === 'familiar' && (
           <><dt>Summon</dt><dd><FamiliarCost familiar={item.card} /> mana</dd></>
         )}
-        {!owned && item.kind === 'spell' && <><dt>Research</dt><dd>{item.card.manaCost ?? RESEARCH_COST} mana</dd></>}
+        {!owned && item.kind === 'spell' && <><dt>Research</dt><dd>{researchPrice} mana</dd></>}
         {item.kind === 'spell' && !item.card.isCast && (
           <><dt>Cast</dt><dd><CastCost spell={item.card} /></dd></>
         )}

@@ -22,7 +22,7 @@
   padding: 0;
   list-style: none;
 }
-.house-rules summary + .house-rules-list { margin-top: 16px; }
+.house-rules .house-rules-list { margin-top: 16px; }
 .house-rule {
   display: flex;
   align-items: center;
@@ -46,6 +46,6 @@ button.house-rule:hover { border-color: var(--ww-line); }
 .house-rule strong { font-size: 1rem; }
 .house-rule span span { font-size: 0.85rem; line-height: 1.35; color: var(--ww-text-soft); }
 
-/* In a window on the board, which is made of parchment. */
-.on-board .house-rule { background: rgba(255, 255, 255, 0.5); color: var(--ww-ink); }
+/* In a window on the board, over a picture. */
+.on-board .house-rule { background: rgba(255, 250, 240, 0.95); color: var(--ww-ink); }
 .on-board .house-rule span span { color: var(--ww-ink-soft); }

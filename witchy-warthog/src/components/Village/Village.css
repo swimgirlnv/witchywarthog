@@ -175,6 +175,7 @@
 /* The pin. */
 .notice::before { content: ''; position: absolute; top: -5px; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e0a92c 45%, #8a5a10); box-shadow: 0 3px 3px rgba(0, 0, 0, 0.45); }
 .notice-host { grid-column: 1; font-family: var(--ww-serif); font-size: 1.08rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; align-self: start; min-height: 2.5em; }
+.notice-rules { grid-column: 1 / -1; font-size: 0.85rem; line-height: 1.3; font-weight: 600; }
 .notice-count { font-size: 0.85rem; line-height: 1.3; color: var(--ww-ink-soft); padding-bottom: 12px; }
 .wax-seal {
   --wax: var(--seal, #8d2f2a);

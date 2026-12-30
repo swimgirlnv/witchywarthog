@@ -10,15 +10,16 @@ import { shuffleArray } from '../cardLists/shuffle';
 import { dungeonCards, TRAP_HITS } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
 import type { AiDifficulty } from '../ai/difficulty';
-import { hasRule, type HouseRuleId } from '../houseRules';
 import { subscribeToRoom, type GameRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements } from '../scoring';
+import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
-  bestTake, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, onFamiliarSummoned,
-  onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, shownReagents, towerPrice, wizardReagents,
+  bestTake, canDelve, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
+  onFamiliarSummoned, onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, researchCost,
+  shownReagents, towerPrice, wizardReagents,
 } from '../rules';
 import {
   FAMILIAR_POWERS, answerPrompt, applyFamiliarPower, castSpell, divineDungeon, familiarPowerIsOpen, isInDungeon,
@@ -183,6 +184,8 @@ export interface GameState {
   endedEarly?: boolean;
   // Solo games only. An online game keeps this in its room, because it isn't a move.
   isPaused?: boolean;
+  // Twists on the printed rules, see houseRules.ts. Missing in a normal game.
+  houseRules?: HouseRuleId[];
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   pendingResearch?: PendingResearch | null;
@@ -197,8 +200,6 @@ export interface GameState {
   lastDuel?: DuelResult | null;
   // The last turn of each computer player, oldest first. In online games, the turns that were played for people who were away.
   aiMoves?: AiMove[];
-  // The optional twists of this game. Missing when it is played by the rulebook.
-  houseRules?: HouseRuleId[];
 }
 
 export interface ActionResult {
@@ -212,6 +213,10 @@ interface InitializePlayer {
   displayName?: string;
   sharesName?: true;
   aiDifficulty?: AiDifficulty;
+}
+
+export interface GameOptions {
+  houseRules?: HouseRuleId[];
 }
 
 const EMPTY_BUNDLE = noReagents();
@@ -284,13 +289,6 @@ const formatBundle = (bundle: ResourceOptions) => {
   return parts.length > 0 ? parts.join(', ') : 'nothing';
 };
 
-// A deck is depleted once its face-up cards are taken too.
-export const isDeckDepleted = (state: GameState) =>
-  state.wizardDeck.length + state.wizardsOnOffer.length === 0 ||
-  state.towerDeck.length + state.towersOnOffer.length === 0 ||
-  state.spellDeck.length + state.spellsOnOffer.length === 0 ||
-  state.familiarDeck.length + state.familiarsOnOffer.length === 0;
-
 const createPlayer = ({ uid, name, displayName, sharesName, aiDifficulty }: InitializePlayer, resourceCards: ResourceCard[]): Player => ({
   id: uid,
   name,
@@ -339,10 +337,6 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
-export interface GameOptions {
-  houseRules?: HouseRuleId[];
-}
-
 export const buildInitialGameState = (players: InitializePlayer[], { houseRules = [] }: GameOptions = {}): GameState => {
   const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
   const gatherCards = shuffleArray(resourceDeck);
@@ -352,7 +346,7 @@ export const buildInitialGameState = (players: InitializePlayer[], { houseRules 
   const familiars = dealOffer(stackByCost(allFamiliars, familiarCosts), 2);
   const spells = dealOffer(shuffleArray(allSpells), 4);
   const isCursed = houseRules.includes('cursedDungeon');
-  return cloneState({
+  const state = cloneState({
     players: seats.map((seat, index) => ({
       ...createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE)),
       ...(isCursed ? { hitsAllowed: 1 } : {}),
@@ -370,11 +364,12 @@ export const buildInitialGameState = (players: InitializePlayer[], { houseRules 
     spellsOnOffer: spells.offer,
     dungeonDeck: shuffleArray(isCursed ? dungeonCards.map(card => (card.value ? { ...card, value: 2 * card.value } : card)) : dungeonCards),
     achievementsPool: [...achievementsPool],
-    achievementsOnOffer: shuffleArray(achievementsPool).slice(0, 4),
+    achievementsOnOffer: shuffleArray(achievementsPool).slice(0, houseRules.includes('manyMedals') ? MANY_MEDALS : 4),
     currentPlayerIndex: 0,
     turnNumber: 1,
     gameEnded: false,
     startedAt: Date.now(),
+    // Firestore rejects undefined values.
     pendingResearch: null,
     prompts: [],
     hasActed: false,
@@ -383,6 +378,11 @@ export const buildInitialGameState = (players: InitializePlayer[], { houseRules 
     lastDuel: null,
     ...(houseRules.length > 0 ? { houseRules } : {}),
   });
+  if (hasRule(state, 'richHarvest')) {
+    state.players.forEach(player => REAGENTS.forEach(reagent => { player.resources[reagent] += 1; }));
+  }
+  strikeMarket(state);
+  return state;
 };
 
 // The human takes a random seat, because the rulebook picks the start player at random (page 8).
@@ -435,6 +435,8 @@ const continueDuel = (state: GameState, current: Duel) => {
   winner.wizards.push(wizard);
   noteBid(winner, wizard, duel.highestBid, Object.keys(duel.bids).length - 1);
   onWizardRecruited(state);
+  const prize = hasRule(state, 'duelPrize') ? DUEL_PRIZE_GOLD : 0;
+  if (prize > 0) gainGold(winner, prize);
   const { nextOffer, nextDeck } = removeCardFromOffer(state.wizardsOnOffer, state.wizardDeck, wizard.id);
   state.wizardsOnOffer = nextOffer;
   state.wizardDeck = nextDeck;
@@ -448,7 +450,7 @@ const continueDuel = (state: GameState, current: Duel) => {
     winnerId: winner.id,
     amount: duel.highestBid,
     turnNumber: state.turnNumber,
-    message: `${callName(winner)} won ${wizard.name} for ${duel.highestBid} mana.${claimedMessage}`,
+    message: `${callName(winner)} won ${wizard.name} for ${duel.highestBid} mana${prize > 0 ? ` and got ${prize} gold` : ''}.${claimedMessage}`,
     wizard,
     duel,
   };
@@ -601,10 +603,9 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       const spell = nextState.spellsOnOffer.find(card => card.id === payload.spellId);
       const castNow = Boolean(payload.castNow);
       if (!spell) return { nextState: state, result: { ok: false, message: 'Choose a spell to research.' } };
-      if (player.resources.mana < SPELL_RESEARCH_COST) {
-        return { nextState: state, result: { ok: false, message: `Researching a spell costs ${SPELL_RESEARCH_COST} mana.` } };
-      }
-      player.resources.mana -= SPELL_RESEARCH_COST;
+      const price = researchCost(nextState);
+      if (player.resources.mana < price) return refuse(`Researching a spell costs ${price} mana.`);
+      player.resources.mana -= price;
       const researchedSpell = { ...spell, isCast: false, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST };
       player.spells.push(researchedSpell);
       const { nextOffer, nextDeck } = removeCardFromOffer(nextState.spellsOnOffer, nextState.spellDeck, spell.id);
@@ -656,12 +657,15 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       nextState.familiarsOnOffer = nextOffer;
       nextState.familiarDeck = nextDeck;
       onFamiliarSummoned(nextState);
-      result = { ok: true, message: applyFamiliarPower(nextState, player, familiar, power) };
+      const gift = hasRule(nextState, 'familiarGifts') ? FAMILIAR_GIFT_GOLD : 0;
+      if (gift > 0) gainGold(player, gift);
+      const powerMessage = applyFamiliarPower(nextState, player, familiar, power);
+      result = { ok: true, message: gift > 0 ? `${familiar.name} brought ${gift} gold. ${powerMessage}` : powerMessage };
       break;
     }
     case 'enterDungeon': {
-      if (!hasCast(player, 'divination')) return refuse('You need a familiar to enter the dungeon.');
       if (!dungeonIsOpen(nextState)) return refuse('There is no treasure left in the dungeon.');
+      if (!canDelve(nextState, player)) return refuse('You need a familiar to enter the dungeon.');
       result = { ok: true, message: divineDungeon(nextState, player) };
       break;
     }
@@ -782,18 +786,20 @@ export const endTurnState = (state: GameState): GameState => {
     player.goldEarnedThisTurn = 0;
     delete player.beatenBy;
   });
-  // Finish the round first, so that every player gets the same number of turns.
-  const isRoundOver = nextPlayerIndex === 0;
-  const gameEnded = state.gameEnded || (isRoundOver && isDeckDepleted(state));
-  if (isRoundOver && !gameEnded && hasRule(state, 'restlessMarket')) restockMarket(nextState);
-  return {
+  const ended = {
     ...nextState,
     hasActed: false,
     bonusActions: 0,
     currentPlayerIndex: nextPlayerIndex,
     turnNumber: nextTurnNumber,
-    gameEnded,
+    // Finish the round first, so that every player gets the same number of turns.
+    gameEnded: state.gameEnded || (nextPlayerIndex === 0 && isFinalRound(state)),
   };
+  if (nextPlayerIndex === 0 && !ended.gameEnded) {
+    strikeMarket(ended);
+    if (hasRule(ended, 'restlessMarket')) restockMarket(ended);
+  }
+  return ended;
 };
 
 // Once players end a turn themselves, what an AI player did in their place is old news.
