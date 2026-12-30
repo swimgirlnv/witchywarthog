@@ -4,7 +4,7 @@
 .village-ledge { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; transition: min-height 0.8s ease-in-out; }
 .village-ledge:has(.cart) { --cart-width: min(300px, 47%); min-height: 194px; }
 /* The cat strolls past in front of it, and the space around the cat can be clicked through. */
-.village-ledge:has(.cart) .cat-walk { position: relative; z-index: 1; pointer-events: none; }
+.village-ledge:has(.cart) .cat-walk { z-index: 1; pointer-events: none; }
 .village-ledge:has(.cart) .cat { pointer-events: auto; }
 .cart { position: absolute; right: 102px; bottom: -4px; width: var(--cart-width); padding: 0; border: none; border-radius: 40px 40px 10px 10px; background: none; cursor: pointer; }
 .cart svg { display: block; width: 100%; overflow: visible; }

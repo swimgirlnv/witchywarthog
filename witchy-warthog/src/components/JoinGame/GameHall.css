@@ -22,15 +22,6 @@
   .hall-header:has(.lobby-code) { grid-template-columns: minmax(0, 1fr) auto; }
   .hall-header .lobby-code { gap: 8px 24px; }
   .hall-wide .hall-returns:not(:empty) { margin-bottom: 14px; }
-  .hall-wide .cauldron-art { width: 162px; }
-
-  /* The board is as tall as the panels beside it, however many games are on it. */
-  .join-columns > .cauldron-corner { min-height: 384px; }
-  .join-columns > .notice-board { display: flex; flex-direction: column; height: 0; min-height: 100%; padding: 14px 22px; }
-  .notice-board .hall-code { margin-top: 8px; }
-  .hall .notice-board .public-games { display: flex; flex: 1; flex-direction: column; min-height: 0; margin-top: 14px; padding-top: 12px; }
-  .notice-board .public-games h2 { margin-bottom: 4px; }
-  .notice-board .notices { flex: 1; align-content: start; min-height: 0; max-height: none; }
 }
 
 /* ── Title and profile ── */
@@ -60,7 +51,9 @@
   border: 1px solid var(--ww-line);
   background: var(--ww-panel);
 }
-.hall .profile-chip:hover { border-color: var(--ww-gold); }
+/* On the join page it is a plank, like the names of everything there. */
+.hall:has(.village-map) .profile-chip { border: 3px solid #6b4220; border-radius: 8px; outline: 2px solid #1f1008; outline-offset: -1px; background: repeating-linear-gradient(#452a16 0 22px, #331e10 22px 23px); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
+.hall .profile-chip:hover, .hall:has(.village-map) .profile-chip:hover { border-color: var(--ww-gold); }
 .hall .profile-chip-text strong { font-family: var(--ww-serif); font-size: 1.1rem; line-height: 1.25; }
 .hall .profile-chip-link.has-requests {
   padding: 4px 10px;
@@ -90,11 +83,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
   align-items: stretch;
   gap: 24px;
-}
-.join-columns { grid-template-columns: minmax(0, 1fr) 380px 340px; gap: 20px 24px; }
-@media (min-width: 861px) and (max-width: 1239px) {
-  .join-columns { grid-template-columns: minmax(0, 1fr) 380px; }
-  .join-columns > .village-ways { grid-column: 1 / -1; }
 }
 
 .hall-panel {
@@ -289,16 +277,16 @@
 .hall .lobby-chat .chat-form input { scroll-margin-bottom: 100px; }
 
 /* ── Choices in little room: a row of names, with the words for the chosen one on the line under it ── */
-:is(.lobby-settings, .cauldron-corner) .visibility-picker { position: relative; }
-:is(.lobby-settings, .cauldron-corner) .visibility-picker:has(.visibility-hint) { padding-bottom: 22px; }
-:is(.lobby-settings, .cauldron-corner) .visibility-option { position: static; justify-content: center; min-height: 44px; padding: 3px 10px; }
-:is(.lobby-settings, .cauldron-corner) .visibility-option:hover { border-color: var(--ww-line); }
-:is(.lobby-settings, .cauldron-corner) .visibility-option.selected { border-color: var(--ww-gold); }
-:is(.lobby-settings, .cauldron-corner) :disabled .visibility-option { cursor: default; }
-:is(.lobby-settings, .cauldron-corner) .visibility-label { display: flex; align-items: center; gap: 7px; line-height: 1.2; }
-:is(.lobby-settings, .cauldron-corner) .visibility-hint { position: absolute; left: 2px; bottom: 0; font-size: 0.78rem; white-space: nowrap; }
+.lobby-settings .visibility-picker { position: relative; }
+.lobby-settings .visibility-picker:has(.visibility-hint) { padding-bottom: 22px; }
+.lobby-settings .visibility-option { position: static; justify-content: center; min-height: 44px; padding: 3px 10px; }
+.lobby-settings .visibility-option:hover { border-color: var(--ww-line); }
+.lobby-settings .visibility-option.selected { border-color: var(--ww-gold); }
+.lobby-settings :disabled .visibility-option { cursor: default; }
+.lobby-settings .visibility-label { display: flex; align-items: center; gap: 7px; line-height: 1.2; }
+.lobby-settings .visibility-hint { position: absolute; left: 2px; bottom: 0; font-size: 0.78rem; white-space: nowrap; }
 /* Still read aloud. */
-:is(.lobby-settings, .cauldron-corner) .visibility-option:not(.selected) .visibility-hint { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lobby-settings .visibility-option:not(.selected) .visibility-hint { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ── Lobby columns ── */
 .lobby-columns { display: grid; grid-template-columns: minmax(0, 1fr) 330px 300px; gap: 16px; }
@@ -376,8 +364,6 @@
   .hall-brand img { height: 68px; }
   .hall-panel { padding: 18px 16px; }
   .hall-returns .hall-btn { padding: 8px 14px; }
-  .hall-wide .cauldron-art { width: 150px; }
-  .hall-wide .notices { max-height: 236px; }
   .hall .public-games-list { max-height: 296px; }
   .hall .hall-return { margin-bottom: 16px; padding-left: 16px; }
   .kingdom-grid { gap: 10px; }

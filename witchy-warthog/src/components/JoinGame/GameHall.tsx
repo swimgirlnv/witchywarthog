@@ -2,36 +2,29 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { loadLeftRoom, loadSoloGame, loadStoryGame, useGameState } from '../../contexts/GameStateContext';
 import { chapterOf } from '../../campaign';
-import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import HolidayReturn from '../Holiday/HolidayReturn';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
-import Cauldron from '../Village/Cauldron';
 import VillageSquare from '../Village/VillageSquare';
 import VillageWays from '../Village/VillageWays';
 import FirstGameInvite from '../../firstGame/FirstGameInvite';
 import FriendsPlaying from '../Watch/FriendsPlaying';
 import HallPage from './HallPage';
-import PublicGames from './PublicGames';
-import VisibilityPicker from './VisibilityPicker';
 
 interface GameHallProps {
   uid: string | null;
   busy: boolean;
   canReturnToGame: boolean;
   error: string;
-  newVisibility: RoomVisibility;
-  onVisibilityChange: (visibility: RoomVisibility) => void;
   onCreate: () => void;
   onJoin: (code: string) => void;
 }
 
 // The join page before the player is in a game.
 const GameHall: React.FC<GameHallProps> = ({
-  uid, busy, canReturnToGame, error, newVisibility, onVisibilityChange, onCreate, onJoin,
+  uid, busy, canReturnToGame, error, onCreate, onJoin,
 }) => {
-  const [codeInput, setCodeInput] = useState('');
   const { activeRoomCode, resumeSoloGame, resumeStoryGame } = useGameState();
   const navigate = useNavigate();
   const isSlow = useSlowComputer();
@@ -49,11 +42,6 @@ const GameHall: React.FC<GameHallProps> = ({
   const returnToStory = () => {
     resumeStoryGame();
     navigate('/game');
-  };
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    onJoin(codeInput.trim());
   };
 
   return (
@@ -95,39 +83,9 @@ const GameHall: React.FC<GameHallProps> = ({
       </div>
       {uid && <LetterPile uid={uid} />}
 
-      <VillageSquare uid={uid} isStill={isSlow} />
-
-      <div className="hall-columns join-columns">
-        <section className="hall-panel hall-join notice-board" aria-labelledby="hall-join-heading">
-          <h2 id="hall-join-heading">Join a game</h2>
-          <form className="hall-code" onSubmit={handleSubmit}>
-            <label htmlFor="game-code">Have a code from a friend?</label>
-            <div className="hall-code-row">
-              <input
-                id="game-code"
-                type="text"
-                placeholder="ABC123"
-                value={codeInput}
-                onChange={event => setCodeInput(event.target.value.toUpperCase())}
-                maxLength={6}
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                required
-              />
-              <button type="submit" className="hall-btn" disabled={busy || !uid || codeInput.trim().length < 4}>Join</button>
-            </div>
-          </form>
-          {uid && <PublicGames uid={uid} busy={busy} onJoin={onJoin} />}
-        </section>
-
-        <section className="hall-panel cauldron-corner" aria-labelledby="hall-create-heading">
-          <h2 id="hall-create-heading">Create a game</h2>
-          <Cauldron label={`Create ${newVisibility} game`} disabled={busy || !uid} isStill={isSlow} onPress={onCreate} />
-          <VisibilityPicker value={newVisibility} onChange={onVisibilityChange} disabled={busy} />
-        </section>
-
-        <VillageWays uid={uid} isStill={isSlow} />
+      <div className="village-map">
+        <VillageSquare uid={uid} isStill={isSlow} />
+        <VillageWays uid={uid} busy={busy} error={error} isStill={isSlow} onCreate={onCreate} onJoin={onJoin} />
       </div>
     </HallPage>
   );
