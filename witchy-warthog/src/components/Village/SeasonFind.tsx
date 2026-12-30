@@ -20,7 +20,7 @@ const FINDS: Partial<Record<Season, Find>> = {
 
 const LAST_STEP = 3;
 
-// Something small on the notice board that changes with every touch. Summer has none.
+// Something small in the square that changes with every touch. Summer has none.
 const SeasonFind: React.FC<{ onFinish: (secretId: string) => void }> = ({ onFinish }) => {
   const [step, setStep] = useState(0);
   const find = FINDS[SEASON];

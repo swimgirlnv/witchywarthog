@@ -1,4 +1,4 @@
-/* The traveling merchant: the cart above the notice board, the parcels, and the shelf of gifts on the profile page. */
+/* The traveling merchant: the cart in the village square, the parcels, and the shelf of gifts on the profile page. */
 
 /* ── Cart ── */
 .village-ledge { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; transition: min-height 0.8s ease-in-out; }
