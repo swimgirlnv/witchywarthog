@@ -139,5 +139,19 @@
 }
 @media (prefers-reduced-motion: reduce) { .scene-card img { transition: none; } .scene-card:hover img { transform: none; } }
 
+/* ── The village without the cards ── */
+.hall-clears { transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.4s ease, visibility 0s; }
+.hall:has(.cleared) .hall-clears { visibility: hidden; opacity: 0; transition: transform 0.6s cubic-bezier(0.5, 0, 0.7, 0.4), opacity 0.6s ease, visibility 0s 0.6s; }
+.hall:has(.cleared) .hall-profile, .hall:has(.cleared) .hall-side:last-of-type { transform: translateX(110%); }
+.hall:has(.cleared) .hall-side:first-child { transform: translateX(-110%); }
+.hall:has(.cleared) .hall-returns { transform: translateY(-40px); }
+html:has(.hall .cleared) { overflow: hidden; }
+@media (max-width: 1099px) {
+  .hall:has(.cleared) .hall-side > * { visibility: hidden; }
+  .hall:has(.cleared) .hall-header { position: relative; z-index: 1; pointer-events: none; }
+  .hall:has(.cleared) .village-visit { pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .hall .hall-clears { transition: none !important; transform: none !important; } }
+
 /* ── Games that are waiting ── */
 .hall:has(.hall-cards) .hall-return { border: 1px solid var(--ww-gold); border-radius: 10px; background: linear-gradient(rgba(58, 36, 66, 0.95), rgba(34, 20, 46, 0.97)); }

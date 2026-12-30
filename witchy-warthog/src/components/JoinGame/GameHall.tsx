@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { loadLeftRoom, loadSoloGame, loadStoryGame, useGameState } from '../../contexts/GameStateContext';
 import { chapterOf } from '../../campaign';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import HolidayReturn from '../Holiday/HolidayReturn';
+import { useMerchantDay } from '../Merchant/Merchant';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
 import { SEASON } from '../Village/season';
-import VillageVisit from '../Village/VillageVisit';
 import Walkers from '../Village/Walkers';
 import { VILLAGES } from '../Backdrop/Backdrop';
 import FirstGameInvite from '../../firstGame/FirstGameInvite';
@@ -34,11 +34,24 @@ const GameHall: React.FC<GameHallProps> = ({
   const { activeRoomCode, resumeSoloGame, resumeStoryGame } = useGameState();
   const navigate = useNavigate();
   const isSlow = useSlowComputer();
+  const isMerchantHere = useMerchantDay();
+  const [isVillageOpen, setIsVillageOpen] = useState(false);
   // Read again on every visit, because games come and go while this page is closed.
   const [soloGame] = useState(loadSoloGame);
   const [storyGame] = useState(loadStoryGame);
   const [leftRoom] = useState(loadLeftRoom);
   const hasLeftRoom = leftRoom !== null && leftRoom.uid === uid && leftRoom.code !== activeRoomCode;
+
+  useEffect(() => {
+    if (!isVillageOpen) return undefined;
+    window.scrollTo(0, 0);
+    // An open window, such as the merchant's, takes the key for itself.
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector('.ww-dialog-overlay')) setIsVillageOpen(false);
+    };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [isVillageOpen]);
 
   const returnToSolo = () => {
     resumeSoloGame();
@@ -57,13 +70,16 @@ const GameHall: React.FC<GameHallProps> = ({
       subtitle="Gather your allies and claim arcane glory"
       aside={(
         <div className="hall-aside">
-          {uid && <VillageVisit uid={uid} isStill={isSlow} />}
-          <div className="hall-profile">{uid && <ProfileChip uid={uid} />}</div>
+          <button type="button" className="village-visit" onClick={() => setIsVillageOpen(!isVillageOpen)}>
+            <strong>{isVillageOpen ? 'Back to the games' : 'Village square'}</strong>
+            {isMerchantHere && !isVillageOpen && <span>The merchant is here</span>}
+          </button>
+          <div className="hall-profile hall-clears">{uid && <ProfileChip uid={uid} />}</div>
         </div>
       )}
     >
       {error && <p className="hall-error" role="alert">{error}</p>}
-      <div className="hall-returns">
+      <div className="hall-returns hall-clears">
         {canReturnToGame && (
           <section className="hall-return" aria-label="Your game">
             <p>Your online game {activeRoomCode} is waiting for you</p>
@@ -93,13 +109,13 @@ const GameHall: React.FC<GameHallProps> = ({
       </div>
       {uid && <LetterPile uid={uid} />}
 
-      <div className="hall-cards">
-        <div className="hall-side">
+      <div className={`hall-cards ${isVillageOpen ? 'cleared' : ''}`}>
+        <div className="hall-side hall-clears">
           <PlayTogether uid={uid} busy={busy} onCreate={onCreate} onJoin={onJoin} />
           {uid && <FriendsNow uid={uid} />}
         </div>
-        <div className="hall-side">{uid && <ActivityCards uid={uid} isStill={isSlow} />}</div>
-        <Walkers isStill={isSlow} picture={VILLAGES[SEASON]} />
+        <div className="hall-side hall-clears">{uid && <ActivityCards uid={uid} isStill={isSlow} />}</div>
+        <Walkers uid={uid} isStill={isSlow} picture={VILLAGES[SEASON]} isOpen={isVillageOpen} />
       </div>
     </HallPage>
   );

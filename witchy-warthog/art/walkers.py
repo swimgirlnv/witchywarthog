@@ -4,8 +4,8 @@
     python3 art/walkers.py SOURCE
 
 SOURCE is a folder with the full size pictures, named after the wizard, such as owl-oracle.png. Pictures that are cut
-out already, like the familiars, are only made smaller. Look at each result: line art without a filled background, such
-as the zebra's, comes out with holes.
+out already, like the familiars, are only made smaller. Only use wizards whose picture shows the whole body. Look at each
+result: line art without a filled background comes out with holes, so the lion was cut by its own outline instead.
 """
 import sys
 from pathlib import Path

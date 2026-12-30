@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePartOfDay } from './hour';
 import { glitter } from './sparks';
+import './Village.css';
 
 const COUNT = 4;
 const COLORS = ['#f4ffb0', '#d8ff5a', '#fff3a0'];
