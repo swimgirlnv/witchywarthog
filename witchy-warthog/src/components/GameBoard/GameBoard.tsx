@@ -6,7 +6,7 @@ import { useStandIn } from '../../ai/useStandIn';
 import { useSayHere } from '../../services/useSayHere';
 import { playerToMove } from '../../ai/aiPlayer';
 import { turnIsDone, useGameState } from '../../contexts/GameStateContext';
-import { dungeonIsOpen, hasCast } from '../../rules';
+import { canDelve } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import { isInDungeon, promptFor } from '../../spellEffects';
 import { nightfall } from '../../progress';
@@ -163,7 +163,7 @@ const GameBoard: React.FC = () => {
     />
   );
 
-  // Only with the spell Divination.
+  // Only with the spell Divination, or when the rules of this game allow it.
   const enterDungeon = async () => finishAction((await takeTurn(activePlayer.id, 'enterDungeon')).message);
 
   return (
@@ -228,7 +228,7 @@ const GameBoard: React.FC = () => {
             {planBar}
             <ActionBar
               onChoose={type => openAction({ type })}
-              onEnterDungeon={hasCast(activePlayer, 'divination') && dungeonIsOpen(gameState) ? enterDungeon : undefined}
+              onEnterDungeon={canDelve(gameState, activePlayer) ? enterDungeon : undefined}
             />
             <TurnLog turns={turnLog} />
           </>
