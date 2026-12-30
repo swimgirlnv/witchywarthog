@@ -1,4 +1,5 @@
 import type { DungeonCard, Familiar, GameState, Player, ResourceOptions, Spell, Tower, Wizard } from './contexts/GameStateContext';
+import { callName } from './names';
 import { REAGENTS, REAGENT_LABELS } from './cardLists/reagents';
 import { trapCards } from './cardLists/dungeon';
 import { shuffleArray } from './cardLists/shuffle';
@@ -65,7 +66,7 @@ const attack = (rival: Player, effect: () => string) => {
   const shield = rival.spells.find(spell => spell.isCast && spell.effect === 'spellShield');
   if (!shield) return effect();
   rival.spells = rival.spells.filter(spell => spell !== shield);
-  return `${rival.name}'s Spell Shield blocked it.`;
+  return `${callName(rival)}'s Spell Shield blocked it.`;
 };
 
 // Secret Society sends spells aimed at a wizard to a random one of its owner's.
@@ -107,7 +108,7 @@ const rivalCardChoices = (
   .map(item => ({
     id: `${rival.id}:${item.card.id}`,
     label: item.card.name,
-    detail: `${rival.name}'s ${item.kind}`,
+    detail: `${callName(rival)}'s ${item.kind}`,
     card: item,
     run: () => attack(rival, () => hit(rival, item)),
   })));
@@ -115,7 +116,7 @@ const rivalCardChoices = (
 const destroy = (rival: Player, item: ChoiceCard) => {
   const target: ChoiceCard = item.kind === 'wizard' ? { kind: 'wizard', card: wizardHit(rival, item.card) } : item;
   removeCard(rival, target);
-  return `Destroyed ${rival.name}'s ${target.card.name}.`;
+  return `Destroyed ${callName(rival)}'s ${target.card.name}.`;
 };
 
 const drawHand = (state: GameState, player: Player) => {
@@ -229,10 +230,10 @@ const DESTROY_CARD: CastEffect = {
     ...rivalsOf(state, player).flatMap(rival => rival.dungeonTreasures.filter(card => card.type === 'item').map(item => ({
       id: `${rival.id}:${item.id}`,
       label: item.description,
-      detail: `${rival.name}'s dungeon item`,
+      detail: `${callName(rival)}'s dungeon item`,
       run: () => attack(rival, () => {
         rival.dungeonTreasures = without(rival.dungeonTreasures, item);
-        return `Destroyed ${rival.name}'s ${item.description}.`;
+        return `Destroyed ${callName(rival)}'s ${item.description}.`;
       }),
     }))),
   ],
@@ -245,7 +246,7 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
       const wizard = wizardHit(rival, item.card as Wizard);
       rival.wizards = without(rival.wizards, wizard);
       player.wizards.push(wizard);
-      return `Took ${wizard.name} from ${rival.name}.`;
+      return `Took ${wizard.name} from ${callName(rival)}.`;
     }),
   },
   creation: {
@@ -293,7 +294,7 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
       rival.familiars = without(rival.familiars, card as Familiar);
       player.familiars.push(card as Familiar);
       ask(state, { kind: 'familiar', familiarId: card.id });
-      return `Took ${card.name} from ${rival.name}.`;
+      return `Took ${card.name} from ${callName(rival)}.`;
     }),
   },
   destroyCard: DESTROY_CARD,
@@ -338,7 +339,7 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
       const most = player.resources.eyeOfNewt === 0 ? 0 : Math.max(1, Math.min(player.resources.eyeOfNewt, rival.resources.gold));
       return Array.from({ length: most }, (_, index) => most - index).map(paid => ({
         id: `${rival.id}:${paid}`,
-        label: `Steal ${Math.min(paid, rival.resources.gold)} gold from ${rival.name}`,
+        label: `Steal ${Math.min(paid, rival.resources.gold)} gold from ${callName(rival)}`,
         detail: `Pay ${paid} Eye of Newt`,
         run: () => {
           player.resources.eyeOfNewt -= paid;
@@ -346,7 +347,7 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
             const stolen = Math.min(paid, rival.resources.gold);
             rival.resources.gold -= stolen;
             gainGold(player, stolen);
-            return `Stole ${stolen} gold from ${rival.name}.`;
+            return `Stole ${stolen} gold from ${callName(rival)}.`;
           });
         },
       }));
@@ -356,13 +357,13 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
     hint: 'Choose who to steal 15 mana from.',
     choices: (state, player) => rivalsOf(state, player).map(rival => ({
       id: rival.id,
-      label: rival.name,
+      label: callName(rival),
       detail: 'Steal up to 15 mana',
       run: () => attack(rival, () => {
         const stolen = Math.min(15, rival.resources.mana);
         rival.resources.mana -= stolen;
         player.resources.mana += stolen;
-        return `Stole ${stolen} mana from ${rival.name}.`;
+        return `Stole ${stolen} mana from ${callName(rival)}.`;
       }),
     })),
   },
@@ -370,10 +371,10 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
     hint: 'Choose who can\'t get into the dungeon the next time they try.',
     choices: (state, player) => rivalsOf(state, player).map(rival => ({
       id: rival.id,
-      label: rival.name,
+      label: callName(rival),
       run: () => attack(rival, () => {
         rival.obscured = true;
-        return `${rival.name}'s next trip into the dungeon will fail.`;
+        return `${callName(rival)}'s next trip into the dungeon will fail.`;
       }),
     })),
   },
@@ -578,7 +579,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
       return {
         prompt,
         title: 'Swapo',
-        hint: `You get ${wanted.card.name} from ${rival.name}. Choose what to give for it.`,
+        hint: `You get ${wanted.card.name} from ${callName(rival)}. Choose what to give for it.`,
         choices: cardsOf(player).filter(({ kind }) => kind === wanted.kind).map(given => ({
           id: given.card.id,
           label: given.card.name,
@@ -588,7 +589,7 @@ const viewPrompt = (state: GameState, player: Player, prompt: Prompt): PromptVie
             removeCard(player, given);
             addCard(player, wanted);
             addCard(rival, given);
-            return `Swapped ${given.card.name} for ${rival.name}'s ${wanted.card.name}.`;
+            return `Swapped ${given.card.name} for ${callName(rival)}'s ${wanted.card.name}.`;
           },
         })),
       };

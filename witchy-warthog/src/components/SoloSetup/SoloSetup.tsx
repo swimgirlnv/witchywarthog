@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAuthUser, useMyProfile } from '../../profile/hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AI_DIFFICULTIES, AI_DIFFICULTY_HINTS, AI_DIFFICULTY_LABELS, MAX_AI_PLAYERS, MIN_AI_PLAYERS, type AiDifficulty,
@@ -25,6 +26,7 @@ const SoloSetup: React.FC = () => {
   const [savedGame] = useState(loadSoloGame);
   const hasSavedGame = savedGame !== null && !savedGame.gameEnded;
   const [isReplacing, setIsReplacing] = useState(false);
+  const { profile } = useMyProfile(useAuthUser()?.uid ?? null);
   const navigate = useNavigate();
 
   const ownKingdom = KINGDOMS.find(kingdom => kingdom.id === kingdomId)!.name;
@@ -48,6 +50,7 @@ const SoloSetup: React.FC = () => {
     startSoloGame(
       ownKingdom,
       rivals.map((rival, index) => ({ name: rival.name, difficulty: difficulties[index] })),
+      profile?.displayName,
     );
     navigate('/game');
   };

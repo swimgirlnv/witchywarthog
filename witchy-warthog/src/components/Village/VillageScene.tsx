@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
+import { Painted } from '../ui/painted';
 import { usePartOfDay } from './hour';
 import './VillageScene.css';
 
@@ -23,12 +24,7 @@ const CHIMNEYS = [[448, 196], [1478, 292]];
 const PUFFS = [0, 1, 2, 3, 4];
 
 const Chimney: React.FC = () => (
-  <svg viewBox="0 0 40 60" className="village-chimney">
-    <path d="M9 14 L31 12 L34 60 L7 60 Z" fill="#5b4a5e" stroke="#1f1526" strokeWidth="2.5" />
-    <path d="M9 26 H32 M8 38 H33 M8 50 H33 M20 14 V26 M14 26 V38 M26 26 V38 M20 38 V50 M13 50 V60 M27 50 V60" stroke="#33263a" strokeWidth="2" />
-    <path d="M10 15 L15 14 L14 58 L8 58 Z" fill="#9c88a4" opacity="0.4" />
-    <path d="M4 5 L36 3 L37 13 L4 15 Z" fill="#7b4a2c" stroke="#1f1526" strokeWidth="2.5" />
-  </svg>
+  <svg viewBox="0 0 40 60" className="village-chimney"><Painted name="chimney-stack" box={[0, 0, 40, 60]} /></svg>
 );
 
 // The sky, lights and smoke over the village picture. Drawn by Backdrop.

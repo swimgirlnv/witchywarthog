@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -16 52 76" width="156" unit="41.6">
+  <g id="stone">
+    <path t="stone" round="7" fill="#7d72a8" d="M-17 40h34l-8 13q-9 9-18 0z" />
+    <path t="stone" fill="#a79dc8" round="12" d="M-15 0H15V42H-15z" />
+    <path t="flat" fill="none" stroke="#1c1026" stroke-linecap="round" stroke-width="1" d="M-15 9h9M8 8h7M-9 9V1M-15 33h30M-4 33v8M8 33v8M10 8v8M-15 21h5M10 22h5" />
+  </g>
+  <g id="battlement">
+    <path t="stone" fill="#a79dc8" round="5" d="M-19 2V-10h8v5h7v-5h8v5h7v-5h8V2z" />
+  </g>
+</svg>

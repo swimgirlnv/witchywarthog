@@ -1,4 +1,5 @@
 import React from 'react';
+import { callName } from '../../names';
 import { useGameState } from '../../contexts/GameStateContext';
 import { schools } from '../../cardLists/schools';
 import { art, icon } from '../ui/art';
@@ -22,7 +23,7 @@ const Achievements: React.FC = () => {
   const tiles = [
     ...gameState.achievementsOnOffer.map(tile => ({ tile, owner: null as string | null })),
     ...gameState.players.flatMap(player =>
-      (player.achievements ?? []).map(tile => ({ tile, owner: player.name as string | null }))),
+      (player.achievements ?? []).map(tile => ({ tile, owner: callName(player) as string | null }))),
   ].sort((a, b) => a.tile.id.localeCompare(b.tile.id));
 
   return (

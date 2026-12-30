@@ -48,7 +48,7 @@ const JoinGame: React.FC = () => {
     try {
       return (await ensureProfile(playerUid)).displayName;
     } catch {
-      return user?.email?.split('@')[0] ?? 'Wizard';
+      return 'Wizard';
     }
   };
 
@@ -227,6 +227,7 @@ const JoinGame: React.FC = () => {
         room.players.map(player => ({
           uid: player.uid,
           name: player.kingdomName ?? player.displayName,
+          displayName: player.displayName,
         })),
       );
       await startGame(roomCode, uid, initialState);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import Relic from '../components/WizardRoom/Relic';
-import { companionOf } from './familiars';
+import { painted } from '../components/ui/painted';
+import { RELIC_GLOWS } from '../components/WizardRoom/Relic';
+import { COMPANIONS, companionOf } from './familiars';
 import { BADGES, RANKS } from './rewards';
 import { towerFor } from './tower';
 
@@ -34,8 +35,15 @@ describe('companionOf', () => {
   });
 });
 
-describe('Relic', () => {
-  it('has a drawing for every badge', () => {
-    BADGES.forEach(({ id }) => expect(() => Relic({ badgeId: id, isEarned: true })).not.toThrow());
+describe('painted parts', () => {
+  it('has a relic for every badge', () => {
+    BADGES.forEach(({ id }) => {
+      expect(painted(`relic-${id}-still`), id).toBeTruthy();
+      expect(RELIC_GLOWS[id], id).toBeTruthy();
+    });
+  });
+
+  it('has every part of every familiar', () => {
+    COMPANIONS.forEach(({ id }) => ['tail', 'body', 'head'].forEach(part => expect(painted(`${id}-${part}`), `${id}-${part}`).toBeTruthy()));
   });
 });

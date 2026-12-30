@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <circle t="glow" ink="1.1" cx="36" cy="31" r="25" fill="#8a56e0" />
+    <path t="glow" ink="0" fill="#c9a4ff" d="M18 34q9-14 20-6t16-4q0 22-18 24-15 0-18-14z" />
+    <path t="glow" ink="0" fill="#ffffff" d="M43 28l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM28 20l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" />
+    <path t="metal" round="6" ink="1.1" fill="#d9a02c" d="M19 52q17 9 34 0l6 17H13z" />
+    <path d="M17 26q3-9 11-12" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".75" />
+  </g>
+</svg>

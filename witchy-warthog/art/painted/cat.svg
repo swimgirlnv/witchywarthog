@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -8 128 128" width="384">
+  <g id="tail">
+    <path t="fur" a="-80" size="6" fill="#4a3a6e" d="M80 108q30 2 28-28-1-16-12-20-9 0-5 9 6 5 5 14-2 12-18 12z" />
+</g>
+  <g id="body">
+    <path t="fur" a="90" size="6" fill="#43345f" d="M33 113q-5-36 27-44 32 8 27 44z" />
+    <path t="fur" a="90" size="7" fill="#7a63a8" ink="0" d="M48 78q12 8 24 0 2 20-12 27-14-7-12-27z" />
+    <path t="fur" a="90" size="4" fill="#54427a" ink="1" d="M38 114q-1-13 10-13t10 13zM62 114q-1-13 10-13t10 13z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="1.200" stroke-linecap="round" d="M45 109v4M51 109v4M69 109v4M75 109v4" />
+</g>
+  <g id="head">
+    <path t="fur" from="60,60" size="5" fill="#4a3a6e" d="M32 44Q28 26 29 10q12 6 22 16 9-3 18 0Q79 16 91 10q1 16-3 34 6 32-28 32T32 44z" />
+    <path t="fur" from="42,46" size="4" fill="#c77aa8" ink=".8" d="M35 33q-3-9-2-15 7 5 12 11-6 1-10 4zM85 33q3-9 2-15-7 5-12 11 6 1 10 4z" />
+    <path t="fur" from="60,56" size="3.500" fill="#8a74b8" ink="0" d="M60 55q-9-1-14 6 2 11 14 12 12-1 14-12-5-7-14-6z" />
+    <path t="glow" fill="#e6b94a" ink=".8" d="M63 22a7.500 7.500 0 1 0 2 12 6 6 0 0 1-2-12z" />
+    <path fill="#f08fb0" ink=".8" round="3" d="M55 57q5-2 10 0-1 4-5 6-4-2-5-6z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="1.300" stroke-linecap="round" d="M60 62q-1 6-7 5M60 62q1 6 7 5" />
+    <path t="flat" fill="none" stroke="#e8dcff" stroke-width=".9" stroke-linecap="round" d="M44 61Q32 57 24 58M44 64q-11-1-19 3M76 61q12-4 20-3M76 64q11-1 19 3" />
+    <path t="metal" round="3" fill="#a8325a" ink="1" d="M39 72q21 10 42 0l-1 8q-20 9-40 0z" />
+    <path t="metal" round="4" fill="#e0a83c" ink="1" d="M60 77a7.500 7.500 0 1 0 .1 0z" />
+    <path t="glow" fill="#53d8e8" ink=".6" d="M60 78.500l1.6 4.200 4.500.2-3.500 2.800 1.200 4.300-3.800-2.500-3.800 2.500 1.200-4.300-3.500-2.800 4.500-.2z" />
+</g>
+</svg>

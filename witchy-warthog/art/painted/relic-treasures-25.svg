@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path round="8" ink="1.1" fill="#3dbfe8" d="M20 12h32l12 15-28 30L8 27z" />
+    <path round="8" ink=".5" fill="#a8efff" d="M20 13l-10 14h14l12-14zM24 28l12 26L11 28z" />
+    <path d="M9 27h54M24 27l12 28 12-28-12-14z" fill="none" stroke="#3a1a20" stroke-width="1.1" stroke-linecap="round" opacity=".75" />
+    <path t="cloth" a="80" round="8" ink="1.1" fill="#a82c55" d="M8 57q28 7 56 0 6 5 0 12-28-5-56 0-6-7 0-12z" />
+  </g>
+</svg>

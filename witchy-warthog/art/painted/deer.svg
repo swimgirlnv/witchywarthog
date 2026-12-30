@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -8 128 128" width="384">
+  <g id="tail">
+    <path t="smooth" round="5" fill="#f063b4" d="M44 82Q6 32 2 58q-2 20 14 26-12 2-10 14 6 16 38-8z" /><path t="smooth" round="5" fill="#f063b4" d="M76 82q38-50 42-24 2 20-14 26 12 2 10 14-6 16-38-8z" />
+    <path t="glow" fill="#ff9be0" ink=".7" d="M33 76Q14 52 8 61q-1 13 13 16zM87 76q19-24 25-15 1 13-13 16zM31 87q-14-2-19 5 0 10 17 2zM89 87q14-2 19 5 0 10-17 2z" />
+    <path t="metal" round="2" fill="#7fe4ff" ink=".5" rim="none" d="M7 66a2 2 0 1 0 .1 0zM113 66a2 2 0 1 0 .1 0zM12 101a1.700 1.700 0 1 0 .1 0zM108 101a1.700 1.700 0 1 0 .1 0z" />
+</g>
+  <g id="body">
+    <path t="fur" a="90" size="5" fill="#b352c4" d="M37 113q-5-34 23-43 28 9 23 43z" />
+    <path t="fur" a="90" size="7" fill="#ffd9ee" ink=".7" d="M47 75q13 8 26 0 1 24-13 33-14-9-13-33z" />
+    <path t="fur" a="90" size="4" fill="#6a2f88" ink="1" d="M42 114q-1-12 8-12t8 12zM62 114q-1-12 8-12t8 12z" />
+    <path t="glow" fill="#ffd9f4" ink="0" d="M41 88a2 2 0 1 0 .1 0zM43 96a1.600 1.600 0 1 0 .1 0zM79 88a2 2 0 1 0 .1 0zM77 96a1.600 1.600 0 1 0 .1 0z" />
+    <path t="metal" round="3" fill="#e0a83c" ink=".9" d="M60 82a7 7 0 1 0 .1 0z" /><path t="glow" fill="#ff7ad0" ink=".5" d="M60 85a4 4 0 1 0 .1 0z" />
+</g>
+  <g id="head">
+    <path t="wood" a="-80" fill="#eab444" d="M47 29Q33 20 34-4q3-2 4 1 0 6 2 10 4-2 5-8 3-2 4 1-1 8-6 12 3 7 10 12zM73 29Q87 20 86-4q-3-2-4 1 0 6-2 10-4-2-5-8-3-2-4 1 1 8 6 12-3 7-10 12zM38 14q-8 0-13-9 2-3 4 0 4 5 9 4zM82 14q8 0 13-9-2-3-4 0-4 5-9 4z" />
+    <path t="fur" from="60,50" size="4" fill="#b352c4" d="M37 40Q16 42 11 27q16-8 30 3zM83 40q21 2 26-13-16-8-30 3z" />
+    <path t="fur" from="60,50" size="3.500" fill="#ffb4dc" ink="0" d="M35 36q-12 1-18-7 11-3 20 3zM85 36q12 1 18-7-11-3-20 3z" />
+    <path t="fur" from="60,60" size="5" fill="#c060cc" d="M33 42q0-20 27-20t27 20q0 14-10 22-6 14-17 14T43 64Q33 56 33 42z" />
+    <path t="fur" from="60,58" size="4" fill="#ffe0f0" ink="0" d="M45 65q15-9 30 0-4 12-15 12T45 65z" />
+    <path fill="#4a1c5c" ink=".8" round="3" d="M54 62q6-2 12 0-1 5-6 7-5-2-6-7z" />
+    <path t="glow" fill="#ffe08a" ink=".8" d="M60 24l2.500 6 6 2.500-6 2.500-2.500 6-2.500-6-6-2.500 6-2.500z" />
+</g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="glass" round="8" ink="1.1" fill="#ffe3cf" d="M29 10h14v16l11 14v23q0 6-6 6H24q-6 0-6-6V40l11-14z" />
+    <path t="wood" a="0" round="8" ink="1.1" fill="#b5793f" d="M28 4h16v8H28z" />
+    <path d="M23 58V43l7-9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".75" />
+  </g>
+  <g id="moving">
+    <path t="glow" ink="0" fill="#ff5a2a" d="M36 24q3 8 9 14 7 9 3 18-5 9-13 9-11 0-13-9-1-8 5-14 1 5 4 5 3-9 5-23z" />
+    <path t="glow" ink="0" fill="#ffd34d" d="M36 43q8 8 5 15-2 5-6 5-6 0-6-6t7-14z" />
+  </g>
+</svg>

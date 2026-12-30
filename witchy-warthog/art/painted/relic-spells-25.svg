@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="cloth" a="80" round="8" ink="1.1" fill="#f7e6b8" d="M14 16h36v44H14z" />
+    <path d="M21 27h22M21 34h17M21 41h20M21 48h12" fill="none" stroke="#3a1a20" stroke-width="1.1" stroke-linecap="round" opacity=".75" />
+    <path t="cloth" a="80" round="8" ink="1.1" fill="#dcbf7d" d="M9 10h46q4 5 0 9H9q-4-4 0-9zM9 59h46q4 5 0 10H9q-4-5 0-10z" />
+    <path round="8" ink="1.1" fill="#7fb2ff" d="M39 55q3-28 26-42 4 23-20 38z" />
+    <path d="M37 60l20-34" fill="none" stroke="#3a1a20" stroke-width="1.1" stroke-linecap="round" opacity=".75" />
+  </g>
+</svg>

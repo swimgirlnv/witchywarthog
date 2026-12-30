@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -80 128 98" width="384" unit="102.4">
+  <g id="tiles">
+    <path t="scale" a="90" size="6" round="22" fill="#a4a4a4" rim="none" d="M-55 4Q-14-22 0-74 14-22 55 4 0 13-55 4z" />
+    <path t="metal" round="4" fill="#a4a4a4" rim="none" ink="1" d="M-57 2q57 13 114 0l1 5q-58 14-116 0z" />
+  </g>
+</svg>

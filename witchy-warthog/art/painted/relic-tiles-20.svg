@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="cloth" a="80" round="8" ink="1.1" fill="#c33a5e" d="M20 4h12l8 22-9 6zM52 4H40l-8 22 9 6z" />
+    <circle t="metal" round="6" ink="1.1" cx="36" cy="42" r="18" fill="#f2b92f" />
+    <circle t="metal" round="6" ink=".5" cx="36" cy="42" r="12" fill="#ffe08a" />
+    <path t="metal" round="6" ink=".5" fill="#a86a12" d="M36 32l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" />
+    <path t="wood" a="0" round="8" ink="1.1" fill="#8a5527" d="M14 62h44v7H14z" />
+  </g>
+</svg>

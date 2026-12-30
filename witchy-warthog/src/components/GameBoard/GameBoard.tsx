@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { callName } from '../../names';
 import { useAiTurns } from '../../ai/useAiTurns';
 import { useRivalTalk } from '../../ai/useRivalTalk';
 import { useStandIn } from '../../ai/useStandIn';
@@ -37,7 +38,7 @@ import StillThere from '../Progress/StillThere';
 import { useProgressEffects } from '../Progress/useProgressEffects';
 import { useTurnTitle } from '../Progress/useTurnTitle';
 import { useFlair, useFlairs } from '../Flair/FlairContext';
-import { kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
+import { fullName, kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
 import ActionBar from '../PlayerActions/ActionBar';
 import PromptDialog from '../PlayerActions/PromptDialog';
 import ActionDialog from '../PlayerActions/ActionDialog';
@@ -185,9 +186,9 @@ const GameBoard: React.FC = () => {
         watched={!hasTurn && sight.card ? { cardId: sight.card.card.id, by: activePlayer } : undefined}
       />
 
-      <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${seated.name}'s area`}>
+      <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${callName(seated)}'s area`}>
         <div className="ww-mat-top">
-          <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{seated.name}{title && <span className="player-title">{title}</span>}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
+          <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{fullName(seated)}{title && <span className="player-title">{title}</span>}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
           <PlayerStats key={seated.id} player={seated} />
         </div>
 
@@ -234,8 +235,8 @@ const GameBoard: React.FC = () => {
             {canPlan && <ActionBar isPlan onChoose={type => openAction({ type })} />}
             {standIn ? (
               <p className="ww-waiting" role="status">
-                {standIn === 'away' && `${activePlayer.name} seems to be away. An AI player will soon take this turn if they don't come back.`}
-                {standIn === 'playing' && `${activePlayer.name} is away, so an AI player is taking this turn. They get their seat back when they return.`}
+                {standIn === 'away' && `${callName(activePlayer)} seems to be away. An AI player will soon take this turn if they don't come back.`}
+                {standIn === 'playing' && `${callName(activePlayer)} is away, so an AI player is taking this turn. They get their seat back when they return.`}
               </p>
             ) : <FollowAlong player={activePlayer} sight={sight} ending={ending} />}
             <TurnLog turns={turnLog} />

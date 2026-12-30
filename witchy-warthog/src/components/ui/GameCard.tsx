@@ -1,4 +1,5 @@
 import React from 'react';
+import { callName } from '../../names';
 import { REAGENT_LABELS } from '../../cardLists/reagents';
 import { SCHOOL_REAGENTS } from '../../cardLists/schools';
 import { variableCost } from '../../cardLists/spells';
@@ -125,7 +126,7 @@ const GameCard: React.FC<GameCardProps> = ({
       {watchedBy && (
         <span className="ww-card-watcher" {...kingdomTint(watchedBy.name)}>
           {watcher ? <img src={watcher.src} alt="" /> : '👀'}
-          <span className="ww-visually-hidden">{watchedBy.name} is looking at this card</span>
+          <span className="ww-visually-hidden">{callName(watchedBy)} is looking at this card</span>
         </span>
       )}
       <span className="ww-card-school">

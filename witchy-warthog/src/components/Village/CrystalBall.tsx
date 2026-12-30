@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Painted } from '../ui/painted';
 import { FORTUNES, nextFortune } from './fortunes';
 
 const LAST_KEY = 'witchyWarthog.lastFortune';
@@ -22,11 +23,7 @@ const CrystalBall: React.FC = () => {
           <i className="crystal-mist crystal-mist-back" />
           <i key={fortune} className="crystal-flash" />
         </span>
-        <svg viewBox="0 0 90 26" className="crystal-stand" aria-hidden="true">
-          <path d="M16 2 Q45 18 74 2 L80 16 Q86 22 84 25 H6 Q4 22 10 16 Z" fill="#8a5a1c" stroke="#2b1608" strokeWidth="2" />
-          <path d="M18 7 Q45 21 72 7" fill="none" stroke="#f0c040" strokeWidth="2.5" />
-          <circle cx="45" cy="19" r="3" fill="#b79be8" />
-        </svg>
+        <svg viewBox="0 52 100 60" className="crystal-stand" aria-hidden="true"><Painted name="crystal-stand" box={[0, 0, 100, 112]} /></svg>
       </button>
     </div>
   );

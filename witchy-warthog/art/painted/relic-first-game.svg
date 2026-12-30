@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="glass" round="8" ink="1.1" fill="#d9f6ff" d="M30 8h12v18a22 22 0 1 1-12 0z" />
+    <path t="glow" ink="0" fill="#25b8b4" d="M16.500 42h39a19.500 19.500 0 1 1-39 0z" />
+    <path t="wood" a="0" round="8" ink="1.1" fill="#b5793f" d="M29 3h14v8H29z" />
+    <path round="8" ink=".5" fill="#e8fffb" d="M36 46c5 0 8 5 7 8s-4 2-7 2-6 1-7-2 2-8 7-8z" />
+    <path stroke="#e8fffb" d="M27 45h.1M32 41h.1M40 41h.1M45 45h.1" fill="none" stroke-width="6" stroke-linecap="round" />
+    <path d="M20 40q3-8 9-10" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".75" />
+  </g>
+</svg>

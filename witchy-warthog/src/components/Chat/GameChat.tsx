@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { callName } from '../../names';
 import { useGameState } from '../../contexts/GameStateContext';
 import { ChatMessage, MAX_MESSAGE_LENGTH, sendChatMessage, subscribeToChat } from '../../services/roomChat';
 import { describeReaction, readReaction } from '../../reactions';
@@ -11,7 +12,7 @@ const GameChat: React.FC = () => {
   const { gameState, activeRoomCode, viewerPlayerId } = useGameState();
   if (!activeRoomCode || !viewerPlayerId || gameState.players.length < 2) return null;
 
-  const names = Object.fromEntries(gameState.players.map(player => [player.id, player.name]));
+  const names = Object.fromEntries(gameState.players.map(player => [player.id, callName(player)]));
   return <ChatPanel key={activeRoomCode} roomCode={activeRoomCode} uid={viewerPlayerId} names={names} />;
 };
 

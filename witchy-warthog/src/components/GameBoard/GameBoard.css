@@ -572,6 +572,14 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-scores tr > :first-child { text-align: left; white-space: nowrap; }
 .ww-scores tbody tr { border-top: 1px solid rgba(100, 74, 46, 0.3); }
 .ww-scores .winner { background: rgba(240, 192, 64, 0.4); }
+/* A long name without spaces would push everything else aside. */
+.ww-game-over h1, .ww-game-over li, .ww-mat-top h2, .ww-turn strong, .ww-banner strong, .ww-duel-players strong, .ww-follow p, .ww-dialog-header h2, .ww-summary h3, .ww-turn-log span { min-width: 0; overflow-wrap: anywhere; }
+
+/* On phones the kingdom goes under the name, to leave room for the points. */
+@media (max-width: 760px) {
+  .ww-scores-kingdom { display: block; margin-left: 56px; font-size: 0.8rem; font-weight: 500; }
+  .ww-scores-kingdom i { display: none; }
+}
 
 /* One or two cards have room to be bigger. */
 @media (min-width: 861px) {

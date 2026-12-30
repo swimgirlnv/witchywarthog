@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { callName } from '../../names';
 import { createPortal } from 'react-dom';
 import { useGameState } from '../../contexts/GameStateContext';
 import { agree, carryOut, dropProposal, type Proposal as OpenProposal } from '../../services/gameRooms';
@@ -68,7 +69,8 @@ const Proposal: React.FC = () => {
     }
   };
   const doIt = proposal?.kind === 'end' ? 'end the game for everyone' : 'pause the game';
-  const asker = gameState.players.find(player => player.id === proposal?.by)?.name;
+  const askedBy = gameState.players.find(player => player.id === proposal?.by);
+  const asker = askedBy && callName(askedBy);
 
   return createPortal(
     <div className="live-notices" role="status">
@@ -86,7 +88,7 @@ const Proposal: React.FC = () => {
       )}
       {proposal && hasAgreed && !isSettled && (
         <p>
-          <span>{isMine ? `You asked to ${doIt}.` : `You agreed to ${doIt}.`} Waiting for {listNames(waitingFor.map(player => player.name))}.</span>
+          <span>{isMine ? `You asked to ${doIt}.` : `You agreed to ${doIt}.`} Waiting for {listNames(waitingFor.map(callName))}.</span>
           <button
             type="button"
             className="quiet"

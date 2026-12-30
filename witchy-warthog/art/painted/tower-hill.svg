@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 436 600 70" width="1200" unit="480">
+  <g id="grass">
+    <path t="fur" a="-80" size="6" round="24" fill="#3b7a58" rim="none" d="M-130 520V478Q-20 448 200 464T540 488V520z" />
+  </g>
+</svg>

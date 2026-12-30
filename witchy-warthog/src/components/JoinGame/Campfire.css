@@ -90,9 +90,9 @@
 .camp-glow { position: absolute; left: 50%; top: 55%; width: 760px; height: 420px; margin: -210px 0 0 -380px; background: radial-gradient(closest-side, rgba(255, 170, 70, 0.5), rgba(255, 120, 40, 0.18) 45%, transparent); animation: camp-glow 2.6s ease-in-out infinite alternate; }
 .camp-flames { position: absolute; left: 10px; bottom: 14px; width: 100px; height: 120px; transform-origin: 50% 100%; transition: transform 1s ease-out; }
 .roaring .camp-flames { transform: scale(1.3); }
-.camp-flames svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #ff5a14; filter: drop-shadow(0 0 12px rgba(255, 110, 30, 0.9)); mask-image: linear-gradient(rgba(0, 0, 0, 0.35), #000 45%); mask-clip: no-clip; transform-origin: 50% 93%; animation: camp-flicker 0.9s ease-in-out infinite alternate; }
-.camp-flames svg:nth-child(2) { fill: #ffa726; filter: drop-shadow(0 0 7px #ffb83d); animation-duration: 0.7s; animation-delay: -0.3s; }
-.camp-flames svg:nth-child(3) { fill: #fff6c4; filter: drop-shadow(0 0 6px #ffe680); animation-duration: 0.55s; animation-delay: -0.2s; }
+.camp-flames svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #f2501c; stroke: #2a0d1c; stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 0 12px rgba(255, 110, 30, 0.9)); mask-image: linear-gradient(rgba(0, 0, 0, 0.35), #000 45%); mask-clip: no-clip; transform-origin: 50% 93%; animation: camp-flicker 0.9s ease-in-out infinite alternate; }
+.camp-flames svg:nth-child(2) { fill: #ffa726; stroke: #c23a14; stroke-width: 1.5; filter: drop-shadow(0 0 7px #ffb83d); animation-duration: 0.7s; animation-delay: -0.3s; }
+.camp-flames svg:nth-child(3) { fill: #fff6c4; stroke: #ffd34a; stroke-width: 2; filter: drop-shadow(0 0 6px #ffe680); animation-duration: 0.55s; animation-delay: -0.2s; }
 
 /* Over the fire for a moment, in the color of the kingdom that was just chosen. */
 .camp-flare { position: absolute; inset: 0; transform-origin: 50% 90%; opacity: 0; animation: camp-flare 1.8s ease-out; }
@@ -101,9 +101,7 @@
 .camp-flare .camp-flames svg:nth-child(2) { fill: color-mix(in srgb, var(--flare) 50%, #fff); }
 .camp-flare .camp-flames svg:nth-child(3) { fill: #fff; }
 
-.camp-logs i { position: absolute; left: 14px; bottom: 8px; width: 92px; height: 15px; border-radius: 8px; background: linear-gradient(#8a5530, #40220f); box-shadow: inset -9px 0 0 #c08a56, 0 2px 4px rgba(0, 0, 0, 0.6); transform: rotate(11deg); }
-.camp-logs i:nth-child(2) { transform: rotate(-11deg) scaleX(-1); }
-.camp-logs i:nth-child(3) { bottom: 0; width: 76px; left: 22px; transform: none; }
+.camp-logs { position: absolute; left: 50%; bottom: -8px; width: 138px; height: auto; margin-left: -69px; }
 
 .camp-ember { position: absolute; left: 50%; bottom: 40px; width: 5px; height: 5px; border-radius: 50%; background: #ffc861; opacity: 0; animation: camp-ember 3.2s ease-out infinite; }
 .camp-ember:nth-of-type(1) { --x: -30px; }
