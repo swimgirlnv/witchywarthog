@@ -88,6 +88,13 @@ Open the address that the second one prints. You don't need `.env.local`, and ac
 
 For now don't worry about deploying the site to Firebase or Vercel. I (@swimgirlnv) have accidentally broken both SO working on it LOL.
 
+### Icons and avatars
+
+The game uses its own pictures instead of emoji. Run the scripts below from the `witchy-warthog` folder.
+
+- Small icons: show one with `<Icon name="...">` from `src/components/ui/Icon.tsx`. To add one, draw a group in `art/painted/icon.svg`, run `python3 art/paint.py icon`, and add its name to `IconName`.
+- Avatars: add a line to `art/avatars.py`, run it, and add an entry to `AVATARS` in `src/profile/rewards.ts`, with the rank or badge that unlocks it.
+
 ## Important Links
 To remove background on images: https://create.pixelcut.ai/background-remover
 
@@ -126,7 +133,7 @@ Done:
 - [x] Error modal during player actions instead of the browser error
 - [x] Final scoring by the Lizard Wizard rulebook, including its 20 achievement tiles
 - [x] Board layout with rivals along the top and your own area at the bottom, plus tooltips on everything
+- [x] Pausing, leaving and ending a game
 
 Still to do:
-- [ ] Leaving a game: there is no button for it, and the browser remembers the last room
 - [ ] Lint the `.ts` and `.tsx` files too
