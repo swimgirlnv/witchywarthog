@@ -109,7 +109,7 @@ const GameBoard: React.FC = () => {
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
   // Your own area stays at the bottom. When everyone shares one screen, it belongs to whoever's turn it is.
   const seated = gameState.players.find(player => player.id === viewerPlayerId) ?? activePlayer;
-  const { title, familiar } = useFlair(seated.id);
+  const { title, familiar, familiarLevel } = useFlair(seated.id);
   const isLoading = Boolean(activeRoomCode) && (roomStatus === 'loading' || roomStatus === 'gone');
   const { turns: turnLog, ending } = useTurnLog(isLoading);
   useScene(gameState.gameEnded && !isLoading ? 'scores' : 'board');
@@ -173,7 +173,7 @@ const GameBoard: React.FC = () => {
   const enterDungeon = async () => finishAction((await takeTurn(activePlayer.id, 'enterDungeon')).message);
 
   return (
-    <LearningProvider isActive={isMyMove} familiar={familiar}>
+    <LearningProvider isActive={isMyMove} familiar={familiar} level={familiarLevel}>
     <main className="ww-board">
       <LivingBoard night={nightfall(gameState)} wild={wildMagic(gameState)} />
       <header className="ww-topbar">
@@ -199,7 +199,7 @@ const GameBoard: React.FC = () => {
       />
 
       <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${callName(seated)}'s area`}>
-        <OwnFamiliar familiar={familiar} isAwake={isMyMove} points={scorePlayer(seated, gameState.players).total} canAsk={canAct} />
+        <OwnFamiliar familiar={familiar} level={familiarLevel} isAwake={isMyMove} points={scorePlayer(seated, gameState.players).total} canAsk={canAct} />
         <div className="ww-mat-top">
           <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{fullName(seated)}{title && <span className="player-title">{title}</span>}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
           <PlayerStats key={seated.id} player={seated} />

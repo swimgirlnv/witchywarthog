@@ -36,6 +36,8 @@ export interface PlayerStats {
   kingdoms: Record<string, number>;
   // Chapters of the story that were won, by their id in campaign.ts. Missing until the first one.
   campaign?: Record<string, number>;
+  // What each familiar has learned from the games it was along for, see growth.ts. Missing until the first one.
+  familiarXp?: Record<string, number>;
 }
 
 export interface GameResult {
