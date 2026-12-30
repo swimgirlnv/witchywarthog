@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useRequest } from '../../profile/hooks';
-import { ALL_TITLES, AVATARS, howToUnlock, isUnlocked, rankOf, unlockedTitles } from '../../profile/rewards';
+import { ALL_TITLES, howToUnlock, rankOf, shownAvatar, unlockedTitles } from '../../profile/rewards';
 import type { PlayerStats } from '../../profile/stats';
 import { MAX_BIO_LENGTH, MAX_NAME_LENGTH, saveProfile, type Profile, type ProfileEdits } from '../../services/profiles';
 import FlairPicker from '../Flair/FlairPicker';
+import AvatarPicker from './AvatarPicker';
 import FamiliarPicker from '../WizardRoom/FamiliarPicker';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 
@@ -46,28 +47,7 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats, startAtFamiliar, 
         />
       </label>
 
-      <fieldset>
-        <legend>Avatar</legend>
-        <div className="avatar-options">
-          {AVATARS.map(avatar => {
-            const isAvailable = isUnlocked(avatar, stats);
-            return (
-              <button
-                key={avatar.id}
-                type="button"
-                className={`avatar-option ${draft.avatar === avatar.id ? 'selected' : ''}`}
-                aria-label={`${avatar.id}${isAvailable ? '' : `, locked. Unlocked by ${avatar.unlockedBy}`}`}
-                aria-pressed={draft.avatar === avatar.id}
-                title={isAvailable ? avatar.id : `Unlocked by ${avatar.unlockedBy}`}
-                disabled={!isAvailable}
-                onClick={() => change({ avatar: avatar.id })}
-              >
-                {avatar.icon}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+      <AvatarPicker selectedId={shownAvatar(draft.avatar, stats).id} stats={stats} onSelect={id => change({ avatar: id })} />
 
       <label>
         Title

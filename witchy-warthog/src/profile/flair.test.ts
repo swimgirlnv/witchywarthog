@@ -13,6 +13,8 @@ describe('flair', () => {
   });
 
   it('gives profiles saved before flair existed the plain look', () => {
+    expect(flairOf({ title: '', familiar: 'owl' }, firstGame()).familiar?.name).toBe('Enchanted Owl');
+    expect(flairOf({ title: '', familiar: 'kraken' }, firstGame()).familiar).toBeUndefined();
     expect(flairOf({ title: '' }, firstGame())).toMatchObject({ cardBack: { id: 'painted' }, circle: { id: 'kingdom' } });
   });
 
@@ -22,6 +24,6 @@ describe('flair', () => {
       expect(ALL_TITLES).toContain(unlockedBy);
       expect(howToUnlock(unlockedBy)).not.toBe('');
     });
-    expect(flairUnlockedBy('First Tracks')).toEqual(['Mossy card back', 'Starlight magic circle']);
+    expect(flairUnlockedBy('First Tracks')).toEqual(['Kangaroo Kinetist avatar', 'Mossy card back', 'Starlight magic circle']);
   });
 });

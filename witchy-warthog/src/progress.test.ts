@@ -55,7 +55,7 @@ describe('noticing progress', () => {
     expect(acted.progress?.turn).toBeUndefined();
     const ended = noticeProgress(acted.seen, 'game', endTurnState(research(state)));
     expect(ended.progress?.turn).toMatchObject({ fromId: 'p1', toId: 'p2', isNewRound: false });
-    expect(ended.progress?.turn?.recap).toEqual([`📜 ${state.spellsOnOffer[0].name}`, '−5 mana']);
+    expect(ended.progress?.turn?.recap).toEqual([`Learned ${state.spellsOnOffer[0].name}`, '−5 mana']);
     expect(noticeProgress(ended.seen, 'game', endTurnState(research(state))).progress?.turn).toBeUndefined();
   });
 

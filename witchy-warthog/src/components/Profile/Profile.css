@@ -152,9 +152,11 @@
 }
 
 .avatar-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.avatar-option { width: 52px; height: 52px; padding: 0; border: 2px solid transparent; background: #2a1552; font-size: 1.6rem; }
+.avatar-option { position: relative; width: 68px; height: 68px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: #2a1552; }
 .avatar-option.selected { border-color: #fff; box-shadow: 0 0 0 3px var(--ww-action); }
-.avatar-option:disabled { filter: grayscale(1); opacity: 0.4; cursor: not-allowed; }
+.avatar-option.locked .avatar-picture { filter: grayscale(0.8) brightness(0.5); }
+.avatar-option .ww-icon { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; }
+.avatar-about { min-height: 1.5em; }
 
 /* ── Friends ── */
 .friend-code-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; }

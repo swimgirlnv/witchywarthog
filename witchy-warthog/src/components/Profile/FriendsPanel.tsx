@@ -5,6 +5,7 @@ import { sendOwl } from '../OwlPost/post';
 import ShareLinkButton from '../ShareLinkButton';
 import { friendLinkPath } from '../../shareLinks';
 import { rankOf, shownAvatar } from '../../profile/rewards';
+import Avatar from './Avatar';
 import {
   acceptFriendRequest, findUidByFriendCode, otherMember, removeFriendship, sendFriendRequest, type Friendship,
 } from '../../services/friends';
@@ -20,7 +21,7 @@ const FriendRow: React.FC<{ uid: string; friendship: Friendship }> = ({ uid, fri
   return (
     <li className="lobby-player-row friend-row">
       <Link to={`/profile/${friendUid}`} className="friend-link">
-        <span className="profile-avatar small" aria-hidden="true">{card ? shownAvatar(card.profile?.avatar ?? '', card.stats) : '…'}</span>
+        <span className="profile-avatar small" aria-hidden="true">{card ? <Avatar id={shownAvatar(card.profile?.avatar ?? '', card.stats).id} /> : '…'}</span>
         <span className="profile-chip-text">
           <strong>{card ? card.profile?.displayName ?? 'Unknown player' : 'Loading…'}</strong>
           <span>{isIncoming ? 'Wants to be friends' : isPending ? 'Request sent' : card && rankOf(card.stats).name}</span>

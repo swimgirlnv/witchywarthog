@@ -3,6 +3,7 @@ import wizardArt from '../../assets/art/warthog-wizard.webp';
 import { usePlayerCard } from '../../profile/hooks';
 import { flairOf } from '../../profile/flair';
 import { shownAvatar, shownTitle } from '../../profile/rewards';
+import Avatar from '../Profile/Avatar';
 import { MAX_ROOM_PLAYERS, type GameRoom, type RoomPlayer } from '../../services/gameRooms';
 import MagicStar from '../Flair/MagicStar';
 import { kingdomTint } from '../Kingdom/kingdom';
@@ -101,7 +102,7 @@ const Camper: React.FC<CamperProps> = ({ player, isLeaving, isRoomHost, uid, onR
       <Smoke key={isLeaving ? 'leaving' : 'arriving'} />
       <div className="camp-label">
         <strong>
-          {card?.profile && <span aria-hidden="true">{shownAvatar(card.profile.avatar, card.stats)} </span>}
+          {card?.profile && <span className="camp-avatar" aria-hidden="true"><Avatar id={shownAvatar(card.profile.avatar, card.stats).id} /></span>}
           {player.displayName}
         </strong>
         {isRoomHost && <span className="host-badge">Host</span>}
