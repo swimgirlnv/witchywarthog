@@ -5,7 +5,8 @@ export type SoundName =
   | 'conjuring' | 'sorcery' | 'alchemy' | 'enchantment' | 'druidry' | 'thaumaturgy' | 'necromancy' | 'wild'
   | 'turn' | 'nudge' | 'take' | 'confirm' | 'achievement' | 'finalRound'
   | 'duel' | 'bid' | 'duelWon' | 'duelOver'
-  | 'dungeon' | 'torch' | 'growl' | 'treasure' | 'hit' | 'defeat' | 'owl' | 'letter';
+  | 'dungeon' | 'torch' | 'growl' | 'treasure' | 'hit' | 'defeat'
+  | 'owl' | 'letter'
   | 'gameOver' | 'victory'
   | 'page';
 
