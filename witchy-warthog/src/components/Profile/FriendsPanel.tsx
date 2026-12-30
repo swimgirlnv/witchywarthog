@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFriendships, usePlayerCard, useRequest } from '../../profile/hooks';
+import { sendOwl } from '../OwlPost/post';
 import ShareLinkButton from '../ShareLinkButton';
 import { friendLinkPath } from '../../shareLinks';
 import { rankOf, shownAvatar } from '../../profile/rewards';
@@ -63,6 +64,7 @@ const FriendsPanel: React.FC<{ uid: string; friendCode: string }> = ({ uid, frie
     else if (isDone) {
       setCodeInput('');
       setNotice('Friend request sent.');
+      sendOwl();
     }
   };
 
