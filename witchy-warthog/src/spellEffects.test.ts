@@ -478,7 +478,7 @@ describe('the dungeon', () => {
 
   it('pays for blocked monsters, and keeps controlled undead', () => {
     const blocked = draws(['blockGoblin', 'blockGiant', 'blockDenizens', 'blockUndead'], ['dungeon-goblin', 'dungeon-troll', 'dungeon-hydra', 'dungeon-lich']);
-    expect(blocked.players[0]).toMatchObject({ dungeonHits: 0, resources: { gold: 14 } });
+    expect(blocked.players[0]).toMatchObject({ dungeonHits: 0, resources: { gold: 10 } });
     expect(dungeonGold(blocked.players[0].dungeonDrawnThisExpedition)).toBe(4);
     expect(endDungeonExpeditionState(blocked, 'p1').players[0].resources.gold).toBe(14);
     const controlled = endDungeonExpeditionState(draws(['controlUndead'], ['dungeon-lich', 'dungeon-goblin']), 'p1');
@@ -486,11 +486,11 @@ describe('the dungeon', () => {
     expect(controlled.dungeonDeck).toHaveLength(50);
   });
 
-  it('adds the gold for blocked monsters to the treasure, and keeps it after a defeat', () => {
+  it('adds the gold for blocked monsters to the treasure, and loses it all in a defeat', () => {
     const inside = draws(['blockGoblin'], ['dungeon-gold-2-1', 'dungeon-goblin', 'dungeon-lich']);
     expect(dungeonGold(inside.players[0].dungeonDrawnThisExpedition)).toBe(3);
     expect(endDungeonExpeditionState(inside, 'p1').players[0].resources.gold).toBe(13);
-    expect(draws(['blockGoblin'], ['dungeon-gold-2-1', 'dungeon-goblin', 'dungeon-lich', 'dungeon-troll']).players[0].resources.gold).toBe(11);
+    expect(draws(['blockGoblin'], ['dungeon-gold-2-1', 'dungeon-goblin', 'dungeon-lich', 'dungeon-troll']).players[0].resources.gold).toBe(10);
   });
 
   it('pays 2 gold at the door with Treasure', () => {

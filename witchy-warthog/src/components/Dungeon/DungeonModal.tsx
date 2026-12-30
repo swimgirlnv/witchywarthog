@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { DungeonCard, useGameState } from '../../contexts/GameStateContext';
-import { bountyOf, dungeonGold, hitsToDefeat } from '../../rules';
+import { dungeonGold, hitsToDefeat } from '../../rules';
 import { useOpeningSound } from '../../sound/sound';
 import { ConfirmButton } from '../PlayerActions/controls';
 import '../Progress/Magic.css';
@@ -53,15 +53,13 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
   };
 
   if (end === 'over' || (isLost && !player.beatenBy)) {
-    const bounty = bountyOf(cards);
-    const left = bounty > 0 ? `only the ${bounty} gold from blocked monsters` : 'nothing';
-    const finish = () => onDone(`Defeated in the dungeon. Your expedition left with ${left}.`);
+    const finish = () => onDone('Defeated in the dungeon. Your expedition left with nothing.');
     return (
       <Dialog title="Defeated!" size="small" tone="dungeon" onClose={finish} footer={<ConfirmButton onClick={finish}>Leave the dungeon</ConfirmButton>}>
         <Eyes awake={4} />
         <div className="ww-notice ww-defeat">
           <img src={art('https://i.imgur.com/1sk4dDI.png')} alt="" />
-          <p>That was one hit too many, so you leave with {left}.</p>
+          <p>That was one hit too many, so you leave with nothing.</p>
         </div>
       </Dialog>
     );
