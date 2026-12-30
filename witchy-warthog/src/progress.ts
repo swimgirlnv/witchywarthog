@@ -64,13 +64,13 @@ export const turnRecap = (before: GameState, after: GameState, playerId: string)
   ];
 
   return [
-    ...gained(player => player.wizards).map(card => `🧙 ${card.name}`),
-    ...gained(player => player.towers).map(card => `🏰 ${card.name}`),
-    ...gained(player => player.familiars).map(card => `🦎 ${card.name}`),
-    ...gained(player => player.spells).map(card => `📜 ${card.name}`),
+    ...gained(player => player.wizards).map(card => `Recruited ${card.name}`),
+    ...gained(player => player.towers).map(card => `Built ${card.name}`),
+    ...gained(player => player.familiars).map(card => `Summoned ${card.name}`),
+    ...gained(player => player.spells).map(card => `Learned ${card.name}`),
     ...is.spells.filter(spell => spell.isCast && !castBefore.has(spell.id)).map(spell => `Cast ${spell.name}`),
-    ...gained(player => player.achievements).map(tile => `🏅 ${tile.title}`),
-    ...(treasures > 0 ? [`🗝️ ${treasures} from the dungeon`] : []),
+    ...gained(player => player.achievements).map(tile => `Claimed ${tile.title}`),
+    ...(treasures > 0 ? [`${treasures} from the dungeon`] : []),
     ...amounts.filter(([, amount]) => amount !== 0).map(([label, amount]) => `${signed(amount)} ${label}${label === 'reagent' && Math.abs(amount) !== 1 ? 's' : ''}`),
   ];
 };

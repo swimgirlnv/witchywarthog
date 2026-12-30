@@ -6,6 +6,7 @@ import { auth } from '../../firebaseConfig';
 import { propose, resumeRoom, type Proposal as OpenProposal } from '../../services/gameRooms';
 import { sayLeft } from '../../services/presence';
 import Dialog from '../ui/Dialog';
+import Icon from '../ui/Icon';
 import { listNames } from './names';
 import Proposal from './Proposal';
 import { useAbsentPlayers } from './useAbsentPlayers';
@@ -86,7 +87,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
     <>
       <div className="ww-sound">
         <button type="button" onClick={open} aria-label="Pause, leave or end the game" title="Pause, leave or end the game">
-          <span aria-hidden="true">⏸</span>
+          <Icon name="pause" />
         </button>
       </div>
       <Proposal />

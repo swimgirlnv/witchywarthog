@@ -9,6 +9,7 @@ import { kingdomTint } from '../Kingdom/kingdom';
 import { playerPicture } from '../Kingdom/portrait';
 import { art } from './art';
 import Reagents from './Reagents';
+import Icon from './Icon';
 import Tooltip from './Tooltip';
 
 export type AnyCard =
@@ -125,7 +126,7 @@ const GameCard: React.FC<GameCardProps> = ({
     <>
       {watchedBy && (
         <span className="ww-card-watcher" {...kingdomTint(watchedBy.name)}>
-          {watcher ? <img src={watcher.src} alt="" /> : '👀'}
+          {watcher ? <img src={watcher.src} alt="" /> : <Icon name="eye" />}
           <span className="ww-visually-hidden">{callName(watchedBy)} is looking at this card</span>
         </span>
       )}

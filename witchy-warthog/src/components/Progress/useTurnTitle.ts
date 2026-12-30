@@ -14,8 +14,8 @@ export const useTurnTitle = (isYourMove: boolean, playsAt: number | null) => {
     const show = () => {
       isFlash = document.hidden && !isFlash;
       const left = playsAt === null ? 0 : secondsUntil(playsAt);
-      const calm = left > 0 ? `⏰ ${formatTimeLeft(left)} left` : document.hidden ? title : `⭐ Your turn! ${title}`;
-      document.title = isFlash ? '⭐ Your turn!' : calm;
+      const calm = left > 0 ? `${formatTimeLeft(left)} left` : document.hidden ? title : `Your turn! ${title}`;
+      document.title = isFlash ? 'Your turn!' : calm;
     };
     show();
     const stopTicking = everySecond(show);

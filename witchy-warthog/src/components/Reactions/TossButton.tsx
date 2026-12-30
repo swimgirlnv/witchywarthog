@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { REACTIONS, ReactionKind } from '../../reactions';
+import Icon from '../ui/Icon';
 import './Reactions.css';
 
 interface TossButtonProps {
@@ -36,7 +37,7 @@ const TossButton: React.FC<TossButtonProps> = ({ name, isResting, onToss }) => {
         aria-label={`React to ${name}`}
         title="Toss a sparkle, a hex or a cackle"
       >
-        <span aria-hidden="true">✨</span>
+        <Icon name="sparkle" />
       </button>
       {open && (
         <div
@@ -47,9 +48,9 @@ const TossButton: React.FC<TossButtonProps> = ({ name, isResting, onToss }) => {
           onKeyDown={event => { if (event.key === 'Escape') close(); }}
           onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
         >
-          {REACTIONS.map(({ kind, emoji, label }) => (
+          {REACTIONS.map(({ kind, icon, label }) => (
             <button key={kind} type="button" disabled={isResting} onClick={() => { close(); onToss(kind); }}>
-              <span aria-hidden="true">{emoji}</span>
+              <Icon name={icon} />
               {label}
             </button>
           ))}
