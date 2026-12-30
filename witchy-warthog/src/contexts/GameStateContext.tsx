@@ -178,7 +178,7 @@ export interface GameState {
   // Set while players bid for a wizard.
   duel?: Duel | null;
   lastDuel?: DuelResult | null;
-  // What the computer players did since the human's last turn, oldest first. Solo games only.
+  // The last turn of each computer player, oldest first. In online games, the turns that were played for people who were away.
   aiMoves?: AiMove[];
 }
 
@@ -732,6 +732,10 @@ export const endTurnState = (state: GameState): GameState => {
   };
 };
 
+// Once players end a turn themselves, what an AI player did in their place is old news.
+const withoutStandIn = (state: GameState, playerId: string): GameState =>
+  (state.aiMoves ? { ...state, aiMoves: state.aiMoves.filter(move => move.playerId !== playerId) } : state);
+
 // 'gone' means the room was deleted, or this player is signed out or not in it.
 export type RoomStatus = 'loading' | 'live' | 'reconnecting' | 'gone';
 
@@ -742,6 +746,8 @@ const GameStateContext = createContext<{
   drawDungeonCard: (playerId: string) => Promise<DungeonCard | null>;
   endDungeonExpedition: (playerId: string) => Promise<void>;
   endTurn: () => Promise<void>;
+  // Makes a move in an online game for a player who isn't there. The server refuses it if they are.
+  playForOther: (update: (state: GameState) => GameState) => Promise<void>;
   initializeGame: (players: InitializePlayer[]) => GameState;
   startSoloGame: (humanName: string, opponents: { name: string; difficulty: AiDifficulty }[]) => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
@@ -761,6 +767,7 @@ const GameStateContext = createContext<{
   drawDungeonCard: async () => null,
   endDungeonExpedition: async () => {},
   endTurn: async () => {},
+  playForOther: async () => {},
   initializeGame: () => defaultState,
   startSoloGame: () => {},
   attachToRoom: () => {},
@@ -896,11 +903,15 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
   const endDungeonExpedition = (playerId: string) =>
     change(state => ({ nextState: endDungeonExpeditionState(state, playerId), result: undefined }));
 
+  const playForOther = async (update: (state: GameState) => GameState) => {
+    await onlineGame.current?.actForOther(state => ({ nextState: update(state), result: undefined }));
+  };
+
   const endTurn = () => {
     const endingPlayerId = latestState.current.players[latestState.current.currentPlayerIndex]?.id;
     return change(state => ({
       // If this is worked out again on a newer state, or runs twice, it must not end someone else's turn.
-      nextState: state.players[state.currentPlayerIndex]?.id === endingPlayerId && (state.hasActed || wonOwnDuel(state)) ? endTurnState(state) : state,
+      nextState: state.players[state.currentPlayerIndex]?.id === endingPlayerId && (state.hasActed || wonOwnDuel(state)) ? withoutStandIn(endTurnState(state), endingPlayerId) : state,
       result: undefined,
     }));
   };
@@ -914,6 +925,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         drawDungeonCard,
         endDungeonExpedition,
         endTurn,
+        playForOther,
         initializeGame,
         startSoloGame,
         attachToRoom,

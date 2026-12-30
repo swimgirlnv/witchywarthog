@@ -283,3 +283,80 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)("firestore rules for wizar
     await assertSucceeds(move('ann', game({ duel: null, lastDuel: { id: 'x' }, wizardDeck: [], wizardsOnOffer: [] })));
   });
 });
+
+describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for players who are away', () => {
+  let env;
+  const players = ['ann', 'bob', 'cat'].map(uid => ({ uid }));
+  const ago = seconds => Timestamp.fromMillis(Date.now() - seconds * 1000);
+  const game = (extra = {}) => ({ currentPlayerIndex: 0, players: players.map(({ uid }) => ({ id: uid })), ...extra });
+  // Seconds since the last move, and since ann and bob were last there. Without a number they never were.
+  const seed = ({ gameState = game(), moved, ann, bob }) => env.withSecurityRulesDisabled(async context => {
+    const room = doc(context.firestore(), 'games_test/ROOM01');
+    await setDoc(room, {
+      code: 'ROOM01', hostUid: 'ann', status: 'playing', players, gameState,
+      ...(moved === undefined ? {} : { movedAt: ago(moved) }),
+    });
+    for (const [uid, seconds] of Object.entries({ ann, bob })) {
+      if (seconds !== undefined) await setDoc(doc(room, 'presence', uid), { seenAt: ago(seconds) });
+    }
+  });
+  const dbOf = uid => env.authenticatedContext(uid).firestore();
+  const move = (uid, gameState = game({ currentPlayerIndex: 1 })) =>
+    updateDoc(doc(dbOf(uid), 'games_test/ROOM01'), { gameState, movedAt: serverTimestamp() });
+  const presence = (reader, uid) => doc(dbOf(reader), 'games_test/ROOM01/presence', uid);
+
+  beforeAll(async () => {
+    env = await initializeTestEnvironment({
+      projectId: 'demo-warthog-away-rules', firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+    });
+  });
+  beforeEach(() => env.clearFirestore());
+  afterAll(() => env?.cleanup());
+
+  it('lets only players in the room move for someone who is away', async () => {
+    await seed({ moved: 300, ann: 80 });
+    await assertFails(move('bob'));
+    await seed({ moved: 1, ann: 95 });
+    await assertFails(move('zed'));
+    await assertSucceeds(move('bob'));
+    // Now it is bob's turn, and bob has never been there. The last move was just now.
+    await assertFails(move('cat'));
+  });
+
+  it('gives the seat back as soon as the player returns', async () => {
+    await seed({ moved: 300, ann: 300 });
+    await assertSucceeds(setDoc(presence('ann', 'ann'), { seenAt: serverTimestamp() }));
+    await assertFails(move('bob'));
+    await assertSucceeds(move('ann'));
+  });
+
+  it('goes by the last move for a player who never showed up', async () => {
+    await seed({ moved: 80 });
+    await assertFails(move('bob'));
+    await seed({ moved: 95 });
+    await assertSucceeds(move('bob'));
+    await env.clearFirestore();
+    await seed({});
+    await assertFails(move('bob'));
+  });
+
+  it('looks at the bidder during a duel, not at the player whose turn it is', async () => {
+    const duel = { bidderId: 'bob', highestBid: 1, passedIds: [] };
+    const outbid = game({ duel: { bidderId: 'cat', highestBid: 2, passedIds: [] } });
+    await seed({ gameState: game({ duel }), moved: 1, ann: 300, bob: 5 });
+    await assertFails(move('cat', outbid));
+    await seed({ gameState: game({ duel }), moved: 1, ann: 5, bob: 300 });
+    await assertSucceeds(move('cat', outbid));
+  });
+
+  it('lets players say only that they are there themselves, right now', async () => {
+    await seed({ moved: 1 });
+    await assertSucceeds(setDoc(presence('ann', 'ann'), { seenAt: serverTimestamp() }));
+    await assertFails(setDoc(presence('bob', 'ann'), { seenAt: serverTimestamp() }));
+    await assertFails(setDoc(presence('zed', 'zed'), { seenAt: serverTimestamp() }));
+    await assertFails(setDoc(presence('ann', 'ann'), { seenAt: ago(-3600) }));
+    await assertFails(setDoc(presence('ann', 'ann'), { seenAt: serverTimestamp(), note: 'x' }));
+    await assertSucceeds(getDoc(presence('bob', 'ann')));
+    await assertFails(getDoc(presence('zed', 'ann')));
+  });
+});
