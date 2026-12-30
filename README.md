@@ -31,6 +31,10 @@ Cards keep the Imgur address of their art, but the game shows the small copy in 
 
 Small pictures for buttons, achievement tiles and kingdom emblems are in `src/assets/icons`, 112 pixels wide and cut from the card art. The backs of the decks are listed in `src/components/ui/art.ts`.
 
+### Sound and music
+
+Every sound is made in code, so there are no audio files. The sounds and the forest music are in `witchy-warthog/src/sound/synth.ts`, and `progressSounds.ts` says which one goes with what happens in the game. Browsers stay silent until the first click on the page.
+
 ### Firebase settings
 
 Copy these from the [Firebase console](https://console.firebase.google.com/): Project settings > General > Your apps > SDK setup and configuration. If no web app is listed there, add one first.

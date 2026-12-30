@@ -4,8 +4,10 @@ import App from './App.jsx'
 import './index.css'
 import { watchConnection } from './services/connection';
 import { startSignInTimer } from './services/signIn';
+import { watchForFirstClick } from './sound/sound';
 
 watchConnection();
+watchForFirstClick();
 
 const render = () => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

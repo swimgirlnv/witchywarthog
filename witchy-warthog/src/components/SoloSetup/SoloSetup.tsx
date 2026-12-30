@@ -3,7 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   AI_DIFFICULTIES, AI_DIFFICULTY_HINTS, AI_DIFFICULTY_LABELS, MAX_AI_PLAYERS, MIN_AI_PLAYERS, type AiDifficulty,
 } from '../../ai/difficulty';
+import { CHARACTERS } from '../../ai/characters';
+import { shuffleArray } from '../../cardLists/shuffle';
 import { useGameState } from '../../contexts/GameStateContext';
+import { kingdomTint } from '../Kingdom/kingdom';
+import { PORTRAITS } from '../Kingdom/portrait';
 import HallPage from '../JoinGame/HallPage';
 import KingdomPicker from '../JoinGame/KingdomPicker';
 import { KINGDOMS } from '../JoinGame/kingdoms';
@@ -16,10 +20,13 @@ const SoloSetup: React.FC = () => {
   const [aiCount, setAiCount] = useState(MIN_AI_PLAYERS);
   // One entry per possible opponent, so lowering the count and raising it again keeps the choices.
   const [difficulties, setDifficulties] = useState<AiDifficulty[]>(() => Array(MAX_AI_PLAYERS).fill('medium'));
+  // Who shows up, in random order. The one from your own kingdom stays home.
+  const [guests, setGuests] = useState(() => shuffleArray(CHARACTERS));
   const { startSoloGame } = useGameState();
   const navigate = useNavigate();
 
-  const rivals = KINGDOMS.filter(kingdom => kingdom.id !== kingdomId).slice(0, aiCount);
+  const ownKingdom = KINGDOMS.find(kingdom => kingdom.id === kingdomId)!.name;
+  const rivals = guests.filter(guest => guest.kingdom !== ownKingdom).slice(0, aiCount);
   const sharedDifficulty = difficulties.slice(0, aiCount).every(level => level === difficulties[0]) ? difficulties[0] : null;
 
   const setDifficulty = (index: number, level: AiDifficulty) =>
@@ -27,8 +34,8 @@ const SoloSetup: React.FC = () => {
 
   const handleStart = () => {
     startSoloGame(
-      KINGDOMS.find(kingdom => kingdom.id === kingdomId)!.name,
-      rivals.map((kingdom, index) => ({ name: kingdom.name, difficulty: difficulties[index] })),
+      ownKingdom,
+      rivals.map((rival, index) => ({ name: rival.name, difficulty: difficulties[index] })),
     );
     navigate('/game');
   };
@@ -77,28 +84,35 @@ const SoloSetup: React.FC = () => {
             ))}
           </div>
 
-          {aiCount > 1 && (
-            <>
-              <h3>Or set each rival on its own</h3>
-              <div className="lobby-player-list">
-                {rivals.map((kingdom, index) => (
-                  <label key={kingdom.id} className="lobby-player-row">
-                    <span className="lobby-emblem" style={{ borderColor: kingdom.color }} aria-hidden="true"><img src={kingdom.emblem} alt="" /></span>
-                    <span className="lobby-player-name">{kingdom.name}</span>
-                    <select
-                      className="solo-select"
-                      value={difficulties[index]}
-                      onChange={event => setDifficulty(index, event.target.value as AiDifficulty)}
-                    >
-                      {AI_DIFFICULTIES.map(level => (
-                        <option key={level} value={level}>{AI_DIFFICULTY_LABELS[level]}</option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
+          <div className="solo-guests-heading">
+            <h3>Playing against</h3>
+            {aiCount < MAX_AI_PLAYERS && (
+              <button type="button" className="solo-shuffle" onClick={() => setGuests(shuffleArray(CHARACTERS))}>Shuffle rivals</button>
+            )}
+          </div>
+          <div className="lobby-player-list" aria-live="polite">
+            {rivals.map((rival, index) => (
+              <div key={rival.id} className="lobby-player-row solo-guest" {...kingdomTint(rival.name)}>
+                <img className="ww-portrait solo-portrait" src={PORTRAITS[rival.id]} alt="" />
+                <span className="solo-guest-text">
+                  <strong>{rival.name}</strong>
+                  <span>{rival.title}. {rival.style}.</span>
+                </span>
+                {aiCount > 1 && (
+                  <select
+                    className="solo-select"
+                    aria-label={`Difficulty for ${rival.name}`}
+                    value={difficulties[index]}
+                    onChange={event => setDifficulty(index, event.target.value as AiDifficulty)}
+                  >
+                    {AI_DIFFICULTIES.map(level => (
+                      <option key={level} value={level}>{AI_DIFFICULTY_LABELS[level]}</option>
+                    ))}
+                  </select>
+                )}
               </div>
-            </>
-          )}
+            ))}
+          </div>
         </section>
       </div>
 

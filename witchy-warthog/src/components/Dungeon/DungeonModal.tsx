@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DungeonCard, useGameState } from '../../contexts/GameStateContext';
 import { hitsToDefeat } from '../../rules';
+import { playSound, useOpeningSound } from '../../sound/sound';
 import { ConfirmButton } from '../PlayerActions/controls';
 import '../Progress/Magic.css';
 import { art } from '../ui/art';
@@ -19,6 +20,8 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
   const [defeated, setDefeated] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  useOpeningSound('dungeon');
+
   const cards = player.dungeonDrawnThisExpedition;
   const gold = cards.reduce((total, card) => total + (card.type === 'treasure' ? card.value ?? 0 : 0), 0);
   const items = cards.filter(card => card.type === 'item').map(card => card.description);
@@ -32,6 +35,7 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
     setBusy(true);
     const card = await drawDungeonCard(player.id);
     setBusy(false);
+    playSound(!card ? 'defeat' : (card.hits ?? 0) > 0 ? 'hit' : 'treasure');
     if (!card) setDefeated(true);
   };
 

@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } from '../../progress';
-import type { GameState } from '../../contexts/GameStateContext';
-import { findAnchor, passSpark, playMoments } from './magic';
+import { remarkOn } from '../../ai/remarks';
+import type { GameState, Player } from '../../contexts/GameStateContext';
+import { playMomentSounds, playTurnSound } from '../../sound/progressSounds';
+import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
 import { useBoardInView } from './useBoardInView';
 
 export interface Banner {
@@ -19,7 +21,9 @@ export interface Note {
   id: number;
   // The data-progress value of the element that it points at.
   anchor: string;
-  title: string;
+  title?: string;
+  // What an AI rival says.
+  quote?: { player: Player; line: string };
   pieces?: string[];
   kingdom?: string;
   text?: string;
@@ -29,6 +33,8 @@ const ACHIEVEMENT_TITLE = '🏅 Achievement!';
 const BANNER_MS = 2000;
 const FINAL_BANNER_MS = 3800;
 const NOTE_MS = 2800;
+// Long enough to read what a rival says next to what they did.
+const QUOTE_MS = 5000;
 const DECK_NOTE_MS = 5000;
 // A card lands before the turn moves on.
 const SPARK_WAIT_MS = 600;
@@ -94,9 +100,12 @@ export const useProgressEffects = () => {
     };
 
     const noticed = noticeProgress(seen.current, `${activeRoomCode ?? 'here'} ${gameState.startedAt ?? ''}`, gameState);
+    const previous = seen.current;
     seen.current = noticed.seen;
     const { progress } = noticed;
-    if (!progress || document.hidden) return;
+    if (!progress) return;
+    if (!progress.ended) playTurnSound(progress, viewerPlayerId);
+    if (document.hidden) return;
 
     if (progress.ended) {
       setJustEnded(true);
@@ -118,6 +127,7 @@ export const useProgressEffects = () => {
       // Your own are worth waiting for, such as a medal from the dungeon. Old news about others is not.
       const isOwn = progress.moments.some(({ playerId }) => playerId === viewerPlayerId);
       whenBoardInView(() => {
+        playMomentSounds(progress.moments, viewerPlayerId, BETWEEN_MOMENTS_MS);
         // An achievement is announced once the card, the spell and the medal have been seen.
         after(playMoments(progress.moments, viewerPlayerId), () => announceAchievement?.());
       }, isOwn ? Infinity : RIVAL_NEWS_MS);
@@ -125,10 +135,17 @@ export const useProgressEffects = () => {
 
     const addNote = (note: Omit<Note, 'id'>, ms: number) => {
       const id = nextId.current++;
-      setNotes(current => [...current.filter(({ anchor }) => anchor !== note.anchor), { id, ...note }]);
+      // A rival isn't cut off by the summary of the same turn.
+      setNotes(current => [...current.filter(({ anchor }) => anchor !== note.anchor),
+        { id, quote: current.find(({ anchor }) => anchor === note.anchor)?.quote, ...note }]);
       after(ms, () => setNotes(current => current.filter(other => other.id !== id)));
     };
     const { turn } = progress;
+    const remark = previous && remarkOn(previous.latest, gameState);
+    const speaker = remark && gameState.players.find(({ id }) => id === remark.playerId);
+    const quote = speaker ? { quote: { player: speaker, line: remark.line } } : {};
+    const isInRecap = Boolean(turn && speaker?.id === turn.fromId && turn.recap.length > 0);
+    if (speaker && !isInRecap) addNote({ anchor: `player-${speaker.id}`, kingdom: speaker.name, ...quote }, QUOTE_MS);
     if (turn && viewerPlayerId && turn.fromId !== turn.toId) {
       showRival(turn.toId);
       after(progress.moments.length > 0 ? SPARK_WAIT_MS : 0, () => passSpark(turn.fromId, turn.toId));
@@ -138,7 +155,8 @@ export const useProgressEffects = () => {
           title: turn.fromId === viewerPlayerId ? 'What your turn brought' : 'Turn over',
           pieces: turn.recap,
           kingdom: gameState.players.find(({ id }) => id === turn.fromId)?.name,
-        }, NOTE_MS);
+          ...(isInRecap ? quote : {}),
+        }, isInRecap ? QUOTE_MS : NOTE_MS);
       }
     }
     progress.lowDecks.filter(({ left }) => left > 0).forEach(({ name, left }) => addNote({

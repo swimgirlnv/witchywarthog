@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { playSound } from '../../sound/sound';
 import { STAR_POINTS, sparkleAround } from './magic';
 import './WindowMagic.css';
 
@@ -21,8 +22,10 @@ const WindowMagic: React.FC = () => {
     const sparkle = (event: Event) => {
       const button = event.target instanceof Element ? event.target.closest('button') : null;
       if (!button || button.disabled) return;
-      if (button.matches('.ww-confirm')) sparkleAround(button, 16);
-      else if (button.matches(PICKS)) sparkleAround(button, 14);
+      if (button.matches('.ww-confirm')) {
+        playSound('confirm');
+        sparkleAround(button, 16);
+      } else if (button.matches(PICKS)) sparkleAround(button, 14);
     };
     // While capturing, because the click may close the window.
     dialog.addEventListener('click', sparkle, true);

@@ -28,6 +28,8 @@ import PromptDialog from '../PlayerActions/PromptDialog';
 import ActionDialog from '../PlayerActions/ActionDialog';
 import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
+import SoundButtons from '../../sound/SoundButtons';
+import { useForestMusic } from '../../sound/sound';
 import GameOver from './GameOver';
 import RoomLoading from './RoomLoading';
 import './GameBoard.css';
@@ -42,6 +44,7 @@ const GameBoard: React.FC = () => {
   const [dungeonOpen, setDungeonOpen] = useState(false);
   const [hiddenDuel, setHiddenDuel] = useState<string | null>(null);
   useAiTurns();
+  useForestMusic();
   const secondsLeft = useBidClock();
   const { banner, notes, justEnded } = useProgressEffects();
   useTurnTitle(isMyTurn && viewerPlayerId !== null && !gameState.gameEnded && gameState.players.length > 1);
@@ -99,6 +102,7 @@ const GameBoard: React.FC = () => {
       <header className="ww-topbar">
         <RoundTrack onEndTurn={isMyTurn && hasBonusAction ? () => endTurn() : undefined} />
         <Rivals rivals={rivals} />
+        <SoundButtons />
         <HelperSidekick />
       </header>
 
