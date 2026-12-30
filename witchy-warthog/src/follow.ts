@@ -3,7 +3,7 @@ import type { ActionType } from './components/PlayerActions/actions';
 import type { ChoiceCard } from './spellEffects';
 import { isInDungeon } from './spellEffects';
 import { turnRecap } from './progress';
-import { hitsToDefeat } from './rules';
+import { bountyOf, dungeonGold, hitsToDefeat } from './rules';
 
 // What the others can see of a player's turn while it is still going on.
 // The rulebook (page 15) keeps mana and gold secret, so nothing here gives away an amount, a bid or a gather card.
@@ -85,12 +85,16 @@ export const dungeonEnding = (before: GameState, after: GameState): string | nul
   const isStillIn = isInDungeon(after) && after.players[after.currentPlayerIndex].id === was.id;
   if (!is || isStillIn) return null;
   const loot = was.dungeonDrawnThisExpedition.filter(({ type }) => type === 'treasure' || type === 'item');
-  if (loot.length === 0) return 'came out of the dungeon with nothing';
-  const gold = loot.reduce((sum, { value }) => sum + (value ?? 0), 0);
+  const bounty = bountyOf(was.dungeonDrawnThisExpedition);
+  const kept = new Set(is.dungeonTreasures.map(({ id }) => id));
+  const isBeaten = Boolean(is.beatenBy) || !loot.every(({ id }) => kept.has(id));
+  if (loot.length === 0 && bounty === 0) return 'came out of the dungeon with nothing';
+  if (loot.length === 0 && isBeaten) return `was beaten in the dungeon but kept ${bounty} gold!`;
+  // A defeat only costs the treasure. What blocked monsters paid is safe.
+  const gold = dungeonGold(loot) + (isBeaten ? 0 : bounty);
   const items = loot.filter(({ type }) => type === 'item').length;
   const haul = [...(gold > 0 ? [`${gold} gold`] : []), ...(items > 0 ? [count(items, 'item')] : [])].join(' and ');
-  const kept = new Set(is.dungeonTreasures.map(({ id }) => id));
-  return loot.every(({ id }) => kept.has(id)) ? `got out of the dungeon with ${haul}!` : `was beaten in the dungeon and lost ${haul}!`;
+  return isBeaten ? `was beaten in the dungeon and lost ${haul}!` : `got out of the dungeon with ${haul}!`;
 };
 
 // What a turn did, without the mana and gold that the rulebook keeps secret.

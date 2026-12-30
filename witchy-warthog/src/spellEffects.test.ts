@@ -12,7 +12,7 @@ import {
   applyPlayerAction, buildInitialGameState, drawDungeonCardState, endDungeonExpeditionState, endTurnState, upgradeGameState,
   type GameState, type Player, type Spell,
 } from './contexts/GameStateContext';
-import { familiarPrice, handSize, storageLimit, towerPrice } from './rules';
+import { dungeonGold, familiarPrice, handSize, storageLimit, towerPrice } from './rules';
 import { promptFor, whyWasted } from './spellEffects';
 
 const only = (amounts: Partial<Record<Reagent, number>>) => ({ ...noReagents(), ...amounts });
@@ -479,9 +479,18 @@ describe('the dungeon', () => {
   it('pays for blocked monsters, and keeps controlled undead', () => {
     const blocked = draws(['blockGoblin', 'blockGiant', 'blockDenizens', 'blockUndead'], ['dungeon-goblin', 'dungeon-troll', 'dungeon-hydra', 'dungeon-lich']);
     expect(blocked.players[0]).toMatchObject({ dungeonHits: 0, resources: { gold: 14 } });
+    expect(dungeonGold(blocked.players[0].dungeonDrawnThisExpedition)).toBe(4);
+    expect(endDungeonExpeditionState(blocked, 'p1').players[0].resources.gold).toBe(14);
     const controlled = endDungeonExpeditionState(draws(['controlUndead'], ['dungeon-lich', 'dungeon-goblin']), 'p1');
     expect(controlled.players[0].undead?.map(({ description }) => description)).toEqual(['Lich']);
     expect(controlled.dungeonDeck).toHaveLength(50);
+  });
+
+  it('adds the gold for blocked monsters to the treasure, and keeps it after a defeat', () => {
+    const inside = draws(['blockGoblin'], ['dungeon-gold-2-1', 'dungeon-goblin', 'dungeon-lich']);
+    expect(dungeonGold(inside.players[0].dungeonDrawnThisExpedition)).toBe(3);
+    expect(endDungeonExpeditionState(inside, 'p1').players[0].resources.gold).toBe(13);
+    expect(draws(['blockGoblin'], ['dungeon-gold-2-1', 'dungeon-goblin', 'dungeon-lich', 'dungeon-troll']).players[0].resources.gold).toBe(11);
   });
 
   it('pays 2 gold at the door with Treasure', () => {

@@ -42,6 +42,12 @@ describe('the recap', () => {
     expect(moment(state, 'defeat')).toBeUndefined();
   });
 
+  it('counts the gold for blocked monsters', () => {
+    const state = newGame();
+    state.players[0].spells = [spell('blockGoblin')];
+    expect(moment(endDungeonExpeditionState(delve(state, 'gold-2-1', 'goblin'), 'p1'), 'run')).toMatchObject({ detail: 'Took no hits and got out with 3 gold.' });
+  });
+
   it('remembers what a defeat cost, but not one that cost nothing', () => {
     expect(moment(delve(newGame(), 'goblin', 'medusa'), 'defeat')).toBeUndefined();
     const state = delve(newGame(), 'gold-2-1', 'ring', 'goblin', 'medusa');

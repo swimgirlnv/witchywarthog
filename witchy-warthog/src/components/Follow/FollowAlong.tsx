@@ -16,10 +16,11 @@ const Picture: React.FC<{ player: Player }> = ({ player }) => {
   return picture && <img className={`ww-follow-picture ${picture.className}`} src={picture.src} alt="" />;
 };
 
-const outcome = ({ type, value, hits = 0 }: DungeonCard) => {
+const outcome = ({ type, value, hits = 0, bounty = 0 }: DungeonCard) => {
   if (type === 'treasure') return `+${value ?? 0} gold`;
   if (type === 'item') return 'Item';
-  return hits > 0 ? `${hits} hit${hits === 1 ? '' : 's'}` : 'Blocked';
+  if (hits > 0) return `${hits} hit${hits === 1 ? '' : 's'}`;
+  return bounty > 0 ? `Blocked: +${bounty} gold` : 'Blocked';
 };
 
 const RIVAL_VOLUME = 0.45;

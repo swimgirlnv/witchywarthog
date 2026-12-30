@@ -12,7 +12,7 @@ import {
 import { REAGENTS, noReagents, reagentBundle, type Reagent } from '../cardLists/reagents';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../duel';
 import {
-  canCastSpell, canDelve, canPay, castCount, familiarPrice, gatherLimit, hasCast, isFinalRound, reagentTotal, researchCost,
+  canCastSpell, canDelve, canPay, castCount, dungeonGold, familiarPrice, gatherLimit, hasCast, isFinalRound, reagentTotal, researchCost,
   roundsUntilTimeIsUp, shownReagents, storageLimit, towerPrice,
 } from '../rules';
 import { DUEL_PRIZE_GOLD, hasRule } from '../houseRules';
@@ -547,14 +547,18 @@ const exploreDungeon = (state: GameState, difficulty: AiDifficulty, random: Rand
   while (activePlayer(current).dungeonDrawnThisExpedition.length === 0 || keepGoing(current)) {
     const { nextState, drawnCard } = drawDungeonCardState(current, id);
     current = nextState;
-    if (!drawnCard) return { state: current, message: 'It was defeated and fled empty-handed.' };
+    if (!drawnCard) {
+      // What blocked monsters paid is not lost.
+      const bounty = activePlayer(current).resources.gold - activePlayer(state).resources.gold;
+      return { state: current, message: `It was defeated and fled ${bounty > 0 ? `with only ${bounty} gold` : 'empty-handed'}.` };
+    }
   }
 
   const before = activePlayer(current);
   const finished = endDungeonExpeditionState(current, id);
   const after = activePlayer(finished);
   const items = after.dungeonTreasures.slice(before.dungeonTreasures.length).filter(card => card.type === 'item').map(card => card.description);
-  const loot = [`${after.resources.gold - before.resources.gold} gold`, ...items].join(', ');
+  const loot = [`${dungeonGold(before.dungeonDrawnThisExpedition)} gold`, ...items].join(', ');
   const claimed = after.achievements.slice(before.achievements.length).map(achievement => achievement.title);
   const claimedMessage = claimed.length > 0 ? ` Achievement claimed: ${claimed.join(', ')}.` : '';
   return { state: finished, message: `It escaped with ${loot}.${claimedMessage}` };
