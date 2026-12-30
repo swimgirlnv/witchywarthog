@@ -10,7 +10,7 @@
   --kingdom-glow: color-mix(in srgb, var(--kingdom) 55%, #fff);
 }
 
-body[data-kingdom], .ww-dialog[data-kingdom] {
+body[data-kingdom], .ww-dialog[data-kingdom], .ww-summary[data-kingdom] {
   --ww-night: color-mix(in srgb, var(--kingdom) 22%, #150b28);
   --ww-panel: color-mix(in srgb, color-mix(in srgb, var(--kingdom) 24%, #1c1138) 92%, transparent);
   --ww-line: color-mix(in srgb, var(--kingdom-glow) 45%, transparent);
@@ -53,6 +53,8 @@ body[data-kingdom] .ww-deck-bar:not(.low) i { background: var(--kingdom-glow); }
 .ww-duel-players li[data-kingdom] { border-left: 10px solid var(--kingdom); }
 .ww-duel-players li[data-kingdom]:not(.passed) { background: color-mix(in srgb, var(--kingdom) 14%, #fffaf0); }
 
+.ww-duel-players li[data-kingdom].bidding { border-color: var(--kingdom); box-shadow: 0 0 0 2px var(--kingdom), 0 3px 12px rgba(0, 0, 0, 0.45); }
+
 .ww-scores tr[data-kingdom] > th { border-left: 8px solid var(--kingdom); }
 .ww-scores tr[data-kingdom]:not(.winner) { background: color-mix(in srgb, var(--kingdom) 16%, transparent); }
 .ww-scores tr[data-kingdom] img { width: 26px; height: 26px; margin: -6px 4px; vertical-align: middle; object-fit: contain; }
@@ -68,3 +70,17 @@ body[data-kingdom] .ww-dialog .ww-dialog-header p { color: #f4eefc; }
 body[data-kingdom] .ww-dialog .ww-dialog-close { background: rgba(0, 0, 0, 0.28); color: #fff; }
 body[data-kingdom] .ww-dialog .ww-dialog-close:hover { background: rgba(0, 0, 0, 0.5); }
 body[data-kingdom] .ww-dialog :is(.ww-choice, .ww-gather-card, .ww-convert-row, .ww-picker-row):is(.selected, .picked) { background: color-mix(in srgb, var(--kingdom) 14%, #fff); }
+
+/* A Wizard's Duel takes the color of whoever started it, for everyone who watches. The clearing is recolored, then washed over. */
+.ww-dialog-forest[data-kingdom] {
+  --recolor: color-mix(in srgb, var(--kingdom-area) 55%, transparent);
+  --wash: color-mix(in srgb, var(--kingdom-area) 32%, transparent);
+  background-image: linear-gradient(var(--wash), var(--wash)), linear-gradient(var(--recolor), var(--recolor)), var(--scene);
+  background-blend-mode: normal, color, normal;
+}
+/* Ivory is light, so what is drawn on it is dark. */
+body .ww-dialog-forest[data-kingdom='ivory-spire'] { --wash: color-mix(in srgb, var(--kingdom-area) 58%, transparent); border-color: var(--kingdom-area); }
+body .ww-dialog.ww-dialog-forest[data-kingdom='ivory-spire'] .ww-dialog-header { background: linear-gradient(100deg, #fffaf0, var(--kingdom-area)); color: var(--ww-ink); }
+body .ww-dialog.ww-dialog-forest[data-kingdom='ivory-spire'] .ww-dialog-header p { color: var(--ww-ink-soft); }
+body .ww-dialog.ww-dialog-forest[data-kingdom='ivory-spire'] .ww-dialog-close { background: rgba(100, 74, 46, 0.18); color: var(--ww-ink); }
+.ww-dialog-forest[data-kingdom='ivory-spire'] .ww-window-magic { color: #a07c2c; }
