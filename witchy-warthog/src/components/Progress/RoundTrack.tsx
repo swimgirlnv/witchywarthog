@@ -1,6 +1,6 @@
 import React from 'react';
 import { callName, ownName } from '../../names';
-import { useGameState, type Player } from '../../contexts/GameStateContext';
+import { isSoloGame, useGameState, type Player } from '../../contexts/GameStateContext';
 import { turnsAfterThis } from '../../progress';
 import { NIGHT_EFFECTS, isFinalRound, wildNight } from '../../rules';
 import { isPickingStart } from '../../spellEffects';
@@ -33,7 +33,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
         <span key={turnNumber} className="ww-round-name">{isFinal ? 'Final round' : `Round ${turnNumber}${roundLimit ? ` of ${roundLimit}` : ''}`}</span>
         {isFinal && `, ${turnsLeft === 0 ? 'last turn' : `${turnsLeft} more after this`}`}
         {night && <span title={NIGHT_EFFECTS[night].effect}>, {NIGHT_EFFECTS[night].name.toLowerCase()}</span>}
-        {activeRoomCode ? `, room ${activeRoomCode}` : ''}
+        {activeRoomCode && !isSoloGame(gameState) ? `, room ${activeRoomCode}` : ''}
       </span>
       {onEndTurn && (
         <span className="ww-extra-action">

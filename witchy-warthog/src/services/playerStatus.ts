@@ -7,7 +7,7 @@ export type PlayerStatus = 'online' | 'lobby' | 'game' | 'offline';
 
 export interface Whereabouts {
   status: PlayerStatus;
-  // Only in an online game.
+  // Of an online game, or of a solo game that friends can watch.
   gameCode?: string;
 }
 

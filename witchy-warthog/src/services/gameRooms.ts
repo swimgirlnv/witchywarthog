@@ -37,7 +37,8 @@ export type RoomVisibility = 'public' | 'private';
 export interface GameRoom {
   code: string;
   hostUid: string;
-  status: 'lobby' | 'playing';
+  // 'solo' is a game against AI players that friends can watch, see soloShare.ts.
+  status: 'lobby' | 'playing' | 'solo';
   // Rooms created before this field existed count as private.
   visibility?: RoomVisibility;
   // Chosen by the host in the lobby.
@@ -385,6 +386,13 @@ export class MoveRefused extends Error {}
 // Not a refusal: the move is kept and goes through once the game goes on.
 class GameIsPaused extends Error {}
 
+// A game is over 100 KB, mostly decks. Sending only what changed makes a move much quicker to save.
+export const changedParts = (before: GameState, after: GameState) => Object.fromEntries(
+  Object.entries(after)
+    .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key as keyof GameState]))
+    .map(([key, value]) => [`gameState.${key}`, value]),
+);
+
 // Saves a move and returns the room with it. Saving the same move twice is harmless, so it can be retried
 // when the connection drops before the answer arrives.
 export const saveMove = (code: string, move: Move): Promise<GameRoom> =>
@@ -404,14 +412,8 @@ export const saveMove = (code: string, move: Move): Promise<GameRoom> =>
     const saved = {
       gameState, lastMoveId: move.id, moveNumber: (room.moveNumber ?? 0) + 1, updatedAt: move.at,
     };
-    // A game is over 100 KB, mostly decks. Sending only what changed makes a move much quicker to save.
-    const changes = Object.fromEntries(
-      Object.entries(gameState)
-        .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(room.gameState[key]))
-        .map(([key, value]) => [`gameState.${key}`, value]),
-    );
     transaction.update(ref, {
-      ...changes,
+      ...changedParts(room.gameState, gameState),
       lastMoveId: saved.lastMoveId,
       moveNumber: saved.moveNumber,
       updatedAt: saved.updatedAt,
