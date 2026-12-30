@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { useGameState } from '../../contexts/GameStateContext';
-import { characterById } from '../../ai/characters';
-import { chapterOptions, type Chapter } from '../../campaign';
+import type { Chapter } from '../../campaign';
 import { useAuthUser } from '../../profile/hooks';
 import { subscribeToStats } from '../../services/profiles';
 
@@ -34,12 +32,3 @@ export const useWonChapters = (): { won: string[] | null; failed: boolean } => {
   if (user === null || failed) return { won: wonHere(), failed };
   return { won: saved && [...new Set([...saved, ...wonHere()])], failed };
 };
-
-export const startChapter = (
-  startSoloGame: ReturnType<typeof useGameState>['startSoloGame'], chapter: Chapter, kingdom: string, displayName?: string,
-) => startSoloGame(
-  kingdom,
-  chapter.rivals.map(({ id, difficulty }) => ({ name: characterById(id).name, difficulty })),
-  displayName,
-  chapterOptions(chapter),
-);

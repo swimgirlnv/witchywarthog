@@ -5,6 +5,7 @@ import { chapterOf } from '../../campaign';
 import type { RoomVisibility } from '../../services/gameRooms';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import DailyPanel from '../Daily/DailyPanel';
+import HolidayBanner from '../Holiday/HolidayBanner';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
 import Cauldron from '../Village/Cauldron';
@@ -91,6 +92,7 @@ const GameHall: React.FC<GameHallProps> = ({
       {uid && <LetterPile uid={uid} />}
 
       <VillageSquare uid={uid} isStill={isSlow} />
+      {uid && <HolidayBanner uid={uid} />}
 
       <div className="hall-columns">
         <section className="hall-panel hall-join notice-board" aria-labelledby="hall-join-heading">

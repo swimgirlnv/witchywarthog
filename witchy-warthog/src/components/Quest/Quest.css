@@ -1,0 +1,47 @@
+/* A game that is set up in advance, for the story and the holidays.
+   Colors that start with --ww- come from GameBoard.css, and the panels from GameHall.css. */
+.quest-label { color: #7a3f10; font-weight: 700; font-size: 0.9rem; }
+.hall .quest h2 { font-size: 1.7rem; }
+.quest blockquote, .ww-quest-end blockquote { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 16px; }
+.quest blockquote img, .ww-quest-end blockquote img { flex: 0 0 auto; width: 60px; height: 60px; border-radius: 50%; background: #e7c98c; box-shadow: 0 0 0 2px #a86a12; object-fit: cover; }
+.hall .quest blockquote p, .ww-quest-end blockquote p { margin: 0; color: var(--ww-ink); font-family: var(--ww-serif); font-size: 1.02rem; font-style: italic; line-height: 1.45; }
+.quest-rivals { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.quest-rivals li { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 12px; background: linear-gradient(100deg, var(--kingdom-action), var(--kingdom-deep) 80%); color: #fff; }
+.quest-rivals .ww-portrait { flex: 0 0 auto; width: 48px; height: 48px; }
+.quest-rivals span { flex: 1; min-width: 0; font-size: 0.85rem; line-height: 1.3; }
+.quest-rivals strong { display: block; font-family: var(--ww-serif); font-size: 1.1rem; }
+.quest-rivals em { font-size: 0.85rem; font-style: normal; font-weight: 600; }
+.quest-twist { margin: 14px 0; padding: 12px 14px; border: 2px dashed #a86a12; border-radius: 12px; background: rgba(255, 255, 255, 0.45); }
+.hall .quest-twist p { color: var(--ww-ink); font-size: 0.95rem; }
+.hall .quest-twist p + p { margin-top: 6px; }
+.quest-twist strong { display: block; font-family: var(--ww-serif); font-size: 1.05rem; }
+.quest-kingdoms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quest-kingdoms button { width: 46px; height: 46px; padding: 5px; border: 2px solid transparent; border-radius: 50%; background: color-mix(in srgb, var(--kingdom) 22%, #fff); }
+.quest-kingdoms button:hover { border-color: color-mix(in srgb, var(--kingdom) 50%, transparent); }
+.quest-kingdoms button[aria-pressed='true'] { border-color: var(--kingdom); box-shadow: 0 0 0 2px var(--kingdom); }
+.quest-kingdoms img { width: 100%; height: 100%; object-fit: contain; }
+.quest-kingdoms span { flex-basis: 100%; color: var(--ww-ink); font-family: var(--ww-serif); font-weight: 700; }
+.hall .quest-warning { margin-top: 12px; color: #8a1c10; font-weight: 700; }
+.quest-buttons { display: grid; gap: 8px; margin-top: 16px; }
+.quest-buttons .quest-quiet { background: none; box-shadow: inset 0 0 0 2px rgba(100, 74, 46, 0.5); color: var(--ww-ink); }
+.hall-parchment .hall-btn + .hall-btn { margin-top: 0; }
+.hall-parchment > .hall-btn-wide + .hall-btn-wide { margin-top: 10px; }
+
+/* ── How it went, on the game over screen ── */
+.ww-quest-end { display: flex; align-items: center; gap: 20px; max-width: 640px; padding: 16px 24px; border: 2px solid var(--ww-gold); border-radius: 16px; background: rgba(255, 252, 240, 0.75); color: var(--ww-ink); }
+.ww-quest-end > img, .ww-quest-prize { flex: 0 0 auto; width: 130px; }
+.ww-quest-prize > * { display: block; width: 100%; height: auto; margin: 0; }
+.ww-quest-end h2 { margin: 0; font-family: var(--ww-serif); font-size: 1.5rem; }
+.ww-quest-end blockquote { margin: 10px 0 14px; }
+.ww-quest-prize { filter: drop-shadow(0 0 14px rgba(255, 190, 40, 0.9)); animation: quest-prize 2.4s ease-in-out infinite alternate; }
+@keyframes quest-prize { from { transform: rotate(-6deg) scale(0.96); } to { transform: rotate(6deg) scale(1.05); } }
+.ww-quest-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.ww-quest-back { min-height: 44px; padding: 8px 18px; border: 2px solid rgba(100, 74, 46, 0.5); border-radius: 10px; background: none; color: var(--ww-ink); font-weight: 700; }
+
+@media (max-width: 560px) {
+  .ww-quest-end { flex-direction: column; padding: 14px 16px; }
+  .ww-quest-end > img, .ww-quest-prize { width: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-quest-prize { animation: none; }
+}

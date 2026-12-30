@@ -25,6 +25,7 @@ export const CARD_BACK_STYLES: CardBack[] = [
   { id: 'gilded', name: 'Gilded', filter: `${INK} saturate(2.6) hue-rotate(-4deg) contrast(1.15) brightness(1.1)`, unlockedBy: 'Truffle Hunter' },
   { id: 'ghost', name: 'Ghostly', filter: 'invert(1) hue-rotate(180deg)', unlockedBy: 'Tusked Sorcerer' },
   { id: 'wild', name: 'Wild Magic', filter: 'saturate(2.4) contrast(1.1)', unlockedBy: 'Archwarthog' },
+  { id: 'midnight', name: 'Midnight', filter: `${INK} saturate(4) hue-rotate(195deg) contrast(1.7) brightness(0.8)`, unlockedBy: 'Midnight Hog' },
 ];
 
 export interface CircleStyle extends Unlockable {
@@ -45,6 +46,12 @@ export const CIRCLE_STYLES: CircleStyle[] = [
   { id: 'royal', name: 'Royal Glitter', colors: ['#ff8ae2', '#ffd34d'], unlockedBy: 'Hat Trick' },
   // One line for each school of magic.
   { id: 'prism', name: 'Seven Schools', colors: ['#5aa9ff', '#ff6a5e', '#ffc83d', '#ff72c6', '#5fe07c', '#3fe0dc', '#a98bff'], unlockedBy: 'Outfoxed the Expert' },
+  // From the holidays.
+  { id: 'fireworks', name: 'Fireworks', colors: ['#ffd34d', '#ff6ec7', '#5fd8ff'], unlockedBy: 'Midnight Hog' },
+  { id: 'sweetheart', name: 'Sweetheart', colors: ['#ff4f7b', '#ffc2d9'], unlockedBy: 'Hopeless Hogmantic' },
+  { id: 'meadow', name: 'Summer Meadow', colors: ['#8fe05a', '#ffe14d'], unlockedBy: 'Sun-Kissed Snout' },
+  { id: 'haunted', name: 'Haunted', colors: ['#ff8c2e', '#a35cff'], unlockedBy: 'Things That Go Oink' },
+  { id: 'candy-cane', name: 'Candy Cane', colors: ['#ff4a4a', '#ffffff'], unlockedBy: 'Jingle Hog' },
 ];
 
 const shown = <T extends Unlockable>(styles: T[], id: string | undefined, stats: PlayerStats): T =>
