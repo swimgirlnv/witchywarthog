@@ -1,6 +1,5 @@
 import React from 'react';
 import type { CompanionId } from '../../profile/familiars';
-import { cardPicture } from './cardPictures';
 import { Painted, type Box } from '../ui/painted';
 import './WizardRoom.css';
 
@@ -14,8 +13,15 @@ interface EyesProps {
   lid: string;
 }
 
-const EYES: Partial<Record<CompanionId, EyesProps>> = {
+const EYES: Record<CompanionId, EyesProps> = {
   cat: { y: 46, gap: 14, size: 8, color: '#a6f06a', lid: '#d9c8ff' },
+  fox: { y: 47, gap: 15, size: 7, color: '#5fdcff', lid: '#1c0f30' },
+  owl: { y: 50, gap: 15, size: 9.5, color: '#62d4ff', lid: '#1c0f30' },
+  serpent: { y: 43, gap: 15, size: 8, color: '#ffd23e', lid: '#0f3018' },
+  deer: { y: 48, gap: 14.5, size: 8, color: '#ff9be0', lid: '#30103c' },
+  wolf: { y: 47, gap: 15, size: 7, color: '#5ff0b0', lid: '#1c0f30' },
+  phoenix: { y: 47, gap: 14, size: 8, color: '#7fe0ff', lid: '#3c1008' },
+  raven: { y: 45, gap: 14, size: 8.5, color: '#c47aff', lid: '#c9b8f0' },
 };
 
 // These stay out of the painting, because the pupils follow the cursor through --look-x and --look-y, which Companion.tsx sets.
@@ -44,21 +50,18 @@ const Eyes: React.FC<EyesProps> = ({ y, gap, size, color, lid }) => (
 
 const BOX: Box = [-4, -8, 128, 128];
 
-// The picture from the card, or else a painted tail that sways, a body that breathes and a head that turns.
-const FamiliarDrawing: React.FC<{ id: CompanionId }> = ({ id }) => {
-  const eyes = EYES[id];
-  if (!eyes) return <img className="familiar-drawing" src={cardPicture(id)} alt="" />;
-  return (
-    <svg className="familiar-drawing" viewBox={BOX.join(' ')} aria-hidden="true">
-      <ellipse className="familiar-shadow" cx="60" cy="113" rx="44" ry="7" />
-      <Painted className="familiar-tail" name={`${id}-tail`} box={BOX} />
-      <Painted className="familiar-body" name={`${id}-body`} box={BOX} />
-      <g className="familiar-head">
-        <Painted name={`${id}-head`} box={BOX} />
-        <Eyes {...eyes} />
-      </g>
-    </svg>
-  );
-};
+// A tail that sways, a body that breathes and a head that turns.
+const FamiliarDrawing: React.FC<{ id: CompanionId }> = ({ id }) => (
+  <svg className="familiar-drawing" viewBox={BOX.join(' ')} aria-hidden="true">
+    <ellipse className="familiar-shadow" cx="60" cy="113" rx="44" ry="7" />
+    <Painted className="familiar-tail" name={`${id}-tail`} box={BOX} />
+    <Painted className="familiar-body" name={`${id}-body`} box={BOX} />
+    <g className="familiar-head">
+      {id === 'phoenix' && <Painted className="flame" name="phoenix-flame" box={BOX} />}
+      <Painted name={`${id}-head`} box={BOX} />
+      <Eyes {...EYES[id]} />
+    </g>
+  </svg>
+);
 
 export default FamiliarDrawing;
