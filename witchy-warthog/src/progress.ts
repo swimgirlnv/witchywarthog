@@ -1,5 +1,6 @@
 import type { Familiar, GameState, Player, Spell, Tower, Wizard } from './contexts/GameStateContext';
-import { reagentTotal } from './rules';
+import { SHORT_GAME_ROUNDS, hasRule } from './houseRules';
+import { isFinalRound, reagentTotal } from './rules';
 import { scorePlayer } from './scoring';
 import { isPickingStart } from './spellEffects';
 
@@ -31,14 +32,17 @@ export const deckProgress = (state: GameState, name: DeckName): DeckProgress => 
   return { name, left, total: left + taken, isLow: left <= LOW_DECK };
 };
 
-// The deck that ends the game, once one has run out.
+// The deck that ends the game, once one has run out. A game can also end after a set number of rounds, see isFinalRound.
 export const emptyDeck = (state: GameState) => DECK_NAMES.find(name => deckProgress(state, name).left === 0);
 
 // How near the end is, from 0 at the start to 1 once a deck has run out. The sky over the board follows it.
-export const nightfall = (state: GameState) => Math.max(...DECK_NAMES.map(name => {
-  const { left, total } = deckProgress(state, name);
-  return 1 - left / Math.max(1, total);
-}));
+export const nightfall = (state: GameState) => Math.max(
+  hasRule(state, 'shortGame') ? Math.min(1, (state.turnNumber - 1) / (SHORT_GAME_ROUNDS - 1)) : 0,
+  ...DECK_NAMES.map(name => {
+    const { left, total } = deckProgress(state, name);
+    return 1 - left / Math.max(1, total);
+  }),
+);
 
 // Turns still to come this round, after the one being played.
 export const turnsAfterThis = (state: GameState) => state.players.length - 1 - state.currentPlayerIndex;
@@ -138,7 +142,7 @@ const lookAt = (gameKey: string, state: GameState): Seen => ({
   turn: turnCount(state),
   turnStart: state,
   lowDecks: DECK_NAMES.filter(name => deckProgress(state, name).isLow),
-  finalRound: Boolean(emptyDeck(state)),
+  finalRound: isFinalRound(state),
   ended: state.gameEnded,
   latest: state,
   moments: new Set(momentsSoFar(state).keys()),

@@ -7,7 +7,7 @@ const DELVE_ICON = icon('delve');
 
 interface ActionBarProps {
   onChoose: (action: ActionType) => void;
-  // Set for a player who has cast Divination.
+  // Set for a player who may enter the dungeon without a familiar.
   onEnterDungeon?: () => void;
   // The player is waiting, so the actions only line up a move.
   isPlan?: boolean;
@@ -21,7 +21,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon, isPlan 
         key={type}
         content={<div className="ww-details"><strong className="ww-details-name">{label}</strong><p>{help}</p></div>}
       >
-        <button type="button" className="ww-action" onClick={() => onChoose(type)}>
+        <button type="button" className="ww-action" data-guide={`action-${type}`} onClick={() => onChoose(type)}>
           <img className="ww-action-icon" src={icon} alt="" />
           <strong>{label}</strong>
           <span className="ww-action-cost">{cost}</span>
@@ -30,7 +30,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon, isPlan 
     ))}
     {onEnterDungeon && (
       <Tooltip
-        content={<div className="ww-details"><strong className="ww-details-name">Delve</strong><p>Enter the dungeon without a familiar, thanks to Divination.</p></div>}
+        content={<div className="ww-details"><strong className="ww-details-name">Delve</strong><p>Enter the dungeon without a familiar.</p></div>}
       >
         <button type="button" className="ww-action" onClick={onEnterDungeon}>
           <img className="ww-action-icon" src={DELVE_ICON} alt="" />

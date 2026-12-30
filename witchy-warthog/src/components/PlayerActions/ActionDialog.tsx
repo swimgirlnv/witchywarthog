@@ -6,11 +6,11 @@ import Dialog, { type DialogTone } from '../ui/Dialog';
 import GameCard from '../ui/GameCard';
 import Reagents from '../ui/Reagents';
 import {
-  REAGENTS, REAGENT_INFO, RESEARCH_COST, Reagent, TRACK_MAX, addReagents, missingReagents, reagentTotal, storageLimit,
+  REAGENTS, REAGENT_INFO, Reagent, TRACK_MAX, addReagents, missingReagents, reagentTotal, storageLimit,
 } from '../ui/gameInfo';
 import { noReagents } from '../../cardLists/reagents';
 import { variableCost } from '../../cardLists/spells';
-import { castCount, gatherLimit, hasCast, towerPrice, wizardReagents } from '../../rules';
+import { castCount, gatherLimit, hasCast, researchCost, towerPrice, wizardReagents } from '../../rules';
 import { ACTIONS, type ActionType, type ChosenAction } from './actions';
 import { ActionWindow, useLook } from './ActionWindow';
 import CastPreview, { castOutlook, missingToCast } from './CastPreview';
@@ -81,6 +81,7 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
           <button
             key={candidate.id}
             type="button"
+            data-guide={`card-${candidate.id}`}
             className={`ww-gather-card ${candidate.id === cardId ? 'selected' : ''}`}
             aria-pressed={candidate.id === cardId}
             onClick={() => choose(candidate.id)}
@@ -175,7 +176,7 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const ways = (
     <div className="ww-convert-ways" role="group" aria-label="Way to convert">
       {[false, true].map(way => (
-        <button key={String(way)} type="button" className={`ww-choice ${isMix === way ? 'selected' : ''}`} aria-pressed={isMix === way} onClick={() => setIsMix(way)}>
+        <button key={String(way)} type="button" data-guide={`convert-way-${way ? 'mix' : 'value'}`} className={`ww-choice ${isMix === way ? 'selected' : ''}`} aria-pressed={isMix === way} onClick={() => setIsMix(way)}>
           <strong>{way ? 'Any mix' : maxKinds > 1 ? 'Up to 2 kinds' : 'One kind'}</strong>
           <span>{way ? '1 mana each' : 'At its value'}</span>
         </button>
@@ -240,6 +241,7 @@ const ConvertBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
           <button
             key={candidate}
             type="button"
+            data-guide={`reagent-${candidate}`}
             className={`ww-convert-row ${picked.includes(candidate) ? 'selected' : ''}`}
             aria-pressed={picked.includes(candidate)}
             disabled={have[candidate] === 0}
@@ -321,6 +323,7 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
   useLook(spellId);
   const spell = gameState.spellsOnOffer.find(card => card.id === spellId);
   const { mana } = player.resources;
+  const price = researchCost(gameState);
   const anyNumberOf = spell ? variableCost(spell) : null;
   const missing = spell ? missingToCast(player, spell) : '';
   const castNow = wantsCast && !missing;
@@ -341,9 +344,9 @@ const ResearchBody: React.FC<{ resolve: Resolve; startId?: string }> = ({ resolv
               <input type="checkbox" checked={castNow} disabled={Boolean(missing)} onChange={event => setWantsCast(event.target.checked)} />
               <span>{missing ? `Can't cast now. You need ${missing} more.` : 'Cast it now'}</span>
             </label>
-            {mana < RESEARCH_COST && <p className="ww-warning">You need {RESEARCH_COST - mana} more mana.</p>}
-            <ConfirmButton disabled={mana < RESEARCH_COST} onClick={() => resolve('researchSpell', { spellId, castNow })}>
-              {castNow ? 'Research and cast' : 'Research'} for {RESEARCH_COST} mana
+            {mana < price && <p className="ww-warning">You need {price - mana} more mana.</p>}
+            <ConfirmButton disabled={mana < price} onClick={() => resolve('researchSpell', { spellId, castNow })}>
+              {castNow ? 'Research and cast' : 'Research'} {price > 0 ? `for ${price} mana` : 'for free'}
             </ConfirmButton>
           </>
         ) : <p>{spellId ? `${GONE} Choose another spell.` : 'Choose a spell.'}</p>}

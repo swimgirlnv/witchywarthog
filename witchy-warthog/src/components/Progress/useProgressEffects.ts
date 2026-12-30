@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { callName } from '../../names';
 import { useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } from '../../progress';
+import { isFinalRound } from '../../rules';
 import { remarkOn } from '../../ai/remarks';
 import { readingTime } from '../../ai/useRivalTalk';
 import type { GameState, Player } from '../../contexts/GameStateContext';
@@ -61,15 +62,16 @@ const describeBanner = (state: GameState, progress: Progress, viewerId: string |
   const active = state.players[state.currentPlayerIndex];
   const isViewer = active.id === viewerId;
   const deck = emptyDeck(state);
+  const isFinal = isFinalRound(state);
   const turnsLeft = turnsAfterThis(state);
 
-  if (progress.finalRound && deck) {
+  if (progress.finalRound) {
     const ending = turnsLeft === 0
       ? 'The game ends after this turn.'
       : `The game ends after ${state.players[state.players.length - 1].id === viewerId ? 'your' : `${callName(state.players[state.players.length - 1])}'s`} turn.`;
     return {
       title: 'Final round!',
-      text: `The last ${DECK_CARD[deck]} is taken. ${progress.turn && isViewer ? 'It is your last turn. ' : ''}${ending}`,
+      text: `${deck ? `The last ${DECK_CARD[deck]} is taken. ` : ''}${progress.turn && isViewer ? 'It is your last turn. ' : ''}${ending}`,
       tone: 'final',
     };
   }
@@ -81,8 +83,8 @@ const describeBanner = (state: GameState, progress: Progress, viewerId: string |
   if (!progress.turn || (viewerId && !isViewer) || state.players.length === 1) return null;
   return {
     title: isViewer ? 'Your turn' : `${callName(active)}'s turn`,
-    text: deck ? 'This is your last turn of the game' : `Round ${state.turnNumber}`,
-    tone: deck ? 'final' : 'turn',
+    text: isFinal ? 'This is your last turn of the game' : `Round ${state.turnNumber}`,
+    tone: isFinal ? 'final' : 'turn',
     kingdom: active.name,
   };
 };

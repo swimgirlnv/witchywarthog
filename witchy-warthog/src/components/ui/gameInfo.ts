@@ -25,7 +25,6 @@ export const REAGENT_INFO = Object.fromEntries(
 
 export const MANA_ICON = art('https://i.imgur.com/z9Gxixc.png');
 export const GOLD_ICON = art('https://i.imgur.com/plvPmY5.png');
-export const RESEARCH_COST = 5;
 
 // What each school focuses on is from page 5. Colors are only for telling schools apart.
 export const SCHOOLS: Record<string, { color: string; focus: string }> = {

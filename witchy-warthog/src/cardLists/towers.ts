@@ -32,16 +32,19 @@ const DESIGNS = [
 // Each school has one tower at every price from 1 to 4: that much gold, or that many of the school's reagent.
 export const TOWER_TIERS = [1, 2, 3, 4];
 
-const designs = shuffleArray([...DESIGNS, ...DESIGNS.slice(0, 6)]);
+export const dealTowers = (): Tower[] => {
+  const designs = shuffleArray([...DESIGNS, ...DESIGNS.slice(0, 6)]);
+  return TOWER_TIERS.flatMap((tier, tierIndex) =>
+    schools.map((power, schoolIndex) => {
+      const number = tierIndex * schools.length + schoolIndex;
+      return {
+        ...designs[number],
+        id: `tower${number + 1}`,
+        power,
+        cost: tier,
+        reagentCost: { ...noReagents(), [SCHOOL_REAGENTS[power.name]]: tier },
+      };
+    }));
+};
 
-export const allTowers: Tower[] = TOWER_TIERS.flatMap((tier, tierIndex) =>
-  schools.map((power, schoolIndex) => {
-    const number = tierIndex * schools.length + schoolIndex;
-    return {
-      ...designs[number],
-      id: `tower${number + 1}`,
-      power,
-      cost: tier,
-      reagentCost: { ...noReagents(), [SCHOOL_REAGENTS[power.name]]: tier },
-    };
-  }));
+export const allTowers: Tower[] = dealTowers();

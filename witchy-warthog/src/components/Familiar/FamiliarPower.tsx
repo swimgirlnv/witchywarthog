@@ -69,6 +69,7 @@ const FamiliarPower: React.FC<FamiliarPowerProps> = ({ familiar, player, onConfi
             <button
               key={id}
               type="button"
+              data-guide={`power-${id}`}
               className={`ww-choice ${power === id ? 'selected' : ''}`}
               aria-pressed={power === id}
               disabled={!isOpen}

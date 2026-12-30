@@ -23,7 +23,7 @@ You need [Node.js](https://nodejs.org/) with npm, and a Firebase project for acc
     npm run dev
     ```
 
-Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Open http://localhost:5173/solo to play against AI players. Signing in and online games need real values.
+Just want to look around? Leave the placeholder values in `.env.local` and open http://localhost:5173/game for a one-player board. Open http://localhost:5173/solo to play against AI players. Open http://localhost:5173/first-game for the guided first game. Signing in and online games need real values.
 
 ### Card art
 

@@ -3,8 +3,7 @@ import { callName } from './names';
 import { applyPlayerAction } from './contexts/GameStateContext';
 import type { ActionType } from './components/PlayerActions/actions';
 import { REAGENTS, REAGENT_LABELS } from './cardLists/reagents';
-import { emptyDeck } from './progress';
-import { canCastSpell } from './rules';
+import { canCastSpell, isFinalRound } from './rules';
 import type { FamiliarPowerId } from './spellEffects';
 
 // A move that a player lines up while they wait. It stays on their own screen until they play it.
@@ -111,4 +110,4 @@ export const checkPlan = (state: GameState, playerId: string, plan: Plan): PlanC
 
 // Everyone gets the same number of turns, so once a deck is empty, those who already played this round are done.
 export const hasTurnsLeft = (state: GameState, playerId: string) =>
-  !state.gameEnded && (!emptyDeck(state) || state.players.findIndex(({ id }) => id === playerId) > state.currentPlayerIndex);
+  !state.gameEnded && (!isFinalRound(state) || state.players.findIndex(({ id }) => id === playerId) > state.currentPlayerIndex);

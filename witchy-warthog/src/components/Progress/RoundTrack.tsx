@@ -1,7 +1,8 @@
 import React from 'react';
 import { callName, ownName } from '../../names';
 import { useGameState, type Player } from '../../contexts/GameStateContext';
-import { emptyDeck, turnsAfterThis } from '../../progress';
+import { turnsAfterThis } from '../../progress';
+import { isFinalRound } from '../../rules';
 import { isPickingStart } from '../../spellEffects';
 import { fullName, kingdomTint } from '../Kingdom/kingdom';
 import Icon from '../ui/Icon';
@@ -16,7 +17,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
   const { gameState, activeRoomCode, viewerPlayerId, isMyTurn } = useGameState();
   const { players, currentPlayerIndex, turnNumber } = gameState;
   const active = players[currentPlayerIndex];
-  const isFinal = Boolean(emptyDeck(gameState));
+  const isFinal = isFinalRound(gameState);
   const isYours = isMyTurn && Boolean(viewerPlayerId);
   const turnsLeft = turnsAfterThis(gameState);
   const nameOf = (player: Player) => (player.id === viewerPlayerId ? 'You' : fullName(player));

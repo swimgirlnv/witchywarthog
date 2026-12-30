@@ -47,6 +47,30 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
   beforeEach(() => env.clearFirestore());
   afterAll(() => env?.cleanup());
 
+  it('takes one daily challenge result a day from each player', async () => {
+    const at = (uid, day, by = uid) => doc(as(by), `dailyScores/${day}/players/${uid}`);
+    const day = offset => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+    const today = day(0);
+    const start = { startedAt: serverTimestamp() };
+    const result = { score: 48, rank: 1, finishedAt: serverTimestamp() };
+    await assertFails(setDoc(at('ann', today, 'bob'), start));
+    await assertFails(setDoc(at('ann', today), { ...start, ...result }));
+    await assertFails(setDoc(at('ann', day(-3)), start));
+    await assertFails(setDoc(at('ann', day(3)), start));
+    await assertFails(setDoc(at('ann', 'someday'), start));
+    await assertSucceeds(setDoc(at('ann', today), start));
+    await assertFails(updateDoc(at('ann', today, 'bob'), result));
+    await assertFails(updateDoc(at('ann', today), { ...result, score: 5000 }));
+    await assertFails(updateDoc(at('ann', today), { ...result, startedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(at('ann', today), result));
+    await assertFails(updateDoc(at('ann', today), { ...result, score: 60 }));
+    await assertFails(deleteDoc(at('ann', today)));
+    await assertSucceeds(getDoc(at('ann', today, 'bob')));
+    await assertFails(getDocs(collection(as('bob'), `dailyScores/${today}/players`)));
+    await assertSucceeds(setDoc(at('bob', today), start));
+    await assertSucceeds(updateDoc(at('bob', today), { ...result, score: null, rank: 0 }));
+  });
+
   it('lets a player create and edit only their own profile', async () => {
     await assertSucceeds(createProfile(as('ann'), 'ann'));
     await assertFails(createProfile(as('ann'), 'bob'));

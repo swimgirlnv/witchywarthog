@@ -1,7 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { callName, markSharedNames } from '../names';
-import { allTowers } from '../cardLists/towers';
-import { allWizards } from '../cardLists/wizards';
+import { challengeOf, withDailyLuck } from '../daily';
+import { withSeed } from '../random';
+import { dealTowers } from '../cardLists/towers';
+import { dealWizards } from '../cardLists/wizards';
 import { allFamiliars } from '../cardLists/familiars';
 import { allSpells, isStarred, SPELL_RESEARCH_COST } from '../cardLists/spells';
 import { REAGENTS, REAGENT_LABELS, TRACK_MAX, noReagents, reagentBundle, type Reagent, type ReagentBundle } from '../cardLists/reagents';
@@ -14,10 +16,12 @@ import { subscribeToRoom, type GameRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
 import { claimAchievements } from '../scoring';
+import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, hasRule, strikeMarket, type HouseRuleId } from '../houseRules';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
-  bestTake, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, onFamiliarSummoned,
-  onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, towerPrice, wizardReagents,
+  bestTake, canDelve, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
+  onFamiliarSummoned, onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, researchCost,
+  towerPrice, wizardReagents,
 } from '../rules';
 import {
   FAMILIAR_POWERS, answerPrompt, applyFamiliarPower, askForStart, castSpell, divineDungeon, familiarPowerIsOpen, isInDungeon,
@@ -29,10 +33,17 @@ const HAND_SIZE = 3;
 const ENERGIZE_BONUS = 3;
 const ACTIVE_ROOM_KEY = 'witchyWarthog.activeRoomCode';
 const ACTIVE_UID_KEY = 'witchyWarthog.activeUid';
-const SOLO_GAME_KEY = 'witchyWarthog.soloGame';
+// Games on this computer. A daily challenge has its own place, so that it doesn't replace the player's solo game.
+const LOCAL_GAME_KEYS = { solo: 'witchyWarthog.soloGame', daily: 'witchyWarthog.dailyGame' };
+type LocalGameKind = keyof typeof LOCAL_GAME_KEYS;
+// Which of them was on the board last.
+const LOCAL_KIND_KEY = 'witchyWarthog.localGame';
 // An unfinished online game that this player left for another one, so that they can go back.
 const LEFT_ROOM_KEY = 'witchyWarthog.leftRoom';
-const SOLO_PLAYER_ID = 'solo-player';
+// The guided first game. Kept apart, so that it never replaces a real solo game, and only until the tab is closed.
+const FIRST_GAME_KEY = 'witchyWarthog.firstGame';
+const FIRST_GAME_DONE_KEY = 'witchyWarthog.firstGameDone';
+export const SOLO_PLAYER_ID = 'solo-player';
 
 interface Resources extends ReagentBundle {
   gold: number;
@@ -180,6 +191,12 @@ export interface GameState {
   endedEarly?: boolean;
   // Solo games only. An online game keeps this in its room, because it isn't a move.
   isPaused?: boolean;
+  // The guided game for new players, see firstGame/firstGame.ts. It doesn't count toward player stats.
+  isFirstGame?: true;
+  // Set in a daily challenge, with the player whose score it is. See daily.ts.
+  daily?: { day: string; uid: string };
+  // Twists on the printed rules, see houseRules.ts. Missing in a normal game.
+  houseRules?: HouseRuleId[];
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
   // Played without the harmful spells.
@@ -215,6 +232,7 @@ interface InitializePlayer {
 export interface GameOptions {
   // Leaves the harmful spells out of the deck.
   friendly?: boolean;
+  houseRules?: HouseRuleId[];
 }
 
 const EMPTY_BUNDLE = noReagents();
@@ -287,13 +305,6 @@ const formatBundle = (bundle: ResourceOptions) => {
   return parts.length > 0 ? parts.join(', ') : 'nothing';
 };
 
-// A deck is depleted once its face-up cards are taken too.
-export const isDeckDepleted = (state: GameState) =>
-  state.wizardDeck.length + state.wizardsOnOffer.length === 0 ||
-  state.towerDeck.length + state.towersOnOffer.length === 0 ||
-  state.spellDeck.length + state.spellsOnOffer.length === 0 ||
-  state.familiarDeck.length + state.familiarsOnOffer.length === 0;
-
 const createPlayer = ({ uid, name, displayName, sharesName, aiDifficulty }: InitializePlayer, resourceCards: ResourceCard[]): Player => ({
   id: uid,
   name,
@@ -342,15 +353,15 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
-export const buildInitialGameState = (players: InitializePlayer[], { friendly }: GameOptions = {}): GameState => {
+export const buildInitialGameState = (players: InitializePlayer[], { friendly, houseRules = [] }: GameOptions = {}): GameState => {
   const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
   const gatherCards = shuffleArray(resourceDeck);
   const { wizardsPerSchool, towerCosts, familiarCosts } = deckRules(seats.length);
-  const towers = dealOffer(stackByCost(allTowers, towerCosts), 1);
-  const wizards = dealOffer(shuffleArray(keepPerSchool(shuffleArray(allWizards), wizardsPerSchool)), 2);
+  const towers = dealOffer(stackByCost(dealTowers(), towerCosts), 1);
+  const wizards = dealOffer(shuffleArray(keepPerSchool(shuffleArray(dealWizards()), wizardsPerSchool)), 2);
   const familiars = dealOffer(stackByCost(allFamiliars, familiarCosts), 2);
   const spells = dealOffer(shuffleArray(friendly ? allSpells.filter(spell => !isStarred(spell)) : allSpells), 4);
-  return cloneState({
+  const state = cloneState({
     players: seats.map((seat, index) => createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE))),
     resourceDeck: gatherCards.slice(seats.length * HAND_SIZE),
     resourceDiscard: [],
@@ -365,12 +376,14 @@ export const buildInitialGameState = (players: InitializePlayer[], { friendly }:
     spellsOnOffer: spells.offer,
     dungeonDeck: shuffleArray(dungeonCards),
     achievementsPool: [...achievementsPool],
-    achievementsOnOffer: shuffleArray(achievementsPool).slice(0, 4),
+    achievementsOnOffer: shuffleArray(achievementsPool).slice(0, houseRules.includes('manyMedals') ? MANY_MEDALS : 4),
     currentPlayerIndex: 0,
     turnNumber: 1,
     gameEnded: false,
     startedAt: Date.now(),
+    // Firestore rejects undefined values.
     ...(friendly ? { friendly } : {}),
+    ...(houseRules.length > 0 ? { houseRules } : {}),
     pendingResearch: null,
     prompts: [],
     hasActed: false,
@@ -378,6 +391,11 @@ export const buildInitialGameState = (players: InitializePlayer[], { friendly }:
     duel: null,
     lastDuel: null,
   });
+  if (hasRule(state, 'richHarvest')) {
+    state.players.forEach(player => REAGENTS.forEach(reagent => { player.resources[reagent] += 1; }));
+  }
+  strikeMarket(state);
+  return state;
 };
 
 // The human takes a random seat, because the rulebook picks the start player at random (page 8).
@@ -390,6 +408,14 @@ export const buildSoloGameState = (
   ]), options)),
   aiMoves: [],
 });
+
+// The same for everyone on that day, except for the player's own name.
+export const buildDailyGameState = (day: string, uid: string, displayName?: string): GameState => {
+  const { kingdom, rivals, difficulty } = challengeOf(day);
+  const state = withSeed(`cards ${day}`, () =>
+    buildSoloGameState(kingdom, rivals.map(({ name }) => ({ name, difficulty })), displayName));
+  return { ...state, daily: { day, uid } };
+};
 
 export const isSoloGame = (state: GameState) => state.players.some(player => player.aiDifficulty);
 
@@ -408,13 +434,41 @@ export const loadLeftRoom = (): LeftRoom | null => {
   }
 };
 
-export const loadSoloGame = (): GameState | null => {
+const loadLocalGame = (kind: LocalGameKind): GameState | null => {
   try {
-    const saved = JSON.parse(localStorage.getItem(SOLO_GAME_KEY) ?? 'null');
+    const saved = JSON.parse(localStorage.getItem(LOCAL_GAME_KEYS[kind]) ?? 'null');
     return saved && upgradeGameState(saved);
   } catch {
     return null;
   }
+};
+
+export const loadSoloGame = () => loadLocalGame('solo');
+export const loadDailyGame = () => loadLocalGame('daily');
+const loadLastLocalGame = () => loadLocalGame(localStorage.getItem(LOCAL_KIND_KEY) === 'daily' ? 'daily' : 'solo');
+
+const loadFirstGame = (): GameState | null => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(FIRST_GAME_KEY) ?? 'null');
+    return saved && upgradeGameState(saved);
+  } catch {
+    return null;
+  }
+};
+
+export const hasPlayedFirstGame = () => localStorage.getItem(FIRST_GAME_DONE_KEY) !== null;
+
+// Saves a game against AI players in this browser.
+const saveLocalGame = (state: GameState) => {
+  if (state.isFirstGame) {
+    sessionStorage.setItem(FIRST_GAME_KEY, JSON.stringify(state));
+    if (state.gameEnded && !state.endedEarly) localStorage.setItem(FIRST_GAME_DONE_KEY, 'yes');
+    return;
+  }
+  sessionStorage.removeItem(FIRST_GAME_KEY);
+  const kind: LocalGameKind = state.daily ? 'daily' : 'solo';
+  localStorage.setItem(LOCAL_GAME_KEYS[kind], JSON.stringify(state));
+  localStorage.setItem(LOCAL_KIND_KEY, kind);
 };
 
 const defaultState = askForStart(buildInitialGameState(DEFAULT_PLAYERS));
@@ -432,6 +486,8 @@ const continueDuel = (state: GameState, current: Duel) => {
   winner.wizards.push(wizard);
   noteBid(winner, wizard, duel.highestBid, Object.keys(duel.bids).length - 1);
   onWizardRecruited(state);
+  const prize = hasRule(state, 'duelPrize') ? DUEL_PRIZE_GOLD : 0;
+  if (prize > 0) gainGold(winner, prize);
   const { nextOffer, nextDeck } = removeCardFromOffer(state.wizardsOnOffer, state.wizardDeck, wizard.id);
   state.wizardsOnOffer = nextOffer;
   state.wizardDeck = nextDeck;
@@ -445,7 +501,7 @@ const continueDuel = (state: GameState, current: Duel) => {
     winnerId: winner.id,
     amount: duel.highestBid,
     turnNumber: state.turnNumber,
-    message: `${callName(winner)} won ${wizard.name} for ${duel.highestBid} mana.${claimedMessage}`,
+    message: `${callName(winner)} won ${wizard.name} for ${duel.highestBid} mana${prize > 0 ? ` and got ${prize} gold` : ''}.${claimedMessage}`,
     wizard,
     duel,
   };
@@ -610,10 +666,9 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       const spell = nextState.spellsOnOffer.find(card => card.id === payload.spellId);
       const castNow = Boolean(payload.castNow);
       if (!spell) return { nextState: state, result: { ok: false, message: 'Choose a spell to research.' } };
-      if (player.resources.mana < SPELL_RESEARCH_COST) {
-        return { nextState: state, result: { ok: false, message: `Researching a spell costs ${SPELL_RESEARCH_COST} mana.` } };
-      }
-      player.resources.mana -= SPELL_RESEARCH_COST;
+      const price = researchCost(nextState);
+      if (player.resources.mana < price) return refuse(`Researching a spell costs ${price} mana.`);
+      player.resources.mana -= price;
       const researchedSpell = { ...spell, isCast: false, cost: cloneResourceBundle(spell.cost), manaCost: SPELL_RESEARCH_COST };
       player.spells.push(researchedSpell);
       const { nextOffer, nextDeck } = removeCardFromOffer(nextState.spellsOnOffer, nextState.spellDeck, spell.id);
@@ -665,12 +720,15 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       nextState.familiarsOnOffer = nextOffer;
       nextState.familiarDeck = nextDeck;
       onFamiliarSummoned(nextState);
-      result = { ok: true, message: applyFamiliarPower(nextState, player, familiar, power) };
+      const gift = hasRule(nextState, 'familiarGifts') ? FAMILIAR_GIFT_GOLD : 0;
+      if (gift > 0) gainGold(player, gift);
+      const powerMessage = applyFamiliarPower(nextState, player, familiar, power);
+      result = { ok: true, message: gift > 0 ? `${familiar.name} brought ${gift} gold. ${powerMessage}` : powerMessage };
       break;
     }
     case 'enterDungeon': {
-      if (!hasCast(player, 'divination')) return refuse('You need a familiar to enter the dungeon.');
       if (!dungeonIsOpen(nextState)) return refuse('There is no treasure left in the dungeon.');
+      if (!canDelve(nextState, player)) return refuse('You need a familiar to enter the dungeon.');
       result = { ok: true, message: divineDungeon(nextState, player) };
       break;
     }
@@ -782,15 +840,17 @@ export const endTurnState = (state: GameState): GameState => {
     player.goldEarnedThisTurn = 0;
     delete player.beatenBy;
   });
-  return {
+  const ended = {
     ...nextState,
     hasActed: false,
     bonusActions: 0,
     currentPlayerIndex: nextPlayerIndex,
     turnNumber: nextTurnNumber,
     // Finish the round first, so that every player gets the same number of turns.
-    gameEnded: state.gameEnded || (nextPlayerIndex === 0 && isDeckDepleted(state)),
+    gameEnded: state.gameEnded || (nextPlayerIndex === 0 && isFinalRound(state)),
   };
+  if (nextPlayerIndex === 0 && !ended.gameEnded) strikeMarket(ended);
+  return ended;
 };
 
 // Once players end a turn themselves, what an AI player did in their place is old news.
@@ -811,8 +871,12 @@ const GameStateContext = createContext<{
   playForOther: (update: (state: GameState) => GameState) => Promise<void>;
   initializeGame: (players: InitializePlayer[], options?: GameOptions) => GameState;
   startSoloGame: (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions) => void;
+  // Starts a game against AI players that was set up elsewhere.
+  startLocalGame: (state: GameState) => void;
   // Goes back to the solo game saved in this browser.
   resumeSoloGame: () => void;
+  startDailyGame: (day: string, uid: string, displayName?: string) => void;
+  resumeDailyGame: () => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
   leaveRoom: () => void;
   activeRoomCode: string | null;
@@ -837,7 +901,10 @@ const GameStateContext = createContext<{
   playForOther: async () => {},
   initializeGame: () => defaultState,
   startSoloGame: () => {},
+  startLocalGame: () => {},
   resumeSoloGame: () => {},
+  startDailyGame: () => {},
+  resumeDailyGame: () => {},
   attachToRoom: () => {},
   leaveRoom: () => {},
   activeRoomCode: null,
@@ -854,20 +921,20 @@ export const useGameState = () => useContext(GameStateContext);
 
 export const GameStateProvider = ({ children }: { children: ReactNode }) => {
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(() => localStorage.getItem(ACTIVE_ROOM_KEY));
-  const [gameState, setRenderedState] = useState<GameState>(() => (activeRoomCode ? null : loadSoloGame()) ?? defaultState);
+  const [gameState, setRenderedState] = useState<GameState>(() => (activeRoomCode ? null : loadFirstGame() ?? loadLastLocalGame()) ?? defaultState);
   // Always the newest state, so a local move can return its result without waiting for a render.
   const latestState = useRef(gameState);
   const [viewerUid, setViewerUid] = useState<string | null>(() => localStorage.getItem(ACTIVE_UID_KEY));
 
   const setGameState = useCallback((update: React.SetStateAction<GameState>) => {
-    latestState.current = typeof update === 'function' ? update(latestState.current) : update;
+    latestState.current = typeof update === 'function' ? withDailyLuck(latestState.current, () => update(latestState.current)) : update;
     setRenderedState(latestState.current);
   }, []);
 
   // Saved after every move, so that reloading the page doesn't take one back.
   useEffect(() => {
     if (activeRoomCode || !isSoloGame(latestState.current)) return;
-    localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(latestState.current));
+    saveLocalGame(latestState.current);
   }, [activeRoomCode, gameState]);
 
   const onlineGame = useRef<OnlineGame | null>(null);
@@ -949,26 +1016,29 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     return state;
   };
 
-  const startSoloGame = (
-    kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions,
-  ) => {
+  const startLocalGame = (state: GameState) => {
     rememberRoom();
     leaveRoom();
     setViewerUid(SOLO_PLAYER_ID);
     localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
-    const state = buildSoloGameState(kingdom, opponents, displayName, options);
     setGameState(state);
-    localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(state));
+    saveLocalGame(state);
   };
+
+  const startSoloGame = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions) =>
+    startLocalGame(buildSoloGameState(kingdom, opponents, displayName, options));
+
+  const startDailyGame = (day: string, uid: string, displayName?: string) =>
+    startLocalGame(buildDailyGameState(day, uid, displayName));
 
   const resumeSoloGame = () => {
     const saved = loadSoloGame();
-    if (!saved) return;
-    rememberRoom();
-    leaveRoom();
-    setViewerUid(SOLO_PLAYER_ID);
-    localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
-    setGameState(saved);
+    if (saved) startLocalGame(saved);
+  };
+
+  const resumeDailyGame = () => {
+    const saved = loadDailyGame();
+    if (saved) startLocalGame(saved);
   };
 
   const viewerPlayerId = useMemo(
@@ -983,7 +1053,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
       if (!onlineGame.current) throw new Error('The game has not loaded yet.');
       return onlineGame.current.act(update);
     }
-    const { nextState, result } = update(latestState.current);
+    const { nextState, result } = withDailyLuck(latestState.current, () => update(latestState.current));
     setGameState(nextState);
     return result;
   };
@@ -1030,7 +1100,10 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         playForOther,
         initializeGame,
         startSoloGame,
+        startLocalGame,
         resumeSoloGame,
+        startDailyGame,
+        resumeDailyGame,
         attachToRoom,
         leaveRoom,
         activeRoomCode,
