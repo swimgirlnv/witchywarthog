@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -130 136 136" width="330" unit="120">
+  <g id="green">
+    <path t="wood" a="45" fill="#5c7a34" d="M0 -106.7L5.5 -107.6L11.1 -108.2L16.8 -108.3L22.4 -107.8L28 -106.7L33.4 -104.9L38.5 -102.6L43.4 -99.7L48 -96.4L52.3 -92.8L56.3 -88.9L60 -84.9L63.6 -80.8L67.2 -76.8L70.6 -72.9L74.2 -69.1L77.7 -65.3L81.4 -61.5L85.1 -57.7L88.7 -53.7L92.3 -49.6L95.7 -45.3L98.7 -40.6L101.3 -35.8L103.4 -30.6L104.9 -25.3L105.7 -19.8L105.8 -14.3L105.3 -8.7L103.6 -3.3L101.6 -3.2L101.3 -8.4L101.1 -13.6L100.5 -18.8L99.3 -23.9L97.5 -28.9L95.2 -33.6L92.4 -38L89.2 -42.2L85.7 -46.1L82.1 -49.7L78.5 -53.2L74.8 -56.6L71.3 -59.9L67.8 -63.2L64.5 -66.5L61.2 -70L57.9 -73.6L54.6 -77.2L51.1 -80.7L47.5 -84.2L43.5 -87.5L39.4 -90.4L34.9 -93L30.2 -95L25.3 -96.4L20.2 -97.3L15.1 -97.5L10 -97.2L5 -96.4L0 -95.3z" />
+    <path t="smooth" round="4" fill="#4fa83e" ink="1" d="M16.3 -102.9C28.2 -97.8 35.8 -107.2 33.1 -119.9C20.4 -122.4 11.1 -114.7 16.3 -102.9z" />
+    <path t="flat" fill="none" stroke="#173d18" stroke-width=".9" stroke-linecap="round" d="M17.1 -103.7L30.6 -117.4" />
+    <path t="smooth" round="4" fill="#6cc04a" ink="1" d="M38.4 -97C29.7 -90.7 33.1 -81.2 43.2 -77.6C50.5 -85.6 49.1 -95.5 38.4 -97z" />
+    <path t="flat" fill="none" stroke="#173d18" stroke-width=".9" stroke-linecap="round" d="M38.6 -96L42.5 -80.5" />
+    <path t="smooth" round="4" fill="#3f9440" ink="1" d="M58.3 -80.3C66 -71.2 76.1 -75.8 79.2 -87.2C69.8 -94.5 59 -92.1 58.3 -80.3z" />
+    <path t="flat" fill="none" stroke="#173d18" stroke-width=".9" stroke-linecap="round" d="M59.4 -80.6L76.1 -86.2" />
+    <path t="smooth" round="4" fill="#4fa83e" ink="1" d="M74.9 -62C64.7 -60.7 63.2 -51.3 70 -43.6C79.8 -46.9 83.1 -55.9 74.9 -62z" />
+    <path t="flat" fill="none" stroke="#173d18" stroke-width=".9" stroke-linecap="round" d="M74.7 -61L70.8 -46.4" />
+    <path t="smooth" round="4" fill="#7acb52" ink="1" d="M92.1 -43.3C94 -33.8 103 -33.1 109.8 -40.1C105.9 -49 97.3 -51.5 92.1 -43.3z" />
+    <path t="flat" fill="none" stroke="#173d18" stroke-width=".9" stroke-linecap="round" d="M93 -43.2L107.1 -40.6" />
+    <path t="smooth" round="4" fill="#4fa83e" ink="1" d="M103.1 -19.7C96.1 -22.5 91.8 -16.9 93.5 -9.5C100.9 -8.2 106.3 -12.8 103.1 -19.7z" />
+    <path t="flat" fill="none" stroke="#173d18" stroke-width=".9" stroke-linecap="round" d="M102.6 -19.2L94.9 -11.1" />
+  </g>
+</svg>
