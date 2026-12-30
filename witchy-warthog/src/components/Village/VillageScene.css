@@ -1,4 +1,4 @@
-/* The living village. Only opacity and transform ever change, because those don't make the browser draw the page again. */
+/* The living village. While it stands, only opacity and transform change, because those don't make the browser draw the page again. */
 .village { position: absolute; inset: 0; }
 /* The same size and place as the picture under it, which covers the page with object-fit. */
 .village-stage {
@@ -58,7 +58,12 @@
 
 /* ── Chimneys ── */
 .village-smoke { position: absolute; }
-.village-chimney { position: absolute; inset: 0; width: 100%; height: 100%; }
+.village-chimney { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 4s ease-in-out; }
+/* They stand in front of the shade, so they darken by themselves, as much as the houses do. */
+.village-dawn .village-chimney { filter: brightness(0.72); }
+.village-day .village-chimney { filter: brightness(0.86); }
+.village-dusk .village-chimney { filter: brightness(0.62) saturate(1.1); }
+.village-night .village-chimney { filter: brightness(0.38) saturate(0.8) hue-rotate(-12deg); }
 .village-smoke i { position: absolute; left: 0; top: -25%; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(236, 230, 250, 0.75), rgba(214, 206, 238, 0.35) 55%, transparent); opacity: 0; animation: village-smoke 11s linear infinite; }
 .village-night .village-smoke i { background: radial-gradient(closest-side, rgba(176, 178, 222, 0.6), rgba(150, 152, 204, 0.28) 55%, transparent); }
 @keyframes village-smoke {
@@ -74,7 +79,7 @@
 .village.still .village-smoke i:nth-of-type(n + 2) { display: none; }
 .village.still .village-smoke i { opacity: 0.8; }
 @media (prefers-reduced-motion: reduce) {
-  .village-sky > div, .village-shade { transition: none; }
+  .village-sky > div, .village-shade, .village-chimney { transition: none; }
   .village :is(b, i) { animation: none; }
   .village-window b { opacity: 0; }
   .village-smoke i:nth-of-type(n + 2) { display: none; }
