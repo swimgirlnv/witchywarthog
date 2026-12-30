@@ -2,7 +2,7 @@
   position: fixed;
   top: 12px;
   left: 50%;
-  z-index: 2000;
+  z-index: 2050;
   display: grid;
   gap: 8px;
   width: max-content;
@@ -32,4 +32,11 @@
   color: #241733;
   font-weight: 700;
   cursor: pointer;
+}
+
+.live-notices button.quiet { border: 1px solid #f0c040; background: transparent; color: #fff; }
+
+@media (max-width: 560px) {
+  .live-notices { width: calc(100vw - 24px); }
+  .live-notices p { flex-wrap: wrap; }
 }

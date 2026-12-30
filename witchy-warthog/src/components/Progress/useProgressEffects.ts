@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } from '../../progress';
 import { remarkOn } from '../../ai/remarks';
+import { readingTime } from '../../ai/useRivalTalk';
 import type { GameState, Player } from '../../contexts/GameStateContext';
 import { playMomentSounds, playTurnSound } from '../../sound/progressSounds';
 import type { Flairs } from '../Flair/FlairContext';
@@ -28,14 +29,16 @@ export interface Note {
   pieces?: string[];
   kingdom?: string;
   text?: string;
+  // When it goes away.
+  until: number;
 }
 
 const ACHIEVEMENT_TITLE = '🏅 Achievement!';
 const BANNER_MS = 2000;
 const FINAL_BANNER_MS = 3800;
 const NOTE_MS = 2800;
-// Long enough to read what a rival says next to what they did.
-const QUOTE_MS = 5000;
+// The game waits until a line can be read, and then it stays a little longer.
+const QUOTE_EXTRA_MS = 3000;
 const DECK_NOTE_MS = 5000;
 // A card lands before the turn moves on.
 const SPARK_WAIT_MS = 600;
@@ -93,6 +96,7 @@ export const useProgressEffects = (flairs: Flairs) => {
   const whenBoardInView = useBoardInView();
   const [banner, setBanner] = useState<Banner | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
+  const latestNotes = useRef<Note[]>([]);
   const [justEnded, setJustEnded] = useState(false);
 
   // Before painting, so that the final scores don't flash up ahead of their reveal.
@@ -137,19 +141,26 @@ export const useProgressEffects = (flairs: Flairs) => {
       }, isOwn ? Infinity : RIVAL_NEWS_MS);
     }
 
-    const addNote = (note: Omit<Note, 'id'>, ms: number) => {
+    const addNote = (note: Omit<Note, 'id' | 'until'>, ms: number) => {
       const id = nextId.current++;
       // A rival isn't cut off by the summary of the same turn.
-      setNotes(current => [...current.filter(({ anchor }) => anchor !== note.anchor),
-        { id, quote: current.find(({ anchor }) => anchor === note.anchor)?.quote, ...note }]);
-      after(ms, () => setNotes(current => current.filter(other => other.id !== id)));
+      const now = Date.now();
+      const old = latestNotes.current.find(({ anchor, quote: line, until }) => anchor === note.anchor && line && until > now);
+      const until = Math.max(now + ms, note.quote ? 0 : old?.until ?? 0);
+      latestNotes.current = [...latestNotes.current.filter(({ anchor }) => anchor !== note.anchor), { id, quote: old?.quote, ...note, until }];
+      setNotes(latestNotes.current);
+      after(until - now, () => {
+        latestNotes.current = latestNotes.current.filter(other => other.id !== id);
+        setNotes(latestNotes.current);
+      });
     };
     const { turn } = progress;
     const remark = previous && remarkOn(previous.latest, gameState);
     const speaker = remark && gameState.players.find(({ id }) => id === remark.playerId);
     const quote = speaker ? { quote: { player: speaker, line: remark.line } } : {};
+    const quoteMs = remark ? readingTime(remark.line) + QUOTE_EXTRA_MS : 0;
     const isInRecap = Boolean(turn && speaker?.id === turn.fromId && turn.recap.length > 0);
-    if (speaker && !isInRecap) addNote({ anchor: `player-${speaker.id}`, kingdom: speaker.name, ...quote }, QUOTE_MS);
+    if (speaker && !isInRecap) addNote({ anchor: `player-${speaker.id}`, kingdom: speaker.name, ...quote }, quoteMs);
     if (turn && viewerPlayerId && turn.fromId !== turn.toId) {
       showRival(turn.toId);
       after(progress.moments.length > 0 ? SPARK_WAIT_MS : 0, () => passSpark(turn.fromId, turn.toId));
@@ -160,7 +171,7 @@ export const useProgressEffects = (flairs: Flairs) => {
           pieces: turn.recap,
           kingdom: gameState.players.find(({ id }) => id === turn.fromId)?.name,
           ...(isInRecap ? quote : {}),
-        }, isInRecap ? QUOTE_MS : NOTE_MS);
+        }, isInRecap ? quoteMs : NOTE_MS);
       }
     }
     progress.lowDecks.filter(({ left }) => left > 0).forEach(({ name, left }) => addNote({

@@ -9,10 +9,13 @@ interface ActionBarProps {
   onChoose: (action: ActionType) => void;
   // Set for a player who has cast Divination.
   onEnterDungeon?: () => void;
+  // The player is waiting, so the actions only line up a move.
+  isPlan?: boolean;
 }
 
-const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon }) => (
-  <div className={`ww-actions ${onEnterDungeon ? 'seven' : ''}`} role="group" aria-label="Choose one action">
+const ActionBar: React.FC<ActionBarProps> = ({ onChoose, onEnterDungeon, isPlan = false }) => (
+  <div className={`ww-actions ${onEnterDungeon ? 'seven' : ''} ${isPlan ? 'planning' : ''}`} role="group" aria-label={isPlan ? 'Plan your next move' : 'Choose one action'}>
+    {isPlan && <p className="ww-actions-title">Plan your next move</p>}
     {ACTIONS.map(({ type, icon, label, cost, help }) => (
       <Tooltip
         key={type}

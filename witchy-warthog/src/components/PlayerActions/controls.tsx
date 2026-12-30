@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import type { ResourceOptions } from '../../contexts/GameStateContext';
+import { ActionWindow } from './ActionWindow';
 import { REAGENT_INFO, reagentEntries, reagentTotal } from '../ui/gameInfo';
 
 export const Stepper: React.FC<{
@@ -50,9 +51,14 @@ export const PaymentChoice = <T extends string>({ options, value, onChange }: {
   </div>
 );
 
-export const ConfirmButton: React.FC<{ onClick: () => void; disabled?: boolean; children: React.ReactNode }> = props => (
-  <button type="button" className="ww-confirm" {...props} />
-);
+export const ConfirmButton: React.FC<{ onClick: () => void; disabled?: boolean; children: React.ReactNode }> = ({ disabled, children, ...props }) => {
+  const { isPlan, isSettling } = useContext(ActionWindow);
+  return (
+    <button type="button" className="ww-confirm" disabled={disabled || isSettling} {...props}>
+      {isPlan && !disabled && 'Plan: '}{children}
+    </button>
+  );
+};
 
 // Lets the player pick some of a set of reagents, up to a limit.
 export const ReagentPicker: React.FC<{

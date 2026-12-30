@@ -8,7 +8,6 @@ import './Flair.css';
 
 interface OptionsProps<T> {
   legend: string;
-  note: string;
   styles: T[];
   selectedId: string;
   stats: PlayerStats;
@@ -17,13 +16,12 @@ interface OptionsProps<T> {
 }
 
 const Options = <T extends Unlockable & { name: string }>({
-  legend, note, styles, selectedId, stats, onSelect, children,
+  legend, styles, selectedId, stats, onSelect, children,
 }: OptionsProps<T>) => {
   const selected = styles.find(style => style.id === selectedId) ?? styles[0];
   return (
     <fieldset>
       <legend>{legend}</legend>
-      <p className="profile-note">{note}</p>
       <div className="flair-options">
         {styles.map(style => {
           const unlocked = isUnlocked(style, stats);
@@ -58,7 +56,6 @@ const FlairPicker: React.FC<Props> = ({ cardBack, circle, stats, onChange }) => 
   <>
     <Options
       legend="Card back"
-      note="Colors the decks on your board, and the cards you take on everyone's."
       styles={CARD_BACK_STYLES}
       selectedId={cardBack}
       stats={stats}
@@ -72,7 +69,6 @@ const FlairPicker: React.FC<Props> = ({ cardBack, circle, stats, onChange }) => 
     </Options>
     <Options
       legend="Magic circle"
-      note="Colors the star when you cast a spell and in your windows. The rest keeps the color of the school or your kingdom."
       styles={CIRCLE_STYLES}
       selectedId={circle}
       stats={stats}

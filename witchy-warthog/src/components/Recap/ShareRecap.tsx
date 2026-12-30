@@ -41,7 +41,7 @@ const ShareRecap: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const copy = async () => {
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture!.blob })]);
-      setNote('Copied! Paste it into a message.');
+      setNote('Copied!');
     } catch {
       setNote('Copying didn\'t work. You can save the picture instead.');
     }
@@ -50,7 +50,6 @@ const ShareRecap: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   return (
     <Dialog
       title="Share your game"
-      hint="The picture shows kingdoms, never anyone's own name."
       size="medium"
       onClose={onClose}
       footer={(

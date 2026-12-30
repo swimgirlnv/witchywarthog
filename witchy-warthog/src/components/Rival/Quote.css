@@ -19,6 +19,27 @@ img.ww-portrait { border-radius: 50%; background: #fff6e2; object-fit: cover; bo
 .ww-quote-line::before { content: ''; position: absolute; left: -7px; top: 50%; margin-top: -6px; border: solid transparent; border-width: 6px 8px 6px 0; border-right-color: #fffaf0; }
 .ww-quote-line strong, .ww-note[data-kingdom] .ww-quote-line strong { display: block; color: var(--ww-ink); }
 .ww-quote-line q { font-family: var(--ww-serif); font-style: italic; }
+/* The notes on the board let clicks through, but not here. */
+.ww-quote-line .ww-quote-next {
+  float: right;
+  margin: 2px -4px -2px 8px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ww-ink);
+  color: #fffaf0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.ww-quote-line .ww-quote-next:hover { background: #5b2d8e; }
+
+.ww-talk { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ww-talk li { display: flex; align-items: center; gap: 12px; }
+.ww-talk .ww-quote { flex: 1; min-width: 0; }
+.ww-talk .ww-quote-line { background: #fff; box-shadow: 0 0 0 1px rgba(100, 74, 46, 0.3); }
+.ww-talk-round { flex: 0 0 auto; font-size: 0.8rem; opacity: 0.75; }
 
 .ww-duel-players .ww-quote { flex: 1 0 100%; margin-top: 7px; }
 .ww-duel-players .ww-quote-line { background: #fff; box-shadow: 0 0 0 1px rgba(100, 74, 46, 0.3); }

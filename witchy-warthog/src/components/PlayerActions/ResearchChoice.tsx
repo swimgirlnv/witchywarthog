@@ -7,7 +7,7 @@ import GameCard from '../ui/GameCard';
 import { ConfirmButton } from './controls';
 
 // The last step of a familiar's New Research power. The player has to keep a spell to go on.
-const ResearchChoice: React.FC<{ onDone: (message: string) => void }> = ({ onDone }) => {
+const ResearchChoice: React.FC<{ onDone: (message: string) => void; onLook: (cardId: string) => void }> = ({ onDone, onLook }) => {
   const { gameState, takeTurn } = useGameState();
   const [spellId, setSpellId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +29,7 @@ const ResearchChoice: React.FC<{ onDone: (message: string) => void }> = ({ onDon
     >
       <div className="ww-offer">
         {gameState.spellsOnOffer.map(card => (
-          <GameCard key={card.id} kind="spell" card={card} size="large" selected={card.id === spellId} onClick={() => setSpellId(card.id)} />
+          <GameCard key={card.id} kind="spell" card={card} size="large" selected={card.id === spellId} onClick={() => { setSpellId(card.id); onLook(card.id); }} />
         ))}
       </div>
       {error && <ErrorModal message={error} onClose={() => setError(null)} />}

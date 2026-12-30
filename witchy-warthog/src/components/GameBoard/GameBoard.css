@@ -406,6 +406,7 @@ body:has(.ww-dialog-overlay) { overflow: hidden; }
 .ww-dialog-medium { max-width: 680px; }
 .ww-dialog-large { max-width: 1020px; }
 .ww-dialog-header { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px 12px; border-bottom: 1px solid rgba(100, 74, 46, 0.3); }
+.ww-dialog-header > div:has(> h2:only-child) { align-self: center; }
 .ww-dialog-header h2 { font-family: var(--ww-serif); font-size: 1.5rem; }
 .ww-dialog-header > div { flex: 1; min-width: 0; }
 .ww-dialog-icon { flex: 0 0 auto; align-self: center; width: 54px; height: 54px; object-fit: contain; }
