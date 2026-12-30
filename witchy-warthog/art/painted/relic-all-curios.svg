@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M18 62L54 62L56 66L16 66Z" />
+    <path t="cel" fill="#a874f0" ink="1.2" lit="1" sun="-90" far="#40207c" d="M20 65L52 65L55 71Q36 74 17 71Z" />
+    <path t="cel" fill="#ffe8a0" a="80" ink="1.4" lit="1.4" sun="-60" glint="#fffbe0" far="#c87830" d="M10 62Q12 53 26 53L50 53Q53 44 54 36Q56 28 63 30Q70 33 67 43Q64 60 52 62Z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="2.6" stroke-linecap="round" d="M59 31Q58 24 55 21" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="2.6" stroke-linecap="round" d="M65 32Q67 25 70 23" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M55 17.2a2.8 2.8 0 1 0 .1 0Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M70 19.2a2.8 2.8 0 1 0 .1 0Z" />
+    <path t="flat" fill="#160c22" stroke="#160c22" stroke-width="0.4" stroke-linejoin="round" d="M61.5 36.8a1.2 1.2 0 1 0 .1 0Z" />
+    <path t="flat" fill="none" stroke="#160c22" stroke-width="1.2" stroke-linecap="round" d="M62 45Q65 46.500 67 43.500" />
+    <path t="cel" fill="#ffdc74" a="70" ink="1.5" lit="2" sun="-50" glint="#fffbe0" cool="#ff98e0" coolsun="185" coolwide="1.5" dark="2.4" far="#a8481c" d="M30 16a20 20 0 1 0 .1 0Z" />
+    <path t="flat" fill="none" stroke="#7c3510" stroke-width="2.4" stroke-linecap="round" d="M30 36Q34 32 36 37Q36 44 28 43Q20 40 22 32Q26 24 35 26Q45 30 44 41Q41 51 30 52" />
+    <path t="cel" fill="#58d0b8" ink="1.2" lit="1" sun="-50" far="#18486c" d="M22 5L40 5L40 18Q31 20 22 18Z" />
+    <path t="cel" fill="#ff8cc4" ink="0.8" lit="0" dark="0" far="#98206c" d="M29 5L33 5L33 19L29 19Z" />
+    <path t="cel" fill="#ffb0d8" ink="1" lit="0.5" a="-156" far="#b02c80" d="M31.0 6.0C29.6 0.9 25.3 -2.4 20.0 1.0C20.9 7.2 26.3 8.3 31.0 6.0Z" />
+    <path t="cel" fill="#ffb0d8" ink="1" lit="0.5" a="-24" far="#b02c80" d="M31.0 6.0C35.7 8.3 41.1 7.2 42.0 1.0C36.7 -2.4 32.4 0.9 31.0 6.0Z" />
+    <path t="cel" fill="#ffb0d8" ink="0.9" lit="0.4" far="#b02c80" d="M31 3.1a2.4 2.4 0 1 0 .1 0Z" />
+  </g>
+</svg>

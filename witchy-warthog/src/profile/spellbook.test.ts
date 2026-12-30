@@ -9,7 +9,7 @@ import { allSpells } from '../cardLists/spells';
 import { allTowers } from '../cardLists/towers';
 import { allWizards } from '../cardLists/wizards';
 import { art } from '../components/ui/art';
-import { BOOK_SIZE, CARDS_PER_PAGE, CHAPTERS, PAGES, addedSince, collectedTotal, firstPageOf, playedCards } from './spellbook';
+import { BOOK_SIZE, CARDS_PER_PAGE, CHAPTERS, PAGES, QUEST_CHAPTER, addedSince, collectedTotal, firstPageOf, playedCards, wonQuests } from './spellbook';
 
 const player = () => buildInitialGameState([{ uid: 'p0', name: 'Azure' }]).players[0];
 
@@ -51,6 +51,25 @@ describe('the spellbook', () => {
   it('counts what was added after a moment', () => {
     const [first, second] = CHAPTERS[0].entries;
     expect(addedSince({ [first.id]: 5, [second.id]: 9, unknown: 9 }, 5)).toBe(1);
+  });
+
+  it('has a place for every secret quest, apart from the cards', () => {
+    const quests = Object.fromEntries(QUEST_CHAPTER.entries.map(({ id }) => [id, 9]));
+    expect(Object.keys(quests)).toHaveLength(16);
+    expect(collectedTotal(quests)).toBe(0);
+    expect(addedSince(quests, 5)).toBe(0);
+    expect(addedSince(quests, 5, [QUEST_CHAPTER])).toBe(16);
+    expect(firstPageOf('quests') % 2).toBe(0);
+  });
+
+  it('writes down a secret quest once it was completed in a finished game', () => {
+    const rich = { ...player(), secretQuest: 'dragon-hoard-short' };
+    rich.resources = { ...rich.resources, gold: 5 };
+    expect(wonQuests({ gameEnded: true }, rich)).toEqual(['quest-dragon-hoard']);
+    expect(wonQuests({ gameEnded: false }, rich)).toEqual([]);
+    expect(wonQuests({ gameEnded: true, endedEarly: true }, rich)).toEqual([]);
+    expect(wonQuests({ gameEnded: true }, { ...rich, secretQuest: 'dragon-hoard' })).toEqual([]);
+    expect(wonQuests({ gameEnded: true }, player())).toEqual([]);
   });
 
   it('has a small copy of every picture', () => {

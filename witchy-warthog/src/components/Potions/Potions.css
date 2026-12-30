@@ -42,6 +42,7 @@
 .brew-recipe img { width: 28px; height: 28px; object-fit: contain; }
 .brew-details small { margin-left: 12px; color: var(--ww-ink-soft); font-size: 0.875rem; white-space: nowrap; }
 
+.brew-trophy { margin-top: 14px; }
 .ww-dialog .brew-count { width: max-content; margin: 14px 0 8px; padding: 3px 12px; border-radius: 99px; background: rgba(14, 16, 38, 0.84); color: #fff8e6; font-size: 0.9rem; }
 .brew-shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 4px; }
 /* Each row stands on a plank. */
@@ -65,6 +66,12 @@
   .brew-details { grid-template-columns: 84px minmax(0, 1fr); min-height: 0; }
 }
 .brew.still :is(.cauldron-art, .cauldron-art *) { animation: none; }
+
+/* ── On the profile page ── */
+.potion-shelf .trophy > img { width: 62px; margin-top: 10px; transform-origin: 50% 97%; filter: drop-shadow(0 0 7px rgba(255, 236, 170, 0.45)); }
+.potion-shelf .trophy .trophy-label strong { color: #ffe08a; }
+.potion-shelf .trophy:is(:hover, :focus) > img { animation: relic-wobble 0.75s ease-out; }
+@media (prefers-reduced-motion: reduce) { .potion-shelf .trophy > img { animation: none !important; } }
 
 /* ── What the potions do ── */
 .potion-effects { position: fixed; inset: 0; z-index: 2190; overflow: hidden; contain: strict; pointer-events: none; }

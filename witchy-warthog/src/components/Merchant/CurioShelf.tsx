@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { CURIOS, type CurioShelf as Shelf } from '../../merchant';
+import { KEEPSAKES, starsOf, wonKeepsakes } from '../../profile/keepsakes';
+import type { PlayerStats } from '../../profile/stats';
 import { playSound } from '../../sound/sound';
 import Tooltip from '../ui/Tooltip';
 import CurioDrawing from './CurioDrawing';
 
-// The merchant's gifts on the profile page. They have opinions.
-const CurioShelf: React.FC<{ shelf?: Shelf }> = ({ shelf = {} }) => {
+// What was won in games and the merchant's gifts, on the profile page. They have opinions.
+const CurioShelf: React.FC<{ stats: PlayerStats; shelf?: Shelf }> = ({ stats, shelf = {} }) => {
   const [touched, setTouched] = useState<{ id: string; count: number } | null>(null);
-  const owned = CURIOS.filter(({ id }) => id in shelf);
+  const owned = [...wonKeepsakes(stats), ...CURIOS.filter(({ id }) => id in shelf)];
   if (owned.length === 0) return null;
   const speaker = owned.find(({ id }) => id === touched?.id);
   const touch = (id: string) => {
@@ -16,14 +18,14 @@ const CurioShelf: React.FC<{ shelf?: Shelf }> = ({ shelf = {} }) => {
   };
   return (
     <section className="hall-panel trophy-shelf curio-shelf">
-      <h2>Curiosities <span className="hall-count">{owned.length} of {CURIOS.length}</span></h2>
+      <h2>Curiosities <span className="hall-count">{owned.length} of {KEEPSAKES.length + CURIOS.length}</span></h2>
       <ul>
         {owned.map(curio => (
           <li key={curio.id}>
             <Tooltip content={<><strong>{curio.name}</strong><p>{curio.description}</p></>}>
               <button type="button" className="trophy" onClick={() => touch(curio.id)} aria-label={`${curio.name}. ${curio.description}`}>
                 <span key={touched?.id === curio.id ? touched.count : 'still'} className={touched?.id === curio.id ? 'curio-touched' : undefined}>
-                  <CurioDrawing id={curio.id} />
+                  <CurioDrawing id={curio.id} stars={starsOf(stats)} />
                 </span>
                 <span className="trophy-plank" />
                 <span className="trophy-label" aria-hidden="true"><strong>{curio.name}</strong></span>

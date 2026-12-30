@@ -3,7 +3,7 @@ import { signOut } from 'firebase/auth';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
-import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../profile/hooks';
+import { useAuthUser, useMyProfile, usePlayerCard, useRequest, useSpellbook } from '../../profile/hooks';
 import { flairOf } from '../../profile/flair';
 import { companionOf } from '../../profile/familiars';
 import { growthOf, type Trick } from '../../profile/growth';
@@ -19,6 +19,7 @@ import { KINGDOMS } from '../JoinGame/kingdoms';
 import Companion from '../WizardRoom/Companion';
 import FamiliarGrowth from '../WizardRoom/FamiliarGrowth';
 import CurioShelf from '../Merchant/CurioShelf';
+import PotionShelf from '../Potions/PotionShelf';
 import SpellbookPanel from '../Spellbook/SpellbookPanel';
 import Wardrobe from '../WizardRoom/Wardrobe';
 import Tower from '../WizardRoom/Tower';
@@ -152,6 +153,20 @@ const StatsPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
   );
 };
 
+// Everything this player has collected.
+const Shelves: React.FC<{ uid: string; profile: Profile | null; stats: PlayerStats }> = ({ uid, profile, stats }) => {
+  // The closed book beside it starts a new one where there is none, see SpellbookPanel.
+  const { book } = useSpellbook(uid, false);
+  const { potions, curios, secrets } = profile ?? {};
+  return (
+    <>
+      <TrophyShelf belongings={{ stats, potions, curios, book }} secrets={secrets} />
+      <CurioShelf stats={stats} shelf={curios} />
+      <PotionShelf potions={potions} />
+    </>
+  );
+};
+
 const LOAD_ERROR = 'Profiles are not available right now. You can still play, and try again later.';
 
 const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
@@ -168,8 +183,7 @@ const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
             ? <ProfileEditor uid={uid} profile={profile} stats={card.stats} startAtFamiliar={editing === 'familiar'} onClose={() => setEditing(null)} />
             : <button type="button" className="profile-btn" onClick={() => setEditing('profile')}>Edit profile</button>}
         </Header>
-        <TrophyShelf stats={card.stats} secrets={card.profile?.secrets} />
-        <CurioShelf shelf={card.profile?.curios} />
+        <Shelves uid={uid} profile={card.profile} stats={card.stats} />
         <StatsPanel stats={card.stats} />
         <RecentGames uid={uid} />
       </div>
@@ -193,8 +207,7 @@ export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid
         <Header profile={card.profile} stats={card.stats}>
           <AddFriendButton uid={viewerUid} otherUid={uid} showStatus />
         </Header>
-        <TrophyShelf stats={card.stats} secrets={card.profile?.secrets} />
-        <CurioShelf shelf={card.profile?.curios} />
+        <Shelves uid={uid} profile={card.profile} stats={card.stats} />
         <StatsPanel stats={card.stats} />
       </div>
       <div className="profile-side">

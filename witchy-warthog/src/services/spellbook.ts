@@ -1,6 +1,6 @@
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, runTransaction, setDoc } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
-import { playedCards, type Spellbook } from '../profile/spellbook';
+import { playedCards, wonQuests, type Spellbook } from '../profile/spellbook';
 import { listenToDoc } from './live';
 
 const PAST_GAMES = 30;
@@ -27,7 +27,7 @@ const cardsFromPastGames = async (uid: string): Promise<Spellbook> => {
       const gameState = (await getDoc(doc(db, roomCollection, roomCode))).data()?.gameState;
       const player = gameState?.players.find((other: { id: string }) => other.id === uid);
       if (!player || (gameState.startedAt ?? 0) !== startedAt) return {};
-      return Object.fromEntries(playedCards(player).map(id => [id, finishedAt]));
+      return Object.fromEntries([...playedCards(player), ...wonQuests(gameState, player)].map(id => [id, finishedAt]));
     } catch {
       // One game that can't be read must not cost the player the others.
       return {};

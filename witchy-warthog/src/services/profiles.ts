@@ -5,6 +5,7 @@ import { listenToDoc, listenToQuery } from './live';
 import type { CurioShelf } from '../merchant';
 import { companionOf, type CompanionId } from '../profile/familiars';
 import { growFamiliar, growthOf } from '../profile/growth';
+import { wonKeepsakes } from '../profile/keepsakes';
 import type { Outfit, Slot } from '../profile/outfit';
 import { earnedBadges, renownOf } from '../profile/rewards';
 import { applyResult, emptyStats, gameIdFor, type GameResult, type PlayerStats } from '../profile/stats';
@@ -43,6 +44,8 @@ export interface Profile extends ProfileEdits {
 export interface GameReward {
   badgeIds: string[];
   renown: number;
+  // Ids from profile/keepsakes.ts. Missing when there are none.
+  keepsakeIds?: string[];
   // The familiar that was along, and its level before and after. Missing without one, and on games saved before they could grow.
   familiar?: { id: CompanionId; from: number; to: number };
 }
@@ -138,10 +141,12 @@ export const recordGame = async (uid: string, result: GameResult): Promise<GameR
     const familiarId = companionOf(profileSnap.data()?.familiar)?.id;
     const after = growFamiliar(before, applyResult(before, result), familiarId);
     const alreadyEarned = earnedBadges(before).map(badge => badge.id);
+    const keepsakeIds = wonKeepsakes(after).filter(({ isWon }) => !isWon(before)).map(({ id }) => id);
     const reward: GameReward = {
       badgeIds: earnedBadges(after).map(badge => badge.id).filter(id => !alreadyEarned.includes(id)),
       renown: renownOf(after) - renownOf(before),
       // Firestore rejects undefined values.
+      ...(keepsakeIds.length > 0 ? { keepsakeIds } : {}),
       ...(familiarId ? { familiar: { id: familiarId, from: growthOf(before, familiarId).level, to: growthOf(after, familiarId).level } } : {}),
     };
     transaction.set(gameRef, {

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 84 78" width="224" unit="78">
+  <g id="still">
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1" far="#c8741c" d="M18 62L54 62L56 66L16 66Z" />
+    <path t="cel" fill="#a874f0" ink="1.2" lit="1" sun="-90" far="#40207c" d="M20 65L52 65L55 71Q36 74 17 71Z" />
+    <path t="cel" fill="#ffdc74" lit="1.2" sun="-70" glint="#fffbe0" dark="1.5" ink="1.1" far="#c8741c" d="M34 34L38 34L39 63L33 63Z" />
+    <path t="cel" fill="#ff8cc4" ink="1.1" lit="0.8" a="-126" far="#98206c" d="M22.0 18.0C22.3 9.6 17.4 0.3 8.0 -1.0C6.4 8.4 13.9 15.8 22.0 18.0Z" />
+    <path t="cel" fill="#ff8cc4" ink="1.1" lit="0.8" a="-54" far="#98206c" d="M50.0 18.0C58.1 15.8 65.6 8.4 64.0 -1.0C54.6 0.3 49.7 9.6 50.0 18.0Z" />
+    <path t="cel" fill="#78c8ff" ink="1.1" lit="0.8" a="-105" far="#2c50b0" d="M28.0 16.0C31.6 9.4 31.0 0.6 23.0 -3.0C17.8 4.1 21.6 12.0 28.0 16.0Z" />
+    <path t="cel" fill="#78c8ff" ink="1.1" lit="0.8" a="-75" far="#2c50b0" d="M44.0 16.0C50.4 12.0 54.2 4.1 49.0 -3.0C41.0 0.6 40.4 9.4 44.0 16.0Z" />
+    <path t="cel" fill="#9c60f0" a="70" ink="1.5" lit="2" sun="-60" glint="#f0d8ff" cool="#58d8ff" coolsun="185" coolwide="1.6" dark="2.2" far="#2c1470" d="M2 17Q18 8 36 16Q54 8 70 17Q72 34 58 43Q46 48 36 38Q26 48 14 43Q0 34 2 17Z" />
+    <path t="stroke" fill="#ffdc74" size="2.6" rim="0" ink="0.8" d="M5 20Q19 12 36 20Q53 12 67 20" />
+    <path t="cel" fill="#3c1c68" ink="1.2" lit="0" dark="0" far="#12061f" d="M12 30Q20 20 28 28Q22 37 12 30Z" />
+    <path t="cel" fill="#3c1c68" ink="1.2" lit="0" dark="0" far="#12061f" d="M60 30Q52 20 44 28Q50 37 60 30Z" />
+    <path t="cel" fill="#a0fff0" lit="0.9" sun="-110" glint="#ffffff" dark="1.2" ink="1" far="#1880a0" d="M36 12L41 19L36 27L31 19Z" />
+  </g>
+  <g id="moving">
+    <path t="glow" fill="#ffe890" ink="0.3" d="M21.00 25.30L21.75 27.46L24.04 27.51L22.22 28.90L22.88 31.09L21.00 29.78L19.12 31.09L19.78 28.90L17.96 27.51L20.25 27.46Z" />
+    <path t="glow" fill="#ffe890" ink="0.3" d="M51.00 25.30L51.75 27.46L54.04 27.51L52.22 28.90L52.88 31.09L51.00 29.78L49.12 31.09L49.78 28.90L47.96 27.51L50.25 27.46Z" />
+  </g>
+</svg>

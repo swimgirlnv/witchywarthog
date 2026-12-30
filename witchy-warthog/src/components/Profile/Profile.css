@@ -190,6 +190,8 @@
   text-align: center;
 }
 
+.badge .curio { width: 84px; margin-bottom: 6px; }
+
 .badge.earned {
   border-color: #f0c040;
   background: rgba(240, 192, 64, 0.12);

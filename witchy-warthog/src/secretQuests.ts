@@ -66,9 +66,13 @@ const DESIGNS: Design[] = [
   },
 ];
 
+const SHORT = '-short';
+// The same quest in a game of full length.
+export const fullQuestId = (id: string) => (id.endsWith(SHORT) ? id.slice(0, -SHORT.length) : id);
+
 const questsFor = (length: 0 | 1): SecretQuest[] => DESIGNS.map(({ goals, describe, id, count, ...rest }) => {
   const goal = goals[length];
-  return { ...rest, id: length === 0 ? id : `${id}-short`, goal, description: describe(goal), count: player => count(player, goal) };
+  return { ...rest, id: length === 0 ? id : `${id}${SHORT}`, goal, description: describe(goal), count: player => count(player, goal) };
 });
 
 export const SECRET_QUESTS = questsFor(0);
@@ -83,6 +87,9 @@ export const dealSecretQuests = (state: GameState) => {
   const quests = shuffleArray(state.roundLimit && state.roundLimit <= SHORT_ROUNDS ? SHORT_SECRET_QUESTS : SECRET_QUESTS);
   state.players.forEach((player, index) => { player.secretQuest = quests[index % quests.length].id; });
 };
+
+export const questById = (id: string): SecretQuest | undefined => ALL_QUESTS.get(id);
+export const shortQuestOf = (id: string): SecretQuest | undefined => ALL_QUESTS.get(`${id}${SHORT}`);
 
 export const secretQuestOf = ({ secretQuest }: Player): SecretQuest | undefined => ALL_QUESTS.get(secretQuest ?? '');
 

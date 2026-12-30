@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
-  BOOK_SIZE, CHAPTERS, PAGES, collectedIn, collectedTotal, firstPageOf, isCollected, type BookPage, type Chapter, type Spellbook,
+  ALL_CHAPTERS, BOOK_SIZE, PAGES, QUEST_CHAPTER, collectedIn, collectedTotal, firstPageOf, isCollected, type BookPage, type Chapter, type Spellbook,
 } from '../../profile/spellbook';
 import { WILD, schools } from '../../cardLists/schools';
 import { playSound } from '../../sound/sound';
@@ -18,7 +18,7 @@ const watchNarrow = (listener: () => void) => {
 const useOnePage = () => useSyncExternalStore(watchNarrow, () => NARROW.matches);
 
 const SWIPE_PX = 45;
-const CHAPTER_ICONS: Record<string, string> = { wizards: icon('recruit'), towers: icon('build'), treasures: icon('delve') };
+const CHAPTER_ICONS: Record<string, string> = { wizards: icon('recruit'), towers: icon('build'), treasures: icon('delve'), quests: painted('wax-plain')! };
 
 const emblemOf = ({ id, school }: Chapter) =>
   school ? art([...schools, WILD].find(({ name }) => name === school)!.image) : CHAPTER_ICONS[id];
@@ -96,6 +96,7 @@ const Book: React.FC<BookProps> = ({ book, owner, seenAt }) => {
           <img src={painted('spellbook-closed')} alt="" />
           <h2>The Spellbook of <span>{owner}</span></h2>
           <p>{collectedTotal(book)} of {BOOK_SIZE} cards</p>
+          <p>{collectedIn(book, QUEST_CHAPTER.entries)} of {QUEST_CHAPTER.entries.length} secret quests</p>
         </div>
       );
     }
@@ -150,7 +151,7 @@ const Book: React.FC<BookProps> = ({ book, owner, seenAt }) => {
   return (
     <div className="spellbook">
       <nav className="book-tabs" aria-label="Chapters">
-        {CHAPTERS.map(chapter => {
+        {ALL_CHAPTERS.map(chapter => {
           const first = firstPageOf(chapter.id);
           const isOpen = openPages.some(page => { const shownPage = PAGES[page]; return shownPage.kind === 'cards' && shownPage.chapter === chapter; });
           const hasNew = chapter.entries.some(({ id }) => isNew(id) && !shown.has(id));
@@ -160,7 +161,7 @@ const Book: React.FC<BookProps> = ({ book, owner, seenAt }) => {
               type="button"
               className={`${isOpen ? 'open' : ''} ${hasNew && !isOpen ? 'has-new' : ''}`}
               aria-current={isOpen || undefined}
-              aria-label={`${chapter.title}, ${collectedIn(book, chapter.entries)} of ${chapter.entries.length}${hasNew ? ', new cards' : ''}`}
+              aria-label={`${chapter.title}, ${collectedIn(book, chapter.entries)} of ${chapter.entries.length}${hasNew ? ', something new' : ''}`}
               title={chapter.title}
               onClick={() => { if (!isOpen) goTo(first); }}
             >

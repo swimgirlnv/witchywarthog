@@ -2,7 +2,7 @@ import React from 'react';
 import { Painted, painted, type Box } from '../ui/painted';
 import './WizardRoom.css';
 
-// A potion or relic for each badge and hidden trophy, by its id, and the color it glows in. Each is painted from art/painted/relic-<id>.svg.
+// A potion or relic for each badge, collection and hidden trophy, by its id, and the color it glows in. Each is painted from art/painted/relic-<id>.svg.
 export const RELIC_GLOWS: Record<string, string> = {
   'first-game': '#3fe0dc', // A round flask with a paw print.
   'games-10': '#ffb84a', // A candle that has burned for a while.
@@ -24,6 +24,12 @@ export const RELIC_GLOWS: Record<string, string> = {
   'all-kingdoms': '#ffd34d', // One jewel for each kingdom.
   campaign: '#ffcf6a', // The warthog's own hat.
   queen: '#ff8ad0', // The Queen's golden horseshoe.
+  'daily-win': '#ffc05a', // A page of the calendar with a star on it.
+  'all-potions': '#ffd0f0', // Every potion in one bottle.
+  'all-curios': '#ffd34d', // The merchant's snail, in gold.
+  'all-cards': '#ffe890', // An open book that shines.
+  'all-quests': '#b98cff', // A mask that isn't telling.
+  'familiar-legend': '#6fdcff', // A golden paw on a shield.
   'secret-cat': '#ffb0d8', // A bell from the cat's collar.
   'secret-firefly': '#d8ff5a', // Fireflies in a jar.
   'secret-snow': '#a9dcff', // Winter under glass.
@@ -46,6 +52,11 @@ const MOTIONS: Record<string, string> = {
   'secret-firefly': 'twinkle',
   campaign: 'twinkle',
   queen: 'twinkle',
+  'daily-win': 'twinkle',
+  'all-potions': 'twinkle',
+  'all-cards': 'twinkle',
+  'all-quests': 'twinkle',
+  'familiar-legend': 'twinkle',
   'holiday-new-year': 'twinkle',
   'holiday-valentine': 'bubble',
   'holiday-halloween': 'flame',
