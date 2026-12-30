@@ -9,6 +9,7 @@ describe('share links', () => {
 
   it('fall back to the games page', () => {
     expect(returnPathOf(null)).toBe('/join');
+    expect(returnPathOf(returnState('/daily'))).toBe('/daily');
     expect(returnPathOf(returnState('//evil.example'))).toBe('/join');
   });
 });

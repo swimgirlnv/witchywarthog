@@ -17,6 +17,7 @@ import {
 } from '../rules';
 import { claimAchievements } from '../scoring';
 import { FAMILIAR_POWERS, familiarPowerIsOpen, isInDungeon, promptFor, type PromptView } from '../spellEffects';
+import { random as luck } from '../random';
 import { characterOf } from './characters';
 import type { AiDifficulty } from './difficulty';
 import {
@@ -382,7 +383,7 @@ const WHIM_CHANCE = 0.2;
 const randomBid = (lowest: number, mana: number, random: Random) =>
   Math.min(mana, lowest + Math.floor(random() * 3));
 
-export const chooseAiAction = (state: GameState, difficulty: AiDifficulty, random: Random = Math.random): AiAction => {
+export const chooseAiAction = (state: GameState, difficulty: AiDifficulty, random: Random = luck): AiAction => {
   const profile = PROFILES[difficulty];
   const legalActions = listLegalActions(state);
   if (random() < profile.slipChance) {
@@ -424,7 +425,7 @@ export const chooseAiAction = (state: GameState, difficulty: AiDifficulty, rando
 };
 
 // Decides on the bid of the AI whose turn it is in a duel. Returns null to pass.
-export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: Random = Math.random): number | null => {
+export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: Random = luck): number | null => {
   const wizard = duelWizard(state);
   const { duel } = state;
   if (!duel || !wizard) return null;
@@ -550,7 +551,7 @@ const finishAiTurn = (state: GameState, message: string): GameState => {
 // Plays the next step of an AI player by the same rules as a human's: a bid, a pass, or a turn.
 // A turn that starts a duel goes on in later steps, once everyone has bid.
 // standInLevel is how well to play for a person who has left. Without it, only AI players are played.
-export const playAiStep = (state: GameState, random: Random = Math.random, standInLevel?: AiDifficulty): GameState => {
+export const playAiStep = (state: GameState, random: Random = luck, standInLevel?: AiDifficulty): GameState => {
   const player = playerToMove(state);
   const difficulty = player.aiDifficulty ?? standInLevel;
   if (!difficulty || state.gameEnded) return state;
