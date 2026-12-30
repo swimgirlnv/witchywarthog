@@ -1,20 +1,5 @@
 /* The panel and its colors are in GameHall.css. */
-.house-rules { margin-top: 24px; }
-.house-rules summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; cursor: pointer; list-style: none; }
-.house-rules summary::-webkit-details-marker { display: none; }
-.house-rules summary::after {
-  content: '';
-  width: 10px;
-  height: 10px;
-  margin: 0 6px 4px auto;
-  border: solid var(--ww-gold);
-  border-width: 0 3px 3px 0;
-  transform: rotate(45deg);
-}
-.house-rules[open] summary::after { margin-bottom: -6px; transform: rotate(225deg); }
-.house-rules-chosen { color: var(--ww-gold); font-weight: 600; }
-
-/* In the settings of the lobby. */
+/* In the settings of the lobby and the solo setup. */
 .house-rules-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; min-height: 44px; padding: 6px 14px; border: 2px solid transparent; border-radius: 10px; background: rgba(255, 255, 255, 0.09); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 700; text-align: left; cursor: pointer; }
 .house-rules-open:hover { border-color: var(--ww-gold); }
 .house-rules-open span { flex: 0 0 auto; }
@@ -28,7 +13,6 @@
   padding: 0;
   list-style: none;
 }
-.house-rules .house-rules-list { margin-top: 16px; }
 .house-rule {
   display: flex;
   align-items: center;

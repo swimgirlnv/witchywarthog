@@ -2,15 +2,16 @@ import React, { useState } from 'react';
 import { useAuthUser, useMyProfile } from '../../profile/hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  AI_DIFFICULTIES, AI_DIFFICULTY_HINTS, AI_DIFFICULTY_LABELS, MAX_AI_PLAYERS, MIN_AI_PLAYERS, type AiDifficulty,
+  AI_DIFFICULTIES, AI_DIFFICULTY_LABELS, MAX_AI_PLAYERS, MIN_AI_PLAYERS, type AiDifficulty,
 } from '../../ai/difficulty';
 import { inviteGuests } from '../../ai/characters';
 import { loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { PORTRAITS } from '../Kingdom/portrait';
 import type { HouseRuleId } from '../../houseRules';
+import DifficultyPicker from './DifficultyPicker';
 import LearningPicker from './LearningPicker';
-import HouseRulePicker from '../HouseRules/HouseRulePicker';
+import HouseRulesSetting from '../HouseRules/HouseRulesSetting';
 import LengthPicker from '../HouseRules/LengthPicker';
 import FriendlyPicker from '../JoinGame/FriendlyPicker';
 import HallPage from '../JoinGame/HallPage';
@@ -68,88 +69,78 @@ const SoloSetup: React.FC = () => {
     <HallPage
       title="Solo game"
       scene="valley"
+      isWide
       subtitle="Friends busy? Take on the computer instead"
       aside={<Link to="/join" className="hall-back">← Back to games</Link>}
     >
-      <div className="hall-columns">
-        <KingdomPicker selectedId={kingdomId} onSelect={setKingdomId} />
-
-        <section className="hall-panel solo-rivals" aria-labelledby="solo-rivals-heading">
-          <h2 id="solo-rivals-heading">Your rivals</h2>
-
-          <h3 id="solo-count-label">AI players</h3>
-          <div className="solo-counts" role="group" aria-labelledby="solo-count-label">
-            {AI_COUNTS.map(count => (
-              <button
-                key={count}
-                type="button"
-                className="solo-option"
-                aria-pressed={count === aiCount}
-                onClick={() => setAiCount(count)}
-              >
-                {count}
-              </button>
-            ))}
-          </div>
-
-          <h3 id="solo-difficulty-label">Difficulty</h3>
-          <div className="solo-difficulties" role="group" aria-labelledby="solo-difficulty-label">
-            {AI_DIFFICULTIES.map(level => (
-              <button
-                key={level}
-                type="button"
-                className="solo-option"
-                aria-pressed={level === sharedDifficulty}
-                onClick={() => setDifficulties(Array(MAX_AI_PLAYERS).fill(level))}
-              >
-                <strong>{AI_DIFFICULTY_LABELS[level]}</strong>
-                <span>{AI_DIFFICULTY_HINTS[level]}</span>
-              </button>
-            ))}
-          </div>
-
-          <LengthPicker rules={houseRules} onChange={setHouseRules} />
-          <LearningPicker value={learning} onChange={setLearning} />
-          <FriendlyPicker value={friendly} onChange={setFriendly} />
-
-          <div className="solo-guests-heading">
-            <h3>Playing against</h3>
-            <button type="button" className="solo-shuffle" onClick={() => setGuests(inviteGuests())}>Shuffle rivals</button>
-          </div>
-          <div className="lobby-player-list" aria-live="polite">
-            {rivals.map((rival, index) => (
-              <div key={rival.id} className="lobby-player-row solo-guest" {...kingdomTint(rival.name)}>
-                <img className="ww-portrait solo-portrait" src={PORTRAITS[rival.id]} alt="" />
-                <span className="solo-guest-text">
-                  <strong>{rival.name}</strong>
-                  <span>{rival.title}. {rival.style}.</span>
-                </span>
-                {aiCount > 1 && (
-                  <select
-                    className="solo-select"
-                    aria-label={`Difficulty for ${rival.name}`}
-                    value={difficulties[index]}
-                    onChange={event => setDifficulty(index, event.target.value as AiDifficulty)}
+      <div className="lobby-columns solo-columns">
+        <div className="lobby-main">
+          <section className="solo-rivals" aria-labelledby="solo-rivals-heading">
+            <div className="solo-rivals-bar">
+              <h2 id="solo-rivals-heading">Your rivals</h2>
+              <div className="solo-counts" role="group" aria-label="AI players">
+                {AI_COUNTS.map(count => (
+                  <button
+                    key={count}
+                    type="button"
+                    className="solo-option"
+                    aria-pressed={count === aiCount}
+                    onClick={() => setAiCount(count)}
                   >
-                    {AI_DIFFICULTIES.map(level => (
-                      <option key={level} value={level}>{AI_DIFFICULTY_LABELS[level]}</option>
-                    ))}
-                  </select>
-                )}
+                    {count}
+                  </button>
+                ))}
               </div>
-            ))}
-          </div>
-        </section>
+              <button type="button" className="solo-shuffle" onClick={() => setGuests(inviteGuests())}>Shuffle rivals</button>
+            </div>
+            <ul className="solo-seats" aria-live="polite">
+              {rivals.map((rival, index) => (
+                <li key={rival.id} className="solo-seat" {...kingdomTint(rival.name)}>
+                  <img className="ww-portrait" src={PORTRAITS[rival.id]} alt="" />
+                  <span className="solo-seat-text">
+                    <strong>{rival.name}</strong>
+                    <em>{rival.title}</em>
+                    <span>{rival.style}</span>
+                  </span>
+                  {aiCount > 1 && (
+                    <select
+                      className="solo-select"
+                      aria-label={`Difficulty for ${rival.name}`}
+                      value={difficulties[index]}
+                      onChange={event => setDifficulty(index, event.target.value as AiDifficulty)}
+                    >
+                      {AI_DIFFICULTIES.map(level => (
+                        <option key={level} value={level}>{AI_DIFFICULTY_LABELS[level]}</option>
+                      ))}
+                    </select>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <KingdomPicker selectedId={kingdomId} onSelect={setKingdomId} />
+        </div>
+
+        <div className="lobby-setup">
+          <section className="hall-panel lobby-settings" aria-labelledby="solo-settings-heading">
+            <h2 id="solo-settings-heading">Your game</h2>
+            <DifficultyPicker value={sharedDifficulty} onChange={level => setDifficulties(Array(MAX_AI_PLAYERS).fill(level))} />
+            <LengthPicker rules={houseRules} onChange={setHouseRules} />
+            <LearningPicker value={learning} onChange={setLearning} />
+            <FriendlyPicker value={friendly} onChange={setFriendly} />
+            <HouseRulesSetting value={houseRules} onChange={setHouseRules} />
+          </section>
+
+          <footer className="lobby-footer">
+            <button type="button" className="hall-btn hall-start-btn" onClick={handleStart}>{isReplacing ? 'Replace it and begin' : 'Begin the journey!'}</button>
+            {isReplacing && <p role="alert">Your saved game in round {savedGame!.turnNumber} will be lost.</p>}
+            <div className="solo-others">
+              {hasSavedGame && <button type="button" className="hall-quiet-btn" onClick={handleReturn}>Return to your saved game</button>}
+              {!isReplacing && <Link to="/first-game" className="hall-quiet-btn">Your first game</Link>}
+            </div>
+          </footer>
+        </div>
       </div>
-
-      <HouseRulePicker value={houseRules} onChange={setHouseRules} />
-
-      <footer className="hall-footer">
-        <Link to="/first-game" className="hall-quiet-btn">Your first game</Link>
-        {hasSavedGame && <button type="button" className="hall-quiet-btn" onClick={handleReturn}>Return to your saved game</button>}
-        {isReplacing && <p role="alert">Your saved game in round {savedGame!.turnNumber} will be lost.</p>}
-        <button type="button" className="hall-btn hall-start-btn" onClick={handleStart}>{isReplacing ? 'Replace it and begin' : 'Begin the journey!'}</button>
-      </footer>
     </HallPage>
   );
 };
