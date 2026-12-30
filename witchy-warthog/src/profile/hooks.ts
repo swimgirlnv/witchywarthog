@@ -3,6 +3,8 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
 import { subscribeToFriendships, type Friendship } from '../services/friends';
 import { ensureProfile, subscribeToProfile, subscribeToStats, type Profile } from '../services/profiles';
+import { startSpellbook, subscribeToSpellbook } from '../services/spellbook';
+import type { Spellbook } from './spellbook';
 import type { PlayerStats } from './stats';
 
 // Undefined until Firebase has checked the saved sign-in.
@@ -54,6 +56,29 @@ export const usePlayerCard = (uid: string) => {
     [profile, stats],
   );
   return { card, failed };
+};
+
+// Null while it loads. The viewer's own book is started on first use.
+export const useSpellbook = (uid: string | null, isOwn: boolean) => {
+  const [book, setBook] = useState<Spellbook | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setBook(null);
+    setFailed(false);
+    if (!uid) return;
+    const onError = () => setFailed(true);
+    let isStarting = false;
+    return subscribeToSpellbook(uid, nextBook => {
+      if (nextBook || !isOwn) {
+        setBook(nextBook ?? {});
+        setFailed(false);
+      } else if (!isStarting) {
+        isStarting = true;
+        startSpellbook(uid).catch(() => { isStarting = false; onError(); });
+      }
+    }, onError);
+  }, [isOwn, uid]);
+  return { book, failed };
 };
 
 export const useFriendships = (uid: string | null) => {
