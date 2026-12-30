@@ -14,7 +14,7 @@ const colorOf = (entry: BookEntry) =>
 const dateOf = (time: number) => new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 const Details: React.FC<{ entry: BookEntry }> = ({ entry }) => {
-  if (entry.kind === 'spell' || entry.kind === 'familiar') return <CardDetails {...entry} />;
+  if (entry.kind === 'spell' || entry.kind === 'familiar') return <CardDetails {...entry} printed />;
   return (
     <div className="ww-details">
       <strong className="ww-details-name">{entry.card.name}</strong>

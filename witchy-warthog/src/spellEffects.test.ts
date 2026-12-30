@@ -148,17 +148,24 @@ describe('spells that take or destroy cards', () => {
   it('says beforehand when there is no target, for every spell that would find none', () => {
     const empty = newGame();
     empty.players[1].resources = { ...empty.players[1].resources, mana: 0, gold: 0 };
-    const wasted = [...new Set(allSpells.map(({ effect }) => effect))].filter(effect => whyWasted(empty, empty.players[0], { effect }));
+    Object.assign(empty, { wizardDeck: [], towerDeck: [], familiarDeck: [], spellDeck: [], dungeonDeck: [] });
+    const wasted = [...new Set(allSpells.map(({ effect }) => effect))].filter(effect => whyWasted(empty, empty.players[0], findSpell(effect)));
     expect(wasted.sort()).toEqual([
-      'charm', 'demonicPossession', 'destroyCard', 'earthquake', 'energyPulse', 'evolve', 'invisibilityPotion', 'manaDrain', 'rise', 'swapo',
+      'charm', 'demonicPossession', 'destroyCard', 'earthquake', 'energyPulse', 'evolve', 'invisibilityPotion', 'manaDrain', 'obscure', 'rise',
+      'scribe', 'scryDungeon', 'scryFamiliar', 'scryTower', 'scryWizard', 'swapo', 'transmute',
     ]);
 
     const own = { wizards: [wizard('Druidry')], familiars: [familiar('Sorcery')] };
     const full = newGame(own, { ...rival(), spells: [cast('spellShield')] });
-    expect(wasted.filter(effect => whyWasted(full, full.players[0], { effect }))).toEqual([]);
+    // Transmute costs 3 itself.
+    full.players[0].resources.horn = 4;
+    expect(whyWasted(full, full.players[0], findSpell('transmute'))).not.toBe('');
+    expect(whyWasted(full, full.players[0], cast('transmute'))).toBe('');
+    full.players[0].resources.horn = 5;
+    expect(wasted.filter(effect => whyWasted(full, full.players[0], findSpell(effect)))).toEqual([]);
     // A tower can't be swapped for a wizard.
     const unlike = newGame({ towers: [tower('Alchemy')] }, { wizards: [wizard('Alchemy')] });
-    expect(whyWasted(unlike, unlike.players[0], { effect: 'swapo' })).not.toBe('');
+    expect(whyWasted(unlike, unlike.players[0], findSpell('swapo'))).not.toBe('');
   });
 
   it('warns when casting, and shows which targets have a shield', () => {
@@ -203,6 +210,8 @@ describe('spells that find cards', () => {
     const next = choose(research(state, 'scribe'), findSpell('wandTax').id);
     expect(next.players[0].spells.map(({ effect, isCast }) => [effect, isCast])).toEqual([['scribe', true], ['wandTax', true]]);
     expect(next.players[0].resources.gold).toBe(12);
+    // For the recap: the gold is Wand Tax's alone.
+    expect(next.players[0].spells.map(({ goldGained }) => goldGained)).toEqual([undefined, 2]);
   });
 
   it('Scry Dungeon keeps the treasure of the top 10 cards and returns the rest', () => {
