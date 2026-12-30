@@ -19,6 +19,8 @@
   .hall-wide .hall-header { margin-bottom: 14px; }
   .hall-wide .hall-brand img { height: 72px; }
   .hall-wide .hall-brand h1 { font-size: 2.1rem; }
+  .hall-header:has(.lobby-code) { grid-template-columns: minmax(0, 1fr) auto; }
+  .hall-header .lobby-code { gap: 8px 24px; }
   .hall-wide .hall-returns:not(:empty) { margin-bottom: 14px; }
   .hall-wide .holiday-banner { margin-bottom: 16px; padding: 6px 10px 6px 18px; }
   .hall-wide .holiday-banner .relic { width: 66px; height: 61px; }
@@ -249,6 +251,13 @@
 .hall .lobby-code .copy-btn { padding: 6px 14px; font-size: 0.9rem; }
 .hall .share-link-fallback { flex-basis: 100%; }
 
+/* ── Friends to invite, in a window ── */
+.hall.lobby-friends .public-games-list { max-height: none; overflow: visible; }
+.hall.lobby-friends .lobby-player-row { border: 1px solid rgba(100, 74, 46, 0.3); background: rgba(255, 255, 255, 0.5); }
+.hall.lobby-friends .copy-btn[aria-disabled] { background: var(--ww-action); opacity: 0.6; cursor: default; }
+.hall.lobby-friends .public-game-host { color: var(--ww-ink); }
+.hall.lobby-friends .public-games-empty { color: var(--ww-ink-soft); }
+
 .hall-count { float: right; font-family: Inter, system-ui, sans-serif; font-size: 0.9rem; font-weight: 500; line-height: 1.9; color: var(--ww-text-soft); }
 .hall .lobby-player-list { gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
 .hall .lobby-player-list + .visibility-picker,
@@ -321,11 +330,8 @@
 .lobby-footer .hall-quiet-btn { min-height: 44px; margin: 0; }
 .hall .lobby-footer p { padding: 14px 18px; border: 1px solid var(--ww-gold); border-radius: 10px; background: #2a1650; font-size: 1rem; text-align: center; }
 
-/* As tall as the columns beside it, however long the list and the chat are. */
-.lobby-social { display: flex; flex-direction: column; gap: 16px; height: 0; min-height: 100%; }
-.hall .lobby-friends { display: flex; flex-direction: column; flex: 0 1 auto; gap: 12px; max-height: 48%; padding: 16px 12px 12px 18px; }
-.hall .lobby-friends .public-games-list { flex: 1; min-height: 0; max-height: none; padding-right: 6px; }
-.hall .lobby-friends .lobby-player-row { min-height: 52px; padding: 4px 4px 4px 14px; }
+/* As tall as the columns beside it, however long the chat is. */
+.lobby-social { display: flex; flex-direction: column; height: 0; min-height: 100%; }
 .lobby-social .lobby-chat { flex: 1; min-height: 0; }
 
 @media (min-width: 861px) and (max-width: 1399px) {
@@ -335,8 +341,7 @@
 }
 @media (min-width: 861px) and (max-width: 1239px) {
   .lobby-columns { grid-template-columns: minmax(0, 1fr) 330px; }
-  .lobby-social { grid-column: 1 / -1; flex-direction: row; height: 300px; min-height: 0; }
-  .hall .lobby-friends { flex: 1; max-height: none; }
+  .lobby-social { grid-column: 1 / -1; height: 280px; min-height: 0; }
 }
 
 /* ── Bottom of the page ── */
@@ -362,13 +367,12 @@
   .lobby-columns > *, .lobby-main > *, .lobby-setup > *, .lobby-social > * { order: 1; }
   .lobby-main > .camp { order: 0; }
   .lobby-social > .lobby-chat { order: 0; flex: none; height: 300px; }
-  .hall .lobby-friends { order: 2; max-height: 330px; }
   .lobby-setup > .lobby-footer { display: grid; gap: 10px; order: 3; }
   .lobby-footer > :first-child { position: static; }
-  .hall .lobby-code { flex-wrap: nowrap; }
-  .hall .lobby-code:has(.share-link-fallback) { flex-wrap: wrap; }
   .hall .lobby-code .copy-btn { padding: 6px 10px; font-size: 0.85rem; }
-  .lobby-code-actions { flex-wrap: nowrap; }
+  .lobby-code-actions { flex: 1 1 100%; }
+  .lobby-code-actions > .copy-btn { flex: 1 1 auto; }
+  .hall .lobby-code p { display: flex; flex: 1; align-items: center; justify-content: space-between; }
   .hall .lobby-code .room-code { font-size: 1.5rem; letter-spacing: 0.08em; }
   .hall-brand img { height: 68px; }
   .hall-panel { padding: 18px 16px; }

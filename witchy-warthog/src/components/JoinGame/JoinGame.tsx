@@ -339,6 +339,7 @@ const JoinGame: React.FC = () => {
               {copied ? '✓ Copied!' : 'Copy code'}
             </button>
             <ShareLinkButton path={gameLinkPath(roomCode)} title="Join my Witchy Warthog game" />
+            {uid && room && <InviteFriends key={roomCode} uid={uid} code={roomCode} players={room.players} />}
           </div>
         </section>
       )}
@@ -380,7 +381,6 @@ const JoinGame: React.FC = () => {
         </div>
 
         <div className="lobby-social">
-          {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
           {uid && room && <LobbyChat key={roomCode} roomCode={roomCode} uid={uid} players={room.players} />}
         </div>
       </div>
