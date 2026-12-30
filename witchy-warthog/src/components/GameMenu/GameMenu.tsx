@@ -77,8 +77,8 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
   const end = () => (isOnline ? ask('end') : setGameState(endEarly));
 
   const leaveText = () => {
-    if (!isOnline) return isSoloGame(gameState) ? 'Your game stays saved in this browser until you come back.' : 'This game is not saved.';
-    return `${gameState.players.length > 1 ? 'An AI player takes over your seat right away. ' : ''}Come back any time from the games page, or with the code ${activeRoomCode}.`;
+    if (!isOnline) return isSoloGame(gameState) ? 'Your game is saved in this browser.' : 'This game is not saved.';
+    return gameState.players.length > 1 ? 'An AI player takes your turns until you are back.' : 'You can come back later.';
   };
 
   return (
@@ -96,8 +96,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
           onClose={() => setIsEnding(false)}
         >
           <p className="ww-game-menu-note">
-            The game stops here and can&rsquo;t be continued. You will see the scores so far, but nobody wins and it won&rsquo;t count for stats, badges or Renown.
-            {isOnline && !isAlone && ' The game only ends if the other players agree.'}
+            You can&rsquo;t continue it later, and it won&rsquo;t count for stats, badges or Renown.
           </p>
           {error && <p className="ww-game-menu-note" role="alert">{error}</p>}
           <div className="ww-game-menu">
@@ -111,13 +110,12 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
       {isOpen && !isEnding && (
         <Dialog
           title={isPaused ? 'Game paused' : 'Take a break?'}
-          hint={isPaused ? 'Nobody moves until you go on. Close this to look at the board.' : undefined}
           size="small"
           onClose={onClose}
         >
           {isPaused && isOnline && absentNames && (
             <p className="ww-game-menu-note">
-              Not here right now: {absentNames}. If you go on without them, an AI player takes their turns until they are back.
+              Not here right now: {absentNames}. An AI player will take their turns.
             </p>
           )}
           {error && <p className="ww-game-menu-note" role="alert">{error}</p>}
@@ -125,12 +123,10 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
             {isPaused ? (
               <button type="button" className="main" onClick={goOn} disabled={busy}>
                 <strong>Go on</strong>
-                {isOnline && <span>For everyone. Any player can do this.</span>}
               </button>
             ) : (
               <button type="button" className="main" onClick={() => ask('pause')} disabled={busy || table.proposal?.kind === 'end'}>
-                <strong>Pause</strong>
-                <span>{isAlone ? 'Nobody else is here, so it pauses right away.' : 'Everyone who is here has to agree. Any player can go on again.'}</span>
+                <strong>{isAlone ? 'Pause' : 'Ask to pause'}</strong>
               </button>
             )}
             <button type="button" onClick={leave}>
@@ -139,7 +135,6 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
             </button>
             <button type="button" onClick={() => setIsEnding(true)} disabled={table.proposal?.kind === 'pause'}>
               <strong>End the game</strong>
-              <span>{isOnline && !isAlone ? 'Stop here for good, if everyone agrees.' : 'Stop here for good.'}</span>
             </button>
           </div>
         </Dialog>

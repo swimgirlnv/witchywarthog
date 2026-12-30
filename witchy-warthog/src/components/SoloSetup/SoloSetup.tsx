@@ -131,7 +131,7 @@ const SoloSetup: React.FC = () => {
 
       <footer className="hall-footer">
         {hasSavedGame && <button type="button" className="hall-quiet-btn" onClick={handleReturn}>Return to your saved game</button>}
-        {isReplacing && <p role="alert">This replaces your saved game in round {savedGame!.turnNumber}, which will be gone for good.</p>}
+        {isReplacing && <p role="alert">Your saved game in round {savedGame!.turnNumber} will be lost.</p>}
         <button type="button" className="hall-btn hall-start-btn" onClick={handleStart}>{isReplacing ? 'Replace it and begin' : 'Begin the journey!'}</button>
       </footer>
     </HallPage>

@@ -49,7 +49,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
         <SoundButtons />
         <h1 className="ww-revealed" style={wait(winnerWait)}>{endedEarly ? 'The game ended early' : `${winners.join(' and ')} ${winners.length > 1 ? 'win' : 'wins'}!`}</h1>
         <p>{endedEarly
-          ? 'These are the scores so far. Nobody wins, and the game doesn’t count for stats, badges or Renown.'
+          ? 'It doesn’t count for stats, badges or Renown.'
           : 'A deck ran out and the round is finished. Ties go to whoever has the most mana.'}</p>
         {remark && speaker && (
           <div className="ww-last-word ww-revealed" style={wait(winnerWait + ROW_MS)}>
