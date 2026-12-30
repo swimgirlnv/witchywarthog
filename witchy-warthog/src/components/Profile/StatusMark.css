@@ -1,0 +1,21 @@
+.status-mark,
+.profile-chip-text .status-mark { display: inline-flex; align-items: center; gap: 7px; font-size: 0.85rem; font-weight: 600; line-height: 1.4; }
+.status-mark::before { content: ''; box-sizing: border-box; flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; }
+.status-mark.game,
+.profile-chip-text .status-mark.game { color: #ffc95c; }
+.status-mark.lobby,
+.profile-chip-text .status-mark.lobby { color: #cfa8ff; }
+.status-mark.online,
+.profile-chip-text .status-mark.online { color: #8fe3a2; }
+.status-mark.offline,
+.profile-chip-text .status-mark.offline { color: rgba(255, 255, 255, 0.65); }
+.status-mark.offline::before { border: 2px solid currentColor; background: none; box-shadow: none; }
+
+/* On parchment. */
+.hall-parchment .status-mark.game { color: #8a4b00; }
+.hall-parchment .status-mark.lobby { color: #5f2f9e; }
+.hall-parchment .status-mark.online { color: #1f6331; }
+.hall-parchment .status-mark.offline { color: var(--ww-ink-soft); }
+
+.friend-now { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.invite-friend { display: flex; flex-direction: column; min-width: 0; }

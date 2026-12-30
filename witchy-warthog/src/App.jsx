@@ -14,6 +14,7 @@ import FriendLinkPage from './components/Profile/FriendLinkPage';
 import OwlPost from './components/OwlPost/OwlPost';
 import SpellbookKeeper from './components/Spellbook/SpellbookKeeper';
 import SpellbookPage from './components/Spellbook/SpellbookPage';
+import StatusKeeper from './components/Profile/StatusKeeper';
 import SparkleTrail from './components/SparkleTrail/SparkleTrail';
 import FirstGamePage from './firstGame/FirstGamePage';
 import { GameStateProvider } from './contexts/GameStateContext';
@@ -41,6 +42,7 @@ const App = () => {
           </Routes>
         </Backdrop>
         <OwlPost />
+        <StatusKeeper />
         <SparkleTrail />
       </Router>
     </GameStateProvider>

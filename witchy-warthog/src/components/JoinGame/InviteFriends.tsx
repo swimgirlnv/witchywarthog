@@ -3,6 +3,7 @@ import { subscribeToFriendships, type Friendship } from '../../services/friends'
 import { sendGameInvite } from '../../services/gameInvites';
 import type { RoomPlayer } from '../../services/gameRooms';
 import { sendOwl } from '../OwlPost/post';
+import StatusMark from '../Profile/StatusMark';
 import { usePlayerNames } from './usePlayerNames';
 
 interface InviteFriendsProps {
@@ -72,7 +73,10 @@ const InviteFriends: React.FC<InviteFriendsProps> = ({ uid, code, players }) => 
             const friendName = names[friendUid] ?? 'Wizard';
             return (
               <li key={friendUid} className="lobby-player-row">
-                <span className="public-game-host">{friendName}</span>
+                <span className="invite-friend">
+                  <span className="public-game-host">{friendName}</span>
+                  <StatusMark uid={friendUid} />
+                </span>
                 <button
                   type="button"
                   className="copy-btn"
