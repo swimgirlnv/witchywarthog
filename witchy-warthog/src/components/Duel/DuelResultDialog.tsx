@@ -3,6 +3,7 @@ import { useGameState } from '../../contexts/GameStateContext';
 import type { DuelResult } from '../../duel';
 import { ConfirmButton } from '../PlayerActions/controls';
 import Dialog from '../ui/Dialog';
+import { iconPicture } from '../ui/Icon';
 import GameCard from '../ui/GameCard';
 import DuelPlayers from './DuelPlayers';
 
@@ -18,7 +19,8 @@ const DuelResultDialog: React.FC<{ result: DuelResult; onClose: () => void }> = 
   const { gameState: { players }, viewerPlayerId } = useGameState();
   return (
     <Dialog
-      title="⚔️ Wizard's Duel"
+      title="Wizard's Duel"
+      icon={iconPicture('swords')}
       hint={result.message}
       size="medium"
       tone="forest"

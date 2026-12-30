@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useFriendships, useMyProfile, usePlayerCard } from '../../profile/hooks';
 import { rankOf, shownAvatar } from '../../profile/rewards';
 import { emptyStats } from '../../profile/stats';
+import Avatar from './Avatar';
 import './Profile.css';
 
 const ProfileChip: React.FC<{ uid: string }> = ({ uid }) => {
@@ -17,7 +18,7 @@ const ProfileChip: React.FC<{ uid: string }> = ({ uid }) => {
 
   return (
     <Link to="/profile" className="profile-chip">
-      <span className="profile-avatar small" aria-hidden="true">{shownAvatar(profile.avatar, stats)}</span>
+      <span className="profile-avatar small" aria-hidden="true"><Avatar id={shownAvatar(profile.avatar, stats).id} /></span>
       <span className="profile-chip-text">
         <strong>{profile.displayName}</strong>
         {card && <span>{rank.name}, {rank.renown} Renown</span>}

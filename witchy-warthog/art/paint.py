@@ -7,13 +7,13 @@
 
 Each <g id> in a drawing becomes src/assets/painted/<drawing>-<id>.webp, the size of the whole drawing, so that
 the parts line up when they are stacked. What the attributes on a shape mean:
-    t       fur, feather, scale, metal, stone, wood, glass, cloth, glow or flat. Smooth without it.
+    t       coat (sleek fur, with each lock its own shape), fur, feather, scale, metal, stone, wood, glass, cloth, glow or flat. Smooth without it.
     a       the way fur, feathers, scales or wood grain run, in degrees. 0 is right and 90 is down.
     from    x,y that they run away from, instead of a.
     round   how far in from the edge the shape keeps rising. A small number gives a flat face with a round edge.
     size    how large the strokes, feathers or scales are.
     ink     the width of the outline. 0 for none.
-    rim     the color of the light along the lower right edge, or none.
+    rim     the color of the light along the left edge, or none.
 """
 import io, math, sys, zlib
 import xml.etree.ElementTree as ET
@@ -30,7 +30,19 @@ OUT = HERE.parent / 'src/assets/painted'
 INK = np.array([22, 12, 34]) / 255
 NIGHT = np.array([34, 14, 74]) / 255
 WARM = np.array([255, 240, 205]) / 255
-LIGHT = np.array([-0.5, -0.68, 0.54])
+CREAM = np.array([255, 238, 208]) / 255
+ROSE = np.array([244, 142, 186]) / 255
+TEAL = np.array([92, 224, 244]) / 255
+LIGHT = np.array([0.42, -0.72, 0.55])
+
+
+def ramp(base, tone):
+    """The colors of the card art: indigo in the shade, the color itself, then a little rose, then cream."""
+    base = np.broadcast_to(base, (*np.shape(tone), 3))
+    deep = mix(base * 0.42, NIGHT, 0.42)
+    color = mix(deep, base, step(0.06, 0.46, tone))
+    color = mix(color, mix(np.clip(base * 1.18, 0, 1), ROSE, 0.2), step(0.5, 0.72, tone))
+    return mix(color, mix(base, CREAM, 0.78), step(0.76, 0.96, tone))
 
 
 def rgb(text):
@@ -219,7 +231,7 @@ class Painter:
         lit = (-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) * up
         rows = np.where((full > 0.5).any(axis=1))[0]
         fall = np.clip((np.arange(self.h) - rows[0]) / max(1, rows[-1] - rows[0]), 0, 1)[:, None]
-        tone = 0.12 + 0.72 * np.clip(lit, 0, 1) + 0.14 * (1 - fall) + 0.16 * (self.noise(rng, 9 * u) - 0.5)
+        tone = 0.12 + 0.72 * np.clip(lit, 0, 1) + 0.14 * (1 - fall) + (0.05 if kind in ('coat', 'metal') else 0.16) * (self.noise(rng, 9 * u) - 0.5)
 
         dark = light = np.zeros_like(tone)
         tint = np.full_like(tone, 0.5)
@@ -233,22 +245,25 @@ class Painter:
         elif kind in ('wood', 'cloth'):
             dark, light = self.strokes(rng, full, flow, 2.6 * u, 11 * u if kind == 'wood' else 8 * u, 0.5 * u, 0.06)
             dark, light = dark * 0.6, light * 0.35
-        else:
+        elif kind != 'coat':
             # Engraved lines in the shade, and flecks in the light.
             around = np.arctan2(normal[1], normal[0]) + math.pi / 2
             dark, light = self.strokes(rng, full, around, 2.3 * u, 5.5 * u, 0.42 * u, 0.08)
             shade = step(0.62, 0.3, tone)
             dark, light = dark * shade * (0.9 if kind != 'glass' else 0), light * (0.3 if kind == 'metal' else 0.18) * (1 - shade)
-            if kind in ('stone', 'metal'):
+            if kind == 'stone':
                 fleck = nd.gaussian_filter(rng.random(tone.shape), 0.35 * u)
                 fleck = (fleck - fleck.mean()) / fleck.std()
-                tone = tone + np.clip(fleck, -2, 2) * (0.035 if kind == 'metal' else 0.05)
+                tone = tone + np.clip(fleck, -2, 2) * 0.03
+            if kind == 'metal':
+                # Polished: the light comes back a second time in the shade.
+                dark, light = dark * 0.35, light * 0
+                tone = tone + 0.22 * step(0.16, 0.07, tone) * step(1.2, 3, depth)
 
         # Painted in a few soft bands instead of an even fade.
         tone = np.clip(tone, 0, 1)
-        banded = 0.55 * tone + 0.45 * (step(0.24, 0.36, tone) * 0.4 + step(0.52, 0.66, tone) * 0.35 + step(0.8, 0.9, tone) * 0.25)
-        color = mix(mix(base * 0.36, NIGHT, 0.45), base, step(0.05, 0.55, banded))
-        color = mix(color, mix(base, WARM, 0.62), step(0.55, 1, banded))
+        banded = 0.5 * tone + 0.5 * (step(0.24, 0.32, tone) * 0.4 + step(0.52, 0.6, tone) * 0.35 + step(0.82, 0.88, tone) * 0.25)
+        color = ramp(base, banded)
         color = color * (0.8 + 0.4 * tint[..., None])
         color = mix(color, INK, dark * 0.85)
         color = mix(color, mix(base, WARM, 0.6), light)
@@ -256,16 +271,15 @@ class Painter:
             shine = step(0.9, 0.985, lit) if kind == 'metal' else step(0.95, 0.99, lit)
             color = mix(color, WARM, shine * 0.75)
 
-        # Light from the magic behind it.
-        rim = node.get('rim', 'none' if node.get('ink') == '0' else '#5fe3f0')
+        # Cream light along the upper right edge, and light from the magic behind it along the left.
+        rim = node.get('rim', 'none' if node.get('ink') == '0' else '#5ce0f4')
         if rim != 'none':
-            soft = slope(full, 1.2 * u)
-            facing = step(0.35, 0.95, soft[0] * 0.86 + soft[1] * 0.5)
-            band = step(0.9, 1.3, depth) * step(2.9, 1.7, depth)
-            broken = step(0.25, 0.5, self.noise(rng, 5 * u))
-            color = mix(color, rgb(rim), facing * band * broken * 0.8)
-            facing = step(0.35, 0.95, -soft[0] * 0.6 - soft[1] * 0.8)
-            color = mix(color, mix(base, WARM, 0.75), facing * step(0.9, 1.3, depth) * step(2.8, 1.7, depth) * 0.55)
+            soft = slope(full, 1.6 * u)
+            wide = 1.5 + 2.6 * self.noise(rng, 11 * u)
+            facing = step(0.45, 0.85, soft[0] * 0.62 - soft[1] * 0.78)
+            color = mix(color, mix(base, CREAM, 0.88), facing * step(0.7, 1, depth) * step(wide + 0.4, wide - 0.4, depth) * 0.92)
+            facing = step(0.4, 0.8, -soft[0] * 0.9 + soft[1] * 0.35)
+            color = mix(color, rgb(rim), facing * step(0.7, 1, depth) * step(wide + 0.4, wide - 0.4, depth) * 0.9)
         color = np.clip(color, 0, 1)
         if kind == 'glass':
             opacity *= 1

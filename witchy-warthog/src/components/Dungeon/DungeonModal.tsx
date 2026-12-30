@@ -6,6 +6,7 @@ import { ConfirmButton } from '../PlayerActions/controls';
 import '../Progress/Magic.css';
 import { art } from '../ui/art';
 import Dialog from '../ui/Dialog';
+import { iconPicture } from '../ui/Icon';
 
 const outcome = ({ type, value, hits = 0, monsterKind }: DungeonCard, keepsUndead: boolean) => {
   if (type === 'treasure') return `+${value ?? 0} gold`;
@@ -59,7 +60,8 @@ const DungeonModal: React.FC<{ onDone: (message: string) => void }> = ({ onDone 
 
   return (
     <Dialog
-      title="🗝️ Into the dungeon"
+      title="Into the dungeon"
+      icon={iconPicture('key')}
       hint={`At ${maxHits} hits you leave with nothing.`}
       tone="dungeon"
       footer={(

@@ -22,6 +22,8 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
+.chat-toggle .ww-icon { width: 34px; height: 34px; vertical-align: middle; }
+
 .chat-unread {
   position: absolute;
   top: -6px;
