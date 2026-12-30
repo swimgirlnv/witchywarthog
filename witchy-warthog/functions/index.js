@@ -29,7 +29,11 @@ exports.cleanupGameRooms = onSchedule("every 24 hours", async () => {
         room.gameState.gameEnded === true &&
         now - updatedAt > FINISHED_GAME_TTL_MS;
 
-      if (isStaleLobby || isExpiredFinishedGame) {
+      // What friends watch of a solo game. The game itself is in a browser.
+      const isOldSoloGame = room.status === "solo" &&
+        now - updatedAt > FINISHED_GAME_TTL_MS;
+
+      if (isStaleLobby || isOldSoloGame || isExpiredFinishedGame) {
         // Also deletes the room's chat messages, which a plain delete leaves.
         await db.recursiveDelete(docSnap.ref);
         deleted += 1;

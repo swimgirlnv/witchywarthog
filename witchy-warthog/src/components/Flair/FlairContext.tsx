@@ -19,7 +19,7 @@ export const FlairProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Online, a player's id is their account. In a solo game only the viewer has one.
   const soloUid = user && viewerPlayerId ? user.uid : '';
-  const key = activeRoomCode ? gameState.players.map(({ id }) => id).sort().join(',') : soloUid;
+  const key = activeRoomCode ? gameState.players.filter(({ aiDifficulty }) => !aiDifficulty).map(({ id }) => id).sort().join(',') : soloUid;
   const canRead = Boolean(user);
 
   useEffect(() => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useGameState } from '../../contexts/GameStateContext';
+import { isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import type { DuelResult } from '../../duel';
 import { playSound } from '../../sound/sound';
 import Icon from '../ui/Icon';
@@ -12,7 +12,8 @@ const BID_WAIT_MS = 700;
 // Shows everyone how a duel ended. Online that is a window, so that a duel opens for every player even when
 // it is settled at once. Solo games have a duel almost every turn, so there it is a short notice.
 const DuelOutcome: React.FC = () => {
-  const { gameState: { lastDuel, duel }, activeRoomCode, viewerPlayerId, watcherUid } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, watcherUid } = useGameState();
+  const { lastDuel, duel } = gameState;
   const isLoading = Boolean(activeRoomCode) && !viewerPlayerId && !watcherUid;
   // Undefined until the game has loaded, so that a duel from before a reload isn't shown again.
   const seenId = useRef<string | null | undefined>(undefined);
@@ -40,7 +41,7 @@ const DuelOutcome: React.FC = () => {
   }, [duel]);
 
   // Games in progress when the result window was added may hold a result without the bids.
-  const showsWindow = Boolean(activeRoomCode && result?.duel);
+  const showsWindow = Boolean(activeRoomCode && !isSoloGame(gameState) && result?.duel);
 
   useEffect(() => {
     if (!result || showsWindow) return;
