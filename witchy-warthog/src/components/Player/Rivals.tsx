@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { callName, ownName } from '../../names';
 import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
 import { Player, useGameState } from '../../contexts/GameStateContext';
-import { emptyDeck, turnsAfterThis } from '../../progress';
+import { turnsAfterThis } from '../../progress';
+import { isFinalRound } from '../../rules';
 import type { ReactionKind } from '../../reactions';
 import { scorePlayer } from '../../scoring';
 import { sendReaction } from '../../services/roomChat';
@@ -50,7 +51,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
   const { players, currentPlayerIndex, duel } = gameState;
   const activeId = players[currentPlayerIndex].id;
   const nextId = players[(currentPlayerIndex + 1) % players.length].id;
-  const isLastTurn = Boolean(emptyDeck(gameState)) && turnsAfterThis(gameState) === 0;
+  const isLastTurn = isFinalRound(gameState) && turnsAfterThis(gameState) === 0;
   const waitingText = (id: string) => {
     if (isLastTurn) return 'Finished';
     return id === nextId ? 'Plays next' : 'Waiting';
