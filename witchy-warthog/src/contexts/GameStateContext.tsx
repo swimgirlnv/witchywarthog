@@ -546,6 +546,9 @@ const saveLocalGame = (state: GameState) => {
 
 const defaultState = askForStart(buildInitialGameState(DEFAULT_PLAYERS));
 
+const claimedText = (claimed: Achievement[]) =>
+  (claimed.length > 0 ? ` Achievement claimed: ${claimed.map(({ title }) => title).join(', ')}.` : '');
+
 // Passes the bidding on. When nobody is left to outbid the leader, they pay and take the wizard. Mutates the given state.
 const continueDuel = (state: GameState, current: Duel) => {
   const { duel, isOver } = nextBidder(current, state.players, (one, other) => areTeammates(state, one, other));
@@ -567,14 +570,13 @@ const continueDuel = (state: GameState, current: Duel) => {
 
   // Achievements are claimed on your own turn (page 14), so a winner whose turn it isn't has to wait for theirs.
   const claimed = duel.leaderId === duel.starterId ? claimAchievements(state, winner) : [];
-  const claimedMessage = claimed.length > 0 ? ` Achievement claimed: ${claimed.map(achievement => achievement.title).join(', ')}.` : '';
   state.lastDuel = {
     id: `${state.turnNumber}-${duel.starterId}-${wizard.id}`,
     starterId: duel.starterId,
     winnerId: winner.id,
     amount: duel.highestBid,
     turnNumber: state.turnNumber,
-    message: `${callName(winner)} won ${wizard.name} for ${duel.highestBid} mana${prize > 0 ? ` and got ${prize} gold` : ''}.${claimedMessage}`,
+    message: `${callName(winner)} won ${wizard.name} for ${duel.highestBid} mana${prize > 0 ? ` and got ${prize} gold` : ''}.${claimedText(claimed)}`,
     wizard,
     duel,
   };
@@ -633,6 +635,8 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
   }
 
   const player = nextState.players[playerIndex];
+  // What the others did can have met a tile since this player's last turn, and the action may spend what it takes (page 14).
+  const claimedFirst = claimAchievements(nextState, player);
   const refuse = (message: string) => ({ nextState: state, result: { ok: false, message } as ActionResult });
   let result: ActionResult = { ok: false, message: 'That action could not be completed.' };
   // Payload: toId, reagents and mana. It leaves the action free.
@@ -654,7 +658,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
     nextState.hasGiven = true;
     nextState.gifts = [...(state.gifts ?? []), { fromId: player.id, toId: friend.id, reagents, mana }];
     const given = [...(size > 0 ? [formatBundle(reagents)] : []), ...(mana > 0 ? [`${mana} mana`] : [])].join(' and ');
-    return { nextState, result: { ok: true, message: `Gave ${callName(friend)} ${given}.` } };
+    return { nextState, result: { ok: true, message: `Gave ${callName(friend)} ${given}.${claimedText(claimedFirst)}` } };
   }
   // A duel ends the turn by itself, and losing one costs nothing.
   const isAnswer = ['choose', 'keepResearchedSpell'].includes(action);
@@ -755,7 +759,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       if (problem) return { nextState: state, result: { ok: false, message: problem } };
       continueDuel(nextState, openDuel(player.id, wizard.id, bidAmount));
       const message = nextState.duel ? `Started a duel for ${wizard.name} with ${bidAmount} mana.` : nextState.lastDuel?.message ?? '';
-      return { nextState, result: { ok: true, message } };
+      return { nextState, result: { ok: true, message: `${message}${claimedText(claimedFirst)}` } };
     }
     case 'researchSpell': {
       const spell = nextState.spellsOnOffer.find(card => card.id === payload.spellId);
@@ -852,9 +856,8 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
   }
 
   const effects = settlePrompts(nextState);
-  const claimed = claimAchievements(nextState, player);
-  const claimedMessage = claimed.length > 0 ? ` Achievement claimed: ${claimed.map(achievement => achievement.title).join(', ')}.` : '';
-  result = { ...result, message: `${[result.message, ...effects].join(' ')}${claimedMessage}`.trim() };
+  const claimed = [...claimedFirst, ...claimAchievements(nextState, player)];
+  result = { ...result, message: `${[result.message, ...effects].join(' ')}${claimedText(claimed)}`.trim() };
   return { nextState, result };
 };
 

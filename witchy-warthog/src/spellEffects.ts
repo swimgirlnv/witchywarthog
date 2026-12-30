@@ -216,7 +216,7 @@ interface CastEffect {
 
 type DeckKey = 'wizardDeck' | 'towerDeck' | 'familiarDeck' | 'spellDeck' | 'dungeonDeck' | 'resourceDeck';
 const DECK_LABELS: Record<DeckKey, string> = {
-  wizardDeck: 'Wizards', towerDeck: 'Towers', familiarDeck: 'Familiars', spellDeck: 'Spells', dungeonDeck: 'Dungeon', resourceDeck: 'Gather cards',
+  wizardDeck: 'Wizard', towerDeck: 'Tower', familiarDeck: 'Familiar', spellDeck: 'Spell', dungeonDeck: 'Dungeon', resourceDeck: 'Gather card',
 };
 
 const LOOK_AHEAD = 5;
@@ -451,8 +451,8 @@ const CAST_EFFECTS: Record<string, CastEffect> = {
     hint: 'Choose the deck that loses its top 5 cards.',
     choices: state => (Object.keys(DECK_LABELS) as DeckKey[]).filter(key => state[key].length > 0).map(key => ({
       id: key,
-      label: DECK_LABELS[key],
-      detail: `${state[key].length} in the deck`,
+      label: `${DECK_LABELS[key]} deck`,
+      detail: `${plural(state[key].length, 'card')} left`,
       run: () => {
         const removed = Math.min(5, state[key].length);
         state[key] = state[key].slice(0, -5) as never;
@@ -512,7 +512,7 @@ const notingGold = (player: Player, spell: Spell | undefined, run: () => string)
 
 // Why casting a spell now would do nothing, or an empty string when it would do something.
 // It can still be cast, because a cast spell counts for points and achievements.
-export const whyWasted = (state: GameState, player: Player, spell: Pick<Spell, 'effect'>): string => {
+export const whyWasted = (state: GameState, player: Player, spell: Pick<Spell, 'effect' | 'cost' | 'isCast'>): string => {
   const rivals = rivalsOf(state, player);
   const noRival = (has: (rival: Player) => boolean, what: string) => (rivals.some(has) ? '' : `No rival has ${what}`);
   switch (spell.effect) {
@@ -533,6 +533,15 @@ export const whyWasted = (state: GameState, player: Player, spell: Pick<Spell, '
       return state.players.some(({ spells }) => spells.some(({ effect }) => effect === 'spellShield')) ? '' : 'Nobody has a Spell Shield';
     case 'evolve':
     case 'rise': return player.familiars.length > 0 ? '' : 'You have no familiar';
+    // What it costs is gone by then. A cast one has been paid for.
+    case 'transmute':
+      return reagentTotal(player.resources) - (spell.isCast ? 0 : reagentTotal(spell.cost)) >= 2 ? '' : 'You need 2 more reagents to turn into gold';
+    case 'scryWizard': return state.wizardDeck.length > 0 ? '' : 'The wizard deck is empty';
+    case 'scryTower': return state.towerDeck.length > 0 ? '' : 'The tower deck is empty';
+    case 'scryFamiliar': return state.familiarDeck.length > 0 ? '' : 'The familiar deck is empty';
+    case 'scribe': return state.spellDeck.length > 0 ? '' : 'The spell deck is empty';
+    case 'scryDungeon':
+    case 'obscure': return dungeonIsOpen(state) ? '' : 'The dungeon has no treasure left';
     default: return '';
   }
 };
@@ -550,6 +559,10 @@ const takeEffect = (state: GameState, player: Player, spell: Spell): string => {
   return '';
 };
 
+// Trap! brings its own punctuation.
+const castText = (names: string[]) =>
+  `Cast ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}.`.replace(/!\.$/, '!');
+
 // Casts several spells at once. All are paid for first, so that the effect of one can't use up what another one costs.
 const castSpells = (state: GameState, player: Player, spellIds: string[]): string | null => {
   const spells = spellIds.flatMap(id => player.spells.filter(spell => spell.id === id));
@@ -563,8 +576,7 @@ const castSpells = (state: GameState, player: Player, spellIds: string[]): strin
   // Asks again only if an effect makes it possible to cast something new.
   ask(state, { kind: 'cast', many: true, passedOver: player.spells.filter(spell => canCastSpell(player, spell)).map(({ id }) => id) });
   [...spells].reverse().forEach(({ id }) => ask(state, { kind: 'effect', spellId: id }));
-  const names = spells.map(({ name }) => name);
-  return `Cast ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}.`;
+  return castText(spells.map(({ name }) => name));
 };
 
 export const castSpell = (state: GameState, player: Player, spellId: string): string | null => {
@@ -572,7 +584,7 @@ export const castSpell = (state: GameState, player: Player, spellId: string): st
   if (!spell || !canCastSpell(player, spell)) return null;
   payReagents(player.resources, spell.cost);
   spell.isCast = true;
-  return `Cast ${spell.name}. ${takeEffect(state, player, spell)}`.trim();
+  return `${castText([spell.name])} ${takeEffect(state, player, spell)}`.trim();
 };
 
 // People pick first, so that nobody waits for the AI players.
@@ -756,5 +768,6 @@ export const answerPrompt = (state: GameState, answer: { choiceId?: string; spel
   const choice = view.choices.find(({ id }) => id === answer.choiceId);
   if (!choice) return null;
   dropPrompt(state);
-  return notingGold(player, spell, choice.run);
+  // The spell that Scribe casts notes its own gold.
+  return spell?.effect === 'scribe' ? choice.run() : notingGold(player, spell, choice.run);
 };

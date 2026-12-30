@@ -79,7 +79,11 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   return (
     <div className="ww-split">
       <div className="ww-offer">
-        {player.resourceCards.map(candidate => (
+        {player.resourceCards.map(candidate => {
+          const [gives, raises] = swapHalves && candidate.id === cardId ? [candidate.increase, candidate.gather] : [candidate.gather, candidate.increase];
+          const all = shownReagents(gameState, gives);
+          const most = gatherLimit(gameState, player, all);
+          return (
           <button
             key={candidate.id}
             type="button"
@@ -88,12 +92,13 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
             aria-pressed={candidate.id === cardId}
             onClick={() => choose(candidate.id)}
           >
-            <span className="ww-gather-label">You gather{gatherLimit(gameState, player, candidate.gather) < reagentTotal(candidate.gather) ? ' 3 of' : ''}</span>
-            <Reagents bundle={shownReagents(gameState, candidate.gather)} named />
+            <span className="ww-gather-label">You gather{most < reagentTotal(all) ? ` ${most} of` : ''}</span>
+            <Reagents bundle={all} named />
             <span className="ww-gather-label up">Value goes up</span>
-            <Reagents bundle={candidate.increase} named />
+            <Reagents bundle={raises} named />
           </button>
-        ))}
+          );
+        })}
       </div>
       <Summary title="Your harvest">
         {card ? (
