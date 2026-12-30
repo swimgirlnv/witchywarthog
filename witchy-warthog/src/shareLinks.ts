@@ -11,5 +11,5 @@ export const returnState = (returnPath: string) => ({ returnPath });
 
 export const returnPathOf = (state: unknown): string => {
   const path = (state as { returnPath?: unknown } | null)?.returnPath;
-  return typeof path === 'string' && /^\/(join|friend)\/[A-Z0-9]+$/.test(path) ? path : '/join';
+  return typeof path === 'string' && /^\/(daily|(join|friend)\/[A-Z0-9]+)$/.test(path) ? path : '/join';
 };
