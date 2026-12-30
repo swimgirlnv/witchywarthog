@@ -6,6 +6,7 @@ import { auth } from '../../firebaseConfig';
 import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../profile/hooks';
 import { flairOf } from '../../profile/flair';
 import { companionOf } from '../../profile/familiars';
+import { growthOf, type Trick } from '../../profile/growth';
 import { sayGoodbye } from '../../profile/playerStatus';
 import { rankOf, shownAvatar } from '../../profile/rewards';
 import Avatar from './Avatar';
@@ -15,6 +16,7 @@ import MagicStar from '../Flair/MagicStar';
 import HallPage from '../JoinGame/HallPage';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 import Companion from '../WizardRoom/Companion';
+import FamiliarGrowth from '../WizardRoom/FamiliarGrowth';
 import SpellbookPanel from '../Spellbook/SpellbookPanel';
 import Tower from '../WizardRoom/Tower';
 import TrophyShelf from '../WizardRoom/TrophyShelf';
@@ -49,6 +51,7 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, childre
   const { title, circle } = flairOf(profile, stats);
   const kingdom = kingdomOf(profile);
   const companion = companionOf(profile.familiar);
+  const [show, setShow] = useState<{ trick: Trick; count: number }>();
   return (
     <section className="hall-panel hall-parchment" aria-label="About this player">
       <div className="profile-header">
@@ -62,7 +65,7 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, childre
           {kingdom && <p>Loyal to {kingdom.name} <img className="kingdom-mark" src={kingdom.emblem} alt="" /></p>}
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
         </div>
-        {companion && <Companion key={companion.id} companion={companion} />}
+        {companion && <Companion key={companion.id} companion={companion} level={growthOf(stats, companion.id).level} show={show} />}
         {!companion && onPickFamiliar && (
           <div className="companion-empty">
             <button type="button" className="profile-btn plain" onClick={onPickFamiliar}>Pick a familiar</button>
@@ -70,6 +73,7 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, childre
           </div>
         )}
       </div>
+      {companion && <FamiliarGrowth companion={companion} stats={stats} onShow={trick => setShow({ trick, count: (show?.count ?? 0) + 1 })} />}
       {children}
     </section>
   );

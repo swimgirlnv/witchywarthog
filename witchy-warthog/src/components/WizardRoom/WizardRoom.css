@@ -102,19 +102,46 @@
 .companion .familiar-pupil { transform: translate(calc(var(--look-x) * var(--roam)), calc(var(--look-y) * var(--roam) * 0.7)); transition: transform 0.12s ease-out; }
 .companion .familiar-eyes { transform-box: fill-box; transform-origin: center; animation: familiar-blink 5.3s linear infinite; }
 
-.companion.napping .familiar-eyes { opacity: 0; }
-.companion.napping .familiar-lids { opacity: 1; }
-.companion.napping .familiar-head { transform: translate(1px, 4px) rotate(5deg); transition-duration: 1s; }
-.companion.napping .familiar-body { animation-duration: 5.5s; }
+.companion.napping:not(.performing) .familiar-eyes { opacity: 0; }
+.companion.napping:not(.performing) .familiar-lids { opacity: 1; }
+.companion.napping:not(.performing) .familiar-head { transform: translate(1px, 4px) rotate(5deg); transition-duration: 1s; }
+.companion.napping:not(.performing) .familiar-body { animation-duration: 5.5s; }
 
 .companion-snore { position: absolute; top: 6px; right: 14px; z-index: 2; font-family: var(--ww-serif); font-weight: 700; opacity: 0; }
-.companion.napping .companion-snore { opacity: 1; }
+.companion.napping:not(.performing) .companion-snore { opacity: 1; }
 .companion-snore i { position: absolute; right: 0; opacity: 0; }
 .companion-snore i:nth-child(2) { font-size: 1.25rem; }
 .companion-snore i:nth-child(3) { font-size: 1.5rem; }
-.companion.napping .companion-snore i { animation: familiar-snore 3.6s ease-out infinite; }
-.companion.napping .companion-snore i:nth-child(2) { animation-delay: 0.6s; }
-.companion.napping .companion-snore i:nth-child(3) { animation-delay: 1.2s; }
+.companion.napping:not(.performing) .companion-snore i { animation: familiar-snore 3.6s ease-out infinite; }
+.companion.napping:not(.performing) .companion-snore i:nth-child(2) { animation-delay: 0.6s; }
+.companion.napping:not(.performing) .companion-snore i:nth-child(3) { animation-delay: 1.2s; }
+
+.companion-cushion.golden { filter: sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.12) drop-shadow(0 4px 4px rgba(60, 30, 10, 0.4)); }
+.companion-halo { position: absolute; top: 0; left: 50%; width: 104%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, currentcolor 45%, transparent), transparent); }
+.companion-halo .magic-star { width: 100%; height: auto; color: inherit; opacity: 0.75; animation: familiar-halo 40s linear infinite; }
+.companion-halo svg, .trick-circle svg { display: block; width: 100%; fill: none; stroke: currentcolor; stroke-width: 2.5; overflow: visible; }
+
+/* Tricks, which tricks.ts plays. */
+.companion-trick { position: absolute; inset: 0; pointer-events: none; }
+.companion-trick.front { z-index: 2; }
+.trick-prop { position: absolute; top: 50%; left: 50%; max-width: none; height: auto; }
+.trick-circle { border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, currentcolor 40%, transparent), transparent); }
+
+.familiar-growth { margin-bottom: 18px; }
+.familiar-growth progress { display: block; width: 100%; height: 10px; margin: 6px 0 0; overflow: hidden; appearance: none; border: 0; border-radius: 99px; background: rgba(60, 30, 10, 0.2); }
+.familiar-growth progress::-webkit-progress-bar { background: rgba(60, 30, 10, 0.2); }
+.familiar-growth progress::-webkit-progress-value { border-radius: 99px; background: #7a4bc4; }
+.familiar-growth progress::-moz-progress-bar { background: #7a4bc4; }
+.profile-page .familiar-growth ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.familiar-trick { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px; border: 2px solid #7a4bc4; border-radius: 99px; background: #4b2a86; color: #fff; font: inherit; font-weight: 600; }
+button.familiar-trick { cursor: pointer; }
+button.familiar-trick:hover { background: #6338ab; }
+.familiar-trick.locked { border-color: rgba(60, 30, 10, 0.3); border-style: dashed; background: none; color: inherit; font-weight: 400; opacity: 0.75; }
+
+/* On the game over screen. */
+.grown-familiar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin: 40px 0 20px; }
+.grown-familiar p { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.grown-familiar .companion { cursor: pointer; }
 
 .companion-hearts i { position: absolute; top: 14px; left: 50%; color: #d8315f; font-size: 1.3rem; font-style: normal; opacity: 0; animation: familiar-heart 1.1s ease-out; }
 .companion-hearts i:nth-child(1) { --drift: -52px; }
@@ -126,12 +153,15 @@
 .companion-empty .companion-cushion { position: static; width: 150px; }
 
 @keyframes familiar-breathe { 50% { transform: scale(1.025, 0.975); } }
+@keyframes familiar-halo { to { transform: rotate(360deg); } }
 @keyframes familiar-sway { 50% { transform: rotate(var(--swing)); } }
 @keyframes familiar-blink { 0%, 46%, 49%, 90%, 93%, 96%, 100% { transform: scaleY(1); } 47.5%, 91.5%, 94.5% { transform: scaleY(0.06); } }
 @keyframes familiar-snore { 0% { opacity: 0; transform: translate(-16px, 14px) scale(0.6); } 30% { opacity: 0.85; } 100% { opacity: 0; transform: translate(12px, -26px); } }
 @keyframes familiar-heart { 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -52px) scale(1.2); } }
 
 @media (max-width: 860px) {
+  /* Tricks fly past the edge of a narrow screen. */
+  .profile-page { overflow-x: clip; }
   .tower-view { aspect-ratio: 1; max-height: 420px; }
   .tower-panel .profile-rank { padding: 14px 16px 18px; }
 }
