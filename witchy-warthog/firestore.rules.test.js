@@ -204,6 +204,15 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for publi
     await assertSucceeds(deleteDoc(doc(as('ann'), 'games_test/OLD')));
   });
 
+  it('lets only the host choose the house rules', async () => {
+    await seed('games_test/PUB', room('PUB', 'public', [player('ann'), player('bob')]));
+    await assertFails(update('bob', 'PUB', { houseRules: ['wildNights'] }));
+    await assertFails(update('ann', 'PUB', { houseRules: 'wildNights' }));
+    await assertSucceeds(update('ann', 'PUB', { houseRules: ['wildNights'] }));
+    await assertFails(update('bob', 'PUB', { houseRules: [] }));
+    await assertSucceeds(update('bob', 'PUB', { players: [player('ann'), player('bob', 'k')] }));
+  });
+
   it('keeps started games playable and undeletable', async () => {
     await seed('games_test/PRV', room('PRV', 'private'));
     await assertSucceeds(update('ann', 'PRV', { status: 'playing', gameState }));

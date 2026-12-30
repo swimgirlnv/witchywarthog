@@ -333,7 +333,7 @@ describe('ongoing spells', () => {
     const threeGold = allTowers.find(({ cost }) => cost === 3)!;
     expect(towerPrice(player, threeGold).gold).toBe(2);
     expect(REAGENTS.reduce((sum, reagent) => sum + towerPrice(player, threeGold).reagents[reagent], 0)).toBe(2);
-    expect(familiarPrice(player, allFamiliars.find(({ cost }) => cost === 5)!)).toBe(0);
+    expect(familiarPrice(newGame(), player, allFamiliars.find(({ cost }) => cost === 5)!)).toBe(0);
   });
 
   it('pay their owner when anyone recruits a wizard, builds a tower or summons a familiar', () => {

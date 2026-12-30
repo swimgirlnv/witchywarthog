@@ -3,7 +3,8 @@ import { callName } from '../../names';
 import { REAGENT_LABELS } from '../../cardLists/reagents';
 import { SCHOOL_REAGENTS } from '../../cardLists/schools';
 import { variableCost } from '../../cardLists/spells';
-import { Familiar, Player, Spell, Tower, Wizard } from '../../contexts/GameStateContext';
+import { Familiar, Player, Spell, Tower, Wizard, useGameState } from '../../contexts/GameStateContext';
+import { familiarCost } from '../../rules';
 import { GOLD_ICON, MANA_ICON, RESEARCH_COST, SCHOOLS, reagentEntries, schoolColor } from './gameInfo';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { playerPicture } from '../Kingdom/portrait';
@@ -26,6 +27,9 @@ const Mana: React.FC<{ amount: React.ReactNode }> = ({ amount }) => (
   <span className="ww-cost"><img src={MANA_ICON} alt="mana" />{amount}</span>
 );
 
+// Cheaper under a full moon, with that house rule.
+const FamiliarCost: React.FC<{ familiar: Familiar }> = ({ familiar }) => <>{familiarCost(useGameState().gameState, familiar)}</>;
+
 const Gold: React.FC<{ amount: React.ReactNode }> = ({ amount }) => (
   <span className="ww-cost"><img src={GOLD_ICON} alt="gold" />{amount}</span>
 );
@@ -37,7 +41,7 @@ const Price: React.FC<AnyCard> = item => {
     case 'spell':
       return <Mana amount={item.card.manaCost ?? RESEARCH_COST} />;
     case 'familiar':
-      return <Mana amount={item.card.cost} />;
+      return <Mana amount={<FamiliarCost familiar={item.card} />} />;
     default:
       return (
         <>
@@ -69,7 +73,7 @@ export const CardDetails: React.FC<AnyCard & { owned?: boolean }> = ({ owned = f
           <><dt>Build</dt><dd>{item.card.cost} gold, or <Reagents bundle={item.card.reagentCost} named /></dd></>
         )}
         {!owned && item.kind === 'familiar' && (
-          <><dt>Summon</dt><dd>{item.card.cost} mana</dd></>
+          <><dt>Summon</dt><dd><FamiliarCost familiar={item.card} /> mana</dd></>
         )}
         {!owned && item.kind === 'spell' && <><dt>Research</dt><dd>{item.card.manaCost ?? RESEARCH_COST} mana</dd></>}
         {item.kind === 'spell' && !item.card.isCast && (

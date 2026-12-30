@@ -2,6 +2,7 @@ import React from 'react';
 import { callName, ownName } from '../../names';
 import { useGameState, type Player } from '../../contexts/GameStateContext';
 import { emptyDeck, turnsAfterThis } from '../../progress';
+import { NIGHT_EFFECTS, wildNight } from '../../rules';
 import { fullName, kingdomTint } from '../Kingdom/kingdom';
 import Icon from '../ui/Icon';
 import Tooltip from '../ui/Tooltip';
@@ -16,6 +17,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
   const { players, currentPlayerIndex, turnNumber } = gameState;
   const active = players[currentPlayerIndex];
   const isFinal = Boolean(emptyDeck(gameState));
+  const night = wildNight(gameState);
   const isYours = isMyTurn && Boolean(viewerPlayerId);
   const turnsLeft = turnsAfterThis(gameState);
   const nameOf = (player: Player) => (player.id === viewerPlayerId ? 'You' : fullName(player));
@@ -28,6 +30,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
       <span className="ww-round">
         <span key={turnNumber} className="ww-round-name">{isFinal ? 'Final round' : `Round ${turnNumber}`}</span>
         {isFinal && `, ${turnsLeft === 0 ? 'last turn' : `${turnsLeft} more after this`}`}
+        {night && <span title={NIGHT_EFFECTS[night].effect}>, {NIGHT_EFFECTS[night].name.toLowerCase()}</span>}
         {activeRoomCode ? `, room ${activeRoomCode}` : ''}
       </span>
       {onEndTurn && (

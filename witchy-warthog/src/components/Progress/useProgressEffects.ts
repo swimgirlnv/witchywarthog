@@ -5,6 +5,7 @@ import { emptyDeck, noticeProgress, turnsAfterThis, type Progress, type Seen } f
 import { remarkOn } from '../../ai/remarks';
 import { readingTime } from '../../ai/useRivalTalk';
 import type { GameState, Player } from '../../contexts/GameStateContext';
+import { NIGHT_EFFECTS, wildNight } from '../../rules';
 import { playMomentSounds, playTurnSound } from '../../sound/progressSounds';
 import type { Flairs } from '../Flair/FlairContext';
 import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
@@ -78,10 +79,12 @@ const describeBanner = (state: GameState, progress: Progress, viewerId: string |
   if (achievement?.kind === 'achievement') {
     return { title: ACHIEVEMENT_TITLE, text: `${achievement.title}: ${achievement.points} VP`, tone: 'turn' };
   }
+  const night = wildNight(state);
+  const nightNews = night ? `. ${NIGHT_EFFECTS[night].name}! ${NIGHT_EFFECTS[night].effect}` : '';
   if (!progress.turn || (viewerId && !isViewer) || state.players.length === 1) return null;
   return {
     title: isViewer ? 'Your turn' : `${callName(active)}'s turn`,
-    text: deck ? 'This is your last turn of the game' : `Round ${state.turnNumber}`,
+    text: deck ? 'This is your last turn of the game' : `Round ${state.turnNumber}${nightNews}`,
     tone: deck ? 'final' : 'turn',
     kingdom: active.name,
   };

@@ -10,7 +10,7 @@ import {
 } from '../ui/gameInfo';
 import { noReagents } from '../../cardLists/reagents';
 import { variableCost } from '../../cardLists/spells';
-import { castCount, gatherLimit, hasCast, towerPrice, wizardReagents } from '../../rules';
+import { castCount, gatherLimit, hasCast, shownReagents, towerPrice, wizardReagents } from '../../rules';
 import { ACTIONS, type ActionType, type ChosenAction } from './actions';
 import { ActionWindow, useLook } from './ActionWindow';
 import CastPreview, { castOutlook, missingToCast } from './CastPreview';
@@ -61,8 +61,9 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
   const canSwap = hasCast(player, 'miracle');
   const bonusCount = castCount(player, 'bloom');
 
-  const [shown, raised] = card && swapHalves ? [card.increase, card.gather] : [card?.gather ?? noReagents(), card?.increase ?? noReagents()];
-  const limit = gatherLimit(player, shown);
+  const [half, raised] = card && swapHalves ? [card.increase, card.gather] : [card?.gather ?? noReagents(), card?.increase ?? noReagents()];
+  const shown = shownReagents(gameState, half);
+  const limit = gatherLimit(gameState, player, shown);
   const mustPick = limit < reagentTotal(shown);
   const take = mustPick ? picked : shown;
   const isReady = reagentTotal(take) === limit;
@@ -85,8 +86,8 @@ const GatherBody: React.FC<{ resolve: Resolve }> = ({ resolve }) => {
             aria-pressed={candidate.id === cardId}
             onClick={() => choose(candidate.id)}
           >
-            <span className="ww-gather-label">You gather{gatherLimit(player, candidate.gather) < reagentTotal(candidate.gather) ? ' 3 of' : ''}</span>
-            <Reagents bundle={candidate.gather} named />
+            <span className="ww-gather-label">You gather{gatherLimit(gameState, player, candidate.gather) < reagentTotal(candidate.gather) ? ' 3 of' : ''}</span>
+            <Reagents bundle={shownReagents(gameState, candidate.gather)} named />
             <span className="ww-gather-label up">Value goes up</span>
             <Reagents bundle={candidate.increase} named />
           </button>

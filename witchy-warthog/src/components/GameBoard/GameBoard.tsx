@@ -24,6 +24,7 @@ import PlanBar from '../Follow/PlanBar';
 import { useRivalGlance, useShareGlance } from '../Follow/useGlances';
 import { useTurnLog } from '../Follow/useTurnLog';
 import GameMenu from '../GameMenu/GameMenu';
+import HouseRulesButton from '../HouseRules/HouseRulesButton';
 import HelperSidekick from '../HelperSidekick/HelperSidekick';
 import Achievements from '../Market/Achievements';
 import LivingBoard from '../LivingBoard/LivingBoard';
@@ -173,6 +174,7 @@ const GameBoard: React.FC = () => {
         <RoundTrack onEndTurn={isMyTurn && hasBonusAction ? () => endTurn() : undefined} />
         <Rivals rivals={rivals} />
         <TalkLog said={talk.said} isOpen={isReadingBack} onToggle={setIsReadingBack} />
+        <HouseRulesButton />
         <GameMenu isOpen={menuOpen} onOpen={() => setMenuOpen(true)} onClose={() => setMenuOpen(false)} />
         <SoundButtons />
         <HelperSidekick />

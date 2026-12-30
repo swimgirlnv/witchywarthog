@@ -5,12 +5,14 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
 import {
   checkInLobby, closeRoom, createRoom, joinRoom, removeFromLobby, selectKingdom,
-  setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
+  setHouseRules, setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
 } from '../../services/gameRooms';
 import Campfire from './Campfire';
 import GameHall from './GameHall';
 import InviteFriends from './InviteFriends';
 import HallPage from './HallPage';
+import type { HouseRuleId } from '../../houseRules';
+import HouseRulePicker from '../HouseRules/HouseRulePicker';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
 import { KINGDOMS } from './kingdoms';
@@ -182,6 +184,15 @@ const JoinGame: React.FC = () => {
     }
   };
 
+  const handleHouseRulesChange = async (houseRules: HouseRuleId[]) => {
+    try {
+      setJoinError('');
+      await setHouseRules(roomCode, houseRules);
+    } catch (error: any) {
+      setJoinError(error?.message ?? 'Could not change the house rules.');
+    }
+  };
+
   const handleRemovePlayer = async (playerUid: string) => {
     try {
       setJoinError('');
@@ -235,6 +246,7 @@ const JoinGame: React.FC = () => {
           name: player.kingdomName ?? player.displayName,
           displayName: player.displayName,
         })),
+        { houseRules: room.houseRules },
       );
       await startGame(roomCode, uid, initialState);
       // Navigation is handled by the onSnapshot listener above
@@ -321,6 +333,8 @@ const JoinGame: React.FC = () => {
           {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
         </section>
       </div>
+
+      <HouseRulePicker value={room?.houseRules ?? []} onChange={isHost ? handleHouseRulesChange : undefined} />
 
       <footer className="hall-footer lobby-footer">
         <button type="button" className="hall-quiet-btn" onClick={handleLeave} disabled={busy}>

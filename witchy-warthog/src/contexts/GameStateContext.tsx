@@ -10,6 +10,7 @@ import { shuffleArray } from '../cardLists/shuffle';
 import { dungeonCards, TRAP_HITS } from '../cardLists/dungeon';
 import { achievementsPool, Achievement } from '../components/Achievements/achievementsData';
 import type { AiDifficulty } from '../ai/difficulty';
+import { hasRule, type HouseRuleId } from '../houseRules';
 import { subscribeToRoom, type GameRoom } from '../services/gameRooms';
 import { OnlineGame } from '../services/onlineGame';
 import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Duel, type DuelResult } from '../duel';
@@ -17,7 +18,7 @@ import { claimAchievements } from '../scoring';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
   bestTake, canPay, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, onFamiliarSummoned,
-  onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, towerPrice, wizardReagents,
+  onTowerBuilt, onWizardRecruited, payReagents, reagentTotal, removeCardFromOffer, shownReagents, towerPrice, wizardReagents,
 } from '../rules';
 import {
   FAMILIAR_POWERS, answerPrompt, applyFamiliarPower, castSpell, divineDungeon, familiarPowerIsOpen, isInDungeon,
@@ -128,6 +129,8 @@ export interface Player {
   obscured?: boolean;
   // Records for the recap at the end. Games started before these existed fill them in from then on.
   feats?: Feats;
+  // How many hits end a trip into the dungeon, when it isn't the usual 2.
+  hitsAllowed?: number;
   // Only set on computer players.
   aiDifficulty?: AiDifficulty;
 }
@@ -194,6 +197,8 @@ export interface GameState {
   lastDuel?: DuelResult | null;
   // The last turn of each computer player, oldest first. In online games, the turns that were played for people who were away.
   aiMoves?: AiMove[];
+  // The optional twists of this game. Missing when it is played by the rulebook.
+  houseRules?: HouseRuleId[];
 }
 
 export interface ActionResult {
@@ -334,7 +339,11 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
-export const buildInitialGameState = (players: InitializePlayer[]): GameState => {
+export interface GameOptions {
+  houseRules?: HouseRuleId[];
+}
+
+export const buildInitialGameState = (players: InitializePlayer[], { houseRules = [] }: GameOptions = {}): GameState => {
   const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
   const gatherCards = shuffleArray(resourceDeck);
   const { wizardsPerSchool, towerCosts, familiarCosts } = deckRules(seats.length);
@@ -342,8 +351,12 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
   const wizards = dealOffer(shuffleArray(keepPerSchool(shuffleArray(allWizards), wizardsPerSchool)), 2);
   const familiars = dealOffer(stackByCost(allFamiliars, familiarCosts), 2);
   const spells = dealOffer(shuffleArray(allSpells), 4);
+  const isCursed = houseRules.includes('cursedDungeon');
   return cloneState({
-    players: seats.map((seat, index) => createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE))),
+    players: seats.map((seat, index) => ({
+      ...createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE)),
+      ...(isCursed ? { hitsAllowed: 1 } : {}),
+    })),
     resourceDeck: gatherCards.slice(seats.length * HAND_SIZE),
     resourceDiscard: [],
     resources: { ...lowestValues(), gold: 0, mana: 0 },
@@ -355,7 +368,7 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
     familiarsOnOffer: familiars.offer,
     spellDeck: spells.deck,
     spellsOnOffer: spells.offer,
-    dungeonDeck: shuffleArray(dungeonCards),
+    dungeonDeck: shuffleArray(isCursed ? dungeonCards.map(card => (card.value ? { ...card, value: 2 * card.value } : card)) : dungeonCards),
     achievementsPool: [...achievementsPool],
     achievementsOnOffer: shuffleArray(achievementsPool).slice(0, 4),
     currentPlayerIndex: 0,
@@ -368,15 +381,16 @@ export const buildInitialGameState = (players: InitializePlayer[]): GameState =>
     bonusActions: 0,
     duel: null,
     lastDuel: null,
+    ...(houseRules.length > 0 ? { houseRules } : {}),
   });
 };
 
 // The human takes a random seat, because the rulebook picks the start player at random (page 8).
-export const buildSoloGameState = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string): GameState => ({
+export const buildSoloGameState = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions): GameState => ({
   ...buildInitialGameState(shuffleArray([
     { uid: SOLO_PLAYER_ID, name: kingdom, displayName },
     ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
-  ])),
+  ]), options),
   aiMoves: [],
 });
 
@@ -509,8 +523,9 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       const card = player.resourceCards.find(resourceCard => resourceCard.id === payload.cardId);
       if (!card) return refuse('Choose a valid reagent card.');
       if (payload.swapHalves && !hasCast(player, 'miracle')) return refuse('Only the spell Miracle can swap the halves of a card.');
-      const [shown, raised] = payload.swapHalves ? [card.increase, card.gather] : [card.gather, card.increase];
-      const limit = gatherLimit(player, shown);
+      const [half, raised] = payload.swapHalves ? [card.increase, card.gather] : [card.gather, card.increase];
+      const shown = shownReagents(nextState, half);
+      const limit = gatherLimit(nextState, player, shown);
       const take: ResourceOptions = payload.take ?? bestTake(shown, limit, nextState.resources);
       if (REAGENTS.some(reagent => !(take[reagent] >= 0 && take[reagent] <= shown[reagent])) || reagentTotal(take) !== limit) {
         return refuse(`Choose ${limit} of the reagents on the card.`);
@@ -633,7 +648,7 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       if (!familiarPowerIsOpen(nextState, power)) {
         return refuse(power === 'newResearch' ? 'There are no new spells left to research.' : 'There is no treasure left in the dungeon.');
       }
-      const price = familiarPrice(player, familiar);
+      const price = familiarPrice(nextState, player, familiar);
       if (player.resources.mana < price) return refuse(`You need ${price} mana to summon ${familiar.name}.`);
       player.resources.mana -= price;
       player.familiars.push(familiar);
@@ -748,6 +763,15 @@ export const turnIsDone = (state: GameState) => {
   return wonOwnDuel(state) || (Boolean(state.hasActed) && !state.bonusActions);
 };
 
+// The old offer goes to the bottom of its deck, so no card is lost and the decks run out as fast as ever.
+const restockMarket = (state: GameState) => {
+  const wizards = dealOffer([...state.wizardsOnOffer, ...state.wizardDeck], 2);
+  const spells = dealOffer([...state.spellsOnOffer, ...state.spellDeck], 4);
+  Object.assign(state, {
+    wizardDeck: wizards.deck, wizardsOnOffer: wizards.offer, spellDeck: spells.deck, spellsOnOffer: spells.offer,
+  });
+};
+
 export const endTurnState = (state: GameState): GameState => {
   if (state.pendingResearch || state.duel || state.prompts?.length) return state;
   const nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
@@ -758,14 +782,17 @@ export const endTurnState = (state: GameState): GameState => {
     player.goldEarnedThisTurn = 0;
     delete player.beatenBy;
   });
+  // Finish the round first, so that every player gets the same number of turns.
+  const isRoundOver = nextPlayerIndex === 0;
+  const gameEnded = state.gameEnded || (isRoundOver && isDeckDepleted(state));
+  if (isRoundOver && !gameEnded && hasRule(state, 'restlessMarket')) restockMarket(nextState);
   return {
     ...nextState,
     hasActed: false,
     bonusActions: 0,
     currentPlayerIndex: nextPlayerIndex,
     turnNumber: nextTurnNumber,
-    // Finish the round first, so that every player gets the same number of turns.
-    gameEnded: state.gameEnded || (nextPlayerIndex === 0 && isDeckDepleted(state)),
+    gameEnded,
   };
 };
 
@@ -785,8 +812,8 @@ const GameStateContext = createContext<{
   endTurn: () => Promise<void>;
   // Makes a move in an online game for a player who isn't there. The server refuses it if they are.
   playForOther: (update: (state: GameState) => GameState) => Promise<void>;
-  initializeGame: (players: InitializePlayer[]) => GameState;
-  startSoloGame: (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string) => void;
+  initializeGame: (players: InitializePlayer[], options?: GameOptions) => GameState;
+  startSoloGame: (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions) => void;
   // Goes back to the solo game saved in this browser.
   resumeSoloGame: () => void;
   attachToRoom: (roomCode: string, viewerUid: string) => void;
@@ -919,18 +946,18 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem(ACTIVE_UID_KEY);
   }, []);
 
-  const initializeGame = (players: InitializePlayer[]) => {
-    const state = buildInitialGameState(players);
+  const initializeGame = (players: InitializePlayer[], options?: GameOptions) => {
+    const state = buildInitialGameState(players, options);
     setGameState(state);
     return state;
   };
 
-  const startSoloGame = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string) => {
+  const startSoloGame = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions) => {
     rememberRoom();
     leaveRoom();
     setViewerUid(SOLO_PLAYER_ID);
     localStorage.setItem(ACTIVE_UID_KEY, SOLO_PLAYER_ID);
-    const state = buildSoloGameState(kingdom, opponents, displayName);
+    const state = buildSoloGameState(kingdom, opponents, displayName, options);
     setGameState(state);
     localStorage.setItem(SOLO_GAME_KEY, JSON.stringify(state));
   };

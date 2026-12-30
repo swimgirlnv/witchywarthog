@@ -13,7 +13,7 @@ import {
 import { REAGENTS, reagentBundle, type Reagent } from '../cardLists/reagents';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../duel';
 import {
-  canCastSpell, canPay, castCount, dungeonIsOpen, familiarPrice, gatherLimit, hasCast, reagentTotal, storageLimit, towerPrice,
+  canCastSpell, canPay, castCount, dungeonIsOpen, familiarPrice, gatherLimit, hasCast, reagentTotal, shownReagents, storageLimit, towerPrice,
 } from '../rules';
 import { claimAchievements } from '../scoring';
 import { FAMILIAR_POWERS, familiarPowerIsOpen, isInDungeon, promptFor, type PromptView } from '../spellEffects';
@@ -132,8 +132,8 @@ const expectedPrices = (view: View, turnsLeft: number): Record<string, number> =
 const gatherMoves = (state: GameState, player: Player): AiAction[] => {
   const halves = hasCast(player, 'miracle') ? [false, true] : [false];
   const moves = player.resourceCards.flatMap(card => halves.flatMap(swapHalves => {
-    const shown = swapHalves ? card.increase : card.gather;
-    const limit = gatherLimit(player, shown);
+    const shown = shownReagents(state, swapHalves ? card.increase : card.gather);
+    const limit = gatherLimit(state, player, shown);
     return [player, { ...player, spells: [] }].map(needs => {
       const take = pickReagents(needs, state.resources, shown, limit, 'best');
       const everything = reagentBundle(() => 1);
@@ -201,7 +201,7 @@ export const listLegalActions = (state: GameState): AiAction[] => {
     }
   });
 
-  state.familiarsOnOffer.filter(familiar => mana >= familiarPrice(player, familiar)).forEach(familiar => {
+  state.familiarsOnOffer.filter(familiar => mana >= familiarPrice(state, player, familiar)).forEach(familiar => {
     FAMILIAR_POWERS.filter(power => familiarPowerIsOpen(state, power)).forEach(action => {
       actions.push({ action: 'summonFamiliar', payload: { familiarId: familiar.id, action } });
     });
