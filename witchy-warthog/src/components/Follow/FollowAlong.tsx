@@ -52,11 +52,11 @@ const FollowAlong: React.FC<{ player: Player; sight: Sight; ending: string | nul
 
 // What the others did since your last turn.
 export const TurnLog: React.FC<{ turns: LoggedTurn[] }> = ({ turns }) => {
-  const { gameState } = useGameState();
+  const { gameState, watcherUid } = useGameState();
   if (turns.length === 0) return null;
   return (
     <div className="ww-turn-log">
-      <h3>Since your turn</h3>
+      <h3>{watcherUid ? 'Latest turns' : 'Since your turn'}</h3>
       <ul>
         {turns.map(({ key, playerId, pieces }) => {
           const player = gameState.players.find(({ id }) => id === playerId);

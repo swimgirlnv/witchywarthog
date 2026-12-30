@@ -17,15 +17,18 @@ interface Log {
   ending: { turn: string; text: string } | null;
 }
 
+// Someone who watches has no turn of their own to start again from.
+const MOST_WATCHED = 5;
+
 // Remembers what the others did, for players who looked away.
 export const useTurnLog = (isLoading: boolean) => {
-  const { gameState, activeRoomCode, viewerPlayerId } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, watcherUid } = useGameState();
   const seen = useRef<Seen | null>(null);
   const previous = useRef<GameState | null>(null);
   const [log, setLog] = useState<Log>({ turns: [], ending: null });
 
   useEffect(() => {
-    if (isLoading || !viewerPlayerId) return;
+    if (isLoading || (!viewerPlayerId && !watcherUid)) return;
     const before = seen.current;
     const noticed = noticeProgress(before, `${activeRoomCode ?? 'here'} ${gameState.startedAt ?? ''}`, gameState);
     seen.current = noticed.seen;
@@ -48,9 +51,9 @@ export const useTurnLog = (isLoading: boolean) => {
     setLog(current => ({
       ...current,
       turns: turn.fromId === viewerPlayerId ? []
-        : pieces.length > 0 ? [...current.turns, { key: turnKey(turnStart), playerId: turn.fromId, pieces }] : current.turns,
+        : pieces.length > 0 ? [...current.turns, { key: turnKey(turnStart), playerId: turn.fromId, pieces }].slice(watcherUid ? -MOST_WATCHED : 0) : current.turns,
     }));
-  }, [activeRoomCode, gameState, isLoading, viewerPlayerId]);
+  }, [activeRoomCode, gameState, isLoading, viewerPlayerId, watcherUid]);
 
   return { turns: log.turns, ending: log.ending?.turn === turnKey(gameState) ? log.ending.text : null };
 };

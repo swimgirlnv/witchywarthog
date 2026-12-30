@@ -48,12 +48,14 @@ interface ChatBoxProps {
   chat: ReturnType<typeof useRoomChat>;
   uid: string;
   names: Record<string, string>;
+  // Those who write along without playing.
+  watcherIds?: string[];
   // Puts the cursor in the message box as soon as the chat appears.
   focusOnOpen?: boolean;
 }
 
 // The messages and the form, for the chat window in a game and the chat in the lobby.
-const ChatBox: React.FC<ChatBoxProps> = ({ chat, uid, names, focusOnOpen = false }) => {
+const ChatBox: React.FC<ChatBoxProps> = ({ chat, uid, names, watcherIds = [], focusOnOpen = false }) => {
   const { messages, draft, setDraft, sendError, disconnected, send, retry } = chat;
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -88,7 +90,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ chat, uid, names, focusOnOpen = false
           return (
             <div key={message.id} className={`chat-message ${message.uid === uid ? 'mine' : ''}`}>
               <span className="chat-meta">
-                <strong>{message.uid === uid ? 'You' : names[message.uid] ?? 'Player'}</strong>
+                <strong className={watcherIds.includes(message.uid) ? 'chat-watcher' : ''}>{watcherIds.includes(message.uid) && <><Icon name="eye" /><span className="ww-visually-hidden">Watching: </span></>}{message.uid === uid ? 'You' : names[message.uid] ?? 'Player'}</strong>
                 <time dateTime={message.sentAt.toISOString()}>{formatTime(message.sentAt)}</time>
               </span>
               <span className="chat-text">{message.text}</span>

@@ -901,7 +901,7 @@ const withoutStandIn = (state: GameState, playerId: string): GameState =>
 // 'gone' means the room was deleted, or this player is signed out or not in it.
 export type RoomStatus = 'loading' | 'live' | 'reconnecting' | 'gone';
 
-const GameStateContext = createContext<{
+export const GameStateContext = createContext<{
   gameState: GameState;
   setGameState: React.Dispatch<React.SetStateAction<GameState>>;
   takeTurn: (playerId: string, action: string, payload?: any) => Promise<ActionResult>;
@@ -923,6 +923,8 @@ const GameStateContext = createContext<{
   leaveRoom: () => void;
   activeRoomCode: string | null;
   viewerPlayerId: string | null;
+  // Set while this person watches a friend's game without playing in it, see components/Watch.
+  watcherUid: string | null;
   isMyTurn: boolean;
   roomStatus: RoomStatus;
   // Some of this player's moves have not reached the server yet.
@@ -952,6 +954,7 @@ const GameStateContext = createContext<{
   leaveRoom: () => {},
   activeRoomCode: null,
   viewerPlayerId: null,
+  watcherUid: null,
   isMyTurn: true,
   roomStatus: 'loading',
   hasUnsavedMoves: false,
@@ -1157,6 +1160,7 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
         leaveRoom,
         activeRoomCode,
         viewerPlayerId,
+        watcherUid: null,
         isMyTurn,
         roomStatus,
         hasUnsavedMoves,

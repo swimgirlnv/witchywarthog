@@ -223,6 +223,22 @@ service cloud.firestore {
       );
     }
 
+    function areFriends(a, b) {
+      let friendship = a < b ? a + '_' + b : b + '_' + a;
+      return get(/databases/$(database)/documents/friendships/$(friendship)).data.status == 'accepted';
+    }
+
+    // Someone who watches a friend's started game. Everyone in the game can see that they do,
+    // and it ends with the friendship.
+    function isWatcher(gameCollection, roomCode) {
+      let watcher = /databases/$(database)/documents/$(gameCollection)/$(roomCode)/watchers/$(request.auth.uid);
+      return signedIn() && exists(watcher) && areFriends(request.auth.uid, get(watcher).data.friendId);
+    }
+
+    function isInRoomOrWatching(gameCollection, roomCode) {
+      return isInRoom(gameCollection, roomCode) || isWatcher(gameCollection, roomCode);
+    }
+
     function isLobbyHost(gameCollection, roomCode) {
       let room = get(/databases/$(database)/documents/$(gameCollection)/$(roomCode)).data;
       return signedIn() && room.status == 'lobby' && room.hostUid == request.auth.uid;
@@ -231,7 +247,7 @@ service cloud.firestore {
     match /{gameCollection}/{roomCode} {
       // Anyone signed in can open a lobby whose code they know, but only public
       // lobbies can be listed, so private codes stay private.
-      allow get: if isGameCollection(gameCollection) && canReadRoom();
+      allow get: if isGameCollection(gameCollection) && (canReadRoom() || isWatcher(gameCollection, roomCode));
       allow list: if isGameCollection(gameCollection) &&
         signedIn() &&
         resource.data.visibility == 'public' &&
@@ -274,9 +290,35 @@ service cloud.firestore {
           request.resource.data.seenAt == request.time;
       }
 
+      // Who is watching. A player's friend writes this before the game opens for them.
+      match /watchers/{uid} {
+        function isFriendWatching(watcher) {
+          let room = get(/databases/$(database)/documents/$(gameCollection)/$(roomCode)).data;
+          return room.status == 'playing' &&
+            !isParticipant(room) &&
+            room.players.size() <= 4 &&
+            (room.players[0].uid == watcher.friendId ||
+              (room.players.size() > 1 && room.players[1].uid == watcher.friendId) ||
+              (room.players.size() > 2 && room.players[2].uid == watcher.friendId) ||
+              (room.players.size() > 3 && room.players[3].uid == watcher.friendId)) &&
+            areFriends(request.auth.uid, watcher.friendId);
+        }
+
+        allow read: if isGameCollection(gameCollection) && isInRoomOrWatching(gameCollection, roomCode);
+        allow create, update: if isGameCollection(gameCollection) &&
+          signedIn() &&
+          request.auth.uid == uid &&
+          request.resource.data.keys().hasOnly(['friendId', 'name', 'seenAt', 'left']) &&
+          request.resource.data.name is string &&
+          request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 24 &&
+          request.resource.data.get('left', false) is bool &&
+          request.resource.data.seenAt == request.time &&
+          isFriendWatching(request.resource.data);
+      }
+
       // What each player is looking at during their turn, for the others to follow along.
       match /glances/{uid} {
-        allow read: if isGameCollection(gameCollection) && isInRoom(gameCollection, roomCode);
+        allow read: if isGameCollection(gameCollection) && isInRoomOrWatching(gameCollection, roomCode);
         allow create, update: if isGameCollection(gameCollection) &&
           signedIn() &&
           request.auth.uid == uid &&
@@ -287,12 +329,12 @@ service cloud.firestore {
           request.resource.data.cardId is string && request.resource.data.cardId.size() <= 80;
       }
 
-      // Chat. Any player in the room can write at any time, not only on their turn.
+      // Chat. Any player in the room can write at any time, not only on their turn. So can those who watch.
       match /messages/{messageId} {
-        allow read: if isGameCollection(gameCollection) && isInRoom(gameCollection, roomCode);
+        allow read: if isGameCollection(gameCollection) && isInRoomOrWatching(gameCollection, roomCode);
 
         allow create: if isGameCollection(gameCollection) &&
-          isInRoom(gameCollection, roomCode) &&
+          isInRoomOrWatching(gameCollection, roomCode) &&
           request.resource.data.keys().hasOnly(['uid', 'text', 'createdAt']) &&
           request.resource.data.uid == request.auth.uid &&
           request.resource.data.text is string &&

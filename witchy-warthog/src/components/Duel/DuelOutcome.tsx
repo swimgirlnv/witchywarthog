@@ -12,8 +12,8 @@ const BID_WAIT_MS = 700;
 // Shows everyone how a duel ended. Online that is a window, so that a duel opens for every player even when
 // it is settled at once. Solo games have a duel almost every turn, so there it is a short notice.
 const DuelOutcome: React.FC = () => {
-  const { gameState: { lastDuel, duel }, activeRoomCode, viewerPlayerId } = useGameState();
-  const isLoading = Boolean(activeRoomCode) && !viewerPlayerId;
+  const { gameState: { lastDuel, duel }, activeRoomCode, viewerPlayerId, watcherUid } = useGameState();
+  const isLoading = Boolean(activeRoomCode) && !viewerPlayerId && !watcherUid;
   // Undefined until the game has loaded, so that a duel from before a reload isn't shown again.
   const seenId = useRef<string | null | undefined>(undefined);
   const [result, setResult] = useState<DuelResult | null>(null);
