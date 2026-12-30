@@ -47,6 +47,59 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
   beforeEach(() => env.clearFirestore());
   afterAll(() => env?.cleanup());
 
+  it('lets friends watch a started game, and nobody else', async () => {
+    await seedRoom({ gameEnded: false, currentPlayerIndex: 0, players: [{ id: 'ann' }, { id: 'bob' }] });
+    const befriend = (a, b, status) => env.withSecurityRulesDisabled(context =>
+      setDoc(doc(context.firestore(), `friendships/${a}_${b}`), { members: [a, b], requestedBy: a, status, createdAt: 1 }));
+    const room = uid => doc(as(uid), 'games_test/ROOM01');
+    const watcher = (uid, by = uid) => doc(as(by), `games_test/ROOM01/watchers/${uid}`);
+    const watching = (extra = {}) => ({ friendId: 'bob', name: 'Cat', seenAt: serverTimestamp(), ...extra });
+    const message = uid => ({ uid, text: 'Hi', createdAt: serverTimestamp() });
+    const chat = uid => collection(as(uid), 'games_test/ROOM01/messages');
+
+    await assertFails(setDoc(watcher('cat'), watching()));
+    await befriend('bob', 'cat', 'pending');
+    await assertFails(setDoc(watcher('cat'), watching()));
+    await befriend('bob', 'cat', 'accepted');
+    await assertFails(getDoc(room('cat')));
+    await assertFails(setDoc(doc(chat('cat'), 'm0'), message('cat')));
+    await assertFails(setDoc(watcher('cat', 'dan'), watching()));
+    await assertFails(setDoc(watcher('cat'), watching({ friendId: 'ann' })));
+    await assertFails(setDoc(watcher('cat'), watching({ name: 'x'.repeat(25) })));
+    await assertFails(setDoc(watcher('cat'), watching({ seenAt: Timestamp.fromMillis(5) })));
+    await assertFails(setDoc(watcher('ann'), watching()));
+    await assertSucceeds(setDoc(watcher('cat'), watching()));
+
+    await assertSucceeds(getDoc(room('cat')));
+    await assertSucceeds(getDocs(chat('cat')));
+    await assertSucceeds(setDoc(doc(chat('cat'), 'm1'), message('cat')));
+    await assertFails(setDoc(doc(chat('cat'), 'm2'), message('ann')));
+    await assertSucceeds(getDoc(doc(as('cat'), 'games_test/ROOM01/glances/ann')));
+    await assertFails(setDoc(doc(as('cat'), 'games_test/ROOM01/glances/cat'), { turn: '1', action: '', cardId: '' }));
+    await assertFails(setDoc(doc(as('cat'), 'games_test/ROOM01/presence/cat'), { seenAt: serverTimestamp() }));
+    await assertFails(updateDoc(room('cat'), { 'gameState.gameEnded': true }));
+    await assertFails(updateDoc(room('cat'), { proposal: { kind: 'end', by: 'cat', agreed: ['cat'], at: serverTimestamp() } }));
+    // Everyone in the game, and everyone watching it, sees who is watching.
+    await assertSucceeds(getDocs(collection(as('ann'), 'games_test/ROOM01/watchers')));
+    await assertSucceeds(getDocs(collection(as('cat'), 'games_test/ROOM01/watchers')));
+    await assertFails(getDocs(collection(as('dan'), 'games_test/ROOM01/watchers')));
+    await assertFails(getDoc(room('dan')));
+    await assertSucceeds(setDoc(watcher('cat'), watching({ left: true })));
+
+    await env.withSecurityRulesDisabled(context => deleteDoc(doc(context.firestore(), 'friendships/bob_cat')));
+    await assertFails(getDoc(room('cat')));
+    await assertFails(setDoc(doc(chat('cat'), 'm3'), message('cat')));
+  });
+
+  it('lets nobody watch a game that has not started', async () => {
+    await env.withSecurityRulesDisabled(async context => {
+      const db = context.firestore();
+      await setDoc(doc(db, 'games_test/ROOM01'), { code: 'ROOM01', hostUid: 'ann', status: 'lobby', players: [{ uid: 'ann' }], gameState: null });
+      await setDoc(doc(db, 'friendships/ann_cat'), { members: ['ann', 'cat'], requestedBy: 'ann', status: 'accepted', createdAt: 1 });
+    });
+    await assertFails(setDoc(doc(as('cat'), 'games_test/ROOM01/watchers/cat'), { friendId: 'ann', name: 'Cat', seenAt: serverTimestamp() }));
+  });
+
   it('takes one daily challenge result a day from each player', async () => {
     const at = (uid, day, by = uid) => doc(as(by), `dailyScores/${day}/players/${uid}`);
     const day = offset => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);

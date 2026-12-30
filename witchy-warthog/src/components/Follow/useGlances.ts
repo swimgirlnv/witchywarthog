@@ -41,9 +41,9 @@ export const useShareGlance = ({ action, cardId }: Glance) => {
 
 // What the active player of an online game is looking at. Players who left can't say so themselves, so it stops once they are away.
 export const useRivalGlance = (isAway: boolean): Glance => {
-  const { gameState, activeRoomCode, viewerPlayerId, isMyTurn } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, watcherUid, isMyTurn } = useGameState();
   const activeId = gameState.players[gameState.currentPlayerIndex].id;
-  const isWatching = Boolean(activeRoomCode) && viewerPlayerId !== null && !isMyTurn && !gameState.gameEnded;
+  const isWatching = Boolean(activeRoomCode) && (viewerPlayerId !== null || watcherUid !== null) && !isMyTurn && !gameState.gameEnded;
   const [seen, setSeen] = useState<{ uid: string; turn: string; glance: Glance } | null>(null);
 
   useEffect(() => {

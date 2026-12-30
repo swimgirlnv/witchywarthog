@@ -51,6 +51,7 @@ import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
 import SoundButtons from '../../sound/SoundButtons';
 import { useForestMusic } from '../../sound/sound';
+import Watchers from '../Watch/Watchers';
 import Guide from '../../firstGame/Guide';
 import GameOver from './GameOver';
 import RoomLoading from './RoomLoading';
@@ -182,6 +183,7 @@ const GameBoard: React.FC = () => {
         <SoundButtons />
         <HelperSidekick />
       </header>
+      <Watchers />
 
       <div className="ww-shared">
         <ReagentTracks />

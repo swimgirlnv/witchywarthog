@@ -106,7 +106,7 @@ const describeBanner = (state: GameState, progress: Progress, viewerId: string |
 
 // Watches the game and says which effects to show. Each plays once, for people who are looking at the page.
 export const useProgressEffects = (flairs: Flairs) => {
-  const { gameState, activeRoomCode, viewerPlayerId, roomStatus } = useGameState();
+  const { gameState, activeRoomCode, viewerPlayerId, watcherUid, roomStatus } = useGameState();
   const isLoading = Boolean(activeRoomCode) && (roomStatus === 'loading' || roomStatus === 'gone');
   const seen = useRef<Seen | null>(null);
   const nextId = useRef(1);
@@ -182,7 +182,7 @@ export const useProgressEffects = (flairs: Flairs) => {
     const quoteMs = remark ? readingTime(remark.line) + QUOTE_EXTRA_MS : 0;
     const isInRecap = Boolean(turn && speaker?.id === turn.fromId && turn.recap.length > 0);
     if (speaker && !isInRecap) addNote({ anchor: `player-${speaker.id}`, kingdom: speaker.name, ...quote }, quoteMs);
-    if (turn && viewerPlayerId && turn.fromId !== turn.toId) {
+    if (turn && (viewerPlayerId || watcherUid) && turn.fromId !== turn.toId) {
       showRival(turn.toId);
       after(progress.moments.length > 0 ? SPARK_WAIT_MS : 0, () => passSpark(turn.fromId, turn.toId));
       if (turn.recap.length > 0) {
@@ -200,7 +200,7 @@ export const useProgressEffects = (flairs: Flairs) => {
       title: left === 1 ? `Only 1 ${DECK_CARD[name]} left` : `Only ${left} ${name} left`,
       text: 'Taking the last one starts the final round.',
     }, DECK_NOTE_MS));
-  }, [activeRoomCode, gameState, isLoading, viewerPlayerId, whenBoardInView]);
+  }, [activeRoomCode, gameState, isLoading, viewerPlayerId, watcherUid, whenBoardInView]);
 
   useEffect(loadSchoolEffects, []);
 

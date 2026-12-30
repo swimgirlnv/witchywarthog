@@ -16,7 +16,7 @@ const whatNow = ({ starterId, winnerId, duel }: DuelResult, viewerId: string | n
 
 // The end of a duel for everyone in an online game. When nobody could answer the opening bid, this is all they see of it.
 const DuelResultDialog: React.FC<{ result: DuelResult; onClose: () => void }> = ({ result, onClose }) => {
-  const { gameState: { players }, viewerPlayerId } = useGameState();
+  const { gameState: { players }, viewerPlayerId, watcherUid } = useGameState();
   return (
     <Dialog
       title="Wizard's Duel"
@@ -32,7 +32,7 @@ const DuelResultDialog: React.FC<{ result: DuelResult; onClose: () => void }> = 
         <div className="ww-prize"><GameCard kind="wizard" card={result.wizard} size="large" owned /></div>
         <div className="ww-duel-outcome">
           <DuelPlayers duel={result.duel} isOver />
-          <p>{whatNow(result, viewerPlayerId)}</p>
+          {!watcherUid && <p>{whatNow(result, viewerPlayerId)}</p>}
         </div>
       </div>
     </Dialog>

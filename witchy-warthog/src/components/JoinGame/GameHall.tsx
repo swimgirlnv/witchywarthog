@@ -10,6 +10,7 @@ import ProfileChip from '../Profile/ProfileChip';
 import Cauldron from '../Village/Cauldron';
 import VillageSquare from '../Village/VillageSquare';
 import FirstGameInvite from '../../firstGame/FirstGameInvite';
+import FriendsPlaying from '../Watch/FriendsPlaying';
 import HallPage from './HallPage';
 import PublicGames from './PublicGames';
 import VisibilityPicker from './VisibilityPicker';
@@ -86,6 +87,7 @@ const GameHall: React.FC<GameHallProps> = ({
           <button type="button" className="hall-btn" onClick={returnToStory}>Return to the story</button>
         </section>
       )}
+      {uid && <FriendsPlaying uid={uid} />}
       {uid && <LetterPile uid={uid} />}
 
       <VillageSquare uid={uid} isStill={isSlow} />

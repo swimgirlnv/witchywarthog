@@ -42,7 +42,7 @@ const BidForm: React.FC<{ duel: Duel; bidder: Player; onError: (message: string)
 };
 
 const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: BidLine; onClose: () => void }> = ({ duel, secondsLeft, bidLine, onClose }) => {
-  const { gameState, viewerPlayerId } = useGameState();
+  const { gameState, viewerPlayerId, watcherUid } = useGameState();
   const [error, setError] = useState<string | null>(null);
   const { players } = gameState;
   const wizard = duelWizard(gameState);
@@ -52,7 +52,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
   const starter = players.find(player => player.id === duel.starterId);
   // When everyone shares one screen, it belongs to whoever has to bid.
   const viewer = players.find(player => player.id === viewerPlayerId) ?? bidder;
-  const isMyBid = viewer === bidder;
+  const isMyBid = viewer === bidder && !watcherUid;
   const school = wizard.power.name;
   const ownOfSchool = (cards: { power: { name: string } }[]) => cards.filter(card => card.power.name === school).length;
 
@@ -76,17 +76,17 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
           <h3>{isMyBid ? `${viewerPlayerId ? 'Your' : `${callName(bidder)}'s`} turn to bid` : `Waiting for ${callName(bidder)}`}</h3>
           <p>Bid to beat: <strong>{duel.highestBid} mana</strong></p>
           {isMyBid && <BidForm key={`${bidder.id} ${duel.highestBid}`} duel={duel} bidder={bidder} onError={setError} />}
-          {!isMyBid && duel.passedIds.includes(viewer.id) && (
+          {!isMyBid && !watcherUid && duel.passedIds.includes(viewer.id) && (
             <p>{duel.shortOfManaIds?.includes(viewer.id) ? 'You don\'t have enough mana to bid higher.' : 'You are out of this duel.'}</p>
           )}
-          {!isMyBid && duel.leaderId === viewer.id && <p>You have the highest bid.</p>}
+          {!isMyBid && !watcherUid && duel.leaderId === viewer.id && <p>You have the highest bid.</p>}
           {secondsLeft !== null && (
             <p className={secondsLeft <= 10 ? 'ww-warning' : ''}>
               {secondsLeft > 0 ? `${secondsLeft} seconds left to bid.` : 'Time is up. Passing…'}
             </p>
           )}
           <p>
-            {school} cards you own: {ownOfSchool(viewer.towers)} towers, {ownOfSchool(viewer.wizards)} wizards.
+            {school} cards {watcherUid ? `${callName(viewer)} owns` : 'you own'}: {ownOfSchool(viewer.towers)} towers, {ownOfSchool(viewer.wizards)} wizards.
           </p>
         </aside>
       </div>

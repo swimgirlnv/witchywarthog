@@ -3,18 +3,25 @@ import { callName } from '../../names';
 import { useGameState } from '../../contexts/GameStateContext';
 import { readReaction } from '../../reactions';
 import { useReactionEffects } from '../Reactions/useReactionEffects';
+import { useWatchers } from '../Watch/useWatchers';
 import Icon from '../ui/Icon';
 import ChatBox, { useRoomChat } from './ChatBox';
 
 const GameChat: React.FC = () => {
-  const { gameState, activeRoomCode, viewerPlayerId } = useGameState();
-  if (!activeRoomCode || !viewerPlayerId || gameState.players.length < 2) return null;
+  const { gameState, activeRoomCode, viewerPlayerId, watcherUid } = useGameState();
+  const watchers = useWatchers(activeRoomCode);
+  const uid = viewerPlayerId ?? watcherUid;
+  if (!activeRoomCode || !uid || (gameState.players.length < 2 && watchers.length === 0)) return null;
 
-  const names = Object.fromEntries(gameState.players.map(player => [player.id, callName(player)]));
-  return <ChatPanel key={activeRoomCode} roomCode={activeRoomCode} uid={viewerPlayerId} names={names} />;
+  const names = Object.fromEntries([
+    ...watchers.map(({ uid: id, name }) => [id, name]),
+    ...gameState.players.map(player => [player.id, callName(player)]),
+  ]);
+  const watcherIds = watchers.map(({ uid: id }) => id);
+  return <ChatPanel key={activeRoomCode} roomCode={activeRoomCode} uid={uid} names={names} watcherIds={watcherIds} />;
 };
 
-const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string, string> }> = ({ roomCode, uid, names }) => {
+const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string, string>; watcherIds: string[] }> = ({ roomCode, uid, names, watcherIds }) => {
   const chat = useRoomChat(roomCode, uid);
   const { messages } = chat;
   const [open, setOpen] = useState(false);
@@ -55,7 +62,7 @@ const ChatPanel: React.FC<{ roomCode: string; uid: string; names: Record<string,
             <button type="button" className="chat-close" onClick={close} aria-label="Close chat">×</button>
           </header>
 
-          <ChatBox chat={chat} uid={uid} names={names} focusOnOpen />
+          <ChatBox chat={chat} uid={uid} names={names} watcherIds={watcherIds} focusOnOpen />
         </section>
       )}
 

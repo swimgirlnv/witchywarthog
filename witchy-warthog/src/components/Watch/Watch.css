@@ -1,0 +1,46 @@
+.ww-watchers p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--ww-gold);
+  border-radius: 99px;
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  font-size: 0.95rem;
+  animation: ww-watchers-in 0.5s ease-out;
+}
+.ww-watchers .ww-icon { width: 26px; height: 26px; }
+.ww-watchers span { min-width: 0; overflow-wrap: anywhere; }
+
+@keyframes ww-watchers-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ww-watchers p { animation: none; }
+}
+
+.ww-board .ww-stop-watching {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border: 1px solid var(--ww-line);
+  border-radius: 99px;
+  background: var(--ww-panel);
+  color: var(--ww-text);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.ww-board .ww-stop-watching:hover { border-color: #b79be8; }
+
+.chat-watcher .ww-icon { width: 18px; height: 18px; margin-right: 3px; }
+
+.watch-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.watch-button .ww-icon { width: 22px; height: 22px; }
+.profile-page .watch-button { box-sizing: border-box; }
+
+.profile-page .watch-button.profile-btn, .hall .watch-button.hall-btn { color: #fff; }

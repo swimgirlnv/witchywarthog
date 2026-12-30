@@ -3,6 +3,7 @@ import { useFriendships, useRequest } from '../../profile/hooks';
 import { acceptFriendRequest, otherMember, sendFriendRequest } from '../../services/friends';
 import { sendOwl } from '../OwlPost/post';
 import StatusMark from './StatusMark';
+import WatchButton from '../Watch/WatchButton';
 import './Profile.css';
 
 interface Props {
@@ -21,7 +22,7 @@ const AddFriendButton: React.FC<Props> = ({ uid, otherUid, showStatus = false })
   const friendship = friendships.find(entry => otherMember(entry, uid) === otherUid);
 
   if (friendship?.status === 'accepted') {
-    return <span className="friend-now"><span className="friend-state">Friend</span>{showStatus && <StatusMark uid={otherUid} />}</span>;
+    return <span className="friend-now"><span className="friend-state">Friend</span>{showStatus && <><StatusMark uid={otherUid} /><WatchButton friendId={otherUid} /></>}</span>;
   }
   if (friendship?.requestedBy === uid) return <span className="friend-state">Request sent</span>;
 
