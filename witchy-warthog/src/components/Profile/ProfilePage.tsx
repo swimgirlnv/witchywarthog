@@ -6,6 +6,7 @@ import { auth } from '../../firebaseConfig';
 import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../profile/hooks';
 import { flairOf } from '../../profile/flair';
 import { companionOf } from '../../profile/familiars';
+import { sayGoodbye } from '../../profile/playerStatus';
 import { rankOf, shownAvatar } from '../../profile/rewards';
 import Avatar from './Avatar';
 import type { ModeStats, PlayerStats } from '../../profile/stats';
@@ -173,7 +174,7 @@ export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid
     <div className="profile-columns">
       <div className="profile-main">
         <Header profile={card.profile} stats={card.stats}>
-          <AddFriendButton uid={viewerUid} otherUid={uid} />
+          <AddFriendButton uid={viewerUid} otherUid={uid} showStatus />
         </Header>
         <TrophyShelf stats={card.stats} secrets={card.profile?.secrets} />
         <StatsPanel stats={card.stats} />
@@ -190,6 +191,7 @@ const SignOutButton: React.FC = () => {
   const { activeRoomCode, leaveRoom } = useGameState();
   const { busy, error, run } = useRequest();
   const handleSignOut = () => run(async () => {
+    await sayGoodbye();
     await signOut(auth);
     // The next player on this device must not open this player's online game.
     if (activeRoomCode) leaveRoom();

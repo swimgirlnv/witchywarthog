@@ -463,6 +463,32 @@ service cloud.firestore {
         request.resource.data.rank is int && request.resource.data.rank >= 0 && request.resource.data.rank <= 6;
     }
 
+    // Whether a player is in a game, in a lobby or online, for their friends only. See src/profile/playerStatus.ts.
+    match /playerStatuses/{uid} {
+      function isFriend() {
+        let id = uid < request.auth.uid ? uid + '_' + request.auth.uid : request.auth.uid + '_' + uid;
+        let friendship = /databases/$(database)/documents/friendships/$(id);
+        return exists(friendship) && get(friendship).data.status == 'accepted';
+      }
+
+      // An online game can only be one that the player is in.
+      function hasValidGame(data) {
+        return !data.keys().hasAny(['gameCode', 'gameCollection']) || (
+          data.status == 'game' &&
+          data.gameCode is string &&
+          data.gameCollection is string &&
+          isGameCollection(data.gameCollection) &&
+          isInRoom(data.gameCollection, data.gameCode));
+      }
+
+      allow get: if isOwner(uid) || (signedIn() && isFriend());
+      allow create, update: if isOwner(uid) &&
+        request.resource.data.keys().hasOnly(['status', 'seenAt', 'gameCode', 'gameCollection']) &&
+        request.resource.data.status in ['online', 'lobby', 'game', 'offline'] &&
+        request.resource.data.seenAt == request.time &&
+        hasValidGame(request.resource.data);
+    }
+
     match /friendCodes/{code} {
       allow get: if signedIn();
       allow create: if signedIn() &&
