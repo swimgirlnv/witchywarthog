@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
-import { callName } from '../names';
+import { callName, markSharedNames } from '../names';
 import { allTowers } from '../cardLists/towers';
 import { allWizards } from '../cardLists/wizards';
 import { allFamiliars } from '../cardLists/familiars';
@@ -105,6 +105,8 @@ export interface Player {
   name: string;
   // A person's own name, from their profile. Games started before this existed don't have it.
   displayName?: string;
+  // Set when someone else in the game has the same name.
+  sharesName?: true;
   resources: Resources;
   spells: Spell[];
   wizards: Wizard[];
@@ -201,6 +203,7 @@ interface InitializePlayer {
   uid: string;
   name: string;
   displayName?: string;
+  sharesName?: true;
   aiDifficulty?: AiDifficulty;
 }
 
@@ -281,11 +284,12 @@ export const isDeckDepleted = (state: GameState) =>
   state.spellDeck.length + state.spellsOnOffer.length === 0 ||
   state.familiarDeck.length + state.familiarsOnOffer.length === 0;
 
-const createPlayer = ({ uid, name, displayName, aiDifficulty }: InitializePlayer, resourceCards: ResourceCard[]): Player => ({
+const createPlayer = ({ uid, name, displayName, sharesName, aiDifficulty }: InitializePlayer, resourceCards: ResourceCard[]): Player => ({
   id: uid,
   name,
   // Firestore rejects undefined values, so leave out what a player doesn't have.
   ...(displayName ? { displayName } : {}),
+  ...(sharesName ? { sharesName } : {}),
   ...(aiDifficulty ? { aiDifficulty } : {}),
   resources: { ...noReagents(), gold: 0, mana: 20 },
   spells: [],
@@ -329,7 +333,7 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
 export const buildInitialGameState = (players: InitializePlayer[]): GameState => {
-  const seats = players.length > 0 ? players : DEFAULT_PLAYERS;
+  const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
   const gatherCards = shuffleArray(resourceDeck);
   const { wizardsPerSchool, towerCosts, familiarCosts } = deckRules(seats.length);
   const towers = dealOffer(stackByCost(allTowers, towerCosts), 1);

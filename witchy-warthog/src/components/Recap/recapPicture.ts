@@ -62,14 +62,19 @@ const box = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number,
 interface Line { text: string; font: string; color: string; height: number }
 
 const wrap = (ctx: CanvasRenderingContext2D, text: string, font: string, color: string, height: number, width: number): Line[] => {
+  const words = text.split(' ');
   ctx.font = font;
+  const widest = Math.max(...words.map(word => ctx.measureText(word).width));
+  // A single word that is too wide, such as a long name, gets smaller letters.
+  const fitted = widest > width ? font.replace(/(\d+)px/, (_, size) => `${Math.floor((size * width) / widest)}px`) : font;
+  ctx.font = fitted;
   const lines: string[] = [];
-  text.split(' ').forEach(word => {
+  words.forEach(word => {
     const last = lines[lines.length - 1];
     if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= width) lines[lines.length - 1] = `${last} ${word}`;
     else lines.push(word);
   });
-  return lines.map(line => ({ text: line, font, color, height }));
+  return lines.map(line => ({ text: line, font: fitted, color, height }));
 };
 
 const drawLines = (ctx: CanvasRenderingContext2D, lines: Line[], x: number, top: number) => {

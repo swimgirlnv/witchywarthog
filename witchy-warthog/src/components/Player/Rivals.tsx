@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { callName } from '../../names';
+import { callName, ownName } from '../../names';
 import { AI_DIFFICULTY_LABELS } from '../../ai/difficulty';
 import { Player, useGameState } from '../../contexts/GameStateContext';
 import { emptyDeck, turnsAfterThis } from '../../progress';
@@ -95,7 +95,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
             >
               <span className="ww-rival-top">
                 {picture && <img className={`ww-rival-emblem ${picture.className}`} src={picture.src} alt="" />}
-                <strong>{character?.shortName ?? shortName(callName(rival))}</strong>
+                <strong>{character?.shortName ?? shortName(ownName(rival))}</strong>
                 <span className="ww-vp">{score.total} VP</span>
               </span>
               <span className="ww-rival-stats">

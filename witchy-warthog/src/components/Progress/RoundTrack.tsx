@@ -1,5 +1,5 @@
 import React from 'react';
-import { callName } from '../../names';
+import { callName, ownName } from '../../names';
 import { useGameState, type Player } from '../../contexts/GameStateContext';
 import { emptyDeck, turnsAfterThis } from '../../progress';
 import { fullName, kingdomTint } from '../Kingdom/kingdom';
@@ -54,7 +54,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
           <ol className="ww-round-track" tabIndex={0} aria-label="Turns this round">
             {players.map((player, index) => (
               <li key={player.id} className={stateOf(index)} {...kingdomTint(player.name)}>
-                <span aria-hidden="true">{stateOf(index) === 'done' ? '✓' : initialOf(callName(player))}</span>
+                <span aria-hidden="true">{stateOf(index) === 'done' ? '✓' : initialOf(ownName(player))}</span>
                 <span className="ww-visually-hidden">{nameOf(player)}, {STATE_LABELS[stateOf(index)]}</span>
               </li>
             ))}
