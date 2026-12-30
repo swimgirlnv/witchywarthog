@@ -4,34 +4,32 @@ import { ALL_TITLES, AVATARS, howToUnlock, isUnlocked, rankOf, unlockedTitles } 
 import type { PlayerStats } from '../../profile/stats';
 import { MAX_BIO_LENGTH, MAX_NAME_LENGTH, saveProfile, type Profile, type ProfileEdits } from '../../services/profiles';
 import FlairPicker from '../Flair/FlairPicker';
+import FamiliarPicker from '../WizardRoom/FamiliarPicker';
 import { KINGDOMS } from '../JoinGame/kingdoms';
 
 interface Props {
   uid: string;
   profile: Profile;
   stats: PlayerStats;
+  // Moves to the familiars right away.
+  startAtFamiliar: boolean;
+  onClose: () => void;
 }
 
-const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
-  // Null while the form is closed.
-  const [draft, setDraft] = useState<ProfileEdits | null>(null);
+const ProfileEditor: React.FC<Props> = ({ uid, profile, stats, startAtFamiliar, onClose }) => {
+  const { displayName, avatar, title, bio, favoriteKingdom, cardBack = '', circle = '', familiar = '' } = profile;
+  const [draft, setDraft] = useState<ProfileEdits>({ displayName, avatar, title, bio, favoriteKingdom, cardBack, circle, familiar });
   const { busy, error, run } = useRequest();
-
-  if (!draft) {
-    const { displayName, avatar, title, bio, favoriteKingdom, cardBack = '', circle = '' } = profile;
-    return (
-      <button type="button" className="profile-btn" onClick={() => setDraft({ displayName, avatar, title, bio, favoriteKingdom, cardBack, circle })}>
-        Edit profile
-      </button>
-    );
-  }
 
   const titles = unlockedTitles(stats);
   const change = (edits: Partial<ProfileEdits>) => setDraft({ ...draft, ...edits });
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (await run(() => saveProfile(uid, draft), 'Could not save your profile. Please try again.')) setDraft(null);
+    // An unchanged familiar is left out, so that the rest still saves while the live database rules don't know familiars yet.
+    const { familiar: newFamiliar, ...rest } = draft;
+    const edits = newFamiliar === familiar ? rest : draft;
+    if (await run(() => saveProfile(uid, edits), 'Could not save your profile. Please try again.')) onClose();
   };
 
   return (
@@ -85,6 +83,8 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
         </select>
       </label>
 
+      <FamiliarPicker selectedId={draft.familiar ?? ''} autoFocus={startAtFamiliar} onSelect={id => change({ familiar: id })} />
+
       <FlairPicker cardBack={draft.cardBack ?? ''} circle={draft.circle ?? ''} stats={stats} onChange={change} />
 
       <label>
@@ -108,7 +108,7 @@ const ProfileEditor: React.FC<Props> = ({ uid, profile, stats }) => {
       {error && <p className="join-error" role="alert">{error}</p>}
       <div className="profile-actions">
         <button type="submit" className="profile-btn" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
-        <button type="button" className="profile-btn plain" onClick={() => setDraft(null)} disabled={busy}>Cancel</button>
+        <button type="button" className="profile-btn plain" onClick={onClose} disabled={busy}>Cancel</button>
       </div>
     </form>
   );

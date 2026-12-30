@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
 import forestArt from '../../assets/art/6kHA8Dd.webp';
+import studyArt from '../../assets/art/sEbyX4w.webp';
 import valleyArt from '../../assets/art/Db4bw2e.webp';
 import villageArt from '../../assets/art/zkfbdv8.webp';
 import { Sky } from '../LivingBoard/LivingBoard';
@@ -10,6 +11,7 @@ const SCENES = {
   login: forestArt,
   village: villageArt,
   valley: valleyArt,
+  study: studyArt,
   board: forestArt,
   scores: valleyArt,
 };

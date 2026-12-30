@@ -8,7 +8,7 @@ interface HallPageProps {
   title: string;
   subtitle: string;
   // The place behind the page.
-  scene?: 'village' | 'valley';
+  scene?: 'village' | 'valley' | 'study';
   // Shown beside the title, or below it on phones.
   aside?: React.ReactNode;
   children?: React.ReactNode;

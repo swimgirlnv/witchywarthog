@@ -211,7 +211,7 @@ service cloud.firestore {
     function isValidProfile(profile) {
       return profile.keys().hasOnly([
           'displayName', 'avatar', 'title', 'bio', 'favoriteKingdom', 'friendCode', 'createdAt', 'updatedAt',
-          'cardBack', 'circle'
+          'cardBack', 'circle', 'familiar'
         ]) &&
         profile.displayName is string &&
         profile.displayName.size() >= 1 &&
@@ -221,9 +221,10 @@ service cloud.firestore {
         profile.bio is string && profile.bio.size() <= 160 &&
         (profile.favoriteKingdom == null ||
           (profile.favoriteKingdom is string && profile.favoriteKingdom.size() <= 40)) &&
-        // Profiles saved before flair existed do not have these.
+        // Older profiles do not have these.
         profile.get('cardBack', '') is string && profile.get('cardBack', '').size() <= 40 &&
         profile.get('circle', '') is string && profile.get('circle', '').size() <= 40 &&
+        profile.get('familiar', '') is string && profile.get('familiar', '').size() <= 40 &&
         profile.createdAt is int &&
         profile.updatedAt is int;
     }
