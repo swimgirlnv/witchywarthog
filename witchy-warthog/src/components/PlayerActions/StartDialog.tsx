@@ -4,7 +4,7 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { START_REAGENTS } from '../../spellEffects';
 import { icon } from '../ui/art';
 import Dialog from '../ui/Dialog';
-import GameCard from '../ui/GameCard';
+import GameCard, { ShortCastCost } from '../ui/GameCard';
 import Reagents from '../ui/Reagents';
 import { REAGENTS, REAGENT_INFO, type Reagent } from '../ui/gameInfo';
 import SecretQuestCard from '../SecretQuest/SecretQuestCard';
@@ -65,7 +65,7 @@ const StartDialog: React.FC<{ onAnswered: (message: string) => void }> = ({ onAn
             {gameState.spellsOnOffer.map(card => (
               <div key={card.id}>
                 <GameCard kind="spell" card={card} size="large" />
-                <Reagents bundle={card.cost} />
+                <ShortCastCost spell={card} />
               </div>
             ))}
           </div>

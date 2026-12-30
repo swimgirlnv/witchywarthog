@@ -116,7 +116,8 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
                 <span className={`ww-rival-move ${status ? 'now' : ''}`} aria-live="polite">
                   {status ?? lastMove ?? waitingText(rival.id)}
                 </span>
-                {flair && <span className="player-title">{flair.title}</span>}
+                {/* What they are doing matters more. The title is in the tooltip too. */}
+                {flair && !status && rivals.length < 3 && <span className="player-title">{flair.title}</span>}
                 {rival.aiDifficulty && !isQueen(rival) && <span className="ww-badge">AI</span>}
                 {seated && areTeammates(gameState, seated, rival) && <span className="ww-badge">Friend</span>}
               </span>

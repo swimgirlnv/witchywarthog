@@ -71,6 +71,8 @@ body:has(.ww-dialog-overlay) .ww-banner span { font-size: 0.95rem; }
   transform: translateX(-50%);
   animation: ww-turn-over 0.35s ease-out;
 }
+/* Not over the buttons of a window, such as the result of a duel. */
+body:has(.ww-dialog) .ww-turn-over { top: 12px; bottom: auto; }
 .ww-turn-over:hover { border-color: #ffe9a8; }
 .ww-turn-over > span:first-child { display: flex; flex-direction: column; gap: 4px; }
 .ww-turn-over strong { font-family: var(--ww-serif); font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.1; color: var(--ww-gold); }
