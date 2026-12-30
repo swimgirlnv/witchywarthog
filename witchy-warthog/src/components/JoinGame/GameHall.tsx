@@ -6,7 +6,10 @@ import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import HolidayReturn from '../Holiday/HolidayReturn';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
+import { SEASON } from '../Village/season';
 import VillageVisit from '../Village/VillageVisit';
+import Walkers from '../Village/Walkers';
+import { VILLAGES } from '../Backdrop/Backdrop';
 import FirstGameInvite from '../../firstGame/FirstGameInvite';
 import type { RoomVisibility } from '../../services/gameRooms';
 import ActivityCards from './ActivityCards';
@@ -91,9 +94,12 @@ const GameHall: React.FC<GameHallProps> = ({
       {uid && <LetterPile uid={uid} />}
 
       <div className="hall-cards">
-        <PlayTogether uid={uid} busy={busy} onCreate={onCreate} onJoin={onJoin} />
-        {uid && <ActivityCards uid={uid} isStill={isSlow} />}
-        {uid && <FriendsNow uid={uid} />}
+        <div className="hall-side">
+          <PlayTogether uid={uid} busy={busy} onCreate={onCreate} onJoin={onJoin} />
+          {uid && <FriendsNow uid={uid} />}
+        </div>
+        <div className="hall-side">{uid && <ActivityCards uid={uid} isStill={isSlow} />}</div>
+        <Walkers isStill={isSlow} picture={VILLAGES[SEASON]} />
       </div>
     </HallPage>
   );
