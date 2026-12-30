@@ -3,22 +3,40 @@ import {
   GameRoom, joinablePublicRooms, MAX_ROOM_PLAYERS, subscribeToPublicRooms,
 } from '../../services/gameRooms';
 import { HOUSE_RULES, isQuick } from '../../houseRules';
-import { KINGDOMS } from './kingdoms';
-
-interface OpenGames {
-  // Null until they have loaded.
-  rooms: GameRoom[] | null;
-  failed: boolean;
-}
+import { usePlayerCard } from '../../profile/hooks';
+import { shownAvatar } from '../../profile/rewards';
+import Avatar from '../Profile/Avatar';
 
 interface PublicGamesProps {
   uid: string;
-  games: OpenGames;
+  busy: boolean;
   onJoin: (code: string) => void;
 }
 
-// The public games that still have room.
-export const useOpenGames = (uid: string): OpenGames => {
+const OpenGame: React.FC<PublicGamesProps & { room: GameRoom }> = ({ room, uid, busy, onJoin }) => {
+  const { card } = usePlayerCard(room.hostUid);
+  const hostName = room.players.find(player => player.uid === room.hostUid)?.displayName ?? 'Wizard';
+  const rules = HOUSE_RULES.filter(({ id }) => room.houseRules?.includes(id)).map(({ name }) => name);
+  const isIn = room.players.some(player => player.uid === uid);
+  const about = [
+    `${room.players.length} of ${MAX_ROOM_PLAYERS} players`,
+    room.queen && 'together against Queen Glitterhoof',
+    isQuick(room.houseRules) && 'quick',
+    room.friendly && 'friendly',
+    rules.length > 0 && `house rules: ${rules.join(', ')}`,
+  ].filter(Boolean).join(', ');
+  return (
+    <li>
+      <span className="profile-avatar small" aria-hidden="true">{card && <Avatar id={shownAvatar(card.profile?.avatar ?? '', card.stats).id} />}</span>
+      <span><strong>{hostName}</strong><small>{about}</small></span>
+      <button type="button" className="hall-btn" onClick={() => onJoin(room.code)} disabled={busy} aria-label={`${isIn ? 'Return to' : 'Join'} ${hostName}'s game`}>
+        {isIn ? 'Return' : 'Join'}
+      </button>
+    </li>
+  );
+};
+
+const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
   const [rooms, setRooms] = useState<GameRoom[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -40,48 +58,16 @@ export const useOpenGames = (uid: string): OpenGames => {
     return () => clearInterval(timer);
   }, []);
 
-  return { rooms: rooms && joinablePublicRooms(rooms, uid, now), failed };
-};
-
-const PublicGames: React.FC<PublicGamesProps> = ({ uid, games: { rooms, failed }, onJoin }) => {
-  const openRooms = rooms ?? [];
+  const openRooms = joinablePublicRooms(rooms ?? [], uid, now);
 
   return (
-    <section className="public-games" aria-label="Public games">
-      <h2 className="lobby-section-heading">Public games</h2>
-      {failed && <p className="join-error">Could not load public games. Trying again…</p>}
-      {!failed && rooms === null && <p className="public-games-empty">Looking for open games…</p>}
-      {!failed && rooms !== null && openRooms.length === 0 && (
-        <p className="notice notice-empty">No games are pinned up yet</p>
-      )}
+    <section className="public-games" aria-label="Open games">
+      <h3>Open games</h3>
+      {failed && <p className="join-error">Could not load the open games. Trying again…</p>}
+      {!failed && rooms !== null && openRooms.length === 0 && <p className="public-games-empty">None right now</p>}
       {!failed && openRooms.length > 0 && (
-        <ul className="notices">
-          {openRooms.map(room => {
-            const host = room.players.find(player => player.uid === room.hostUid);
-            const hostName = host?.displayName ?? 'Wizard';
-            const kingdom = KINGDOMS.find(({ id }) => id === host?.kingdomId);
-            const rules = HOUSE_RULES.filter(({ id }) => room.houseRules?.includes(id)).map(({ name }) => name);
-            const isIn = room.players.some(player => player.uid === uid);
-            return (
-              <li key={room.code} className="notice">
-                <span className="notice-host">{hostName}&rsquo;s game</span>
-                <span className="wax-seal" style={{ '--seal': kingdom?.color } as React.CSSProperties}>
-                  {kingdom ? <img src={kingdom.emblem} alt={kingdom.name} /> : <span aria-hidden="true">★</span>}
-                </span>
-                {room.queen && <span className="notice-rules">Together against Queen Glitterhoof</span>}
-                {rules.length > 0 && <span className="notice-rules">House rules: {rules.join(', ')}</span>}
-                <span className="notice-count">{room.players.length} of {MAX_ROOM_PLAYERS} players{isQuick(room.houseRules) && ', quick'}{room.friendly && ', friendly'}</span>
-                <button
-                  type="button"
-                  className="copy-btn"
-                  onClick={() => onJoin(room.code)}
-                  aria-label={`${isIn ? 'Return to' : 'Join'} ${hostName}'s game`}
-                >
-                  {isIn ? 'Return' : 'Join'}
-                </button>
-              </li>
-            );
-          })}
+        <ul className="open-games">
+          {openRooms.map(room => <OpenGame key={room.code} room={room} uid={uid} busy={busy} onJoin={onJoin} />)}
         </ul>
       )}
     </section>

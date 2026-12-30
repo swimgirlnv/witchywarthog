@@ -6,18 +6,21 @@ import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import HolidayReturn from '../Holiday/HolidayReturn';
 import LetterPile from '../OwlPost/LetterPile';
 import ProfileChip from '../Profile/ProfileChip';
-import VillageSquare from '../Village/VillageSquare';
-import VillageWays from '../Village/VillageWays';
+import VillageVisit from '../Village/VillageVisit';
 import FirstGameInvite from '../../firstGame/FirstGameInvite';
-import FriendsPlaying from '../Watch/FriendsPlaying';
+import type { RoomVisibility } from '../../services/gameRooms';
+import ActivityCards from './ActivityCards';
+import FriendsNow from './FriendsNow';
 import HallPage from './HallPage';
+import PlayTogether from './PlayTogether';
+import './HallCards.css';
 
 interface GameHallProps {
   uid: string | null;
   busy: boolean;
   canReturnToGame: boolean;
   error: string;
-  onCreate: () => void;
+  onCreate: (visibility: RoomVisibility) => void;
   onJoin: (code: string) => void;
 }
 
@@ -49,7 +52,12 @@ const GameHall: React.FC<GameHallProps> = ({
       title="Witchy Warthog"
       isWide
       subtitle="Gather your allies and claim arcane glory"
-      aside={<div className="hall-profile">{uid && <ProfileChip uid={uid} />}</div>}
+      aside={(
+        <div className="hall-aside">
+          {uid && <VillageVisit uid={uid} isStill={isSlow} />}
+          <div className="hall-profile">{uid && <ProfileChip uid={uid} />}</div>
+        </div>
+      )}
     >
       {error && <p className="hall-error" role="alert">{error}</p>}
       <div className="hall-returns">
@@ -79,13 +87,13 @@ const GameHall: React.FC<GameHallProps> = ({
           </section>
         )}
         <HolidayReturn />
-        {uid && <FriendsPlaying uid={uid} />}
       </div>
       {uid && <LetterPile uid={uid} />}
 
-      <div className="village-map">
-        <VillageSquare uid={uid} isStill={isSlow} />
-        <VillageWays uid={uid} busy={busy} error={error} isStill={isSlow} onCreate={onCreate} onJoin={onJoin} />
+      <div className="hall-cards">
+        <PlayTogether uid={uid} busy={busy} onCreate={onCreate} onJoin={onJoin} />
+        {uid && <ActivityCards uid={uid} isStill={isSlow} />}
+        {uid && <FriendsNow uid={uid} />}
       </div>
     </HallPage>
   );

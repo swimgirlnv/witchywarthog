@@ -1,12 +1,18 @@
-/* What stands in the village on the join page: the cat, the crystal ball, the notice board and the cauldron.
+/* The village square, in its window on the join page, and the drawing of the cauldron.
    Colors that start with --ww- come from GameBoard.css. */
 
-/* ── The open space above the panels, where the village shows ── */
+/* ── The square, with the picture of the village behind it ── */
+.square-view { padding: 16px 14px 14px; border-radius: 10px; background: center 30% / cover; overflow: hidden; }
+/* The words hang over the ball. */
+.square-view .crystal { position: relative; }
+.hall.square-view .crystal-fortune { position: absolute; right: 0; bottom: calc(100% + 16px); width: max-content; max-width: 240px; margin: 0; }
+.square-view .crystal-fortune::after { right: 60px; bottom: -9px; border-width: 0 2px 2px 0; }
 .village-square {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  grid-template-columns: minmax(0, 1fr) 210px;
   align-items: end;
   gap: 24px;
+  min-height: 380px;
 }
 
 /* ── Cat ── */
@@ -38,7 +44,7 @@
 @keyframes cat-tail { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
 @keyframes cat-blink { 0%, 94%, to { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
 
-/* ── What the season leaves on the notice board ── */
+/* ── What the season leaves in the square ── */
 .village-ledge { position: relative; }
 .season-find { position: absolute; right: 6px; bottom: -3px; width: 84px; padding: 0; border: none; background: none; cursor: pointer; }
 .season-find svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 3px 4px rgba(10, 4, 28, 0.5)); }
@@ -141,72 +147,14 @@
 @keyframes crystal-flash { from { opacity: 1; } to { opacity: 0; } }
 @keyframes crystal-words { from { opacity: 0; transform: translateX(12px); } }
 
-/* ── Notice board ── */
-.hall-panel.notice-board {
-  border: 10px solid #6b4220;
-  border-radius: 10px;
-  outline: 2px solid #1f1008;
-  outline-offset: -1px;
-  background: repeating-linear-gradient(#3c2413 0 70px, #331e10 70px 71px, #402717 71px 141px, #331e10 141px 142px);
-  box-shadow: inset 0 0 0 2px #2b180b, inset 0 4px 22px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.4);
-}
-.notice-board h2, .hall .notice-board .public-games h2 { color: #ffe3a6; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
-.notice-board .hall-code label { color: #ecd9bd; }
-.notice-board .hall-code input { border-color: #a8804e; background: rgba(18, 8, 4, 0.72); }
-.notice-board .hall-code input::placeholder { color: #c0a888; }
-.hall .notice-board .public-games { border-top-color: rgba(255, 220, 160, 0.2); }
-
-.notices { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px 18px; max-height: 390px; margin: 0; padding: 12px 8px 12px 6px; overflow-y: auto; list-style: none; }
-.notice {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 8px 12px;
-  padding: 20px 14px 14px 16px;
-  border-radius: 3px;
-  background: linear-gradient(160deg, #fbf3dc, var(--ww-parchment-deep) 85%, #d8c390);
-  color: var(--ww-ink);
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
-  transform: rotate(-1.1deg);
-}
-.notice:nth-child(even) { transform: rotate(0.9deg); }
-.notice:nth-child(3n) { transform: rotate(-0.4deg); }
-/* The pin. */
-.notice::before { content: ''; position: absolute; top: -5px; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e0a92c 45%, #8a5a10); box-shadow: 0 3px 3px rgba(0, 0, 0, 0.45); }
-.notice-host { grid-column: 1; font-family: var(--ww-serif); font-size: 1.08rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; align-self: start; min-height: 2.5em; }
-.notice-rules { grid-column: 1 / -1; font-size: 0.85rem; line-height: 1.3; font-weight: 600; }
-.notice-count { font-size: 0.85rem; line-height: 1.3; color: var(--ww-ink-soft); padding-bottom: 12px; }
-.wax-seal {
-  --wax: var(--seal, #8d2f2a);
-  grid-column: 2;
-  justify-self: center;
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 48% 52% 55% 45% / 53% 47% 53% 47%;
-  background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--wax) 60%, #fff), var(--wax) 45%, color-mix(in srgb, var(--wax) 65%, #000));
-  box-shadow: 0 2px 5px rgba(50, 20, 0, 0.5), inset 0 0 0 5px color-mix(in srgb, var(--wax) 82%, #000);
-  color: color-mix(in srgb, var(--wax) 40%, #fff);
-  font-size: 1.2rem;
-  line-height: 1;
-}
-.wax-seal img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
-.hall .notice .copy-btn { min-width: 84px; }
-.hall .notice-board .notice-empty { margin: 12px auto 4px; padding: 26px 20px; max-width: 320px; transform: rotate(-0.8deg); display: block; color: var(--ww-ink-soft); font-family: var(--ww-serif); font-size: 1.05rem; font-style: italic; text-align: center; }
-
 .hall-header p { text-shadow: 0 1px 4px rgba(20, 9, 48, 0.9); }
 
 /* ── Cauldron ── */
-.cauldron:disabled { cursor: not-allowed; }
 .cauldron-art { display: block; overflow: visible; }
 .cauldron-bubbles g { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0.45); animation: cauldron-bubble 1.4s ease-out infinite paused; }
 .cauldron-flames > g { transform-box: fill-box; transform-origin: 50% 100%; animation: cauldron-flame 0.7s ease-in-out infinite alternate; }
 .cauldron-flames > g:nth-child(even) { animation-duration: 0.53s; }
 .cauldron-glow { opacity: 0.45; transition: opacity 0.3s; }
-.cauldron:is(:hover, :focus-visible, :active, :disabled) .cauldron-bubbles g { animation-play-state: running; }
-.cauldron:is(:hover, :focus-visible, :active) .cauldron-glow { opacity: 1; }
 @keyframes cauldron-bubble {
   0% { transform: translateY(6px) scale(0.1); opacity: 0; }
   20% { opacity: 1; }
@@ -219,7 +167,7 @@
 .cauldron-sparks i { position: absolute; border-radius: 50%; }
 
 @media (max-width: 860px) {
-  .village-square { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+  .village-square { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .crystal { order: -1; justify-content: center; padding: 0; }
   .crystal-ball { width: 86px; }
   .crystal-glass { width: 68px; height: 68px; }
@@ -228,16 +176,14 @@
   .cat { width: 68px; height: 46px; }
   .season-find { width: 58px; }
   .village-ledge { margin-top: 10px; }
-  .hall-panel.notice-board { border-width: 8px; }
-  .notices { max-height: 310px; }
 }
 
 /* The cat sits and watches, and nothing else moves. */
-.village-square.still :is(.cat, .cat *, .village-firefly, .village-firefly *, .season-find *, .crystal-mist, .crystal-flash, .crystal-fortune span), .cauldron.still * { animation: none; }
+.village-square.still :is(.cat, .cat *, .village-firefly, .village-firefly *, .season-find *, .crystal-mist, .crystal-flash, .crystal-fortune span) { animation: none; }
 .village-square.still .cat { transform: translate(18cqw, 0); }
 .village-square.still .cat-walking { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .cat, .cat *, .village-firefly, .village-firefly *, .season-find *, .trophy-found, .crystal-mist, .crystal-flash, .crystal-fortune span, .cauldron * { animation: none !important; }
+  .cat, .cat *, .village-firefly, .village-firefly *, .season-find *, .trophy-found, .crystal-mist, .crystal-flash, .crystal-fortune span { animation: none !important; }
   .cat { transform: translate(18cqw, 0); }
   .cat-walking { display: none; }
 }

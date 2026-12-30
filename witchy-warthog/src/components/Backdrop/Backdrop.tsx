@@ -15,7 +15,7 @@ import { WeatherAir, WeatherSky } from './Weather';
 import './Backdrop.css';
 
 // Painted by art/seasons.py from the summer one.
-const VILLAGES = { spring: villageSpringArt, summer: villageSummerArt, autumn: villageAutumnArt, winter: villageWinterArt };
+export const VILLAGES = { spring: villageSpringArt, summer: villageSummerArt, autumn: villageAutumnArt, winter: villageWinterArt };
 
 // Painted by art/skies.py, four times each. Only the one for this part of the day is fetched.
 const pictures = import.meta.glob('../../assets/art/{forest,valley,study}-{dawn,day,dusk,night}.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;

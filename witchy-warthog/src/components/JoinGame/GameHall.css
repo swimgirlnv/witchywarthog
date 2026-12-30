@@ -51,9 +51,7 @@
   border: 1px solid var(--ww-line);
   background: var(--ww-panel);
 }
-/* On the join page it is a plank, like the names of everything there. */
-.hall:has(.village-map) .profile-chip { border: 3px solid #6b4220; border-radius: 8px; outline: 2px solid #1f1008; outline-offset: -1px; background: repeating-linear-gradient(#452a16 0 22px, #331e10 22px 23px); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
-.hall .profile-chip:hover, .hall:has(.village-map) .profile-chip:hover { border-color: var(--ww-gold); }
+.hall .profile-chip:hover { border-color: var(--ww-gold); }
 .hall .profile-chip-text strong { font-family: var(--ww-serif); font-size: 1.1rem; line-height: 1.25; }
 .hall .profile-chip-link.has-requests {
   padding: 4px 10px;
