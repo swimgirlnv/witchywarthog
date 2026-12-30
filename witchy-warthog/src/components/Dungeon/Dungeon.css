@@ -15,7 +15,7 @@
   background: radial-gradient(farthest-side, transparent 40%, rgba(6, 3, 14, 0.6));
   transition: --torch-x 0.4s ease-in-out, --torch-y 0.4s ease-in-out;
 }
-.ww-dialog-body:has(> .ww-dungeon-stage) { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; }
+.ww-dialog-body:has(> .ww-dungeon-stage) { display: grid; grid-template: minmax(max-content, 1fr) / minmax(0, 1fr); padding: 0; }
 .ww-dialog-body > .ww-dungeon-stage { padding: 18px 20px 26px; }
 
 /* The walls, where the torch shines on them. */
@@ -131,6 +131,10 @@
 
 .ww-dungeon-cards.struck { animation: ww-shake 0.4s 0.5s; }
 
+/* What there is to lose stays in view when the cards scroll. */
+.ww-dungeon-status { position: sticky; top: 8px; z-index: 2; }
+.ww-dungeon-stage .ww-dungeon-status > span:not(.hit) { background: rgba(66, 56, 78, 0.92); }
+
 /* ── Hearts ── */
 .ww-hearts { display: inline-flex; gap: 4px; vertical-align: middle; }
 .ww-hearts i { display: grid; font-style: normal; }
@@ -138,13 +142,16 @@
 .ww-hearts .hit { animation: ww-hit 0.5s 0.5s backwards; }
 
 /* ── Beside a rival's turn ── */
-.ww-dungeon-stage.small { flex: 1 0 100%; min-height: 150px; margin: 0 -14px -8px; padding: 14px 40px 14px 18px; border-radius: 0 0 8px 8px; }
+/* It goes on behind the words above it, so that the light doesn't end there. */
+.ww-dungeon-stage.small { flex: 1 0 100%; min-height: 214px; margin: -64px -14px -8px; padding: 72px 40px 14px 18px; border-radius: 8px; }
+.ww-follow.in-dungeon > :is(p, .ww-follow-picture, .ww-hearts) { position: relative; z-index: 1; }
 .small .ww-dungeon-cards { justify-content: flex-start; gap: 8px; }
 .small .ww-dungeon-card { width: 84px; padding-bottom: 2px; border-radius: 8px; font-size: 0.8rem; }
 .small .ww-dungeon-card img { height: 72px; }
 .small .ww-dungeon-card strong { padding: 2px; font-size: 0.8rem; }
 .small .ww-beast { height: 76px; }
 .small .ww-torch { width: 40px; margin: -18px 0 0 -14px; }
+.small .ww-eyes { top: 72px; }
 .small .ww-eyes img { scale: 0.7; }
 
 @media (max-width: 760px) {
