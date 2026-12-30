@@ -1,4 +1,5 @@
 import { companionOf, type Companion } from './familiars';
+import { growthOf } from './growth';
 import type { PlayerStats } from './stats';
 import { AVATARS, shownTitle, isUnlocked, type Unlockable } from './rewards';
 
@@ -56,16 +57,21 @@ export interface Flair {
   title: string;
   // The one they picked on their profile, if any.
   familiar?: Companion;
+  familiarLevel: number;
 }
 
-export const PLAIN_FLAIR: Flair = { cardBack: CARD_BACK_STYLES[0], circle: CIRCLE_STYLES[0], title: '' };
+export const PLAIN_FLAIR: Flair = { cardBack: CARD_BACK_STYLES[0], circle: CIRCLE_STYLES[0], title: '', familiarLevel: 1 };
 
-export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string }, stats: PlayerStats): Flair => ({
-  cardBack: shown(CARD_BACK_STYLES, profile.cardBack, stats),
-  circle: shown(CIRCLE_STYLES, profile.circle, stats),
-  title: shownTitle(profile.title, stats),
-  familiar: companionOf(profile.familiar),
-});
+export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string }, stats: PlayerStats): Flair => {
+  const familiar = companionOf(profile.familiar);
+  return {
+    cardBack: shown(CARD_BACK_STYLES, profile.cardBack, stats),
+    circle: shown(CIRCLE_STYLES, profile.circle, stats),
+    title: shownTitle(profile.title, stats),
+    familiar,
+    familiarLevel: familiar ? growthOf(stats, familiar.id).level : 1,
+  };
+};
 
 // What a new badge or rank gives, in words.
 export const flairUnlockedBy = (name: string): string[] => [

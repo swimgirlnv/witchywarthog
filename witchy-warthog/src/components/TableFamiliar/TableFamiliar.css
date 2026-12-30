@@ -29,7 +29,7 @@
 }
 
 @media (max-width: 760px) {
-  .ww-mat:has(> .table-familiar) { position: relative; display: flex; }
+  .ww-mat:has(> .table-familiar) { position: relative; display: flex; overflow-x: clip; }
   .table-familiar.own { --companion-size: 72px; position: absolute; top: 6px; right: 10px; }
   .ww-mat:has(> .table-familiar) h2 { width: 100%; min-height: 76px; padding-right: 84px; }
   .ww-rival-seat .table-familiar { --companion-size: 52px; }

@@ -2,6 +2,8 @@ import { arrayUnion, collection, doc, limit, orderBy, query, runTransaction, upd
 import { db } from '../firebaseConfig';
 import { gamesCollection } from './gameRooms';
 import { listenToDoc, listenToQuery } from './live';
+import { companionOf, type CompanionId } from '../profile/familiars';
+import { growFamiliar, growthOf } from '../profile/growth';
 import { earnedBadges, renownOf } from '../profile/rewards';
 import { applyResult, emptyStats, gameIdFor, type GameResult, type PlayerStats } from '../profile/stats';
 
@@ -33,6 +35,8 @@ export interface Profile extends ProfileEdits {
 export interface GameReward {
   badgeIds: string[];
   renown: number;
+  // The familiar that was along, and its level before and after. Missing without one, and on games saved before they could grow.
+  familiar?: { id: CompanionId; from: number; to: number };
 }
 
 export interface SavedGame extends GameResult {
@@ -112,11 +116,15 @@ export const recordGame = async (uid: string, result: GameResult): Promise<GameR
 
     const statsSnap = await transaction.get(statsRef(uid));
     const before = statsSnap.exists() ? (statsSnap.data().stats as PlayerStats) : emptyStats();
-    const after = applyResult(before, result);
+    const profileSnap = await transaction.get(profileRef(uid));
+    const familiarId = companionOf(profileSnap.data()?.familiar)?.id;
+    const after = growFamiliar(before, applyResult(before, result), familiarId);
     const alreadyEarned = earnedBadges(before).map(badge => badge.id);
     const reward: GameReward = {
       badgeIds: earnedBadges(after).map(badge => badge.id).filter(id => !alreadyEarned.includes(id)),
       renown: renownOf(after) - renownOf(before),
+      // Firestore rejects undefined values.
+      ...(familiarId ? { familiar: { id: familiarId, from: growthOf(before, familiarId).level, to: growthOf(after, familiarId).level } } : {}),
     };
     transaction.set(gameRef, {
       ...result,
