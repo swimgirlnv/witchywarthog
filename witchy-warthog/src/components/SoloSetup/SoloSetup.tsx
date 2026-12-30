@@ -5,7 +5,7 @@ import {
 } from '../../ai/difficulty';
 import { CHARACTERS } from '../../ai/characters';
 import { shuffleArray } from '../../cardLists/shuffle';
-import { useGameState } from '../../contexts/GameStateContext';
+import { loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { PORTRAITS } from '../Kingdom/portrait';
 import HallPage from '../JoinGame/HallPage';
@@ -22,7 +22,10 @@ const SoloSetup: React.FC = () => {
   const [difficulties, setDifficulties] = useState<AiDifficulty[]>(() => Array(MAX_AI_PLAYERS).fill('medium'));
   // Who shows up, in random order. The one from your own kingdom stays home.
   const [guests, setGuests] = useState(() => shuffleArray(CHARACTERS));
-  const { startSoloGame } = useGameState();
+  const { startSoloGame, resumeSoloGame } = useGameState();
+  const [savedGame] = useState(loadSoloGame);
+  const hasSavedGame = savedGame !== null && !savedGame.gameEnded;
+  const [isReplacing, setIsReplacing] = useState(false);
   const navigate = useNavigate();
 
   const ownKingdom = KINGDOMS.find(kingdom => kingdom.id === kingdomId)!.name;
@@ -32,7 +35,17 @@ const SoloSetup: React.FC = () => {
   const setDifficulty = (index: number, level: AiDifficulty) =>
     setDifficulties(previous => previous.map((current, i) => (i === index ? level : current)));
 
+  const handleReturn = () => {
+    resumeSoloGame();
+    navigate('/game');
+  };
+
   const handleStart = () => {
+    // Only one solo game is kept.
+    if (hasSavedGame && !isReplacing) {
+      setIsReplacing(true);
+      return;
+    }
     startSoloGame(
       ownKingdom,
       rivals.map((rival, index) => ({ name: rival.name, difficulty: difficulties[index] })),
@@ -117,7 +130,9 @@ const SoloSetup: React.FC = () => {
       </div>
 
       <footer className="hall-footer">
-        <button type="button" className="hall-btn hall-start-btn" onClick={handleStart}>Begin the journey!</button>
+        {hasSavedGame && <button type="button" className="hall-quiet-btn" onClick={handleReturn}>Return to your saved game</button>}
+        {isReplacing && <p role="alert">This replaces your saved game in round {savedGame!.turnNumber}, which will be gone for good.</p>}
+        <button type="button" className="hall-btn hall-start-btn" onClick={handleStart}>{isReplacing ? 'Replace it and begin' : 'Begin the journey!'}</button>
       </footer>
     </HallPage>
   );

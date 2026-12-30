@@ -10,8 +10,8 @@ const AI_BID_DELAY_WATCHING_MS = 350;
 
 // Plays the computer players' turns and bids while a solo game is on screen.
 export const useAiTurns = () => {
-  const { gameState, setGameState, activeRoomCode } = useGameState();
-  const isAiMove = !activeRoomCode && !gameState.gameEnded && Boolean(playerToMove(gameState).aiDifficulty);
+  const { gameState, setGameState, activeRoomCode, isPaused } = useGameState();
+  const isAiMove = !isPaused && !activeRoomCode && !gameState.gameEnded && Boolean(playerToMove(gameState).aiDifficulty);
 
   useEffect(() => {
     if (!isAiMove) return;

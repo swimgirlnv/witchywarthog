@@ -360,3 +360,134 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for playe
     await assertFails(getDoc(presence('zed', 'ann')));
   });
 });
+
+describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for pausing, leaving and ending', () => {
+  let env;
+  const players = ['ann', 'bob', 'cat'].map(uid => ({ uid }));
+  const ago = seconds => Timestamp.fromMillis(Date.now() - seconds * 1000);
+  const gameState = { currentPlayerIndex: 0, gameEnded: false, turnNumber: 3, players: players.map(({ uid }) => ({ id: uid })) };
+  const proposal = (kind, agreed, seconds = 5) => ({ kind, by: 'ann', agreed, at: ago(seconds) });
+  // Presence is the seconds since each player was last there, or 'left'. Everyone is there unless it says otherwise.
+  const seed = ({ presence = {}, ...room } = {}) => env.withSecurityRulesDisabled(async context => {
+    const ref = doc(context.firestore(), 'games_test/ROOM01');
+    await setDoc(ref, { code: 'ROOM01', hostUid: 'ann', status: 'playing', players, gameState, movedAt: ago(5), ...room });
+    for (const [uid, seen] of Object.entries({ ann: 5, bob: 5, cat: 5, ...presence })) {
+      await setDoc(doc(ref, 'presence', uid), seen === 'left' ? { seenAt: ago(1), left: true } : { seenAt: ago(seen) });
+    }
+  });
+  const change = (uid, changes) => updateDoc(doc(env.authenticatedContext(uid).firestore(), 'games_test/ROOM01'), changes);
+  const ask = (uid, kind, extra = {}) => change(uid, { proposal: { kind, by: uid, agreed: [uid], at: serverTimestamp(), ...extra } });
+  const pause = uid => change(uid, { proposal: null, paused: { by: 'ann', at: serverTimestamp() } });
+  const end = (uid, extra = {}) => change(uid, {
+    proposal: null, paused: null, 'gameState.gameEnded': true, 'gameState.endedEarly': true, lastMoveId: 'x', moveNumber: 9, updatedAt: 1, ...extra,
+  });
+  const move = uid => change(uid, { 'gameState.currentPlayerIndex': 1, movedAt: serverTimestamp() });
+  const paused = { by: 'ann', at: ago(60) };
+
+  beforeAll(async () => {
+    env = await initializeTestEnvironment({
+      projectId: 'demo-warthog-table-rules', firestore: { rules: readFileSync('firestore.rules', 'utf8') },
+    });
+  });
+  beforeEach(() => env.clearFirestore());
+  afterAll(() => env?.cleanup());
+
+  it('lets any player ask, but only in their own name and one question at a time', async () => {
+    await seed();
+    await assertFails(ask('zed', 'pause'));
+    await assertFails(ask('bob', 'pause', { agreed: ['ann', 'bob', 'cat'] }));
+    await assertFails(ask('bob', 'pause', { by: 'ann' }));
+    await assertFails(ask('bob', 'win'));
+    await assertSucceeds(ask('bob', 'pause'));
+    await assertFails(ask('cat', 'end'));
+  });
+
+  it('lets players agree only for themselves, and anyone decline', async () => {
+    await seed({ proposal: proposal('end', ['ann']) });
+    await assertFails(change('bob', { 'proposal.agreed': ['ann', 'bob', 'cat'] }));
+    await assertFails(change('bob', { 'proposal.agreed': ['ann', 'cat'] }));
+    await assertFails(change('bob', { 'proposal.agreed': ['ann', 'bob'], 'proposal.kind': 'pause' }));
+    await assertSucceeds(change('bob', { 'proposal.agreed': ['ann', 'bob'] }));
+    await assertFails(change('zed', { proposal: null }));
+    await assertSucceeds(change('cat', { proposal: null }));
+  });
+
+  it('pauses only once everyone who is there agrees', async () => {
+    await seed({ proposal: proposal('pause', ['ann', 'bob']) });
+    await assertFails(pause('ann'));
+    await assertFails(end('ann'));
+    await seed({ proposal: proposal('pause', ['ann', 'bob']), presence: { cat: 'left' } });
+    await assertSucceeds(pause('bob'));
+    await seed({ proposal: proposal('pause', ['ann', 'bob']), presence: { cat: 95 } });
+    await assertSucceeds(pause('ann'));
+    await seed({});
+    await assertFails(pause('ann'));
+  });
+
+  it('works at a full table where the others are gone', async () => {
+    const four = [...players, { uid: 'dan' }];
+    const state = { ...gameState, players: four.map(({ uid }) => ({ id: uid })) };
+    const presence = { bob: 'left', cat: 300, dan: 300 };
+    await seed({ players: four, gameState: state, presence, proposal: proposal('pause', ['ann']) });
+    await assertSucceeds(pause('ann'));
+    await seed({ players: four, gameState: state, presence, proposal: proposal('end', ['ann']) });
+    await assertSucceeds(end('ann'));
+    await seed({ players: four, gameState: state, presence: { dan: 'left' }, proposal: proposal('end', ['ann']) });
+    await assertFails(end('ann'));
+    await seed({ players: four, gameState: { ...state, currentPlayerIndex: 3 }, presence });
+    await assertSucceeds(change('cat', { 'gameState.currentPlayerIndex': 0, movedAt: serverTimestamp() }));
+  });
+
+  it('stops every move during a pause, until any player goes on', async () => {
+    await seed({ paused, presence: { ann: 300 } });
+    await assertFails(move('ann'));
+    await assertFails(move('bob'));
+    await assertFails(change('ann', { 'gameState.currentPlayerIndex': 1, paused: null, movedAt: serverTimestamp() }));
+    await assertFails(change('cat', { paused: null }));
+    await assertFails(change('zed', { paused: null, movedAt: serverTimestamp() }));
+    await assertSucceeds(change('cat', { paused: null, movedAt: serverTimestamp() }));
+    await assertSucceeds(move('bob'));
+  });
+
+  it('ends a game only together, without changing anything else', async () => {
+    await seed({ proposal: proposal('end', ['ann', 'bob']) });
+    await assertFails(end('ann'));
+    await seed({ proposal: proposal('end', ['ann', 'bob', 'cat']), paused });
+    await assertFails(end('ann', { 'gameState.turnNumber': 99 }));
+    await assertFails(end('ann', { hostUid: 'bob' }));
+    await assertSucceeds(end('ann'));
+    await assertFails(move('ann'));
+  });
+
+  it('never lets a move end the game early, or turn a finished game into one that does not count', async () => {
+    await seed({});
+    await assertFails(change('ann', { 'gameState.endedEarly': true, 'gameState.gameEnded': true, movedAt: serverTimestamp() }));
+    await seed({ gameState: { ...gameState, gameEnded: true }, proposal: proposal('end', ['ann', 'bob', 'cat']) });
+    await assertFails(end('bob'));
+  });
+
+  it('lets others move right away for a player who left, until they are back', async () => {
+    const presence = doc(env.authenticatedContext('ann').firestore(), 'games_test/ROOM01/presence/ann');
+    await seed();
+    await assertFails(move('bob'));
+    await assertSucceeds(setDoc(presence, { seenAt: serverTimestamp(), left: true }));
+    await assertSucceeds(move('bob'));
+    await seed({ presence: { ann: 'left' } });
+    await assertSucceeds(setDoc(presence, { seenAt: serverTimestamp() }));
+    await assertFails(move('bob'));
+  });
+
+  it('does not count a game that was ended early', async () => {
+    const record = async () => {
+      const db = env.authenticatedContext('ann').firestore();
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'players/ann/games/ROOM01-5'), onlineGame);
+      batch.set(doc(db, 'playerStats/ann'), statsDoc(mode(1), mode(0), 'ROOM01-5'));
+      return batch.commit();
+    };
+    await seed({ gameState: { ...gameState, gameEnded: true, endedEarly: true, startedAt: 5 } });
+    await assertFails(record());
+    await seed({ gameState: { ...gameState, gameEnded: true, startedAt: 5 } });
+    await assertSucceeds(record());
+  });
+});

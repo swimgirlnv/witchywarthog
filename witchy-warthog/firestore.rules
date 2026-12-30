@@ -74,12 +74,15 @@ service cloud.firestore {
     }
 
     // Every open game says so every 30 seconds. When the player to move has been silent for 90 seconds
-    // (AWAY_SECONDS in src/services/presence.ts), any player in the game can move for them.
-    // It is their move again as soon as they are back.
+    // (AWAY_SECONDS in src/services/presence.ts), or left the game on purpose, any player in the game
+    // can move for them. It is their move again as soon as they are back.
     function isStandInMove(gameCollection, roomCode) {
       let presence = /databases/$(database)/documents/$(gameCollection)/$(roomCode)/presence/$(moverUid(resource.data.gameState));
       let lastSeen = exists(presence) ? get(presence).data.seenAt : resource.data.get('movedAt', request.time);
-      return isParticipant(resource.data) && request.time > lastSeen + duration.value(90, 's');
+      return isParticipant(resource.data) && (
+        request.time > lastSeen + duration.value(90, 's') ||
+        (exists(presence) && get(presence).data.get('left', false))
+      );
     }
 
     // When a bidder has been silent for 45 seconds (BID_SECONDS in src/duel.ts), any player
@@ -104,11 +107,101 @@ service cloud.firestore {
         request.resource.data.status == 'playing' &&
         request.resource.data.hostUid == resource.data.hostUid &&
         request.resource.data.players == resource.data.players &&
+        // Nobody moves while the game is paused, or once it was ended early.
+        resource.data.get('paused', null) == null &&
+        !resource.data.gameState.get('endedEarly', false) &&
+        !request.resource.data.gameState.get('endedEarly', false) &&
         (
           request.auth.uid == moverUid(resource.data.gameState) ||
           isOverduePass() ||
           isStandInMove(gameCollection, roomCode)
         );
+    }
+
+    // Pausing or ending a game takes everyone who is there. One player proposes it, the others agree
+    // or decline, and players who left or have been silent for 90 seconds have no say.
+    function agreesOrIsGone(index, gameCollection, roomCode) {
+      let room = resource.data;
+      let uid = room.players[index].uid;
+      let presence = /databases/$(database)/documents/$(gameCollection)/$(roomCode)/presence/$(uid);
+      return uid in room.proposal.agreed || (exists(presence)
+        ? get(presence).data.get('left', false) || request.time > get(presence).data.seenAt + duration.value(90, 's')
+        : request.time > room.proposal.at + duration.value(90, 's'));
+    }
+
+    function everyoneAgrees(gameCollection, roomCode) {
+      let size = resource.data.players.size();
+      return agreesOrIsGone(0, gameCollection, roomCode) &&
+        (size < 2 || agreesOrIsGone(1, gameCollection, roomCode)) &&
+        (size < 3 || agreesOrIsGone(2, gameCollection, roomCode)) &&
+        (size < 4 || agreesOrIsGone(3, gameCollection, roomCode));
+    }
+
+    function isProposal() {
+      let proposal = request.resource.data.proposal;
+      return proposal.keys().hasOnly(['kind', 'by', 'agreed', 'at']) &&
+        (proposal.kind == 'end' || (proposal.kind == 'pause' && resource.data.get('paused', null) == null)) &&
+        proposal.by == request.auth.uid &&
+        proposal.agreed == [request.auth.uid] &&
+        proposal.at == request.time;
+    }
+
+    function isAgreement() {
+      let before = resource.data.proposal;
+      let after = request.resource.data.proposal;
+      return after.diff(before).affectedKeys().hasOnly(['agreed']) &&
+        !(request.auth.uid in before.agreed) &&
+        after.agreed == before.agreed.concat([request.auth.uid]);
+    }
+
+    // Any one player can go on, so that nobody can freeze a game. The bidder's clock starts again.
+    function isResume() {
+      return request.resource.data.paused == null && request.resource.data.movedAt == request.time;
+    }
+
+    function isAgreedPause(gameCollection, roomCode) {
+      let proposal = resource.data.proposal;
+      return proposal.kind == 'pause' &&
+        request.resource.data.proposal == null &&
+        request.resource.data.paused.keys().hasOnly(['by', 'at']) &&
+        request.resource.data.paused.by == proposal.by &&
+        request.resource.data.paused.at == request.time &&
+        everyoneAgrees(gameCollection, roomCode);
+    }
+
+    function isAgreedEnd(gameCollection, roomCode) {
+      let after = request.resource.data;
+      return resource.data.proposal.kind == 'end' &&
+        after.proposal == null &&
+        after.paused == null &&
+        after.gameState.diff(resource.data.gameState).affectedKeys().hasOnly(['gameEnded', 'endedEarly']) &&
+        after.gameState.gameEnded == true &&
+        after.gameState.endedEarly == true &&
+        everyoneAgrees(gameCollection, roomCode);
+    }
+
+    // Everything about a started game except its moves, so any player can do it at any time.
+    // Each kind of change goes to one check only, because the server gives up after 1000 steps.
+    function isTableUpdate(changed, gameCollection, roomCode) {
+      return resource.data.gameState.get('gameEnded', false) == false &&
+        isParticipant(resource.data) &&
+        (changed.hasOnly(['proposal'])
+          ? request.resource.data.proposal == null ||
+            (resource.data.get('proposal', null) == null ? isProposal() : isAgreement())
+          : changed.hasOnly(['paused', 'movedAt'])
+            ? isResume()
+            : changed.hasOnly(['proposal', 'paused'])
+              ? isAgreedPause(gameCollection, roomCode)
+              : changed.hasOnly(['proposal', 'paused', 'gameState', 'lastMoveId', 'moveNumber', 'updatedAt']) &&
+                isAgreedEnd(gameCollection, roomCode));
+    }
+
+    function isStartedGameUpdate(gameCollection, roomCode) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return resource.data.status == 'playing' &&
+        (changed.hasAny(['proposal', 'paused'])
+          ? isTableUpdate(changed, gameCollection, roomCode)
+          : isPlayingStateUpdate(gameCollection, roomCode));
     }
 
     function isInRoom(gameCollection, roomCode) {
@@ -138,7 +231,11 @@ service cloud.firestore {
 
       allow update: if isGameCollection(gameCollection) &&
         signedIn() &&
-        (isLobbyUpdate() || isHostStart() || isPlayingStateUpdate(gameCollection, roomCode));
+        (
+          isLobbyUpdate() ||
+          isHostStart() ||
+          isStartedGameUpdate(gameCollection, roomCode)
+        );
 
       // The host can close a game that has not started.
       allow delete: if isGameCollection(gameCollection) &&
@@ -146,14 +243,15 @@ service cloud.firestore {
         resource.data.status == 'lobby' &&
         resource.data.hostUid == request.auth.uid;
 
-      // When each player was last there.
+      // When each player was last there, and whether they left on purpose.
       match /presence/{uid} {
         allow read: if isGameCollection(gameCollection) && isInRoom(gameCollection, roomCode);
         allow create, update: if isGameCollection(gameCollection) &&
           signedIn() &&
           request.auth.uid == uid &&
           isInRoom(gameCollection, roomCode) &&
-          request.resource.data.keys().hasOnly(['seenAt']) &&
+          request.resource.data.keys().hasOnly(['seenAt', 'left']) &&
+          request.resource.data.get('left', false) is bool &&
           request.resource.data.seenAt == request.time;
       }
 
@@ -234,6 +332,8 @@ service cloud.firestore {
       return isParticipant(room) &&
         room.players.size() >= 2 &&
         room.gameState.gameEnded == true &&
+        // A game that the players stopped early has no winner.
+        !room.gameState.get('endedEarly', false) &&
         gameId == game.roomCode + '-' + string(room.gameState.get('startedAt', 0));
     }
 
