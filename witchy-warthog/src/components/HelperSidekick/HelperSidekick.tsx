@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useGameState } from '../../contexts/GameStateContext';
 import { GIFT_MANA, GIFT_REAGENTS, TEAM_ROUNDS, isTeamGame } from '../../team';
 import { TRACK_MAX } from '../ui/gameInfo';
+import WeatherCredit from '../Backdrop/WeatherCredit';
 import Dialog from '../ui/Dialog';
 import Icon, { type IconName } from '../ui/Icon';
 
@@ -124,6 +125,7 @@ export const HelperSidekick: React.FC = () => {
               </ul>
             </section>
           ))}
+          <WeatherCredit />
         </Dialog>
       )}
     </>

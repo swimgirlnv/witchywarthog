@@ -61,7 +61,7 @@ export const useSlowComputer = () => {
   return isSlow;
 };
 
-// The sky over the board's picture: 0 is dusk and 1 is midnight. It is drawn by Backdrop, which outlives the board,
+// The sky over the board's picture, from the player's own time of day to midnight. It is drawn by Backdrop, which outlives the board,
 // so the hour is a variable on the page.
 export const Sky: React.FC = () => (
   <div className="sky">

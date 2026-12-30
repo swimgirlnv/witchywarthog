@@ -1,0 +1,12 @@
+/* Snow, petals and leaves. Only transform moves. */
+.falling { position: absolute; inset: 0; overflow: hidden; }
+.falling i { position: absolute; top: -30px; aspect-ratio: 1; animation: falling-down var(--fall-time) linear var(--fall-start) infinite; }
+.falling b { display: block; width: 100%; height: 100%; background: center / contain no-repeat; animation: falling-tumble var(--sway-time) ease-in-out var(--fall-start) infinite alternate; }
+.falling .falling-snow b { border-radius: 50%; background: radial-gradient(circle, #fff 25%, rgba(235, 243, 255, 0.75) 50%, transparent 72%); animation-name: falling-sway; }
+:is(.part-night, .part-dusk) .falling { opacity: 0.72; }
+@keyframes falling-down { to { transform: translate(var(--drift), calc(100lvh + 60px)); } }
+@keyframes falling-sway { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@keyframes falling-tumble { from { transform: translateX(-24px) rotate(-70deg); } to { transform: translateX(24px) rotate(110deg); } }
+
+.still .falling { display: none; }
+@media (prefers-reduced-motion: reduce) { .falling { display: none; } }

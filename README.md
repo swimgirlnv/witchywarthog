@@ -29,6 +29,8 @@ Just want to look around? Leave the placeholder values in `.env.local` and open 
 
 Cards keep the Imgur address of their art, but the game shows the small copy in `witchy-warthog/src/assets/art` when there is one, named after the Imgur id. For new art, add a WebP copy about 512 pixels wide, such as `src/assets/art/w1wEqgi.webp`. The originals are 1 to 4 MB each, which makes the board slow to load.
 
+The scenery follows the player's clock, and the weather where they are. `art/skies.py` paints each background for dawn, day, dusk and night. `api/weather.js` works out the weather from the rough city of the visitor, with data from [Open-Meteo](https://open-meteo.com/), which is free while the game has no ads or subscriptions. It runs only on the public site. To see any mix, also on localhost, add `?time=dusk&weather=storm` to the address: `dawn`, `day`, `dusk` or `night`, and `clear`, `clouds`, `fog`, `rain`, `snow` or `storm`.
+
 Small pictures for buttons, achievement tiles and kingdom emblems are in `src/assets/icons`, 112 pixels wide and cut from the card art. The backs of the decks are listed in `src/components/ui/art.ts`.
 
 ### Sound and music

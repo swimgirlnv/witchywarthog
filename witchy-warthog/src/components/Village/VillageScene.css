@@ -18,7 +18,7 @@
   -webkit-mask: url('../../assets/village-sky.webp') 0 0 / 100% 100% no-repeat;
   mask: url('../../assets/village-sky.webp') 0 0 / 100% 100% no-repeat;
 }
-.village-sky > div { position: absolute; inset: 0; opacity: 0; transition: opacity 4s ease-in-out; }
+.village-sky > [class^='village-sky-'] { position: absolute; inset: 0; opacity: 0; transition: opacity 4s ease-in-out; }
 .village-sky > .now { opacity: 1; }
 .village-sky-dawn { background: linear-gradient(#6f74c4, #e59ab4 50%, #ffd9a0 85%); }
 .village-sky-day { background: linear-gradient(#3f93dc, #8fd0f2 55%, #dff5ec 90%); }
@@ -31,7 +31,7 @@
     linear-gradient(#070a2b, #16205c 60%, #2f4a86 95%);
 }
 /* The sun or the moon. */
-.village-sky i { position: absolute; left: 40.5%; width: 3.4%; aspect-ratio: 1; border-radius: 50%; }
+.village-sky > div > i { position: absolute; left: 40.5%; width: 3.4%; aspect-ratio: 1; border-radius: 50%; }
 .village-sky-dawn i { top: 52%; background: #fff0c4; box-shadow: 0 0 50px 22px rgba(255, 226, 160, 0.7); }
 .village-sky-day i { top: 40%; background: #fffbe0; box-shadow: 0 0 50px 24px rgba(255, 249, 205, 0.8); }
 .village-sky-dusk i { top: 54%; background: #ffdf96; box-shadow: 0 0 60px 26px rgba(255, 170, 90, 0.75); }
@@ -43,8 +43,8 @@
 /* ── Light on everything else, dark enough at the top for the title ── */
 .village-shade { position: absolute; inset: 0; transition: background-color 4s ease-in-out; }
 .village-dawn .village-shade { background-color: rgba(74, 38, 92, 0.34); }
-.village-day .village-shade { background-color: rgba(30, 16, 62, 0.16); }
-.village-dusk .village-shade { background-color: rgba(64, 20, 66, 0.44); }
+.village-day .village-shade { background: radial-gradient(circle at 42% 8%, rgba(255, 240, 190, 0.34), rgba(255, 226, 160, 0.1) 60%); }
+.village-dusk .village-shade { background-color: rgba(112, 30, 58, 0.4); }
 .village-night .village-shade { background-color: rgba(8, 8, 44, 0.62); }
 
 /* ── Windows and lanterns ── */
@@ -64,7 +64,7 @@
 .village-chimney { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 4s ease-in-out; }
 /* They stand in front of the shade, so they darken by themselves, as much as the houses do. */
 .village-dawn .village-chimney { filter: brightness(0.72); }
-.village-day .village-chimney { filter: brightness(0.86); }
+.village-day .village-chimney { filter: brightness(0.98); }
 .village-dusk .village-chimney { filter: brightness(0.62) saturate(1.1); }
 .village-night .village-chimney { filter: brightness(0.38) saturate(0.8) hue-rotate(-12deg); }
 .village-smoke i { position: absolute; left: 0; top: -25%; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(236, 230, 250, 0.75), rgba(214, 206, 238, 0.35) 55%, transparent); opacity: 0; animation: village-smoke 11s linear infinite; }
@@ -76,27 +76,15 @@
   to { opacity: 0; transform: translate(130%, -420%) scale(3.4); }
 }
 
-/* ── Snow, petals and leaves ── */
-.village-falling { position: absolute; inset: 0; overflow: hidden; }
-.village-falling i { position: absolute; top: -30px; aspect-ratio: 1; animation: village-fall var(--fall-time) linear var(--fall-start) infinite; }
-.village-falling b { display: block; width: 100%; height: 100%; background: center / contain no-repeat; animation: village-tumble var(--sway-time) ease-in-out var(--fall-start) infinite alternate; }
-.village-falling .falling-snow b { border-radius: 50%; background: radial-gradient(circle, #fff 25%, rgba(235, 243, 255, 0.75) 50%, transparent 72%); animation-name: village-sway; }
-.village-night .village-falling, .village-dusk .village-falling { opacity: 0.72; }
-@keyframes village-fall { to { transform: translate(var(--drift), calc(100lvh + 60px)); } }
-@keyframes village-sway { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
-@keyframes village-tumble { from { transform: translateX(-24px) rotate(-70deg); } to { transform: translateX(24px) rotate(110deg); } }
-
 /* Everybody is home and nothing moves. */
-.village.still :is(b, i) { animation: none; }
+.village.still .village-stage :is(b, i) { animation: none; }
 .village.still .village-window b { opacity: 0; }
 .village.still .village-smoke i:nth-of-type(n + 2) { display: none; }
 .village.still .village-smoke i { opacity: 0.8; }
-.village.still .village-falling { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .village-sky > div, .village-shade, .village-chimney { transition: none; }
-  .village :is(b, i) { animation: none; }
+  .village-sky > [class^='village-sky-'], .village-shade, .village-chimney { transition: none; }
+  .village-stage :is(b, i) { animation: none; }
   .village-window b { opacity: 0; }
   .village-smoke i:nth-of-type(n + 2) { display: none; }
   .village-smoke i { opacity: 0.8; }
-  .village-falling { display: none; }
 }

@@ -1,0 +1,67 @@
+/* The weather where the player is. Only opacity and transform move, because those don't make the browser draw the page again. */
+.weather-sky, .weather-air { position: absolute; inset: 0; overflow: hidden; animation: fade-in 3s ease-out; transition: opacity 4s ease-in-out; }
+.weather-gray, .weather-dim, .weather-flash { position: absolute; inset: 0; }
+
+/* A picture of a place, as it covers the page, so that what is in it can be placed by its own pixels. */
+.place-stage { position: absolute; left: 50%; top: 50%; width: max(100%, calc(100lvh * var(--ratio))); aspect-ratio: var(--ratio); transform: translate(-50%, -50%); }
+.place-sky { position: absolute; inset: 0; -webkit-mask: var(--sky) 0 0 / 100% 100% no-repeat; mask: var(--sky) 0 0 / 100% 100% no-repeat; }
+.place-sky > div { position: absolute; }
+
+/* ── Sky ── */
+.part-dawn { --gray: linear-gradient(#77779a, #b3a3b4 60%, #d3bfb8); --cloud: brightness(0.98) sepia(0.25) hue-rotate(290deg) saturate(1.5); --dim: rgba(70, 62, 98, 0.3); }
+.part-day { --gray: linear-gradient(#7388a0, #a5b4c2 60%, #c9d2d6); --cloud: none; --dim: rgba(52, 66, 92, 0.32); }
+.part-dusk { --gray: linear-gradient(#372d57, #72506f 55%, #a06e68); --cloud: brightness(0.74) sepia(0.4) hue-rotate(280deg) saturate(1.8); --dim: rgba(40, 26, 62, 0.34); }
+.part-night { --gray: linear-gradient(#0c1128, #1d2745 60%, #303d5c); --cloud: brightness(0.32) sepia(0.3) hue-rotate(190deg) saturate(1.6); --dim: rgba(6, 9, 28, 0.3); }
+.weather-gray { background: var(--gray); opacity: 0.86; }
+.weather-cloud { position: absolute; left: 0; width: 100%; animation: weather-drift linear infinite; will-change: transform; }
+.weather-cloud img { display: block; height: auto; filter: var(--cloud); opacity: 0.92; }
+.weather-gray ~ .weather-cloud img { filter: var(--cloud) brightness(0.86); opacity: 0.95; }
+@keyframes weather-drift { from { transform: translateX(-45%); } to { transform: translateX(105%); } }
+.in-window .weather-cloud img { scale: 3.2; transform-origin: 0 0; }
+.in-window .falling i { width: 3px !important; }
+.in-window .weather-rain { opacity: 0.8; }
+
+/* ── Rain ── */
+.weather-dim { background: var(--dim); }
+.weather-rain { position: absolute; inset: -12%; transform: rotate(7deg); opacity: 0.5; }
+.weather-rain.far { opacity: 0.62; }
+.weather-rain i { position: absolute; inset: -520px 0 0; background: url('../../assets/weather/rain-near.svg'); animation: weather-rain-near 0.62s linear infinite; will-change: transform; }
+.weather-rain.far i { inset: -360px 0 0; background-image: url('../../assets/weather/rain-far.svg'); animation: weather-rain-far 0.75s linear infinite; }
+@keyframes weather-rain-near { to { transform: translateY(520px); } }
+@keyframes weather-rain-far { to { transform: translateY(360px); } }
+.weather-drop { position: absolute; width: 44px; height: 15px; margin: -8px -22px; border: 2px solid rgba(226, 238, 255, 0.95); border-radius: 50%; opacity: 0; animation: weather-drop 1.5s ease-out infinite; }
+@keyframes weather-drop { from { opacity: 0.8; transform: scale(0.1); } 70%, to { opacity: 0; transform: scale(1); } }
+
+/* ── Lightning, soft and seldom, so that it is never a flicker ── */
+.weather-bolt { position: absolute; left: 60%; top: 8%; height: 62%; overflow: visible; fill: #f4f0ff; filter: drop-shadow(0 0 10px #a9b8ff); opacity: 0; animation: weather-bolt 17s linear -9s infinite; }
+.weather-flash { background: linear-gradient(rgba(206, 214, 255, 0.9), rgba(206, 214, 255, 0.35)); opacity: 0; animation: weather-flash 17s linear -9s infinite; }
+@keyframes weather-bolt { 0%, 96% { opacity: 0; } 96.6% { opacity: 1; } 99%, to { opacity: 0; } }
+@keyframes weather-flash { 0%, 96% { opacity: 0; } 96.6% { opacity: 0.3; } to { opacity: 0; } }
+
+/* ── Fog ── */
+.weather-fog { position: absolute; left: -50%; top: 12%; width: 200%; height: 95%; background: radial-gradient(closest-side, rgba(226, 232, 246, 0.62), transparent) 0 60% / 50% 62% repeat-x, radial-gradient(closest-side, rgba(226, 232, 246, 0.5), transparent) 30% 95% / 25% 55% repeat-x; animation: weather-fog 90s linear infinite; will-change: transform; }
+.weather-fog.back { top: -8%; animation-duration: 140s; animation-direction: reverse; }
+:is(.part-night, .part-dusk) .weather-fog { opacity: 0.5; }
+@keyframes weather-fog { to { transform: translateX(25%); } }
+
+/* A night of wild magic brings its own sky. */
+body[data-wild] :is(.weather-sky, .weather-air) { opacity: 0; }
+
+/* The sky stays gray and the clouds stay up, but nothing moves. */
+.still .weather-sky *, .still .weather-air * { animation: none; }
+.still :is(.weather-rain, .weather-drop) { display: none; }
+.still .weather-cloud:nth-of-type(odd) { transform: translateX(8%); }
+.still .weather-cloud:nth-of-type(even) { transform: translateX(58%); }
+@media (prefers-reduced-motion: reduce) {
+  .weather-sky, .weather-air, .weather-sky *, .weather-air * { animation: none; }
+  .weather-rain, .weather-drop { display: none; }
+  .weather-cloud:nth-of-type(odd) { transform: translateX(8%); }
+  .weather-cloud:nth-of-type(even) { transform: translateX(58%); }
+}
+@media (max-width: 760px) { .weather-drop:nth-of-type(even) { display: none; } .weather-air .falling i:nth-of-type(n + 50) { display: none; } }
+
+/* ── Who the weather comes from ── */
+.weather-credit { width: fit-content; margin: 16px 0 0; padding: 4px 10px; border-radius: 8px; background: #fffaf0; color: #4a3a63; font-size: 0.75rem; }
+.weather-credit a { color: inherit; }
+.login-page .weather-credit { position: absolute; right: 12px; bottom: 8px; margin: 0; background: rgba(20, 9, 48, 0.6); color: #e9e0ff; }
+@media (max-width: 860px) { .login-page .weather-credit { position: static; justify-self: center; } }
