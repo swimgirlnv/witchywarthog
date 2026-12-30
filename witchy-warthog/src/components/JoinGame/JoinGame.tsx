@@ -5,18 +5,16 @@ import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
 import {
   checkInLobby, closeRoom, createRoom, joinRoom, removeFromLobby, selectKingdom,
-  setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, MAX_ROOM_PLAYERS, RoomVisibility,
+  setRoomVisibility, startGame, subscribeToRoom, GameRoom, LOBBY_CHECK_IN_MS, RoomVisibility,
 } from '../../services/gameRooms';
+import Campfire from './Campfire';
 import GameHall from './GameHall';
 import InviteFriends from './InviteFriends';
 import HallPage from './HallPage';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
 import { KINGDOMS } from './kingdoms';
-import PlayerTitle from '../Flair/PlayerTitle';
-import { kingdomTint } from '../Kingdom/kingdom';
 import { ensureProfile } from '../../services/profiles';
-import AddFriendButton from '../Profile/AddFriendButton';
 import ShareLinkButton from '../ShareLinkButton';
 import { cleanCode, gameLinkPath, returnState } from '../../shareLinks';
 
@@ -282,7 +280,6 @@ const JoinGame: React.FC = () => {
   }
 
   // ── Lobby screen ──────────────────────────────────────────
-  const isFull = room !== null && room.players.length >= MAX_ROOM_PLAYERS;
   return (
     <HallPage
       title="Game lobby"
@@ -304,50 +301,12 @@ const JoinGame: React.FC = () => {
     >
       {joinError && <p className="hall-error" role="alert">{joinError}</p>}
 
+      <Campfire room={room} uid={uid} onRemove={isHost ? handleRemovePlayer : undefined} />
+
       <div className="hall-columns">
         <KingdomPicker selectedId={myKingdom} takenIds={takenIds} onSelect={handleKingdomSelect} />
 
-        <section className="hall-panel" aria-labelledby="lobby-players-heading">
-          <h2 id="lobby-players-heading">
-            Players <span className="hall-count">{room?.players.length ?? 0} of {MAX_ROOM_PLAYERS}</span>
-          </h2>
-          <ul className="lobby-player-list">
-            {room?.players.map(player => {
-              const kingdom = KINGDOMS.find(k => k.id === player.kingdomId);
-              return (
-                <li key={player.uid} className="lobby-player-row" {...kingdomTint(kingdom?.name)}>
-                  <span className="lobby-emblem" style={kingdom ? { borderColor: kingdom.color } : {}} aria-hidden="true">
-                    {kingdom ? <img src={kingdom.emblem} alt="" /> : '?'}
-                  </span>
-                  <span className="lobby-player-name">
-                    <span>
-                      {player.displayName}
-                      {player.uid === room.hostUid && <span className="host-badge">Host</span>}
-                    </span>
-                    <PlayerTitle uid={player.uid} />
-                    <span className="lobby-player-kingdom">{kingdom?.name ?? 'Choosing a kingdom…'}</span>
-                    {uid && player.uid !== uid && <AddFriendButton uid={uid} otherUid={player.uid} />}
-                  </span>
-                  {isHost && player.uid !== uid && (
-                    <button
-                      type="button"
-                      className="lobby-remove-btn"
-                      onClick={() => handleRemovePlayer(player.uid)}
-                      aria-label={`Remove ${player.displayName} from this game`}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-            {!isFull && (
-              <li className="lobby-waiting-slot">
-                Waiting for players…
-              </li>
-            )}
-          </ul>
-
+        <section className="hall-panel lobby-invites" aria-label="Who can join">
           {isHost && (
             <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
           )}
@@ -356,7 +315,7 @@ const JoinGame: React.FC = () => {
         </section>
       </div>
 
-      <footer className="hall-footer">
+      <footer className="hall-footer lobby-footer">
         <button type="button" className="hall-quiet-btn" onClick={handleLeave} disabled={busy}>
           {isHost ? 'Close this game' : 'Leave this game'}
         </button>
