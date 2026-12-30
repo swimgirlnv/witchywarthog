@@ -83,7 +83,7 @@ export const flairOf = (profile: { title: string; cardBack?: string; circle?: st
     circle: shown(CIRCLE_STYLES, profile.circle, stats),
     title: shownTitle(profile.title, stats),
     familiar,
-    familiarLevel: familiar ? growthOf(stats, familiar.id).level : 1,
+    familiarLevel: familiar ? growthOf(stats, familiar.id, familiar.id).level : 1,
     outfit: wornOutfit(profile, stats),
     hex: profile.hex,
   };

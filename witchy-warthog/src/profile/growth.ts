@@ -1,4 +1,4 @@
-import type { CompanionId } from './familiars';
+import { companionOf, COMPANIONS, type CompanionId } from './familiars';
 import { gameRenownOf } from './rewards';
 import type { PlayerStats } from './stats';
 
@@ -77,6 +77,18 @@ export const TRICKS: Record<CompanionId, readonly Trick[]> = {
   ],
 };
 
+// The coat that a familiar gets at the last level, painted by art/legends.py.
+export const LEGENDS: Record<CompanionId, string> = {
+  cat: 'Moonlight Cat',
+  fox: 'Aurora Fox',
+  owl: 'Sunfire Owl',
+  serpent: 'Ember Serpent',
+  deer: 'Frost Deer',
+  wolf: 'Twilight Wolf',
+  phoenix: 'Moonfire Phoenix',
+  raven: 'Dusk Raven',
+};
+
 // Experience needed for each level, starting at level 1. A solo game brings 10 and an online game 20, more for a win.
 const LEVELS = [0, 10, 40, 80, 140, 220, 320, 450, 620, 850];
 export const MAX_LEVEL = LEVELS.length;
@@ -111,15 +123,21 @@ export const tricksAt = (id: CompanionId, level: number) => TRICKS[id].filter((_
 // Games finished without a familiar.
 const NOBODY = 'none';
 
-export const experienceOf = (stats: PlayerStats, id: CompanionId) => {
-  const known = stats.familiarXp ?? {};
-  // Nobody wrote down who was along for the games before familiars could grow, so they count for all of them.
-  const before = Math.max(0, gameRenownOf(stats) - Object.values(known).reduce((sum, xp) => sum + xp, 0));
-  return before + (known[id] ?? 0);
+// Nobody wrote down who was along for the games before familiars could grow. All of them go to one familiar:
+// the most experienced, or else the picked one. The next finished game saves that, see growFamiliar.
+const unclaimedXp = (stats: PlayerStats) =>
+  Math.max(0, gameRenownOf(stats) - Object.values(stats.familiarXp ?? {}).reduce((sum, xp) => sum + xp, 0));
+const heirOf = ({ familiarXp = {} }: PlayerStats, picked: string | undefined): CompanionId | undefined => {
+  const [first] = COMPANIONS.map(({ id }) => id).filter(id => familiarXp[id]).sort((a, b) => familiarXp[b] - familiarXp[a]);
+  return first ?? companionOf(picked)?.id;
 };
 
-export const growthOf = (stats: PlayerStats, id: CompanionId) => {
-  const experience = experienceOf(stats, id);
+// Each familiar only learns from the games that it was along for itself. The picked one is the player's current familiar.
+export const experienceOf = (stats: PlayerStats, id: CompanionId, picked?: string) =>
+  (stats.familiarXp?.[id] ?? 0) + (heirOf(stats, picked) === id ? unclaimedXp(stats) : 0);
+
+export const growthOf = (stats: PlayerStats, id: CompanionId, picked?: string) => {
+  const experience = experienceOf(stats, id, picked);
   const level = LEVELS.filter(needed => needed <= experience).length;
   const next = LEVELS[level];
   return {
@@ -134,7 +152,10 @@ export const growthOf = (stats: PlayerStats, id: CompanionId) => {
 export const growFamiliar = (before: PlayerStats, after: PlayerStats, id: CompanionId | undefined): PlayerStats => {
   const key = id ?? NOBODY;
   const earned = gameRenownOf(after) - gameRenownOf(before);
-  return { ...after, familiarXp: { ...before.familiarXp, [key]: (before.familiarXp?.[key] ?? 0) + earned } };
+  const heir = heirOf(before, id);
+  const known = { ...before.familiarXp };
+  if (heir) known[heir] = (known[heir] ?? 0) + unclaimedXp(before);
+  return { ...after, familiarXp: { ...known, [key]: (known[key] ?? 0) + earned } };
 };
 
 // What is new since an earlier level, in words.
@@ -142,4 +163,5 @@ export const gainedBetween = (id: CompanionId, from: number, to: number): string
   ...STAGES.filter(({ level }) => level > from && level <= to).map(({ name }) => name),
   ...TRICKS[id].filter((_, index) => TRICK_LEVELS[index] > from && TRICK_LEVELS[index] <= to).map(({ name }) => name),
   ...(GOLD_CUSHION_LEVEL > from && GOLD_CUSHION_LEVEL <= to ? ['Golden cushion'] : []),
+  ...(from < MAX_LEVEL && to >= MAX_LEVEL ? [`${LEGENDS[id]} coat`] : []),
 ];

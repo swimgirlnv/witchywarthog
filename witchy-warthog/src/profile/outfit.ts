@@ -12,7 +12,12 @@ export const SLOTS = [
 export type Slot = (typeof SLOTS)[number]['id'];
 
 // The id of a piece for each place, as saved on the profile. Empty or missing for none.
-export type Outfit = Partial<Record<Slot, string>>;
+export type Outfit = Partial<Record<Slot, string>> & {
+  // A legendary familiar shows off its legendary coat, unless this is PLAIN_COAT.
+  coat?: string;
+};
+
+export const PLAIN_COAT = 'plain';
 
 export interface Wearable extends Unlockable {
   slot: Slot;
@@ -53,6 +58,9 @@ export const isOwned = (piece: Wearable, stats: PlayerStats, curios: CurioShelf 
 
 // Checked when shown, so a familiar can't wear what its player hasn't earned.
 export const wornOutfit = ({ outfit = {}, curios }: { outfit?: Outfit; curios?: CurioShelf }, stats: PlayerStats): Outfit =>
-  Object.fromEntries(WEARABLES
-    .filter(piece => outfit[piece.slot] === piece.id && isOwned(piece, stats, curios))
-    .map(({ slot, id }) => [slot, id]));
+  ({
+    ...Object.fromEntries(WEARABLES
+      .filter(piece => outfit[piece.slot] === piece.id && isOwned(piece, stats, curios))
+      .map(({ slot, id }) => [slot, id])),
+    ...(outfit.coat === PLAIN_COAT ? { coat: PLAIN_COAT } : {}),
+  });

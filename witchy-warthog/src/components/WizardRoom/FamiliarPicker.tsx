@@ -8,17 +8,19 @@ import './WizardRoom.css';
 
 interface Props {
   selectedId: string;
+  // The current one, until another choice is saved.
+  savedId?: string;
   stats: PlayerStats;
   outfit: Outfit;
   onSelect: (id: string) => void;
 }
 
-const FamiliarPicker: React.FC<Props> = ({ selectedId, stats, outfit, onSelect }) => (
+const FamiliarPicker: React.FC<Props> = ({ selectedId, savedId, stats, outfit, onSelect }) => (
   <fieldset>
     <legend>Familiar</legend>
     <div className="flair-options">
       {COMPANIONS.map(({ id, name }) => {
-        const { level } = growthOf(stats, id);
+        const { level } = growthOf(stats, id, savedId);
         return (
         <button
           key={id}

@@ -239,6 +239,8 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.hat': 'pointy' }));
     await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.neck': 'scarf', 'outfit.hat': '' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.hat': 'x'.repeat(41) }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.coat': 'plain' }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.coat': 7 }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.shoes': 'boots' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { outfit: 'pointy' }));
     await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { 'outfit.hat': 'pointy' }));

@@ -118,7 +118,7 @@ export const savePotion = (uid: string, potionId: string) =>
   updateDoc(profileRef(uid), { potions: arrayUnion(potionId), updatedAt: Date.now() });
 
 // An empty id takes it off.
-export const saveOutfit = (uid: string, slot: Slot, id: string) =>
+export const saveOutfit = (uid: string, slot: Slot | 'coat', id: string) =>
   updateDoc(profileRef(uid), { [`outfit.${slot}`]: id, updatedAt: Date.now() });
 
 // A later one from another device stays.
@@ -158,7 +158,7 @@ export const recordGame = async (uid: string, result: GameResult): Promise<GameR
       renown: renownOf(after) - renownOf(before),
       // Firestore rejects undefined values.
       ...(keepsakeIds.length > 0 ? { keepsakeIds } : {}),
-      ...(familiarId ? { familiar: { id: familiarId, from: growthOf(before, familiarId).level, to: growthOf(after, familiarId).level } } : {}),
+      ...(familiarId ? { familiar: { id: familiarId, from: growthOf(before, familiarId, familiarId).level, to: growthOf(after, familiarId).level } } : {}),
     };
     transaction.set(gameRef, {
       ...result,
