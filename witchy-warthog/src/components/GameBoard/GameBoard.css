@@ -486,6 +486,8 @@ body:has(.ww-dialog-overlay:not(.ww-aside)) { overflow: hidden; }
 .ww-field select { padding: 7px 10px; border: 1px solid rgba(100, 74, 46, 0.5); border-radius: 8px; background: #fff; color: inherit; font: inherit; }
 .ww-transform { padding-bottom: 8px; }
 .ww-prompt-card { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+.ww-dialog .ww-prompt-card > .ww-target-warning { padding: 3px 10px; border-radius: 99px; background: #f9dcd2; color: #6b1a12; }
+.ww-choice .ww-target-warning { color: var(--ww-warning); font-weight: 600; }
 .ww-check { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
 .ww-check input { flex: 0 0 auto; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ww-action); }
 .ww-check.disabled { color: #6f5d45; cursor: not-allowed; }
