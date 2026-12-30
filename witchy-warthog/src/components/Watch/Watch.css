@@ -42,3 +42,5 @@
 .watch-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
 .watch-button .ww-icon { width: 22px; height: 22px; }
 .profile-page .watch-button { box-sizing: border-box; }
+
+.profile-page .watch-button.profile-btn, .hall .watch-button.hall-btn { color: #fff; }

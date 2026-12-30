@@ -5,9 +5,10 @@ import WatchButton, { useWatchableGame } from './WatchButton';
 
 const PlayingFriend: React.FC<{ uid: string }> = ({ uid }) => {
   const { card } = usePlayerCard(uid);
+  if (!card) return null;
   return (
     <section className="hall-return" aria-label="A friend's game">
-      <p>{card?.profile?.displayName ?? 'Your friend'} is in a game</p>
+      <p>{card.profile?.displayName ?? 'Your friend'} is in a game</p>
       <WatchButton friendId={uid} className="hall-btn" />
     </section>
   );
