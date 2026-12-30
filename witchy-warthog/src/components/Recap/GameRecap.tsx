@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { callName } from '../../names';
 import { useGameState } from '../../contexts/GameStateContext';
 import { recapMoments } from '../../recap';
 import { kingdomTint } from '../Kingdom/kingdom';
@@ -32,7 +33,7 @@ const GameRecap: React.FC<{ waitMs: number }> = ({ waitMs }) => {
               <h3>{moment.title}</h3>
               <strong>{moment.headline}</strong>
               <p>{moment.detail}</p>
-              <span>{moment.player.name}</span>
+              <span>{callName(moment.player)}</span>
             </div>
           </li>
         ))}

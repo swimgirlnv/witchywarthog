@@ -1,4 +1,5 @@
 import React from 'react';
+import { fullName } from '../Kingdom/kingdom';
 import { Player, useGameState } from '../../contexts/GameStateContext';
 import { scorePlayer } from '../../scoring';
 import { GOLD_ICON, MANA_ICON, REAGENTS, REAGENT_INFO, reagentTotal, storageLimit } from '../ui/gameInfo';
@@ -15,7 +16,7 @@ const PlayerStats: React.FC<{ player: Player }> = ({ player }) => {
 
   return (
     <div className="ww-stats">
-      <Tooltip content={<ScoreDetails name={player.name} score={score} />}>
+      <Tooltip content={<ScoreDetails name={fullName(player)} score={score} />}>
         <div className="ww-stat ww-stat-vp" tabIndex={0}><strong>{score.total}</strong><Change value={score.total} /><span>VP</span></div>
       </Tooltip>
       <Tooltip

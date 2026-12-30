@@ -1,4 +1,5 @@
 import React from 'react';
+import { callName } from '../../names';
 import { useGameState, type DungeonCard, type Player } from '../../contexts/GameStateContext';
 import type { Sight } from '../../follow';
 import { kingdomTint } from '../Kingdom/kingdom';
@@ -23,9 +24,9 @@ const outcome = ({ type, value, hits = 0 }: DungeonCard) => {
 const FollowAlong: React.FC<{ player: Player; sight: Sight; ending: string | null }> = ({ player, sight, ending }) => {
   const { card, dungeon } = sight;
   return (
-    <section className={`ww-follow ${dungeon ? 'in-dungeon' : ''}`} aria-label={`${player.name}'s turn`} {...kingdomTint(player.name)}>
+    <section className={`ww-follow ${dungeon ? 'in-dungeon' : ''}`} aria-label={`${callName(player)}'s turn`} {...kingdomTint(player.name)}>
       <Picture player={player} />
-      <p role="status"><strong>{player.name}</strong> {ending ?? sight.text}{!ending && !dungeon && <span className="ww-follow-dots" aria-hidden="true"><i /><i /><i /></span>}</p>
+      <p role="status"><strong>{callName(player)}</strong> {ending ?? sight.text}{!ending && !dungeon && <span className="ww-follow-dots" aria-hidden="true"><i /><i /><i /></span>}</p>
       {!ending && card && <div key={card.card.id} className="ww-follow-card"><GameCard {...card} size="mini" owned /></div>}
       {!ending && dungeon && (
         <>
@@ -61,7 +62,7 @@ export const TurnLog: React.FC<{ turns: LoggedTurn[] }> = ({ turns }) => {
           return player && (
             <li key={key} {...kingdomTint(player.name)}>
               <Picture player={player} />
-              <span><strong>{player.name}</strong> {pieces.join(', ')}</span>
+              <span><strong>{callName(player)}</strong> {pieces.join(', ')}</span>
             </li>
           );
         })}

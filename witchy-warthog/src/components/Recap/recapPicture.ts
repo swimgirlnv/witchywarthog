@@ -1,9 +1,10 @@
 import type { GameState, Player } from '../../contexts/GameStateContext';
+import { callName } from '../../names';
 import { recapMoments, roundsPlayed } from '../../recap';
 import { calculateFinalScores } from '../../scoring';
 import forestArt from '../../assets/art/6kHA8Dd.webp';
-import { kingdomOf } from '../Kingdom/kingdom';
-import { momentArt, publicName } from './momentArt';
+import { fullName, kingdomOf } from '../Kingdom/kingdom';
+import { momentArt } from './momentArt';
 
 // Draws the recap as a picture that can be sent anywhere. Phones show it small, so the text is big.
 
@@ -61,14 +62,19 @@ const box = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number,
 interface Line { text: string; font: string; color: string; height: number }
 
 const wrap = (ctx: CanvasRenderingContext2D, text: string, font: string, color: string, height: number, width: number): Line[] => {
+  const words = text.split(' ');
   ctx.font = font;
+  const widest = Math.max(...words.map(word => ctx.measureText(word).width));
+  // A single word that is too wide, such as a long name, gets smaller letters.
+  const fitted = widest > width ? font.replace(/(\d+)px/, (_, size) => `${Math.floor((size * width) / widest)}px`) : font;
+  ctx.font = fitted;
   const lines: string[] = [];
-  text.split(' ').forEach(word => {
+  words.forEach(word => {
     const last = lines[lines.length - 1];
     if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= width) lines[lines.length - 1] = `${last} ${word}`;
     else lines.push(word);
   });
-  return lines.map(line => ({ text: line, font, color, height }));
+  return lines.map(line => ({ text: line, font: fitted, color, height }));
 };
 
 const drawLines = (ctx: CanvasRenderingContext2D, lines: Line[], x: number, top: number) => {
@@ -86,7 +92,6 @@ const heightOf = (lines: Line[]) => lines.reduce((sum, { height }) => sum + heig
 export const drawRecap = async (state: GameState): Promise<Blob> => {
   const scores = calculateFinalScores(state);
   const moments = recapMoments(state);
-  const nameOf = (player: Player) => publicName(player, state.players);
   const colorOf = (player: Player) => kingdomOf(player.name)?.color ?? DEFAULT_COLOR;
   const [background, warthog, emblems, pictures] = await Promise.all([
     loadImage(forestArt),
@@ -98,7 +103,7 @@ export const drawRecap = async (state: GameState): Promise<Blob> => {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
 
-  const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => nameOf(player));
+  const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => callName(player));
   const rounds = roundsPlayed(state);
   const header = [
     ...wrap(ctx, 'WITCHY WARTHOG', sans(28, 700), GOLD, 42, INNER),
@@ -111,7 +116,7 @@ export const drawRecap = async (state: GameState): Promise<Blob> => {
       ...wrap(ctx, title, sans(25, 700), GOLD, 34, width),
       ...wrap(ctx, headline, serif(36), '#fff', 44, width),
       ...wrap(ctx, detail, sans(25), PALE, 33, width),
-      ...wrap(ctx, nameOf(player), sans(25, 700), '#ffe9a8', 36, width),
+      ...wrap(ctx, callName(player), sans(25, 700), '#ffe9a8', 36, width),
     ];
   });
   // Two to a row, both as tall as the taller one.
@@ -151,10 +156,14 @@ export const drawRecap = async (state: GameState): Promise<Blob> => {
     ctx.font = sans(30, 700);
     ctx.fillText(`${rank}.`, EDGE + 22, middle);
     drawFitted(ctx, emblems[index], EDGE + 62, y + 7, 52, 52);
-    ctx.fillText(nameOf(player), EDGE + 130, middle);
-    ctx.textAlign = 'right';
-    ctx.fillText(`${score.total} VP`, WIDTH - EDGE - 24, middle);
-    ctx.textAlign = 'left';
+    const points = `${score.total} VP`;
+    const pointsLeft = WIDTH - EDGE - 24 - ctx.measureText(points).width;
+    ctx.fillText(points, pointsLeft, middle);
+    // A long name gets smaller letters rather than running into the points.
+    const name = fullName(player);
+    const room = pointsLeft - 24 - (EDGE + 130);
+    ctx.font = sans(Math.min(30, Math.floor((30 * room) / ctx.measureText(name).width)), 700);
+    ctx.fillText(name, EDGE + 130, middle);
   });
 
   let top = cardsTop;

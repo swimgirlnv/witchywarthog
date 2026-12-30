@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { callName } from '../../names';
 import { useNavigate } from 'react-router-dom';
 import { endEarly, isSoloGame, useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
@@ -27,7 +28,7 @@ const GameMenu: React.FC<GameMenuProps> = ({ isOpen, onOpen, onClose }) => {
   const isOnline = Boolean(activeRoomCode);
   const others = gameState.players.filter(player => player.id !== viewerPlayerId);
   const absent = useAbsentPlayers(isOpen ? activeRoomCode : null, others.map(player => player.id));
-  const absentNames = listNames(others.filter(player => absent.includes(player.id)).map(player => player.name));
+  const absentNames = listNames(others.filter(player => absent.includes(player.id)).map(callName));
   const isAlone = others.length === absent.length;
 
   // Shows everyone when a pause begins, and gets out of the way when someone else ends it.

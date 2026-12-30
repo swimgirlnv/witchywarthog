@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { callName } from '../../names';
 import { Player, useGameState } from '../../contexts/GameStateContext';
 import { Duel, duelWizard } from '../../duel';
 import ErrorModal from '../ErrorModal/ErrorModal';
@@ -57,7 +58,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
   return (
     <Dialog
       title="⚔️ Wizard's Duel"
-      hint={`${starter?.name} wants ${wizard.name}`}
+      hint={`${starter && callName(starter)} wants ${wizard.name}`}
       tone="forest"
       kingdom={starter?.name}
       onClose={onClose}
@@ -69,7 +70,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
         </div>
         {/* The bid is in the color of whoever makes it. */}
         <aside className="ww-summary" {...kingdomTint(viewer.name)}>
-          <h3>{isMyBid ? `${viewerPlayerId ? 'Your' : `${bidder.name}'s`} turn to bid` : `Waiting for ${bidder.name}`}</h3>
+          <h3>{isMyBid ? `${viewerPlayerId ? 'Your' : `${callName(bidder)}'s`} turn to bid` : `Waiting for ${callName(bidder)}`}</h3>
           <p>Bid to beat: <strong>{duel.highestBid} mana</strong></p>
           {isMyBid && <BidForm key={`${bidder.id} ${duel.highestBid}`} duel={duel} bidder={bidder} onError={setError} />}
           {!isMyBid && duel.passedIds.includes(viewer.id) && (
