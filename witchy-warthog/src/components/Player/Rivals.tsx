@@ -15,7 +15,8 @@ import { CARD_BACKS, icon } from '../ui/art';
 import { useFlairs } from '../Flair/FlairContext';
 import { characterOf } from '../../ai/characters';
 import { fullName, kingdomTint } from '../Kingdom/kingdom';
-import TableFamiliar from '../TableFamiliar/TableFamiliar';
+import { workingPotion } from '../../potions';
+import TableCharacter from '../TableFamiliar/TableCharacter';
 import TossButton from '../Reactions/TossButton';
 import { playerPicture } from '../Kingdom/portrait';
 import Tooltip from '../ui/Tooltip';
@@ -72,6 +73,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
         const flair = flairs[rival.id];
         const character = characterOf(rival);
         const picture = playerPicture(rival);
+        const hex = workingPotion(flair?.hex);
         const status = statusOf(rival.id);
         const cards = rival.wizards.length + rival.towers.length + rival.familiars.length + rival.spells.length;
         const card = (
@@ -81,6 +83,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
               <>
                 <ScoreDetails name={fullName(rival)} score={score} />
                 {flair && <p className="ww-details-more">Title: {flair.title}</p>}
+                {hex && <p className="ww-details-more">Potion: {hex.name}</p>}
                 {character && <p className="ww-details-more"><strong>{character.title}</strong> of {character.kingdom}. {character.style}.</p>}
                 {rival.aiDifficulty && (
                   <p className="ww-details-more">
@@ -126,8 +129,8 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
         // Reactions reach other people, so only online games have them.
         if (!activeRoomCode || !viewerPlayerId) return card;
         return (
-          <div key={rival.id} className="ww-rival-seat">
-            {flair?.familiar && <TableFamiliar key={flair.familiar.id} familiar={flair.familiar} level={flair.familiarLevel} outfit={flair.outfit} isAwake={Boolean(status)} points={score.total} />}
+          <div key={rival.id} className="ww-rival-seat" {...kingdomTint(rival.name)}>
+            {flair && <TableCharacter flair={flair} isAwake={Boolean(status)} points={score.total} />}
             {card}
             <TossButton name={callName(rival)} isResting={isResting} onToss={kind => toss(rival.id, kind)} />
           </div>

@@ -1,4 +1,5 @@
 import type { CurioShelf } from '../merchant';
+import type { Drink } from '../potions';
 import { companionOf, type Companion } from './familiars';
 import { growthOf } from './growth';
 import { WEARABLES, wornOutfit, type Outfit } from './outfit';
@@ -69,11 +70,13 @@ export interface Flair {
   familiarLevel: number;
   // What it wears.
   outfit: Outfit;
+  // The last potion they drank, which may have worn off.
+  hex?: Drink;
 }
 
 export const PLAIN_FLAIR: Flair = { cardBack: CARD_BACK_STYLES[0], circle: CIRCLE_STYLES[0], title: '', familiarLevel: 1, outfit: {} };
 
-export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string; outfit?: Outfit; curios?: CurioShelf }, stats: PlayerStats): Flair => {
+export const flairOf = (profile: { title: string; cardBack?: string; circle?: string; familiar?: string; outfit?: Outfit; curios?: CurioShelf; hex?: Drink }, stats: PlayerStats): Flair => {
   const familiar = companionOf(profile.familiar);
   return {
     cardBack: shown(CARD_BACK_STYLES, profile.cardBack, stats),
@@ -82,6 +85,7 @@ export const flairOf = (profile: { title: string; cardBack?: string; circle?: st
     familiar,
     familiarLevel: familiar ? growthOf(stats, familiar.id).level : 1,
     outfit: wornOutfit(profile, stats),
+    hex: profile.hex,
   };
 };
 

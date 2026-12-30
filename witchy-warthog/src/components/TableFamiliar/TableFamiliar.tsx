@@ -4,6 +4,7 @@ import { tricksAt, type Trick } from '../../profile/growth';
 import type { Outfit } from '../../profile/outfit';
 import { useBoardInView } from '../Progress/useBoardInView';
 import { sparkleAround } from '../Progress/magic';
+import Hexed from '../Potions/Hexed';
 import Companion from '../WizardRoom/Companion';
 import { TRICK_MS } from '../WizardRoom/tricks';
 import './TableFamiliar.css';
@@ -19,6 +20,8 @@ interface Props {
   // It dozes until it is this player's turn.
   isAwake: boolean;
   points: number;
+  // The potion that works on its owner.
+  hexId?: string;
   // Only your own can be petted.
   isOwn?: boolean;
   onAsk?: () => void;
@@ -27,7 +30,7 @@ interface Props {
 }
 
 // A player's familiar beside their part of the board. It perks up when their turn starts, and shows off when they score.
-const TableFamiliar: React.FC<Props> = ({ familiar, level, outfit, isAwake, points, isOwn = false, onAsk, children }) => {
+const TableFamiliar: React.FC<Props> = ({ familiar, level, outfit, isAwake, points, hexId, isOwn = false, onAsk, children }) => {
   const seat = useRef<HTMLDivElement>(null);
   const last = useRef({ isAwake, points });
   const secondHop = useRef(0);
@@ -65,7 +68,9 @@ const TableFamiliar: React.FC<Props> = ({ familiar, level, outfit, isAwake, poin
 
   return (
     <div ref={seat} className={`table-familiar ${isOwn ? 'own' : ''}`}>
-      <Companion companion={familiar} level={level} outfit={outfit} cheers={cheers} show={show} isAsleep={!isAwake} isStill={!isOwn} onAsk={onAsk} />
+      <Hexed hexId={hexId} isFamiliar>
+        <Companion companion={familiar} level={level} outfit={outfit} cheers={cheers} show={show} isAsleep={!isAwake} isStill={!isOwn} onAsk={onAsk} />
+      </Hexed>
       {children}
     </div>
   );

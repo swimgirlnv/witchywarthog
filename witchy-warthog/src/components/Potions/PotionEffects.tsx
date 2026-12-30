@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { isKnownSlow } from '../LivingBoard/LivingBoard';
 import { painted } from '../ui/painted';
-import { useActivePotion } from './activePotion';
+import { useAuthUser } from '../../profile/hooks';
+import { useActivePotion, useSharedDrink } from './activePotion';
 import './Potions.css';
 
 // What the potion that was drunk does, on every page. Nothing here ever takes a click.
@@ -138,7 +139,7 @@ const Trail: React.FC<{ id: string }> = ({ id }) => {
 
 // How quickly each one catches up, from 0 to 1.
 const FOLLOWERS: Record<string, { picture: string; speed: number }[]> = {
-  ghost: [{ picture: 'cast-ghost-green', speed: 0.05 }],
+  ghost: [{ picture: 'hexed-ghost', speed: 0.05 }],
   butterflies: [0.07, 0.05, 0.035].map(speed => ({ picture: 'cast-butterfly-pink', speed })),
 };
 
@@ -203,6 +204,7 @@ const Bursts: React.FC<{ id: string }> = ({ id }) => {
 };
 
 const PotionEffects: React.FC = () => {
+  useSharedDrink(useAuthUser()?.uid);
   const id = useActivePotion()?.id;
 
   useEffect(() => {

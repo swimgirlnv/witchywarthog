@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import rules from '../firestore.rules?raw';
 import { REAGENTS } from './cardLists/reagents';
 import { painted } from './components/ui/painted';
-import { brew, mutter, POTIONS, timeLeft } from './potions';
+import { brew, mutter, POTION_LASTS_MS, POTIONS, timeLeft, workingPotion } from './potions';
 
 describe('potions', () => {
   it('has a recipe of its own, a bottle and a place on the profile for each', () => {
@@ -28,6 +28,17 @@ describe('potions', () => {
     const close = mutter(['toadstool', 'toadstool', 'horn'], [], () => 0);
     expect(close).toBe('Ooh. Two of those belong together.');
     expect(mutter(['toadstool', 'toadstool', 'horn'], POTIONS.map(({ id }) => id), () => 0)).not.toBe(close);
+  });
+
+  it('works for a day, and not after the antidote', () => {
+    const at = 1000 * POTION_LASTS_MS;
+    expect(workingPotion({ id: 'ghost', at }, at + POTION_LASTS_MS - 1)?.name).toBe('Essence of Boo');
+    // The clock of whoever drank it can be ahead.
+    expect(workingPotion({ id: 'ghost', at }, at - 60000)?.id).toBe('ghost');
+    expect(workingPotion({ id: 'ghost', at }, at + POTION_LASTS_MS)).toBeUndefined();
+    expect(workingPotion({ id: 'ghost', at }, at - 2 * POTION_LASTS_MS)).toBeUndefined();
+    expect(workingPotion({ id: '', at }, at)).toBeUndefined();
+    expect(workingPotion(undefined)).toBeUndefined();
   });
 
   it('rounds the time that is left', () => {

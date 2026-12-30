@@ -79,7 +79,7 @@ const BrewDialog: React.FC<Props> = ({ uid, isStill, onClose }) => {
   const handleDrink = (id: string, event: React.MouseEvent<HTMLButtonElement>) => {
     glitter(event.currentTarget.getBoundingClientRect(), DRINK_COLORS);
     playSound('sparkles');
-    drink(id);
+    drink(uid, id);
   };
 
   // Until one is chosen, the riddle of the next one to find.
@@ -129,7 +129,7 @@ const BrewDialog: React.FC<Props> = ({ uid, isStill, onClose }) => {
                 </p>
               )}
               {isFound && !isActive && <button type="button" className="ww-confirm" onClick={event => handleDrink(chosen.id, event)}>Drink it</button>}
-              {isActive && <button type="button" className="ww-secondary" onClick={takeAntidote}>Take the antidote</button>}
+              {isActive && <button type="button" className="ww-secondary" onClick={() => takeAntidote(uid)}>Take the antidote</button>}
               {isActive && <small>{timeLeft(active.until - Date.now())}</small>}
             </div>
           </article>

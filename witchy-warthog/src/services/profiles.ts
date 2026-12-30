@@ -3,6 +3,7 @@ import { db } from '../firebaseConfig';
 import { gamesCollection } from './gameRooms';
 import { listenToDoc, listenToQuery } from './live';
 import type { CurioShelf } from '../merchant';
+import type { Drink } from '../potions';
 import { companionOf, type CompanionId } from '../profile/familiars';
 import { growFamiliar, growthOf } from '../profile/growth';
 import { wonKeepsakes } from '../profile/keepsakes';
@@ -35,6 +36,8 @@ export interface Profile extends ProfileEdits {
   secrets?: string[];
   // Ids from potions.ts. Missing until the first one is brewed.
   potions?: string[];
+  // The last potion they drank, for others to see. Missing until the first one.
+  hex?: Drink;
   // What the familiar wears, see profile/outfit.ts. Missing until it was dressed up.
   outfit?: Outfit;
   // The merchant's gifts, from merchant.ts. Missing until the first one.
@@ -117,6 +120,14 @@ export const savePotion = (uid: string, potionId: string) =>
 // An empty id takes it off.
 export const saveOutfit = (uid: string, slot: Slot, id: string) =>
   updateDoc(profileRef(uid), { [`outfit.${slot}`]: id, updatedAt: Date.now() });
+
+// A later one from another device stays.
+export const shareDrink = (uid: string, { id, at }: Drink) =>
+  runTransaction(db, async transaction => {
+    const snap = await transaction.get(profileRef(uid));
+    if (!snap.exists() || (snap.data().hex?.at ?? 0) >= at) return;
+    transaction.update(profileRef(uid), { hex: { id, at }, updatedAt: Date.now() });
+  });
 
 export const saveCurio = (uid: string, curioId: string, day: string) =>
   updateDoc(profileRef(uid), { [`curios.${curioId}`]: day, updatedAt: Date.now() });
