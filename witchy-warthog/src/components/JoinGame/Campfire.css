@@ -130,9 +130,9 @@
   .join-game:has(.lobby-footer) { overflow: visible; }
   /* The two ends of the footer go their own way: only starting has to stay in view. */
   .hall-content:has(.lobby-footer) { position: relative; }
-  .lobby-footer { display: contents; }
-  .lobby-footer > :last-child { position: sticky; bottom: 16px; z-index: 1; display: flex; width: 400px; margin: 24px 0 0 auto; justify-content: center; }
-  .lobby-footer > .hall-quiet-btn { position: absolute; left: 0; bottom: 0; }
+  .hall-footer.lobby-footer { display: contents; }
+  .hall-footer.lobby-footer > :last-child { position: sticky; bottom: 16px; z-index: 1; display: flex; width: 400px; margin: 24px 0 0 auto; justify-content: center; }
+  .hall-footer.lobby-footer > .hall-quiet-btn { position: absolute; left: 0; bottom: 0; }
 }
 
 /* On phones, two sit on each side with the fire between them. */
