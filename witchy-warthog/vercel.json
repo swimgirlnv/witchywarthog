@@ -2,6 +2,11 @@
   "installCommand": "npm install --include=optional",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "claude/*": false
+    }
+  },
   "functions": {
     "api/share.js": {
       "includeFiles": "dist/index.html"
