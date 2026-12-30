@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 124" width="300" unit="95">
+  <g id="green">
+    <path t="glow" ink="0" fill="#48c95a" d="M14 78q15-7 31-1t31-1q2 7 0 14-7 25-31 26-25-1-31-25-2-7 0-13z" />
+    <path t="glow" ink="0" fill="#d2ff7a" d="M22 84q12-4 23 1t22 0q-3 22-22 23T22 84z" />
+    <circle t="flat" cx="34" cy="96" r="3" fill="#f4ffd0" opacity=".9" />
+    <circle t="flat" cx="53" cy="92" r="4" fill="#f4ffd0" opacity=".8" />
+    <circle t="flat" cx="46" cy="104" r="2.200" fill="#f4ffd0" opacity=".9" />
+    <path t="glass" round="8" ink="1.500" fill="#a9dcd2" d="M34 12h22v36q24 9 24 36-2 34-35 35Q12 118 10 84q0-27 24-36z" />
+    <path t="metal" round="3" fill="#d9a037" d="M29 6q16-5 32 0 3 5 0 10-16 4-32 0-3-5 0-10zM32 44q13 4 26 0 3 4 0 8-13 4-26 0-3-4 0-8z" />
+    <path t="flat" fill="none" stroke="#ffffff" stroke-width="3.500" stroke-linecap="round" opacity=".85" d="M19 84q0-16 11-24M39 20v18" />
+    <path t="flat" fill="#fff6d0" d="M45 60l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".9"/>
+  </g>
+</svg>

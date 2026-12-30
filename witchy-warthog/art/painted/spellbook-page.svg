@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 324" width="600" unit="200">
+  <g id="leather">
+    <path t="smooth" round="7" fill="#5b2f9c" ink="1.300" d="M9 2h182q7 0 7 7v306q0 7-7 7H9q-7 0-7-7V9q0-7 7-7z" />
+    
+    <path t="metal" round="4" fill="#e0a83c" ink="1" d="M2.0 2.0L26.0 2.0Q23.6 9.2 16.4 9.2Q15.6 15.6 9.2 16.4Q9.2 23.6 2.0 26.0z" /><path t="metal" round="4" fill="#e0a83c" ink="1" d="M198.0 2.0L174.0 2.0Q176.4 9.2 183.6 9.2Q184.4 15.6 190.8 16.4Q190.8 23.6 198.0 26.0z" /><path t="metal" round="4" fill="#e0a83c" ink="1" d="M2.0 322.0L26.0 322.0Q23.6 314.8 16.4 314.8Q15.6 308.4 9.2 307.6Q9.2 300.4 2.0 298.0z" /><path t="metal" round="4" fill="#e0a83c" ink="1" d="M198.0 322.0L174.0 322.0Q176.4 314.8 183.6 314.8Q184.4 308.4 190.8 307.6Q190.8 300.4 198.0 298.0z" />
+  </g>
+</svg>

@@ -10,7 +10,9 @@ import { dungeonIsOpen, hasCast } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
 import { isInDungeon, promptFor } from '../../spellEffects';
 import { nightfall } from '../../progress';
+import { wildMagic } from '../../wildMagic';
 import { NO_GLANCE, sightOf, type Glance } from '../../follow';
+import { scorePlayer } from '../../scoring';
 import { checkPlan, hasTurnsLeft, makePlan, type Plan } from '../../plan';
 import { useScene } from '../Backdrop/Backdrop';
 import DuelDialog from '../Duel/DuelDialog';
@@ -39,6 +41,7 @@ import { useProgressEffects } from '../Progress/useProgressEffects';
 import { useTurnTitle } from '../Progress/useTurnTitle';
 import { useFlair, useFlairs } from '../Flair/FlairContext';
 import { fullName, kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
+import TableFamiliar from '../TableFamiliar/TableFamiliar';
 import ActionBar from '../PlayerActions/ActionBar';
 import PromptDialog from '../PlayerActions/PromptDialog';
 import ActionDialog from '../PlayerActions/ActionDialog';
@@ -101,7 +104,7 @@ const GameBoard: React.FC = () => {
   const activePlayer = gameState.players[gameState.currentPlayerIndex];
   // Your own area stays at the bottom. When everyone shares one screen, it belongs to whoever's turn it is.
   const seated = gameState.players.find(player => player.id === viewerPlayerId) ?? activePlayer;
-  const { title } = useFlair(seated.id);
+  const { title, familiar } = useFlair(seated.id);
   const isLoading = Boolean(activeRoomCode) && (roomStatus === 'loading' || roomStatus === 'gone');
   const { turns: turnLog, ending } = useTurnLog(isLoading);
   useScene(gameState.gameEnded && !isLoading ? 'scores' : 'board');
@@ -165,7 +168,7 @@ const GameBoard: React.FC = () => {
 
   return (
     <main className="ww-board">
-      <LivingBoard night={nightfall(gameState)} />
+      <LivingBoard night={nightfall(gameState)} wild={wildMagic(gameState)} />
       <header className="ww-topbar">
         <RoundTrack onEndTurn={isMyTurn && hasBonusAction ? () => endTurn() : undefined} />
         <Rivals rivals={rivals} />
@@ -187,6 +190,7 @@ const GameBoard: React.FC = () => {
       />
 
       <section data-progress={`player-${seated.id}`} className={`ww-mat ${isMyTurn ? 'active' : 'resting'}`} aria-label={`${callName(seated)}'s area`}>
+        {familiar && <TableFamiliar key={familiar.id} familiar={familiar} isAwake={isMyMove} points={scorePlayer(seated, gameState.players).total} isOwn />}
         <div className="ww-mat-top">
           <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{fullName(seated)}{title && <span className="player-title">{title}</span>}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
           <PlayerStats key={seated.id} player={seated} />

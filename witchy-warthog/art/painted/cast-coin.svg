@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="120" unit="60">
+  <g id="gold">
+    <circle t="metal" round="4" ink="1.500" cx="30" cy="30" r="27" fill="#e0a52c" rim="none" />
+    <circle t="metal" round="3" ink=".9" cx="30" cy="30" r="20" fill="#c98a1c" rim="none" />
+    <path t="metal" round="3" ink=".7" rim="none" fill="#ffd75e" d="M30 17L33.3 25.5L42.4 26L35.3 31.7L37.6 40.5L30 35.6L22.4 40.5L24.7 31.7L17.6 26L26.7 25.5z" />
+  </g>
+</svg>

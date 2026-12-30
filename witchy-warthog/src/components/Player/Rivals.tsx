@@ -13,6 +13,7 @@ import { CARD_BACKS, icon } from '../ui/art';
 import { useFlairs } from '../Flair/FlairContext';
 import { characterOf } from '../../ai/characters';
 import { fullName, kingdomTint } from '../Kingdom/kingdom';
+import TableFamiliar from '../TableFamiliar/TableFamiliar';
 import TossButton from '../Reactions/TossButton';
 import { playerPicture } from '../Kingdom/portrait';
 import Tooltip from '../ui/Tooltip';
@@ -118,6 +119,7 @@ const Rivals: React.FC<{ rivals: Player[] }> = ({ rivals }) => {
         if (!activeRoomCode || !viewerPlayerId) return card;
         return (
           <div key={rival.id} className="ww-rival-seat">
+            {flair?.familiar && <TableFamiliar key={flair.familiar.id} familiar={flair.familiar} isAwake={Boolean(status)} points={score.total} />}
             {card}
             <TossButton name={callName(rival)} isResting={isResting} onToss={kind => toss(rival.id, kind)} />
           </div>
