@@ -27,7 +27,7 @@ const SLOW_FRAME_MS = 28;
 let isSlowComputer: boolean | null = null;
 
 // True when this computer can't keep up. The board then stands still instead of making the game feel slow.
-const useSlowComputer = () => {
+export const useSlowComputer = () => {
   const [isSlow, setIsSlow] = useState(isSlowComputer === true);
   useEffect(() => {
     if (isSlowComputer !== null) return;

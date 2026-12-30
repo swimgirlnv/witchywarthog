@@ -1,0 +1,82 @@
+/* The living village. Only opacity and transform ever change, because those don't make the browser draw the page again. */
+.village { position: absolute; inset: 0; }
+/* The same size and place as the picture under it, which covers the page with object-fit. */
+.village-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(100lvh * 1742 / 990));
+  aspect-ratio: 1742 / 990;
+  transform: translate(-50%, -50%);
+}
+
+/* ── Sky, behind the trees and roofs ── */
+.village-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 871 / 150;
+  -webkit-mask: url('../../assets/village-sky.webp') 0 0 / 100% 100% no-repeat;
+  mask: url('../../assets/village-sky.webp') 0 0 / 100% 100% no-repeat;
+}
+.village-sky > div { position: absolute; inset: 0; opacity: 0; transition: opacity 4s ease-in-out; }
+.village-sky > .now { opacity: 1; }
+.village-sky-dawn { background: linear-gradient(#6f74c4, #e59ab4 50%, #ffd9a0 85%); }
+.village-sky-day { background: linear-gradient(#3f93dc, #8fd0f2 55%, #dff5ec 90%); }
+.village-sky-dusk { background: linear-gradient(#43257e, #cf4d76 45%, #ff9a4d 80%); }
+.village-sky-night {
+  background:
+    radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 1.8px) 0 0 / 130px 110px,
+    radial-gradient(circle at 70% 65%, #cfe0ff 0 1.3px, transparent 2.1px) 0 0 / 170px 130px,
+    radial-gradient(circle at 45% 85%, #fff 0 0.9px, transparent 1.6px) 0 0 / 90px 120px,
+    linear-gradient(#070a2b, #16205c 60%, #2f4a86 95%);
+}
+/* The sun or the moon. */
+.village-sky i { position: absolute; left: 40.5%; width: 3.4%; aspect-ratio: 1; border-radius: 50%; }
+.village-sky-dawn i { top: 52%; background: #fff0c4; box-shadow: 0 0 50px 22px rgba(255, 226, 160, 0.7); }
+.village-sky-day i { top: 40%; background: #fffbe0; box-shadow: 0 0 50px 24px rgba(255, 249, 205, 0.8); }
+.village-sky-dusk i { top: 54%; background: #ffdf96; box-shadow: 0 0 60px 26px rgba(255, 170, 90, 0.75); }
+.village-sky-night i { top: 38%; background: radial-gradient(circle at 36% 36%, #fffdf0, #f3e7bd 60%, #d9c58c); box-shadow: 0 0 34px 10px rgba(255, 244, 200, 0.5); }
+
+/* ── Light on everything else, dark enough at the top for the title ── */
+.village-shade { position: absolute; inset: 0; transition: background-color 4s ease-in-out; }
+.village-dawn .village-shade { background-color: rgba(74, 38, 92, 0.34); }
+.village-day .village-shade { background-color: rgba(30, 16, 62, 0.16); }
+.village-dusk .village-shade { background-color: rgba(64, 20, 66, 0.44); }
+.village-night .village-shade { background-color: rgba(8, 8, 44, 0.62); }
+
+/* ── Windows and lanterns ── */
+.village-window { position: absolute; }
+.village-window b { position: absolute; inset: 0; border-radius: 50% 50% 10% 10% / 35% 35% 5% 5%; background: rgba(22, 16, 46, 0.86); box-shadow: 0 0 5px 1px rgba(22, 16, 46, 0.7); animation: village-dark 60s ease-in-out both infinite; }
+.village-window i { position: absolute; inset: -80% -140%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 110, 0.75), rgba(255, 178, 66, 0.28) 45%, transparent); animation: village-lit 60s ease-in-out both infinite; }
+.village-day .village-window i, .village-day .village-lantern { visibility: hidden; }
+.village-lantern { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 206, 110, 0.6), rgba(255, 170, 70, 0.16) 55%, transparent); animation: village-flicker 5s ease-in-out infinite alternate; }
+
+/* Now and then somebody goes out for a moment. */
+@keyframes village-dark { 0% { opacity: 1; } 1.2%, 78% { opacity: 0; } 79%, 88% { opacity: 1; } 89%, to { opacity: 0; } }
+@keyframes village-lit { 0% { opacity: 0; } 1.2%, 78% { opacity: 1; } 79%, 88% { opacity: 0; } 89%, to { opacity: 1; } }
+@keyframes village-flicker { 0%, 40% { opacity: 0.75; } 48% { opacity: 1; } 55% { opacity: 0.65; } to { opacity: 0.95; } }
+
+/* ── Chimneys ── */
+.village-smoke { position: absolute; }
+.village-chimney { position: absolute; inset: 0; width: 100%; height: 100%; }
+.village-smoke i { position: absolute; left: 0; top: -25%; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(236, 230, 250, 0.75), rgba(214, 206, 238, 0.35) 55%, transparent); opacity: 0; animation: village-smoke 11s linear infinite; }
+.village-night .village-smoke i { background: radial-gradient(closest-side, rgba(176, 178, 222, 0.6), rgba(150, 152, 204, 0.28) 55%, transparent); }
+@keyframes village-smoke {
+  0% { opacity: 0; transform: translate(0, 20%) scale(0.5); }
+  12% { opacity: 1; }
+  50% { transform: translate(35%, -190%) scale(1.7); opacity: 0.75; }
+  to { opacity: 0; transform: translate(130%, -420%) scale(3.4); }
+}
+
+/* Everybody is home and nothing moves. */
+.village.still :is(b, i) { animation: none; }
+.village.still .village-window b { opacity: 0; }
+.village.still .village-smoke i:nth-of-type(n + 2) { display: none; }
+.village.still .village-smoke i { opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) {
+  .village-sky > div, .village-shade { transition: none; }
+  .village :is(b, i) { animation: none; }
+  .village-window b { opacity: 0; }
+  .village-smoke i:nth-of-type(n + 2) { display: none; }
+  .village-smoke i { opacity: 0.8; }
+}

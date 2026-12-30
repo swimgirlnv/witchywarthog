@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   GameRoom, joinablePublicRooms, MAX_ROOM_PLAYERS, subscribeToPublicRooms,
 } from '../../services/gameRooms';
+import { KINGDOMS } from './kingdoms';
 
 interface PublicGamesProps {
   uid: string;
@@ -39,18 +40,22 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
       {failed && <p className="join-error">Could not load public games. Trying again…</p>}
       {!failed && rooms === null && <p className="public-games-empty">Looking for open games…</p>}
       {!failed && rooms !== null && openRooms.length === 0 && (
-        <p className="public-games-empty">No public games are open right now.</p>
+        <p className="notice notice-empty">No games are pinned up yet</p>
       )}
       {!failed && openRooms.length > 0 && (
-        <ul className="public-games-list">
+        <ul className="notices">
           {openRooms.map(room => {
             const host = room.players.find(player => player.uid === room.hostUid);
             const hostName = host?.displayName ?? 'Wizard';
+            const kingdom = KINGDOMS.find(({ id }) => id === host?.kingdomId);
             const isIn = room.players.some(player => player.uid === uid);
             return (
-              <li key={room.code} className="lobby-player-row">
-                <span className="public-game-host">{hostName}&rsquo;s game</span>
-                <span className="public-game-count">{room.players.length} of {MAX_ROOM_PLAYERS} players</span>
+              <li key={room.code} className="notice">
+                <span className="notice-host">{hostName}&rsquo;s game</span>
+                <span className="wax-seal" style={{ '--seal': kingdom?.color } as React.CSSProperties}>
+                  {kingdom ? <img src={kingdom.emblem} alt={kingdom.name} /> : <span aria-hidden="true">★</span>}
+                </span>
+                <span className="notice-count">{room.players.length} of {MAX_ROOM_PLAYERS} players</span>
                 <button
                   type="button"
                   className="copy-btn"
