@@ -83,6 +83,8 @@
 .familiar-iris-edge { fill: color-mix(in srgb, var(--iris) 45%, #1c0f3c); }
 .familiar-iris { fill: var(--iris); }
 .familiar-iris-light { fill: color-mix(in srgb, var(--iris) 45%, #fffbe0); opacity: 0.85; }
+/* The shadow of the lid, over the top of the eye. */
+.familiar-drawing .familiar-lid-shade { fill: #160c22; opacity: 0.45; }
 .familiar-brow { stroke: #160c22; }
 .familiar-shadow { fill: #1b0a2c; opacity: 0.3; }
 .familiar-lids { fill: none; stroke-width: 3; opacity: 0; }

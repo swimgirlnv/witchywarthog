@@ -36,8 +36,10 @@ const Eyes: React.FC<EyesProps> = ({ y, gap, size, color, lid }) => (
           <ellipse className="familiar-iris-light" cx={x} cy={y + size * 0.42} rx={size * 0.6} ry={size * 0.46} />
           <g className="familiar-pupil">
             <ellipse cx={x} cy={y} rx={size * 0.42} ry={size * 0.72} fill="#140a20" />
-            <circle cx={x - size * 0.3} cy={y - size * 0.42} r={size * 0.25} fill="#fffdf0" />
+            <circle cx={x + size * 0.32} cy={y - size * 0.4} r={size * 0.27} fill="#fffdf0" />
+            <circle cx={x - size * 0.34} cy={y + size * 0.4} r={size * 0.12} fill="#fffdf0" />
           </g>
+          <path className="familiar-lid-shade" d={`M${x - size} ${y}Q${x - size} ${y - size * 1.05} ${x} ${y - size * 1.05}T${x + size} ${y}Q${x} ${y - size * 0.75} ${x - size} ${y}`} />
           <path className="familiar-brow" strokeWidth={size * 0.32} d={`M${x - size - 1} ${y - size * 0.35}Q${x} ${y - size * 1.75} ${x + size + 1} ${y - size * 0.35}`} />
         </g>
       ))}
