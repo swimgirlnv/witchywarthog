@@ -3,6 +3,7 @@ import { callName, ownName } from '../../names';
 import { useGameState, type Player } from '../../contexts/GameStateContext';
 import { emptyDeck, turnsAfterThis } from '../../progress';
 import { fullName, kingdomTint } from '../Kingdom/kingdom';
+import Icon from '../ui/Icon';
 import Tooltip from '../ui/Tooltip';
 
 // Kingdoms are called "The Emerald Enclave" and so on, so the first word says nothing.
@@ -31,7 +32,7 @@ const RoundTrack: React.FC<{ onEndTurn?: () => void }> = ({ onEndTurn }) => {
       </span>
       {onEndTurn && (
         <span className="ww-extra-action">
-          <b>⚡ Extra action</b>
+          <b><Icon name="bolt" /> Extra action</b>
           <button type="button" className="ww-confirm" onClick={onEndTurn}>End your turn</button>
         </span>
       )}

@@ -7,6 +7,7 @@ import { BADGES } from '../../profile/rewards';
 import { resultForPlayer } from '../../profile/stats';
 import { recordGame, type GameReward } from '../../services/profiles';
 import NewPages from '../Spellbook/NewPages';
+import Icon from '../ui/Icon';
 import Relic from '../WizardRoom/Relic';
 import './Profile.css';
 
@@ -54,7 +55,7 @@ const GameRewards: React.FC = () => {
               <Relic badgeId={badge.id} isEarned />
               <strong>New badge: {badge.name}</strong>
               <span>{badge.description}</span>
-              {flairUnlockedBy(badge.name).map(name => <span key={name}>🔓 {name}</span>)}
+              {flairUnlockedBy(badge.name).map(name => <span key={name}><Icon name="unlocked" /> {name}</span>)}
             </li>
           ))}
         </ul>

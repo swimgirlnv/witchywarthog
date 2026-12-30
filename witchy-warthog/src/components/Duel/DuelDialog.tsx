@@ -6,6 +6,7 @@ import ErrorModal from '../ErrorModal/ErrorModal';
 import { ConfirmButton, Stepper } from '../PlayerActions/controls';
 import { kingdomTint } from '../Kingdom/kingdom';
 import Dialog from '../ui/Dialog';
+import { iconPicture } from '../ui/Icon';
 import GameCard from '../ui/GameCard';
 import DuelPlayers, { type BidLine } from './DuelPlayers';
 
@@ -57,7 +58,8 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
 
   return (
     <Dialog
-      title="⚔️ Wizard's Duel"
+      title="Wizard's Duel"
+      icon={iconPicture('swords')}
       hint={`${starter && callName(starter)} wants ${wizard.name}`}
       tone="forest"
       kingdom={starter?.name}

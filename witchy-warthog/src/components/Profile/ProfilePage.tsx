@@ -7,6 +7,7 @@ import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../prof
 import { flairOf } from '../../profile/flair';
 import { companionOf } from '../../profile/familiars';
 import { rankOf, shownAvatar } from '../../profile/rewards';
+import Avatar from './Avatar';
 import type { ModeStats, PlayerStats } from '../../profile/stats';
 import type { Profile } from '../../services/profiles';
 import MagicStar from '../Flair/MagicStar';
@@ -52,7 +53,7 @@ const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, childre
       <div className="profile-header">
         <span className="profile-emblem" style={{ color: kingdom?.color }} aria-hidden="true">
           <MagicStar colors={circle.colors} />
-          <span className="profile-avatar" style={kingdom ? { borderColor: kingdom.color } : {}}>{shownAvatar(profile.avatar, stats)}</span>
+          <span className="profile-avatar" style={kingdom ? { borderColor: kingdom.color } : {}}><Avatar id={shownAvatar(profile.avatar, stats).id} /></span>
         </span>
         <div className="profile-about">
           <h2>{profile.displayName}</h2>

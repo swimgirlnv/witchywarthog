@@ -69,26 +69,66 @@ export interface Unlockable {
   unlockedBy?: string;
 }
 
-interface Avatar extends Unlockable {
-  icon: string;
+export interface Avatar extends Unlockable {
+  name: string;
 }
 
+// Faces from the cards. Each needs a picture with the same id, see art/avatars.py.
 export const AVATARS: Avatar[] = [
-  { id: 'warthog', icon: '🐗' },
-  { id: 'wizard', icon: '🧙' },
-  { id: 'cat', icon: '🐈' },
-  { id: 'frog', icon: '🐸' },
-  { id: 'mushroom', icon: '🍄' },
-  { id: 'moon', icon: '🌙' },
-  { id: 'owl', icon: '🦉', unlockedBy: 'Hedge Witch' },
-  { id: 'lizard', icon: '🦎', unlockedBy: 'Bristleback Mage' },
-  { id: 'unicorn', icon: '🦄', unlockedBy: 'Tusked Sorcerer' },
-  { id: 'dragon', icon: '🐉', unlockedBy: 'Archwarthog' },
-  { id: 'crystal', icon: '🔮', unlockedBy: 'Lone Wizard' },
-  { id: 'trophy', icon: '🏆', unlockedBy: 'Top Hog' },
-  { id: 'gem', icon: '💎', unlockedBy: 'Truffle Hunter' },
-  { id: 'crown', icon: '👑', unlockedBy: 'Six Crowns' },
+  { id: 'warthog', name: 'Startled Warthog' },
+  { id: 'monkey-mesmerist', name: 'Monkey Mesmerist' },
+  { id: 'tiger-telekinetic', name: 'Tiger Telekinetic' },
+  { id: 'sloth-sorcerer', name: 'Sloth Sorcerer' },
+  { id: 'raccoon-runemaster', name: 'Raccoon Runemaster' },
+  { id: 'xerus-xenomancer', name: 'Xerus Xenomancer' },
+  { id: 'quokka-quantumist', name: 'Quokka Quantumist' },
+  { id: 'salmon-sorcerer', name: 'Salmon Sorcerer' },
+  { id: 'bear-battlemage', name: 'Bear Battlemage' },
+  { id: 'kangaroo-kinetist', name: 'Kangaroo Kinetist', unlockedBy: 'First Tracks' },
+  { id: 'owl-oracle', name: 'Owl Oracle', unlockedBy: 'Hedge Witch' },
+  { id: 'vulture-vexer', name: 'Vulture Vexer', unlockedBy: 'Hedge Witch' },
+  { id: 'ghost', name: 'Lonely Ghost', unlockedBy: 'Lone Wizard' },
+  { id: 'miracle-phoenix', name: 'Miracle Phoenix', unlockedBy: 'Top Hog' },
+  { id: 'penguin-pyrotechnician', name: 'Penguin Pyrotechnician', unlockedBy: 'Bright Spark' },
+  { id: 'goblin', name: 'Goblin', unlockedBy: 'Full Cauldron' },
+  { id: 'undead-raven', name: 'Undead Raven', unlockedBy: 'Coven Regular' },
+  { id: 'spell-book', name: 'Spell Book', unlockedBy: 'Ink-Stained' },
+  { id: 'dragon-druid', name: 'Dragon Druid', unlockedBy: 'Bristleback Mage' },
+  { id: 'narwhal-necromancer', name: 'Narwhal Necromancer', unlockedBy: 'Bristleback Mage' },
+  { id: 'summoner-fox', name: 'Summoner Fox', unlockedBy: 'Outfoxed the Expert' },
+  { id: 'yak-yeller', name: 'Yak Yeller', unlockedBy: 'Hog Wild' },
+  { id: 'zebra-zapper', name: 'Zebra Zapper', unlockedBy: 'Overachiever' },
+  { id: 'treasure', name: 'Treasure Hoard', unlockedBy: 'Truffle Hunter' },
+  { id: 'lion-luminator', name: 'Lion Luminator', unlockedBy: 'Six Crowns' },
+  { id: 'unicorn-usurper', name: 'Unicorn Usurper', unlockedBy: 'Tusked Sorcerer' },
+  { id: 'vampire', name: 'Vampire', unlockedBy: 'Tusked Sorcerer' },
+  { id: 'giraffe-geomancer', name: 'Giraffe Geomancer', unlockedBy: 'Skyline' },
+  { id: 'magical-deer', name: 'Magical Deer', unlockedBy: 'Creature Comforts' },
+  { id: 'elephant-enchanter', name: 'Elephant Enchanter', unlockedBy: 'Headmaster' },
+  { id: 'walrus-warlock', name: 'Walrus Warlock', unlockedBy: 'Tusk and Triumph' },
+  { id: 'enchanted-owl', name: 'Enchanted Owl', unlockedBy: 'Arcane Glory' },
+  { id: 'spirit-wolf', name: 'Spirit Wolf', unlockedBy: 'Forest Elder' },
+  { id: 'transmuted-serpent', name: 'Transmuted Serpent', unlockedBy: 'Archwarthog' },
+  { id: 'reaper', name: 'Reaper', unlockedBy: 'Archwarthog' },
 ];
+
+// Avatars used to be emoji, and profiles that picked one still have its id. Each became the closest card
+// that is unlocked in the same way, so nobody loses what they earned.
+export const FORMER_AVATARS: Record<string, string> = {
+  wizard: 'monkey-mesmerist',
+  cat: 'tiger-telekinetic',
+  frog: 'sloth-sorcerer',
+  mushroom: 'raccoon-runemaster',
+  moon: 'xerus-xenomancer',
+  owl: 'owl-oracle',
+  lizard: 'dragon-druid',
+  unicorn: 'unicorn-usurper',
+  dragon: 'transmuted-serpent',
+  crystal: 'ghost',
+  trophy: 'miracle-phoenix',
+  gem: 'treasure',
+  crown: 'lion-luminator',
+};
 
 // Every rank reached and badge earned can also be worn as a title.
 export const unlockedTitles = (stats: PlayerStats) => [
@@ -108,8 +148,10 @@ export const howToUnlock = (name: string) => {
 };
 
 // Checked when shown, so a profile can't display something its stats haven't unlocked.
-export const shownAvatar = (avatarId: string, stats: PlayerStats) =>
-  (AVATARS.find(avatar => avatar.id === avatarId && isUnlocked(avatar, stats)) ?? AVATARS[0]).icon;
+export const shownAvatar = (avatarId: string, stats: PlayerStats): Avatar => {
+  const id = FORMER_AVATARS[avatarId] ?? avatarId;
+  return AVATARS.find(avatar => avatar.id === id && isUnlocked(avatar, stats)) ?? AVATARS[0];
+};
 
 export const shownTitle = (title: string, stats: PlayerStats) =>
   unlockedTitles(stats).includes(title) ? title : rankOf(stats).name;
