@@ -26,26 +26,15 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from fur import Fur
+from fur import Fur, ramp
 
 HERE = Path(__file__).parent
 OUT = HERE.parent / 'src/assets/painted'
 INK = np.array([22, 12, 34]) / 255
-NIGHT = np.array([34, 14, 74]) / 255
 WARM = np.array([255, 240, 205]) / 255
 CREAM = np.array([255, 238, 208]) / 255
-ROSE = np.array([244, 142, 186]) / 255
 TEAL = np.array([92, 224, 244]) / 255
 LIGHT = np.array([0.42, -0.72, 0.55])
-
-
-def ramp(base, tone):
-    """The colors of the card art: indigo in the shade, the color itself, then a little rose, then cream."""
-    base = np.broadcast_to(base, (*np.shape(tone), 3))
-    deep = mix(base * 0.42, NIGHT, 0.42)
-    color = mix(deep, base, step(0.06, 0.46, tone))
-    color = mix(color, mix(np.clip(base * 1.18, 0, 1), ROSE, 0.2), step(0.5, 0.72, tone))
-    return mix(color, mix(base, CREAM, 0.78), step(0.76, 0.96, tone))
 
 
 def rgb(text):
@@ -251,14 +240,14 @@ class Painter:
             tone = tone + (relief - 0.5) * 0.4
             dark = lines * 0.85
         elif kind in ('wood', 'cloth'):
-            dark, light = self.strokes(rng, full, flow, 2.6 * u, 11 * u if kind == 'wood' else 8 * u, 0.5 * u, 0.06)
-            dark, light = dark * 0.6, light * 0.35
+            dark, light = self.strokes(rng, full, flow, 2.6 * u, 11 * u if kind == 'wood' else 8 * u, 0.42 * u, 0.05)
+            dark, light = dark * (0.5 if kind == 'wood' else 0.28), light * 0.3
         elif kind != 'coat':
             # Engraved lines in the shade, and flecks in the light.
             around = np.arctan2(normal[1], normal[0]) + math.pi / 2
-            dark, light = self.strokes(rng, full, around, 2.3 * u, 5.5 * u, 0.42 * u, 0.08)
+            dark, light = self.strokes(rng, full, around, 2 * u, 5.5 * u, 0.3 * u, 0.06)
             shade = step(0.62, 0.3, tone)
-            dark, light = dark * shade * (0.9 if kind != 'glass' else 0), light * (0.3 if kind == 'metal' else 0.18) * (1 - shade)
+            dark, light = dark * shade * (0.4 if kind != 'glass' else 0), light * (0.3 if kind == 'metal' else 0.18) * (1 - shade)
             if kind == 'stone':
                 fleck = nd.gaussian_filter(rng.random(tone.shape), 0.35 * u)
                 fleck = (fleck - fleck.mean()) / fleck.std()
@@ -271,7 +260,7 @@ class Painter:
         # Painted in a few soft bands instead of an even fade.
         tone = np.clip(tone, 0, 1)
         banded = 0.5 * tone + 0.5 * (step(0.24, 0.32, tone) * 0.4 + step(0.52, 0.6, tone) * 0.35 + step(0.82, 0.88, tone) * 0.25)
-        color = ramp(base, banded)
+        color = ramp(base, 0.1 + 0.92 * banded)
         color = color * (0.8 + 0.4 * tint[..., None])
         color = mix(color, INK, dark * 0.85)
         color = mix(color, mix(base, WARM, 0.6), light)
@@ -283,7 +272,8 @@ class Painter:
         rim = node.get('rim', 'none' if node.get('ink') == '0' else '#5ce0f4')
         if rim != 'none':
             soft = slope(full, 1.6 * u)
-            wide = 1.5 + 2.6 * self.noise(rng, 11 * u)
+            # Thinner on small shapes, so that it stays a line of light.
+            wide = (1.3 + 1.7 * self.noise(rng, 11 * u)) * min(1, 0.35 + depth.max() / 13)
             facing = step(0.45, 0.85, soft[0] * 0.62 - soft[1] * 0.78)
             color = mix(color, mix(base, CREAM, 0.88), facing * step(0.7, 1, depth) * step(wide + 0.4, wide - 0.4, depth) * 0.92)
             facing = step(0.4, 0.8, -soft[0] * 0.9 + soft[1] * 0.35)
@@ -300,7 +290,7 @@ class Painter:
         width = float(node.get('ink', 1.25))
         if width == 0:
             return self.over(canvas, color, mask * opacity)
-        weight = width * (0.72 + 0.6 * self.noise(rng, 8 * self.u))
+        weight = width * (0.86 + 0.3 * self.noise(rng, 14 * self.u))
         if normal is not None:
             weight = weight * (1 + 0.35 * np.clip(normal[0] * 0.5 + normal[1] * 0.8, -0.6, 1))
         outside = nd.distance_transform_edt(mask <= 0.5) / self.u
