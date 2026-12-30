@@ -17,6 +17,8 @@ export interface ProfileEdits {
   // Ids from profile/flair.ts. Profiles saved before these existed do not have them.
   cardBack?: string;
   circle?: string;
+  // An id from profile/familiars.ts, or empty for none.
+  familiar?: string;
 }
 
 // Any signed-in player can read a profile, so it must never hold an email address.

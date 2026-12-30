@@ -81,15 +81,6 @@
   padding: 10px 14px;
 }
 
-.lobby-player-name {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: rgba(255,255,255,0.9);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .host-badge {
   font-size: 0.6rem;
   font-weight: 800;

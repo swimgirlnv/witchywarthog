@@ -1,16 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useGameState } from '../../contexts/GameStateContext';
 import { auth } from '../../firebaseConfig';
 import { useAuthUser, useMyProfile, usePlayerCard, useRequest } from '../../profile/hooks';
 import { flairOf } from '../../profile/flair';
-import { BADGES, earnedBadges, rankOf, shownAvatar } from '../../profile/rewards';
+import { companionOf } from '../../profile/familiars';
+import { rankOf, shownAvatar } from '../../profile/rewards';
 import type { ModeStats, PlayerStats } from '../../profile/stats';
 import type { Profile } from '../../services/profiles';
 import MagicStar from '../Flair/MagicStar';
 import HallPage from '../JoinGame/HallPage';
 import { KINGDOMS } from '../JoinGame/kingdoms';
+import Companion from '../WizardRoom/Companion';
+import Tower from '../WizardRoom/Tower';
+import TrophyShelf from '../WizardRoom/TrophyShelf';
 import AddFriendButton from './AddFriendButton';
 import FriendsPanel from './FriendsPanel';
 import ProfileEditor from './ProfileEditor';
@@ -21,16 +25,27 @@ export const Page: React.FC<{ title?: string; children: React.ReactNode }> = ({ 
   <HallPage
     title={title}
     subtitle="Badges, stats and arcane glory"
+    scene="study"
     aside={<Link to="/join" className="hall-back">← Back to games</Link>}
   >
     <div className="profile-page">{children}</div>
   </HallPage>
 );
 
-const Header: React.FC<{ profile: Profile; stats: PlayerStats; children: React.ReactNode }> = ({ profile, stats, children }) => {
-  const rank = rankOf(stats);
+const kingdomOf = (profile: Profile) => KINGDOMS.find(entry => entry.id === profile.favoriteKingdom);
+
+interface HeaderProps {
+  profile: Profile;
+  stats: PlayerStats;
+  // Only on a player's own profile, which has an empty cushion until they pick a familiar.
+  onPickFamiliar?: () => void;
+  children: React.ReactNode;
+}
+
+const Header: React.FC<HeaderProps> = ({ profile, stats, onPickFamiliar, children }) => {
   const { title, circle } = flairOf(profile, stats);
-  const kingdom = KINGDOMS.find(entry => entry.id === profile.favoriteKingdom);
+  const kingdom = kingdomOf(profile);
+  const companion = companionOf(profile.familiar);
   return (
     <section className="hall-panel hall-parchment" aria-label="About this player">
       <div className="profile-header">
@@ -44,17 +59,33 @@ const Header: React.FC<{ profile: Profile; stats: PlayerStats; children: React.R
           {kingdom && <p>Loyal to {kingdom.name} <img className="kingdom-mark" src={kingdom.emblem} alt="" /></p>}
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
         </div>
-        <div className="profile-rank">
-          <p><strong>{rank.renown} Renown</strong>{title !== rank.name && ` (${rank.name})`}</p>
-          {rank.next && (
-            <>
-              <progress value={rank.renown} max={rank.next.renown} aria-label={`Renown toward ${rank.next.name}`} />
-              <p>{rank.next.renown - rank.renown} more to reach {rank.next.name}</p>
-            </>
-          )}
-        </div>
+        {companion && <Companion key={companion.id} companion={companion} />}
+        {!companion && onPickFamiliar && (
+          <div className="companion-empty">
+            <button type="button" className="profile-btn plain" onClick={onPickFamiliar}>Pick a familiar</button>
+            <span className="companion-cushion" />
+          </div>
+        )}
       </div>
       {children}
+    </section>
+  );
+};
+
+const TowerPanel: React.FC<{ profile: Profile; stats: PlayerStats; ownerUid?: string }> = ({ profile, stats, ownerUid }) => {
+  const rank = rankOf(stats);
+  return (
+    <section className="hall-panel tower-panel" aria-label="Tower and Renown">
+      <Tower renown={rank.renown} color={kingdomOf(profile)?.color} ownerUid={ownerUid} />
+      <div className="profile-rank">
+        <p><strong>{rank.renown} Renown</strong> ({rank.name})</p>
+        {rank.next && (
+          <>
+            <progress value={rank.renown} max={rank.next.renown} aria-label={`Renown toward ${rank.next.name}`} />
+            <p>{rank.next.renown - rank.renown} more to reach {rank.next.name}</p>
+          </>
+        )}
+      </div>
     </section>
   );
 };
@@ -102,51 +133,31 @@ const StatsPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
   );
 };
 
-const BadgesPanel: React.FC<{ stats: PlayerStats }> = ({ stats }) => {
-  const earned = earnedBadges(stats);
-  return (
-    <section className="hall-panel">
-      <h2>Badges <span className="hall-count">{earned.length} of {BADGES.length}</span></h2>
-      <ul className="badge-grid">
-        {BADGES.map(badge => {
-          const isEarned = earned.includes(badge);
-          return (
-            <li key={badge.id} className={`badge ${isEarned ? 'earned' : ''}`}>
-              <span className="badge-icon" aria-hidden="true">{badge.icon}</span>
-              <strong>{badge.name}</strong>
-              <span>{badge.description}</span>
-              <span className="badge-progress">
-                {isEarned ? 'Earned' : `${Math.min(badge.progress(stats), badge.goal)} / ${badge.goal}`}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-};
-
 const LOAD_ERROR = 'Profiles are not available right now. You can still play, and try again later.';
 
 const MyProfile: React.FC<{ uid: string }> = ({ uid }) => {
   const { profile, failed } = useMyProfile(uid);
   const { card, failed: cardFailed } = usePlayerCard(uid);
+  const [editing, setEditing] = useState<'profile' | 'familiar' | null>(null);
   if (failed || cardFailed) return <p className="hall-panel" role="alert">{LOAD_ERROR}</p>;
   if (!profile || !card) return <p className="hall-panel">Loading your profile…</p>;
   return (
-    <>
-      <Header profile={profile} stats={card.stats}>
-        <ProfileEditor uid={uid} profile={profile} stats={card.stats} />
-      </Header>
-      <div className="profile-columns">
-        <FriendsPanel uid={uid} friendCode={profile.friendCode} />
-        <div className="profile-main">
-          <BadgesPanel stats={card.stats} />
-          <StatsPanel stats={card.stats} />
-          <RecentGames uid={uid} />
-        </div>
+    <div className="profile-columns">
+      <div className="profile-main">
+        <Header profile={profile} stats={card.stats} onPickFamiliar={editing ? undefined : () => setEditing('familiar')}>
+          {editing
+            ? <ProfileEditor uid={uid} profile={profile} stats={card.stats} startAtFamiliar={editing === 'familiar'} onClose={() => setEditing(null)} />
+            : <button type="button" className="profile-btn" onClick={() => setEditing('profile')}>Edit profile</button>}
+        </Header>
+        <TrophyShelf stats={card.stats} />
+        <StatsPanel stats={card.stats} />
+        <RecentGames uid={uid} />
       </div>
-    </>
+      <div className="profile-side">
+        <TowerPanel profile={profile} stats={card.stats} ownerUid={uid} />
+        <FriendsPanel uid={uid} friendCode={profile.friendCode} />
+      </div>
+    </div>
   );
 };
 
@@ -156,13 +167,18 @@ export const OtherProfile: React.FC<{ uid: string; viewerUid: string }> = ({ uid
   if (!card) return <p className="hall-panel">Loading profile…</p>;
   if (!card.profile) return <p className="hall-panel">This player doesn't have a profile yet.</p>;
   return (
-    <>
-      <Header profile={card.profile} stats={card.stats}>
-        <AddFriendButton uid={viewerUid} otherUid={uid} />
-      </Header>
-      <BadgesPanel stats={card.stats} />
-      <StatsPanel stats={card.stats} />
-    </>
+    <div className="profile-columns">
+      <div className="profile-main">
+        <Header profile={card.profile} stats={card.stats}>
+          <AddFriendButton uid={viewerUid} otherUid={uid} />
+        </Header>
+        <TrophyShelf stats={card.stats} />
+        <StatsPanel stats={card.stats} />
+      </div>
+      <div className="profile-side">
+        <TowerPanel profile={card.profile} stats={card.stats} />
+      </div>
+    </div>
   );
 };
 

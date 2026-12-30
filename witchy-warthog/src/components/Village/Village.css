@@ -1,0 +1,187 @@
+/* What stands in the village on the join page: the cat, the crystal ball, the notice board and the cauldron.
+   Colors that start with --ww- come from GameBoard.css. */
+
+/* ── The open space above the panels, where the village shows ── */
+.village-square {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: end;
+  gap: 24px;
+  min-height: clamp(100px, calc(100vh - 710px), 260px);
+}
+/* A game that is waiting is more important than the view. */
+.hall-return ~ .village-square, .game-invites ~ .village-square { min-height: 0; }
+
+/* ── Cat ── */
+.cat-walk { height: 64px; overflow: hidden; container-type: inline-size; }
+.cat { position: relative; width: 84px; height: 64px; animation: cat-stroll 44s linear 2s infinite both; }
+.cat svg { position: absolute; left: 0; bottom: 0; width: 84px; height: 56px; overflow: visible; filter: drop-shadow(0 0 1px #cdb6ff) drop-shadow(0 0 1px rgba(205, 182, 255, 0.7)); }
+.cat-walking { animation: cat-walks 44s step-end 2s infinite both; }
+.cat-sitting { animation: cat-sits 44s step-end 2s infinite both; }
+.cat-leg { transform-origin: 50% 0; transform-box: fill-box; animation: cat-leg 0.8s ease-in-out infinite alternate; }
+.cat-leg-2 { animation-delay: -0.8s; }
+.cat-tail, .cat-tail-sitting { transform-origin: 100% 100%; transform-box: fill-box; animation: cat-tail 1.9s ease-in-out infinite alternate; }
+.cat-eyes { transform-origin: 50% 50%; transform-box: fill-box; animation: cat-blink 4.3s linear infinite; }
+
+@keyframes cat-stroll {
+  0% { transform: translate(8px, 100%); }
+  2%, 8% { transform: translate(8px, 0); }
+  38% { transform: translate(calc(100cqw - 100px), 0); }
+  55% { transform: translate(calc(100cqw - 100px), 0); }
+  55.01% { transform: translate(calc(100cqw - 100px), 0) scaleX(-1); }
+  80% { transform: translate(18cqw, 0) scaleX(-1); }
+  88% { transform: translate(18cqw, 0) scaleX(-1); }
+  90%, to { transform: translate(18cqw, 100%) scaleX(-1); }
+}
+@keyframes cat-walks { 0% { opacity: 0; } 8% { opacity: 1; } 38% { opacity: 0; } 55% { opacity: 1; } 80%, to { opacity: 0; } }
+@keyframes cat-sits { 0% { opacity: 1; } 8% { opacity: 0; } 38% { opacity: 1; } 55% { opacity: 0; } 80%, to { opacity: 1; } }
+@keyframes cat-leg { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@keyframes cat-tail { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+@keyframes cat-blink { 0%, 94%, to { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+/* ── Crystal ball ── */
+.crystal { display: flex; align-items: flex-end; justify-content: flex-end; gap: 18px; padding-right: 14px; }
+.crystal-ball { flex: 0 0 auto; width: 92px; padding: 0; border: none; border-radius: 46px 46px 10px 10px; background: none; cursor: pointer; }
+.crystal-glass {
+  position: relative;
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto -10px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, #7d4fd0, #35207c 60%, #160c3c);
+  box-shadow: 0 0 26px 4px rgba(176, 130, 255, 0.65);
+}
+.crystal-glass::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.95) 0 5%, rgba(255, 255, 255, 0.25) 14%, transparent 30%); box-shadow: inset 0 0 14px 3px rgba(220, 196, 255, 0.55), inset 0 -10px 18px rgba(12, 5, 40, 0.6); }
+.crystal-mist { position: absolute; inset: -12%; border-radius: 50%; background: conic-gradient(from 0deg, transparent, rgba(143, 220, 255, 0.75) 60deg, transparent 130deg, rgba(255, 160, 232, 0.7) 210deg, transparent 280deg, rgba(196, 160, 255, 0.7) 330deg, transparent); filter: blur(7px); animation: crystal-swirl 9s linear infinite; }
+.crystal-mist-back { inset: 12%; animation-duration: 6s; animation-direction: reverse; opacity: 0.8; }
+.crystal-flash { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(214, 180, 255, 0.8) 50%, transparent); opacity: 0; animation: crystal-flash 1.1s ease-out; }
+.crystal-ball:hover .crystal-glass { box-shadow: 0 0 36px 9px rgba(196, 156, 255, 0.85); }
+.crystal-stand { position: relative; display: block; width: 100%; }
+.hall .crystal-fortune {
+  position: relative;
+  margin-bottom: 34px;
+  padding: 12px 16px;
+  border: 2px solid var(--ww-gold);
+  border-radius: 14px;
+  background: linear-gradient(var(--ww-parchment), var(--ww-parchment-deep));
+  color: var(--ww-ink);
+  font-family: var(--ww-serif);
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px rgba(10, 4, 28, 0.45);
+}
+.crystal-fortune::after { content: ''; position: absolute; right: -9px; bottom: 16px; width: 14px; height: 14px; border: solid var(--ww-gold); border-width: 2px 2px 0 0; background: var(--ww-parchment-deep); transform: rotate(45deg); }
+.crystal-fortune span { display: inline-block; animation: crystal-words 0.7s ease-out; }
+@keyframes crystal-swirl { to { transform: rotate(360deg); } }
+@keyframes crystal-flash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes crystal-words { from { opacity: 0; transform: translateX(12px); } }
+
+/* ── Notice board ── */
+.hall-panel.notice-board {
+  border: 10px solid #6b4220;
+  border-radius: 10px;
+  outline: 2px solid #1f1008;
+  outline-offset: -1px;
+  background: repeating-linear-gradient(#3c2413 0 70px, #331e10 70px 71px, #402717 71px 141px, #331e10 141px 142px);
+  box-shadow: inset 0 0 0 2px #2b180b, inset 0 4px 22px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+.notice-board h2, .hall .notice-board .public-games h2 { color: #ffe3a6; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+.notice-board .hall-code label { color: #ecd9bd; }
+.notice-board .hall-code input { border-color: #a8804e; background: rgba(18, 8, 4, 0.72); }
+.notice-board .hall-code input::placeholder { color: #c0a888; }
+.hall .notice-board .public-games { border-top-color: rgba(255, 220, 160, 0.2); }
+
+.notices { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px 18px; max-height: 390px; margin: 0; padding: 12px 8px 12px 6px; overflow-y: auto; list-style: none; }
+.notice {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 12px;
+  padding: 20px 14px 14px 16px;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #fbf3dc, var(--ww-parchment-deep) 85%, #d8c390);
+  color: var(--ww-ink);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+  transform: rotate(-1.1deg);
+}
+.notice:nth-child(even) { transform: rotate(0.9deg); }
+.notice:nth-child(3n) { transform: rotate(-0.4deg); }
+/* The pin. */
+.notice::before { content: ''; position: absolute; top: -5px; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e0a92c 45%, #8a5a10); box-shadow: 0 3px 3px rgba(0, 0, 0, 0.45); }
+.notice-host { grid-column: 1; font-family: var(--ww-serif); font-size: 1.08rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; align-self: start; min-height: 2.5em; }
+.notice-count { font-size: 0.85rem; line-height: 1.3; color: var(--ww-ink-soft); padding-bottom: 12px; }
+.wax-seal {
+  --wax: var(--seal, #8d2f2a);
+  grid-column: 2;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 48% 52% 55% 45% / 53% 47% 53% 47%;
+  background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--wax) 60%, #fff), var(--wax) 45%, color-mix(in srgb, var(--wax) 65%, #000));
+  box-shadow: 0 2px 5px rgba(50, 20, 0, 0.5), inset 0 0 0 5px color-mix(in srgb, var(--wax) 82%, #000);
+  color: color-mix(in srgb, var(--wax) 40%, #fff);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.wax-seal img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.hall .notice .copy-btn { min-width: 84px; }
+.hall .notice-board .notice-empty { margin: 12px auto 4px; padding: 26px 20px; max-width: 320px; transform: rotate(-0.8deg); display: block; color: var(--ww-ink-soft); font-family: var(--ww-serif); font-size: 1.05rem; font-style: italic; text-align: center; }
+
+.hall-header p { text-shadow: 0 1px 4px rgba(20, 9, 48, 0.9); }
+.hall-start:has(.cauldron) { gap: 18px; }
+.hall-start:has(.cauldron) .hall-panel { padding: 18px 22px 20px; }
+
+/* ── Cauldron ── */
+.hall-panel.cauldron-corner { background: radial-gradient(ellipse at 50% 72%, rgba(255, 150, 50, 0.24), transparent 62%), var(--ww-panel); border: 2px solid var(--ww-gold); }
+.cauldron { display: block; width: 100%; padding: 0; border: none; border-radius: 12px; background: none; font: inherit; cursor: pointer; }
+.cauldron:disabled { cursor: not-allowed; }
+.cauldron-art { display: block; width: min(210px, 80%); margin: -14px auto 0; overflow: visible; }
+.cauldron-label { position: relative; }
+.hall .cauldron-corner .visibility-picker { margin: 14px 0 0; }
+.cauldron:hover:not(:disabled) .cauldron-label { background: var(--ww-action-hover); }
+.cauldron-bubbles g { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0.45); animation: cauldron-bubble 1.4s ease-out infinite paused; }
+.cauldron-flames path { transform-box: fill-box; transform-origin: 50% 100%; animation: cauldron-flame 0.7s ease-in-out infinite alternate; }
+.cauldron-flames path:nth-child(even) { animation-duration: 0.53s; }
+.cauldron-glow { opacity: 0.45; transition: opacity 0.3s; }
+.cauldron:is(:hover, :focus-visible, :active, :disabled) .cauldron-bubbles g { animation-play-state: running; }
+.cauldron:is(:hover, :focus-visible, :active) .cauldron-glow { opacity: 1; }
+.cauldron:active .cauldron-art { transform: scale(0.97); }
+@keyframes cauldron-bubble {
+  0% { transform: translateY(6px) scale(0.1); opacity: 0; }
+  20% { opacity: 1; }
+  80% { transform: translateY(-26px) scale(1); opacity: 1; }
+  to { transform: translateY(-34px) scale(1.35); opacity: 0; }
+}
+@keyframes cauldron-flame { from { transform: scale(1, 0.86) skewX(-3deg); } to { transform: scale(0.94, 1.1) skewX(4deg); } }
+
+.cauldron-sparks { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+.cauldron-sparks i { position: absolute; border-radius: 50%; }
+
+@media (max-width: 860px) {
+  .village-square { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+  .crystal { order: -1; justify-content: center; padding: 0; }
+  .crystal-ball { width: 76px; }
+  .crystal-glass { width: 68px; height: 68px; }
+  .hall .crystal-fortune { margin-bottom: 20px; font-size: 1rem; }
+  .cat-walk { height: 46px; margin-top: 4px; }
+  .cat { width: 63px; height: 46px; }
+  .cat svg { width: 63px; height: 42px; }
+  .hall-panel.notice-board { border-width: 8px; }
+  .notices { max-height: 310px; }
+}
+
+/* The cat sits and watches, and nothing else moves. */
+.village-square.still :is(.cat, .cat *, .crystal-mist, .crystal-flash, .crystal-fortune span), .cauldron.still * { animation: none; }
+.village-square.still .cat { transform: translate(18cqw, 0); }
+.village-square.still .cat-walking { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cat, .cat *, .crystal-mist, .crystal-flash, .crystal-fortune span, .cauldron * { animation: none !important; }
+  .cat { transform: translate(18cqw, 0); }
+  .cat-walking { display: none; }
+}

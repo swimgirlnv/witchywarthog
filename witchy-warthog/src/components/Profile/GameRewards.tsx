@@ -6,6 +6,7 @@ import { flairUnlockedBy } from '../../profile/flair';
 import { BADGES } from '../../profile/rewards';
 import { resultForPlayer } from '../../profile/stats';
 import { recordGame, type GameReward } from '../../services/profiles';
+import Relic from '../WizardRoom/Relic';
 import './Profile.css';
 
 // Shown on the game over screen. Saves the finished game to the player's stats.
@@ -49,7 +50,7 @@ const GameRewards: React.FC = () => {
         <ul className="badge-grid">
           {badges.map(badge => (
             <li key={badge.id} className="badge earned">
-              <span className="badge-icon" aria-hidden="true">{badge.icon}</span>
+              <Relic badgeId={badge.id} isEarned />
               <strong>New badge: {badge.name}</strong>
               <span>{badge.description}</span>
               {flairUnlockedBy(badge.name).map(name => <span key={name}>🔓 {name}</span>)}

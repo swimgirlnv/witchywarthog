@@ -1,0 +1,164 @@
+/* The players in the lobby, around a campfire. Only opacity and transform are animated, which is cheap to draw. */
+.camp {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 24px;
+  padding: 16px 20px 20px;
+  border: 2px solid var(--ww-gold);
+  border-radius: 14px;
+  background: #0d0a24;
+}
+.camp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgba(10, 6, 30, 0.35), transparent 30% 45%, rgba(10, 6, 30, 0.82) 88%), url('../../assets/art/m6m7li4.webp') center 62% / cover;
+}
+.camp h2 { margin: 0; font-family: var(--ww-serif); font-size: 1.4rem; line-height: 1.2; color: #fff; text-shadow: 0 1px 6px #000; }
+.camp .hall-count { color: #fff; }
+
+/* ── Seats ── */
+/* The first two players sit beside the fire, and the next two on the outside, closer to the viewer. */
+.camp-seats { display: grid; grid-template-columns: 1fr 1fr 150px 1fr 1fr; align-items: start; gap: 0 10px; margin: 0; padding: 0; list-style: none; }
+.camp-seat { min-width: 0; grid-row: 1; }
+.camp-seat:nth-child(1) { grid-column: 2; }
+.camp-seat:nth-child(2) { grid-column: 4; }
+.camp-seat:nth-child(3) { grid-column: 1; margin-top: 26px; }
+.camp-seat:nth-child(4) { grid-column: 5; margin-top: 26px; }
+.camper { position: relative; display: grid; justify-items: center; }
+.camper > :is(.camp-figure, .camp-label) { animation: camper-in 0.5s ease-out 0.35s backwards; }
+.camper.leaving > :is(.camp-figure, .camp-label) { opacity: 0; animation: camper-out 0.35s ease-in; }
+
+.camp-figure { position: relative; display: grid; justify-items: center; }
+/* The magic circle that a player appears in. It lies flat on the ground, and waits there while the seat is free. */
+.camp-figure .magic-star { position: absolute; bottom: -75px; width: 170px; height: 170px; color: var(--kingdom-glow, #d8c8ff); transform: scaleY(0.3); }
+.camp-seat.empty .magic-star { opacity: 0.55; animation: camp-waiting 2.8s ease-in-out infinite alternate; }
+.camp-seat.empty .camp-figure { height: 150px; }
+.camp-wizard { position: relative; display: block; isolation: isolate; height: 150px; aspect-ratio: 612 / 760; }
+.camp-wizard img { display: block; width: 100%; height: 100%; }
+/* Everyone faces the fire. The picture looks to the right. */
+.camp-seat:nth-child(even) .camp-wizard { transform: scaleX(-1); }
+/* Recolors the wizard's robes to the kingdom, and leaves the light and shadow of the painting. */
+.camper[data-kingdom] .camp-wizard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--kingdom) 85%, #fff);
+  mix-blend-mode: color;
+  mask: url('../../assets/art/warthog-wizard.webp') center / 100% 100%;
+  animation: fade-in 0.8s ease-out;
+}
+.camper:not([data-kingdom]) .camp-wizard img { filter: grayscale(0.7) brightness(0.8); }
+.camp-emblem { position: absolute; right: -14px; bottom: -4px; width: 46px; height: 46px; padding: 6px; border: 2px solid var(--kingdom-glow); border-radius: 50%; background: var(--kingdom-deep); object-fit: contain; }
+.camp-seat:nth-child(even) .camp-emblem { right: auto; left: -14px; }
+
+.camp-label { position: relative; display: grid; justify-items: center; gap: 1px; margin-top: 24px; text-align: center; font-size: 0.85rem; line-height: 1.3; color: #fff; text-shadow: 0 1px 4px #000; }
+.camp-label strong { max-width: 100%; font-size: 1.05rem; overflow-wrap: anywhere; }
+.camp-label .host-badge { margin: 1px 0; text-shadow: none; }
+.camp-label .player-title { color: #ffe9a8; }
+.camp-kingdom { color: #e6dcf8; }
+.camp-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: 6px; text-shadow: none; }
+.camp-buttons button { min-height: 36px; padding: 4px 12px; border-radius: 8px; font-size: 0.85rem; }
+.hall .camp-buttons .profile-btn { min-height: 36px; border-color: #8f7bb8; background: rgba(20, 10, 48, 0.75); color: #fff; }
+.hall .camp-buttons .lobby-remove-btn { min-height: 36px; padding: 4px 12px; font-size: 0.85rem; color: #e6dcf8; }
+
+/* ── Smoke ── */
+.camp-smoke { position: absolute; left: 50%; top: 80px; pointer-events: none; }
+.camp-smoke i { position: absolute; left: -48px; top: -48px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(closest-side, rgba(240, 234, 255, 1), rgba(206, 194, 236, 0.8) 60%, transparent); opacity: 0; animation: camp-puff 1.2s ease-out both; }
+.camp-smoke i:nth-child(1) { --x: 0px; --y: -20px; --size: 1.7; }
+.camp-smoke i:nth-child(2) { --x: -56px; --y: -4px; --size: 1.2; animation-delay: 0.04s; }
+.camp-smoke i:nth-child(3) { --x: 56px; --y: -8px; --size: 1.3; animation-delay: 0.02s; }
+.camp-smoke i:nth-child(4) { --x: -44px; --y: 48px; --size: 1.1; }
+.camp-smoke i:nth-child(5) { --x: 46px; --y: 46px; --size: 1.1; animation-delay: 0.05s; }
+.camp-smoke i:nth-child(6) { --x: -30px; --y: -64px; --size: 1.2; animation-delay: 0.08s; }
+.camp-smoke i:nth-child(7) { --x: 32px; --y: -68px; --size: 1; animation-delay: 0.1s; }
+.camp-smoke i:nth-child(8) { --x: 0px; --y: 50px; --size: 1.4; }
+.camp-smoke i:nth-child(9) { --x: 4px; --y: -96px; --size: 0.9; animation-delay: 0.1s; }
+
+@keyframes camp-puff {
+  from { opacity: 0; transform: scale(0.2); }
+  20%, 40% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--x), var(--y)) scale(var(--size)); }
+}
+@keyframes camper-in { from { opacity: 0; transform: translateY(10px) scale(0.85); } }
+@keyframes camper-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── Fire ── */
+.camp-fire { position: absolute; left: 50%; top: 118px; width: 120px; height: 130px; margin-left: -60px; pointer-events: none; }
+.camp-glow { position: absolute; left: 50%; top: 55%; width: 760px; height: 420px; margin: -210px 0 0 -380px; background: radial-gradient(closest-side, rgba(255, 170, 70, 0.5), rgba(255, 120, 40, 0.18) 45%, transparent); animation: camp-glow 2.6s ease-in-out infinite alternate; }
+.camp-flames { position: absolute; left: 10px; bottom: 14px; width: 100px; height: 120px; transform-origin: 50% 100%; transition: transform 1s ease-out; }
+.roaring .camp-flames { transform: scale(1.3); }
+.camp-flames svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #ff5a14; filter: drop-shadow(0 0 12px rgba(255, 110, 30, 0.9)); mask-image: linear-gradient(rgba(0, 0, 0, 0.35), #000 45%); mask-clip: no-clip; transform-origin: 50% 93%; animation: camp-flicker 0.9s ease-in-out infinite alternate; }
+.camp-flames svg:nth-child(2) { fill: #ffa726; filter: drop-shadow(0 0 7px #ffb83d); animation-duration: 0.7s; animation-delay: -0.3s; }
+.camp-flames svg:nth-child(3) { fill: #fff6c4; filter: drop-shadow(0 0 6px #ffe680); animation-duration: 0.55s; animation-delay: -0.2s; }
+
+/* Over the fire for a moment, in the color of the kingdom that was just chosen. */
+.camp-flare { position: absolute; inset: 0; transform-origin: 50% 90%; opacity: 0; animation: camp-flare 1.8s ease-out; }
+.camp-flare::before { content: ''; position: absolute; inset: -70px -90px; background: radial-gradient(closest-side, color-mix(in srgb, var(--flare) 80%, #fff), transparent); opacity: 0.6; }
+.camp-flare .camp-flames svg { fill: color-mix(in srgb, var(--flare) 85%, #fff); filter: drop-shadow(0 0 12px var(--flare)); }
+.camp-flare .camp-flames svg:nth-child(2) { fill: color-mix(in srgb, var(--flare) 50%, #fff); }
+.camp-flare .camp-flames svg:nth-child(3) { fill: #fff; }
+
+.camp-logs i { position: absolute; left: 14px; bottom: 8px; width: 92px; height: 15px; border-radius: 8px; background: linear-gradient(#8a5530, #40220f); box-shadow: inset -9px 0 0 #c08a56, 0 2px 4px rgba(0, 0, 0, 0.6); transform: rotate(11deg); }
+.camp-logs i:nth-child(2) { transform: rotate(-11deg) scaleX(-1); }
+.camp-logs i:nth-child(3) { bottom: 0; width: 76px; left: 22px; transform: none; }
+
+.camp-ember { position: absolute; left: 50%; bottom: 40px; width: 5px; height: 5px; border-radius: 50%; background: #ffc861; opacity: 0; animation: camp-ember 3.2s ease-out infinite; }
+.camp-ember:nth-of-type(1) { --x: -30px; }
+.camp-ember:nth-of-type(2) { --x: 24px; animation-delay: 0.5s; }
+.camp-ember:nth-of-type(3) { --x: -8px; animation-delay: 0.9s; }
+.camp-ember:nth-of-type(4) { --x: 44px; animation-delay: 1.3s; }
+.camp-ember:nth-of-type(5) { --x: -48px; animation-delay: 1.7s; }
+.camp-ember:nth-of-type(6) { --x: 10px; animation-delay: 2.1s; }
+.camp-ember:nth-of-type(7) { --x: -20px; animation-delay: 2.5s; }
+.camp-ember:nth-of-type(8) { --x: 32px; animation-delay: 2.9s; }
+
+@keyframes camp-waiting { from { opacity: 0.3; } }
+@keyframes camp-glow { from { opacity: 0.75; } to { opacity: 1; } }
+@keyframes camp-flicker { from { transform: scale(1, 0.94) skewX(-2deg); } to { transform: scale(0.94, 1.06) skewX(3deg); } }
+@keyframes camp-flare { 0% { opacity: 0; transform: scale(0.8); } 15% { opacity: 1; transform: scale(1.35); } 60% { opacity: 1; } to { opacity: 0; transform: scale(1); } }
+@keyframes camp-ember { 0% { opacity: 0; } 12% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), -170px) scale(0.4); } }
+
+/* A guest has nothing above the friends to invite. */
+.hall .lobby-invites > .lobby-players:first-child { margin: 0; padding: 0; border: 0; }
+
+/* The start button stays in view below the campfire. */
+@media (min-width: 861px) {
+  /* Otherwise the page counts as its own scroll area, and nothing in it can stay in view. */
+  .join-game:has(.lobby-footer) { overflow: visible; }
+  /* The two ends of the footer go their own way: only starting has to stay in view. */
+  .hall-content:has(.lobby-footer) { position: relative; }
+  .hall-footer.lobby-footer { display: contents; }
+  .hall-footer.lobby-footer > :last-child { position: sticky; bottom: 16px; z-index: 1; display: flex; width: 400px; margin: 24px 0 0 auto; justify-content: center; }
+  .hall-footer.lobby-footer > .hall-quiet-btn { position: absolute; left: 0; bottom: 0; }
+}
+
+/* On phones, two sit on each side with the fire between them. */
+@media (max-width: 760px) {
+  .camp { margin-bottom: 16px; padding: 14px 10px 16px; }
+  .camp h2 { padding: 0 6px; }
+  .camp::before { background-position: 0 0, center; }
+  .camp-seats { grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); gap: 14px 0; margin-top: 8px; }
+  .camp-seat:nth-child(n) { margin-top: 0; }
+  .camp-seat:nth-child(odd) { grid-column: 1; }
+  .camp-seat:nth-child(even) { grid-column: 3; }
+  .camp-seat:nth-child(n + 3) { grid-row: 2; }
+  .camp-wizard { height: 104px; }
+  .camp-figure .magic-star { bottom: -52px; width: 120px; height: 120px; }
+  .camp-seat.empty .camp-figure { height: 104px; }
+  .camp-label { margin-top: 18px; }
+  .camp-emblem { width: 38px; height: 38px; padding: 5px; right: -8px; }
+  .camp-seat:nth-child(even) .camp-emblem { left: -8px; }
+  .camp-smoke { top: 56px; }
+  .camp-smoke i { left: -36px; top: -36px; width: 72px; height: 72px; }
+  .camp-fire { top: 92px; transform: scale(0.72); }
+  .camp-glow { width: 520px; margin-left: -260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-smoke, .camp-ember, .camp-flare { display: none; }
+  .camp-glow, .camp-flames svg, .camp-seat.empty .magic-star, .camper > *, .camper.leaving > *, .camper[data-kingdom] .camp-wizard::after { animation: none; }
+  .camp-flames { transition: none; }
+}

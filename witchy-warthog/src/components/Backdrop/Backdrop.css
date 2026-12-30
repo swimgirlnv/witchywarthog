@@ -17,8 +17,10 @@
 /* Shades that keep the text on top readable. */
 .backdrop-layer::after { content: ''; position: absolute; inset: 0; }
 .backdrop-login::after { background: radial-gradient(circle at 35% 55%, rgba(76, 38, 150, 0.35), rgba(15, 7, 38, 0.88) 75%); }
-.backdrop-village::after,
-.backdrop-valley::after { background: linear-gradient(rgba(20, 9, 48, 0.5), rgba(20, 9, 48, 0.7)); }
+/* The village has its own light, which follows the time of day. This is only for the title. */
+.backdrop-village::after { background: linear-gradient(rgba(20, 9, 48, 0.55), rgba(20, 9, 48, 0.08) 170px); }
+.backdrop-valley::after,
+.backdrop-study::after { background: linear-gradient(rgba(20, 9, 48, 0.5), rgba(20, 9, 48, 0.7)); }
 
 /* In a game, the color of whoever looks at the board. */
 .backdrop::after { content: ''; position: absolute; inset: 0; transition: background-color 0.6s ease-in-out; }

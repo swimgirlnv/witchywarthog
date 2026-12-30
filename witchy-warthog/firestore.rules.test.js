@@ -55,6 +55,9 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { displayName: 'x'.repeat(25) }));
     await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { cardBack: 'moss', circle: 'gold' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { cardBack: 'x'.repeat(41) }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { familiar: 'owl' }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { familiar: 'x'.repeat(41) }));
+    await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { familiar: 'cat' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { circle: 7 }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { friendCode: 'NEWCODE2' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { email: 'ann@example.com' }));

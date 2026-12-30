@@ -6,9 +6,8 @@
 .game-rewards ul { margin: 0; padding: 0; list-style: none; }
 
 .profile-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: start; gap: 24px; }
-.profile-main { display: grid; gap: 24px; min-width: 0; }
-/* Friends come first on phones, because requests wait there. On wide screens they sit on the right. */
-.friends-panel { grid-column: 2; grid-row: 1; }
+.profile-main,
+.profile-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
 
 /* ── About the player ── */
 .profile-header { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; }
@@ -16,7 +15,6 @@
 .profile-about h2 { font-size: 1.8rem; }
 .profile-about .profile-title { font-size: 1rem; font-weight: 700; }
 .profile-about .profile-bio { margin-top: 6px; }
-.profile-rank { flex: 0 0 260px; }
 .profile-rank strong { font-size: 1.1rem; }
 .profile-rank progress {
   display: block;
@@ -27,11 +25,11 @@
   appearance: none;
   border: none;
   border-radius: 99px;
-  background: rgba(100, 74, 46, 0.25);
+  background: rgba(255, 255, 255, 0.18);
 }
-.profile-rank progress::-webkit-progress-bar { background: rgba(100, 74, 46, 0.25); }
-.profile-rank progress::-webkit-progress-value { background: var(--ww-action); }
-.profile-rank progress::-moz-progress-bar { background: var(--ww-action); }
+.profile-rank progress::-webkit-progress-bar { background: rgba(255, 255, 255, 0.18); }
+.profile-rank progress::-webkit-progress-value { background: var(--ww-gold); }
+.profile-rank progress::-moz-progress-bar { background: var(--ww-gold); }
 
 .profile-avatar {
   display: flex;
@@ -196,27 +194,6 @@
   color: #fff;
 }
 
-.badge-icon {
-  font-size: 2rem;
-  line-height: 1.2;
-}
-
-.badge:not(.earned) .badge-icon {
-  filter: grayscale(1);
-  opacity: 0.5;
-}
-
-.badge-progress {
-  margin-top: auto;
-  padding-top: 4px;
-  font-weight: 700;
-}
-
-.profile-page .badge-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-top: 16px; }
-.profile-page .badge { border-color: transparent; background: rgba(255, 255, 255, 0.07); color: var(--ww-text-soft); font-size: 0.85rem; line-height: 1.4; }
-.profile-page .badge.earned { background: var(--ww-parchment); color: var(--ww-ink); }
-.profile-page .badge strong { font-family: var(--ww-serif); font-size: 1rem; }
-
 /* ── Stats ── */
 .stats-table-wrap { margin-top: 10px; overflow-x: auto; }
 .stats-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: right; }
@@ -250,16 +227,19 @@
 @media (max-width: 860px) {
   .profile-page,
   .profile-columns,
-  .profile-main { gap: 16px; }
+  .profile-main,
+  .profile-side { gap: 16px; }
   .profile-columns { grid-template-columns: minmax(0, 1fr); }
-  .friends-panel { grid-column: 1; grid-row: auto; }
+  /* The name, the tower and waiting friend requests come first. */
+  .profile-main,
+  .profile-side { display: contents; }
+  .profile-side > * { order: 1; }
+  .profile-main > :not(:first-child) { order: 2; }
   .profile-header { flex-wrap: wrap; }
   .profile-about { flex-basis: 180px; }
-  .profile-rank { flex: 1 1 100%; }
 }
 
 @media (max-width: 560px) {
-  .profile-page .badge-grid { grid-template-columns: 1fr 1fr; }
   .stats-table { font-size: 0.8rem; }
   .stats-table th,
   .stats-table td { padding: 8px 5px; }

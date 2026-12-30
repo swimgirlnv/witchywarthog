@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { loadLeftRoom, loadSoloGame, useGameState } from '../../contexts/GameStateContext';
 import type { RoomVisibility } from '../../services/gameRooms';
+import { useSlowComputer } from '../LivingBoard/LivingBoard';
 import ProfileChip from '../Profile/ProfileChip';
+import Cat from '../Village/Cat';
+import Cauldron from '../Village/Cauldron';
+import CrystalBall from '../Village/CrystalBall';
+import '../Village/Village.css';
 import GameInvites from './GameInvites';
 import HallPage from './HallPage';
 import PublicGames from './PublicGames';
@@ -26,6 +31,7 @@ const GameHall: React.FC<GameHallProps> = ({
   const [codeInput, setCodeInput] = useState('');
   const { activeRoomCode, resumeSoloGame } = useGameState();
   const navigate = useNavigate();
+  const isSlow = useSlowComputer();
   // Read again on every visit, because games come and go while this page is closed.
   const [soloGame] = useState(loadSoloGame);
   const [leftRoom] = useState(loadLeftRoom);
@@ -68,8 +74,13 @@ const GameHall: React.FC<GameHallProps> = ({
       )}
       {uid && <GameInvites uid={uid} busy={busy} onJoin={onJoin} />}
 
+      <div className={`village-square ${isSlow ? 'still' : ''}`}>
+        <Cat />
+        <CrystalBall />
+      </div>
+
       <div className="hall-columns">
-        <section className="hall-panel hall-join" aria-labelledby="hall-join-heading">
+        <section className="hall-panel hall-join notice-board" aria-labelledby="hall-join-heading">
           <h2 id="hall-join-heading">Join a game</h2>
           <form className="hall-code" onSubmit={handleSubmit}>
             <label htmlFor="game-code">Have a code from a friend?</label>
@@ -93,13 +104,10 @@ const GameHall: React.FC<GameHallProps> = ({
         </section>
 
         <div className="hall-start">
-          <section className="hall-panel hall-parchment" aria-labelledby="hall-create-heading">
+          <section className="hall-panel cauldron-corner" aria-labelledby="hall-create-heading">
             <h2 id="hall-create-heading">Create a game</h2>
-            <p>Host a table for up to 4 players.</p>
+            <Cauldron label={`Create ${newVisibility} game`} disabled={busy || !uid} isStill={isSlow} onPress={onCreate} />
             <VisibilityPicker value={newVisibility} onChange={onVisibilityChange} disabled={busy} />
-            <button type="button" className="hall-btn hall-btn-wide" onClick={onCreate} disabled={busy || !uid}>
-              Create {newVisibility} game
-            </button>
           </section>
 
           <section className="hall-panel hall-parchment" aria-labelledby="hall-solo-heading">
