@@ -50,6 +50,7 @@ import ResearchChoice from '../PlayerActions/ResearchChoice';
 import type { ChosenAction } from '../PlayerActions/actions';
 import SoundButtons from '../../sound/SoundButtons';
 import { useForestMusic } from '../../sound/sound';
+import Guide from '../../firstGame/Guide';
 import GameOver from './GameOver';
 import RoomLoading from './RoomLoading';
 import './GameBoard.css';
@@ -138,7 +139,7 @@ const GameBoard: React.FC = () => {
   // Haste gives another action after the first. Using it is up to the player, so only then do they end the turn themselves.
   const hasBonusAction = !isDone && !isBusy && Boolean(gameState.hasActed && gameState.bonusActions);
   const canAct = isMyTurn && !isBusy && !duel && !isDone;
-  const canPlan = viewerPlayerId !== null && !hasTurn && !isPaused && !duel && hasTurnsLeft(gameState, viewerPlayerId);
+  const canPlan = viewerPlayerId !== null && !hasTurn && !isPaused && !duel && !gameState.isFirstGame && hasTurnsLeft(gameState, viewerPlayerId);
   const planCheck = plan && viewerPlayerId && (canPlan || canAct) ? checkPlan(gameState, viewerPlayerId, plan) : null;
   const sight = sightOf(gameState, rivalGlance);
   const turnMessage = (wonOwnDuel(gameState) ? gameState.lastDuel?.message : report.join(' ')) || (isDone ? 'That was your action for this turn.' : 'Make your choice.');
@@ -255,6 +256,7 @@ const GameBoard: React.FC = () => {
       <ProgressEffects banner={banner} notes={notes} held={isHeld && talk.last ? { line: talk.last.line, onNext: talk.skip } : undefined} />
       {playsAt !== null && <StillThere playsAt={playsAt} />}
       <DuelOutcome />
+      {gameState.isFirstGame && isMyTurn && !isDone && !duel && <Guide />}
       {duel && !isPaused && hiddenDuel !== duelView && (
         <DuelDialog duel={duel} secondsLeft={secondsLeft} bidLine={bidLine} onClose={() => setHiddenDuel(duelView)} />
       )}

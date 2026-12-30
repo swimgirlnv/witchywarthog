@@ -26,6 +26,16 @@ export const canCastSpell = (player: Player, spell: Spell) => {
   return !spell.isCast && canPay(player.resources, spell.cost) && (!anyNumberOf || player.resources[anyNumberOf] > 0);
 };
 
+// What is left after paying for several spells. Goes below 0 when the player can't pay for them all.
+export const reagentsAfterCasting = (player: Player, spells: Spell[]): ResourceOptions =>
+  reagentBundle(reagent => spells.reduce((left, spell) => left - spell.cost[reagent], player.resources[reagent]));
+
+export const canCastTogether = (player: Player, spells: Spell[]) => {
+  const left = reagentsAfterCasting(player, spells);
+  return spells.every(spell => !spell.isCast) && REAGENTS.every(reagent =>
+    left[reagent] >= spells.filter(spell => variableCost(spell) === reagent).length);
+};
+
 // Page 10: 10 reagents, 1 more for each tower, and 10 more for Root Cellar.
 export const storageLimit = (player: Player) => 10 + player.towers.length + 10 * castCount(player, 'rootCellar');
 
