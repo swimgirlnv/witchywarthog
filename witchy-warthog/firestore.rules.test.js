@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where,
+  arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where,
   writeBatch,
 } from 'firebase/firestore';
 
@@ -59,6 +59,11 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { familiar: 'x'.repeat(41) }));
     await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { familiar: 'cat' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { circle: 7 }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { secrets: arrayUnion('secret-cat') }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { secrets: arrayUnion('secret-snow') }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { secrets: arrayUnion('secret-gold') }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { secrets: 'secret-cat' }));
+    await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { secrets: arrayUnion('secret-firefly') }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { friendCode: 'NEWCODE2' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { email: 'ann@example.com' }));
   });

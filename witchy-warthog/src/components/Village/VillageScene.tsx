@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSlowComputer } from '../LivingBoard/LivingBoard';
-import { Painted } from '../ui/painted';
+import { Painted, painted } from '../ui/painted';
 import { usePartOfDay } from './hour';
+import { SEASON, type Season } from './season';
 import './VillageScene.css';
 
 // Everything here is placed in the pixels of the village picture, which is 1742 by 990.
@@ -21,16 +22,54 @@ const WINDOWS = [
 const LIT_AFTER = [3, 1, 5, 8, 6, 2, 10, 9, 11, 4, 7, 0];
 const LANTERNS = [[151, 208], [64, 353], [1624, 318], [1684, 447], [350, 90], [695, 87]];
 const CHIMNEYS = [[448, 196], [1478, 292]];
+// The pumpkins with a face, from art/seasons.py.
+const JACK_O_LANTERNS = [[1296, 696], [704, 541], [560, 804]];
+const LIGHTS = SEASON === 'autumn' ? [...LANTERNS, ...JACK_O_LANTERNS] : LANTERNS;
 const PUFFS = [0, 1, 2, 3, 4];
 
 const Chimney: React.FC = () => (
-  <svg viewBox="0 0 40 60" className="village-chimney"><Painted name="chimney-stack" box={[0, 0, 40, 60]} /></svg>
+  <svg viewBox="0 0 40 60" className="village-chimney"><Painted name="chimney-stack" box={[0, 0, 40, 60]} />{SEASON === 'winter' && <Painted name="chimneysnow-cap" box={[0, 0, 40, 60]} />}</svg>
 );
+
+// What falls from the sky or the trees, and how much of it.
+const FALLING: Record<Season, { count: number; kinds: string[] }> = {
+  spring: { count: 16, kinds: ['petal'] },
+  summer: { count: 0, kinds: [] },
+  autumn: { count: 16, kinds: ['leaf', 'gold'] },
+  winter: { count: 44, kinds: ['snow'] },
+};
+
+const between = (low: number, high: number) => low + Math.random() * (high - low);
+
+const newFalling = () => {
+  const { count, kinds } = FALLING[SEASON];
+  return Array.from({ length: count }, (_, index) => {
+    const kind = kinds[index % kinds.length];
+    const isSnow = kind === 'snow';
+    // The larger ones are nearer, and fall faster.
+    const near = Math.random();
+    const time = isSnow ? 24 - near * 13 : between(13, 22);
+    return {
+      kind,
+      style: {
+        left: `${between(-6, 98)}%`,
+        width: `${isSnow ? 4 + near * 7 : 13 + near * 10}px`,
+        '--drift': `${between(isSnow ? 10 : 60, isSnow ? 90 : 260)}px`,
+        '--fall-time': `${time}s`,
+        // Negative, so that they are already in the air when the page opens.
+        '--fall-start': `${-Math.random() * time}s`,
+        '--sway-time': `${between(2.2, 4.5)}s`,
+        backgroundImage: isSnow ? undefined : `url(${painted(`falling-${kind}`)})`,
+      } as React.CSSProperties,
+    };
+  });
+};
 
 // The sky, lights and smoke over the village picture. Drawn by Backdrop.
 const VillageScene: React.FC = () => {
   const part = usePartOfDay();
   const isSlow = useSlowComputer();
+  const [falling] = useState(newFalling);
   return (
     <div className={`village village-${part} ${isSlow ? 'still' : ''}`}>
       <div className="village-stage">
@@ -46,7 +85,7 @@ const VillageScene: React.FC = () => {
             <Chimney />
           </div>
         ))}
-        {LANTERNS.map(([x, y], index) => (
+        {LIGHTS.map(([x, y], index) => (
           <i key={x} className="village-lantern" style={{ ...at(x, y, 120, 120), animationDelay: `${index * -1.3}s` }} />
         ))}
         {WINDOWS.map(([x, y, width, height], index) => {
@@ -58,6 +97,11 @@ const VillageScene: React.FC = () => {
             </span>
           );
         })}
+      </div>
+      <div className="village-falling">
+        {falling.map(({ kind, style: { backgroundImage, ...style } }, index) => (
+          <i key={index} className={`falling-${kind}`} style={style}><b style={{ backgroundImage }} /></i>
+        ))}
       </div>
     </div>
   );

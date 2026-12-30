@@ -2,15 +2,22 @@ import React, { createContext, useCallback, useContext, useLayoutEffect, useRef,
 import forestArt from '../../assets/art/6kHA8Dd.webp';
 import studyArt from '../../assets/art/sEbyX4w.webp';
 import valleyArt from '../../assets/art/Db4bw2e.webp';
-import villageArt from '../../assets/art/zkfbdv8.webp';
+import villageAutumnArt from '../../assets/art/village-autumn.webp';
+import villageSpringArt from '../../assets/art/village-spring.webp';
+import villageWinterArt from '../../assets/art/village-winter.webp';
+import villageSummerArt from '../../assets/art/zkfbdv8.webp';
 import { Sky } from '../LivingBoard/LivingBoard';
 import VillageScene from '../Village/VillageScene';
+import { SEASON } from '../Village/season';
 import './Backdrop.css';
+
+// Painted by art/seasons.py from the summer one.
+const VILLAGES = { spring: villageSpringArt, summer: villageSummerArt, autumn: villageAutumnArt, winter: villageWinterArt };
 
 // Each scene can also have a shade over its picture, in Backdrop.css.
 const SCENES = {
   login: forestArt,
-  village: villageArt,
+  village: VILLAGES[SEASON],
   valley: valleyArt,
   study: studyArt,
   board: forestArt,

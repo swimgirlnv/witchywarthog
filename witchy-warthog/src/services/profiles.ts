@@ -1,4 +1,4 @@
-import { collection, doc, limit, orderBy, query, runTransaction, updateDoc, type Transaction } from 'firebase/firestore';
+import { arrayUnion, collection, doc, limit, orderBy, query, runTransaction, updateDoc, type Transaction } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
 import { gamesCollection } from './gameRooms';
 import { listenToDoc, listenToQuery } from './live';
@@ -26,6 +26,8 @@ export interface Profile extends ProfileEdits {
   friendCode: string;
   createdAt: number;
   updatedAt: number;
+  // Ids from profile/secrets.ts. Missing until the first one is found.
+  secrets?: string[];
 }
 
 export interface GameReward {
@@ -90,6 +92,9 @@ export const saveProfile = (uid: string, edits: ProfileEdits) =>
     bio: edits.bio.trim(),
     updatedAt: Date.now(),
   });
+
+export const saveSecret = (uid: string, secretId: string) =>
+  updateDoc(profileRef(uid), { secrets: arrayUnion(secretId), updatedAt: Date.now() });
 
 export const subscribeToRecentGames = (uid: string, callback: (games: SavedGame[]) => void) =>
   listenToQuery(

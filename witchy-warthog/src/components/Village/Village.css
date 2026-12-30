@@ -13,8 +13,8 @@
 .hall-return ~ .village-square, .game-invites ~ .village-square { min-height: 0; }
 
 /* ── Cat ── */
-.cat-walk { height: 64px; overflow: hidden; container-type: inline-size; }
-.cat { position: relative; width: 92px; height: 64px; animation: cat-stroll 44s linear 2s infinite both; }
+.cat-walk { --cat-end: 100px; height: 64px; overflow: hidden; container-type: inline-size; }
+.cat { position: relative; display: block; width: 92px; height: 64px; padding: 0; border: none; background: none; cursor: pointer; animation: cat-stroll 44s linear 2s infinite both; }
 .cat svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 1px rgba(205, 182, 255, 0.8)); }
 .cat-walking { animation: cat-walks 44s step-end 2s infinite both; }
 .cat-sitting { animation: cat-sits 44s step-end 2s infinite both; }
@@ -23,12 +23,14 @@
 .cat-tail { transform-origin: 24px 32px; animation: cat-tail 1.9s ease-in-out infinite alternate; }
 .cat-eyes { transform-origin: 50% 50%; transform-box: fill-box; animation: cat-blink 4.3s linear infinite; }
 
+.cat-purr { position: absolute; inset: 0; transform-origin: 50% 100%; animation: cat-purr 0.7s ease-out; }
+@keyframes cat-purr { 20% { transform: scale(1.08, 0.88); } 45% { transform: scale(0.95, 1.09); } 70% { transform: scale(1.03, 0.97); } }
 @keyframes cat-stroll {
   0% { transform: translate(8px, 100%); }
   2%, 8% { transform: translate(8px, 0); }
-  38% { transform: translate(calc(100cqw - 100px), 0); }
-  55% { transform: translate(calc(100cqw - 100px), 0); }
-  55.01% { transform: translate(calc(100cqw - 100px), 0) scaleX(-1); }
+  38% { transform: translate(calc(100cqw - var(--cat-end)), 0); }
+  55% { transform: translate(calc(100cqw - var(--cat-end)), 0); }
+  55.01% { transform: translate(calc(100cqw - var(--cat-end)), 0) scaleX(-1); }
   80% { transform: translate(18cqw, 0) scaleX(-1); }
   88% { transform: translate(18cqw, 0) scaleX(-1); }
   90%, to { transform: translate(18cqw, 100%) scaleX(-1); }
@@ -38,6 +40,55 @@
 @keyframes cat-leg { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
 @keyframes cat-tail { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
 @keyframes cat-blink { 0%, 94%, to { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+/* ── What the season leaves on the notice board ── */
+.village-ledge { position: relative; }
+.season-find { position: absolute; right: 6px; bottom: -3px; width: 84px; padding: 0; border: none; background: none; cursor: pointer; }
+.season-find svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 3px 4px rgba(10, 4, 28, 0.5)); }
+.season-find image { transform-origin: 50% 90%; transform-box: view-box; animation: find-pop 0.5s ease-out; }
+.season-find.lit svg { filter: drop-shadow(0 0 12px rgba(255, 170, 50, 0.9)); }
+.season-find:active svg { transform: scale(0.96); }
+@keyframes find-pop { from { transform: scale(0.6, 0.3); opacity: 0; } 60% { transform: scale(1.06, 1.1); opacity: 1; } }
+
+.village-ledge:has(.season-find) .cat-walk { --cat-end: 190px; }
+
+/* ── Fireflies, over the open space ── */
+.village-square { position: relative; }
+.village-fireflies { position: absolute; inset: 0; margin: 0; padding: 0; }
+.village-firefly { position: absolute; width: 44px; height: 44px; margin: -22px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; animation: village-fly var(--fly-time) ease-in-out var(--fly-start) infinite alternate; }
+.village-firefly i { display: block; width: 26px; height: 26px; margin: auto; border-radius: 50%; background: radial-gradient(circle, #fffde0 0 12%, rgba(232, 255, 110, 0.85) 20%, rgba(206, 240, 70, 0.28) 45%, transparent 70%); animation: village-blink var(--blink-time) ease-in-out var(--fly-start) infinite alternate; }
+@keyframes village-fly {
+  25% { transform: translate(var(--fly-x), calc(var(--fly-y) * -0.5)); }
+  55% { transform: translate(calc(var(--fly-x) * 0.2), var(--fly-y)); }
+  80% { transform: translate(calc(var(--fly-x) * -0.7), calc(var(--fly-y) * 0.3)); }
+  to { transform: translate(calc(var(--fly-x) * -0.4), calc(var(--fly-y) * -0.8)); }
+}
+@keyframes village-blink { 0%, 12% { opacity: 0.1; } 50%, to { opacity: 1; } }
+
+/* ── A hidden trophy, just found ── */
+.trophy-found {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 26px 14px 18px;
+  border: 2px solid var(--ww-gold);
+  border-radius: 16px;
+  background: radial-gradient(circle at 60px 50%, rgba(255, 220, 130, 0.3), transparent 110px), linear-gradient(#3a2170, #21103f);
+  box-shadow: 0 0 40px rgba(255, 210, 110, 0.4), 0 12px 34px rgba(8, 2, 24, 0.65);
+  color: #fff;
+  translate: -50% 0;
+  animation: trophy-found 6.5s ease both;
+}
+.trophy-found .relic { flex: 0 0 auto; width: 92px; height: 85px; margin: 0; }
+.hall .trophy-found p { margin: 0; color: #e4d8ff; font-size: 0.95rem; }
+.hall .trophy-found strong { display: block; color: #ffe08a; font-family: var(--ww-serif); font-size: 1.35rem; }
+@keyframes trophy-found { from { transform: translateY(160%); opacity: 0; } 7% { transform: translateY(-8%); opacity: 1; } 10%, 93% { transform: none; opacity: 1; } to { transform: translateY(40%); opacity: 0; } }
 
 /* ── Crystal ball ── */
 .crystal { display: flex; align-items: flex-end; justify-content: flex-end; gap: 18px; padding-right: 14px; }
@@ -180,16 +231,17 @@
   .hall .crystal-fortune { margin-bottom: 20px; font-size: 1rem; }
   .cat-walk { height: 46px; margin-top: 4px; }
   .cat { width: 68px; height: 46px; }
+  .season-find { width: 64px; }
   .hall-panel.notice-board { border-width: 8px; }
   .notices { max-height: 310px; }
 }
 
 /* The cat sits and watches, and nothing else moves. */
-.village-square.still :is(.cat, .cat *, .crystal-mist, .crystal-flash, .crystal-fortune span), .cauldron.still * { animation: none; }
+.village-square.still :is(.cat, .cat *, .village-firefly, .village-firefly *, .season-find *, .crystal-mist, .crystal-flash, .crystal-fortune span), .cauldron.still * { animation: none; }
 .village-square.still .cat { transform: translate(18cqw, 0); }
 .village-square.still .cat-walking { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .cat, .cat *, .crystal-mist, .crystal-flash, .crystal-fortune span, .cauldron * { animation: none !important; }
+  .cat, .cat *, .village-firefly, .village-firefly *, .season-find *, .trophy-found, .crystal-mist, .crystal-flash, .crystal-fortune span, .cauldron * { animation: none !important; }
   .cat { transform: translate(18cqw, 0); }
   .cat-walking { display: none; }
 }

@@ -322,7 +322,7 @@ service cloud.firestore {
     function isValidProfile(profile) {
       return profile.keys().hasOnly([
           'displayName', 'avatar', 'title', 'bio', 'favoriteKingdom', 'friendCode', 'createdAt', 'updatedAt',
-          'cardBack', 'circle', 'familiar'
+          'cardBack', 'circle', 'familiar', 'secrets'
         ]) &&
         profile.displayName is string &&
         profile.displayName.size() >= 1 &&
@@ -336,6 +336,9 @@ service cloud.firestore {
         profile.get('cardBack', '') is string && profile.get('cardBack', '').size() <= 40 &&
         profile.get('circle', '') is string && profile.get('circle', '').size() <= 40 &&
         profile.get('familiar', '') is string && profile.get('familiar', '').size() <= 40 &&
+        // The hidden trophies in src/profile/secrets.ts.
+        profile.get('secrets', []) is list && profile.get('secrets', []).size() <= 20 &&
+        profile.get('secrets', []).hasOnly(['secret-cat', 'secret-firefly', 'secret-snow', 'secret-pumpkin', 'secret-blossom']) &&
         profile.createdAt is int &&
         profile.updatedAt is int;
     }
