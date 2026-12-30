@@ -8,7 +8,7 @@ import { playerToMove } from '../../ai/aiPlayer';
 import { turnIsDone, useGameState } from '../../contexts/GameStateContext';
 import { canDelve } from '../../rules';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../../duel';
-import { isInDungeon, promptFor } from '../../spellEffects';
+import { isInDungeon, isPickingStart, promptFor } from '../../spellEffects';
 import { nightfall } from '../../progress';
 import { wildMagic } from '../../wildMagic';
 import { NO_GLANCE, sightOf, type Glance } from '../../follow';
@@ -44,6 +44,7 @@ import { useFlair, useFlairs } from '../Flair/FlairContext';
 import { fullName, kingdomOf, useKingdomPage } from '../Kingdom/kingdom';
 import TableFamiliar from '../TableFamiliar/TableFamiliar';
 import ActionBar from '../PlayerActions/ActionBar';
+import StartDialog from '../PlayerActions/StartDialog';
 import PromptDialog from '../PlayerActions/PromptDialog';
 import ActionDialog from '../PlayerActions/ActionDialog';
 import ResearchChoice from '../PlayerActions/ResearchChoice';
@@ -139,7 +140,8 @@ const GameBoard: React.FC = () => {
   // Haste gives another action after the first. Using it is up to the player, so only then do they end the turn themselves.
   const hasBonusAction = !isDone && !isBusy && Boolean(gameState.hasActed && gameState.bonusActions);
   const canAct = isMyTurn && !isBusy && !duel && !isDone;
-  const canPlan = viewerPlayerId !== null && !hasTurn && !isPaused && !duel && !gameState.isFirstGame && hasTurnsLeft(gameState, viewerPlayerId);
+  const canPlan = viewerPlayerId !== null && !hasTurn && !isPaused && !duel && !gameState.isFirstGame && !isPickingStart(gameState) &&
+    hasTurnsLeft(gameState, viewerPlayerId);
   const planCheck = plan && viewerPlayerId && (canPlan || canAct) ? checkPlan(gameState, viewerPlayerId, plan) : null;
   const sight = sightOf(gameState, rivalGlance);
   const turnMessage = (wonOwnDuel(gameState) ? gameState.lastDuel?.message : report.join(' ')) || (isDone ? 'That was your action for this turn.' : 'Make your choice.');
@@ -276,7 +278,8 @@ const GameBoard: React.FC = () => {
       )}
       {mustKeepSpell && !action && <ResearchChoice onDone={finishAction} onLook={setLookingAt} />}
       {inDungeon && <DungeonModal onDone={message => { setDungeonOpen(false); finishAction(message); }} />}
-      {promptView && !action && (
+      {promptView && isPickingStart(gameState) && <StartDialog key={activePlayer.id} onAnswered={finishAction} />}
+      {promptView && !isPickingStart(gameState) && !action && (
         <PromptDialog key={JSON.stringify([gameState.prompts, promptView.choices.length])} view={promptView} onAnswered={finishAction} />
       )}
     </main>

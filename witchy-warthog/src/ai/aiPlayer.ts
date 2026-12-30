@@ -9,7 +9,7 @@ import {
   type ResourceOptions,
   type Wizard,
 } from '../contexts/GameStateContext';
-import { REAGENTS, reagentBundle, type Reagent } from '../cardLists/reagents';
+import { REAGENTS, noReagents, reagentBundle, type Reagent } from '../cardLists/reagents';
 import { duelWizard, lostOwnDuel, wonOwnDuel } from '../duel';
 import {
   canCastSpell, canDelve, canPay, castCount, familiarPrice, gatherLimit, hasCast, isFinalRound, reagentTotal, researchCost,
@@ -17,12 +17,12 @@ import {
 } from '../rules';
 import { DUEL_PRIZE_GOLD, hasRule } from '../houseRules';
 import { claimAchievements } from '../scoring';
-import { FAMILIAR_POWERS, familiarPowerIsOpen, isInDungeon, promptFor, type PromptView } from '../spellEffects';
+import { FAMILIAR_POWERS, familiarPowerIsOpen, isInDungeon, isPickingStart, promptFor, type PromptView } from '../spellEffects';
 import { random as luck } from '../random';
 import { characterOf } from './characters';
 import type { AiDifficulty } from './difficulty';
 import {
-  ASSUMED_RIVAL_MANA, UNKNOWN_SPELL_VP, evaluate, expectedDungeonVp, isWorthDrawing, pickReagents, planCast, rivalStanding, type View,
+  ASSUMED_RIVAL_MANA, UNKNOWN_SPELL_VP, evaluate, expectedDungeonVp, isWorthDrawing, neededReagents, pickReagents, planCast, rivalStanding, type View,
 } from './worth';
 
 // How many of a turn's best moves the look-ahead follows up on.
@@ -166,6 +166,13 @@ const convertMoves = (state: GameState, player: Player): AiAction[] => {
     return [...new Set([1, Math.ceil(held / 2), held])]
       .map(quantity => ({ action: 'convertResourcesToMana', payload: { resource, quantity, ...second } }));
   });
+  // Any mix sells for 1 mana each: everything, or what no uncast spell asks for. One kind alone never sells for less.
+  const needed = neededReagents(player);
+  const spare = reagentBundle(reagent => Math.max(0, player.resources[reagent] - needed[reagent]));
+  const everything = reagentBundle(reagent => player.resources[reagent]);
+  (reagentTotal(spare) < reagentTotal(everything) ? [everything, spare] : [everything])
+    .filter(mix => REAGENTS.filter(reagent => mix[reagent] > 0).length > 1)
+    .forEach(mix => moves.push({ action: 'convertResourcesToMana', payload: { mix } }));
   if (!hasCast(player, 'transform')) return moves;
   // Trading 2 for 1 only pays when the reagent sells for more than twice as much.
   REAGENTS.forEach((to: Reagent) => REAGENTS.forEach((from: Reagent) => {
@@ -430,6 +437,27 @@ export const chooseAiAction = (state: GameState, difficulty: AiDifficulty, rando
   return { ...target.move, payload: { ...target.move.payload, bidAmount } };
 };
 
+// Picks the 2 starting reagents that make the best opening possible.
+export const chooseStart = (state: GameState, difficulty: AiDifficulty, random: Random = luck): ResourceOptions => {
+  const pairs = REAGENTS.flatMap((one, index) => REAGENTS.slice(index + 1).map(other =>
+    ({ ...noReagents(), [one]: 1, [other]: 1 } as ResourceOptions)));
+  const { slipChance, turnsAhead } = PROFILES[difficulty];
+  if (random() < slipChance) return pickRandom(pairs, random);
+
+  const view: View = { ...hideDecks(state), prompts: [] };
+  const player = activePlayer(view);
+  const turnsLeft = estimateTurnsLeft(state);
+  const outlook = { dungeonVp: expectedDungeonVp(player, state.dungeonDeck), wizardPrices: expectedPrices(view, turnsLeft) };
+  const worthOf = (pair: ResourceOptions) => {
+    const after = withPlayer(view, { ...player, resources: { ...player.resources, ...pair } });
+    return rankMoves(after, listLegalActions(after), turnsAhead, turnsLeft, outlook)[0].worth;
+  };
+  // In random order, so that equally good pairs all get their turn.
+  const [best] = pairs.map(pair => ({ pair, worth: worthOf(pair), tie: random() }))
+    .sort((a, b) => b.worth - a.worth || a.tie - b.tie);
+  return best.pair;
+};
+
 // Decides on the bid of the AI whose turn it is in a duel. Returns null to pass.
 export const chooseAiBid = (state: GameState, difficulty: AiDifficulty, random: Random = luck): number | null => {
   const wizard = duelWizard(state);
@@ -567,6 +595,13 @@ export const playAiStep = (state: GameState, random: Random = luck, standInLevel
   const player = playerToMove(state);
   const difficulty = player.aiDifficulty ?? standInLevel;
   if (!difficulty || state.gameEnded) return state;
+
+  if (isPickingStart(state)) {
+    const reagents = chooseStart(state, difficulty, random);
+    const { nextState } = applyPlayerAction(state, player.id, 'choose', { reagents });
+    // The AI players come last and all pick at once.
+    return isPickingStart(nextState) && activePlayer(nextState).aiDifficulty ? playAiStep(nextState, random) : nextState;
+  }
 
   if (state.duel) {
     const bidAmount = chooseAiBid(state, difficulty, random);

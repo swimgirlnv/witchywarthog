@@ -37,6 +37,8 @@ export interface GameRoom {
   visibility?: RoomVisibility;
   // Chosen by the host in the lobby.
   houseRules?: HouseRuleId[];
+  // Played without the harmful spells. The host decides.
+  friendly?: boolean;
   createdAt: number;
   updatedAt?: number;
   startedAt?: number;
@@ -167,6 +169,9 @@ export const setRoomVisibility = (code: string, visibility: RoomVisibility): Pro
 
 export const setHouseRules = (code: string, houseRules: HouseRuleId[]): Promise<void> =>
   updateDoc(roomRef(code), { houseRules, updatedAt: Date.now() });
+
+export const setRoomFriendly = (code: string, friendly: boolean): Promise<void> =>
+  updateDoc(roomRef(code), { friendly, updatedAt: Date.now() });
 
 export const checkInLobby = (code: string): Promise<void> =>
   updateDoc(roomRef(code), { updatedAt: Date.now() });

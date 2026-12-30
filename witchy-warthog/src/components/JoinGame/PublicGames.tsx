@@ -58,7 +58,7 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
                   {kingdom ? <img src={kingdom.emblem} alt={kingdom.name} /> : <span aria-hidden="true">★</span>}
                 </span>
                 {rules.length > 0 && <span className="notice-rules">House rules: {rules.join(', ')}</span>}
-                <span className="notice-count">{room.players.length} of {MAX_ROOM_PLAYERS} players</span>
+                <span className="notice-count">{room.players.length} of {MAX_ROOM_PLAYERS} players{room.friendly && ', friendly'}</span>
                 <button
                   type="button"
                   className="copy-btn"
