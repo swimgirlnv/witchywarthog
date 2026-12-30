@@ -5,13 +5,20 @@ import {
 import { HOUSE_RULES, isQuick } from '../../houseRules';
 import { KINGDOMS } from './kingdoms';
 
+interface OpenGames {
+  // Null until they have loaded.
+  rooms: GameRoom[] | null;
+  failed: boolean;
+}
+
 interface PublicGamesProps {
   uid: string;
-  busy: boolean;
+  games: OpenGames;
   onJoin: (code: string) => void;
 }
 
-const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
+// The public games that still have room.
+export const useOpenGames = (uid: string): OpenGames => {
   const [rooms, setRooms] = useState<GameRoom[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -33,7 +40,11 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
     return () => clearInterval(timer);
   }, []);
 
-  const openRooms = joinablePublicRooms(rooms ?? [], uid, now);
+  return { rooms: rooms && joinablePublicRooms(rooms, uid, now), failed };
+};
+
+const PublicGames: React.FC<PublicGamesProps> = ({ uid, games: { rooms, failed }, onJoin }) => {
+  const openRooms = rooms ?? [];
 
   return (
     <section className="public-games" aria-label="Public games">
@@ -64,7 +75,6 @@ const PublicGames: React.FC<PublicGamesProps> = ({ uid, busy, onJoin }) => {
                   type="button"
                   className="copy-btn"
                   onClick={() => onJoin(room.code)}
-                  disabled={busy}
                   aria-label={`${isIn ? 'Return to' : 'Join'} ${hostName}'s game`}
                 >
                   {isIn ? 'Return' : 'Join'}
