@@ -15,6 +15,7 @@ import HallPage from './HallPage';
 import LobbyChat from './LobbyChat';
 import type { HouseRuleId } from '../../houseRules';
 import HouseRulePicker from '../HouseRules/HouseRulePicker';
+import LengthPicker from '../HouseRules/LengthPicker';
 import KingdomPicker from './KingdomPicker';
 import VisibilityPicker from './VisibilityPicker';
 import { KINGDOMS } from './kingdoms';
@@ -342,6 +343,7 @@ const JoinGame: React.FC = () => {
           {isHost && (
             <VisibilityPicker value={room?.visibility ?? 'private'} onChange={handleVisibilityChange} />
           )}
+          <LengthPicker rules={room?.houseRules ?? []} onChange={handleHouseRulesChange} disabled={!isHost} />
           <FriendlyPicker value={room?.friendly ?? false} onChange={handleFriendlyChange} disabled={!isHost} />
 
           {uid && room && <InviteFriends uid={uid} code={roomCode} players={room.players} />}
