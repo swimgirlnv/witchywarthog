@@ -4,6 +4,9 @@ import { useFlair } from '../Flair/FlairContext';
 import { art, CARD_BACKS } from '../ui/art';
 import GameCard, { AnyCard } from '../ui/GameCard';
 import Tooltip from '../ui/Tooltip';
+import Home from '../TowerLife/Home';
+import { wizardFace } from '../TowerLife/face';
+import { useTowerLife } from '../TowerLife/useTowerLife';
 
 const TREASURE_NOTES: Record<DungeonCard['type'], string> = {
   treasure: 'From the dungeon. The gold is already in the total, worth 1 VP each.',
@@ -30,7 +33,14 @@ const Treasure: React.FC<{ treasure: DungeonCard }> = ({ treasure }) => (
   </Tooltip>
 );
 
-const Tableau: React.FC<{ player: Player }> = ({ player }) => {
+interface Props {
+  player: Player;
+  // The wizards mutter, nap and bicker.
+  isLively?: boolean;
+}
+
+const Tableau: React.FC<Props> = ({ player, isLively = false }) => {
+  const { home, residents, speaking, sleeperId, poke } = useTowerLife(player, isLively);
   const { cardBack } = useFlair(player.id);
   const treasures = [...player.dungeonTreasures, ...(player.undead ?? [])];
   const groups: { title: string; back: string; items: AnyCard[] }[] = [
@@ -41,13 +51,33 @@ const Tableau: React.FC<{ player: Player }> = ({ player }) => {
     { title: 'Cast spells', back: CARD_BACKS.spell, items: player.spells.filter(spell => spell.isCast).map(card => ({ kind: 'spell', card })) },
   ];
 
+  const cardOf = (item: AnyCard) => {
+    const card = <GameCard key={item.card.id} {...item} size="mini" owned />;
+    if (item.kind !== 'wizard' && item.kind !== 'tower') return card;
+    // A wizard with a tower is at home there. The others are out on their own card.
+    const isAtHome = (wizardId: string) => residents.some(({ wizard, tower }) => tower && wizard.id === wizardId && wizardFace(wizard));
+    const tenant = item.kind === 'tower' ? residents.find(({ wizard, tower }) => tower?.id === item.card.id && wizardFace(wizard))?.wizard : undefined;
+    const wizardId = item.kind === 'tower' ? tenant?.id : isAtHome(item.card.id) ? undefined : item.card.id;
+    return (
+      <Home
+        key={item.card.id}
+        tenant={tenant}
+        line={wizardId && speaking?.wizardId === wizardId ? speaking.line : undefined}
+        isAsleep={wizardId !== undefined && sleeperId === wizardId}
+        onPoke={isLively && tenant ? () => poke(tenant.id) : undefined}
+      >
+        {card}
+      </Home>
+    );
+  };
+
   return (
-    <div className="ww-tableau">
+    <div ref={home} className="ww-tableau">
       {groups.map(({ title, back, items }) => (
         <section key={title} className={`ww-group ${items.length === 0 ? 'empty' : ''}`}>
           <h3>{title} <span>{items.length}</span></h3>
           <div className="ww-group-cards">
-            {items.map(item => <GameCard key={item.card.id} {...item} size="mini" owned />)}
+            {items.map(cardOf)}
             {items.length === 0 && <span className="ww-slot"><img src={back} style={{ filter: cardBack.filter }} alt="" />None yet</span>}
           </div>
         </section>

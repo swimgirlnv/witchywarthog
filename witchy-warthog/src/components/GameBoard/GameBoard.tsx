@@ -257,7 +257,7 @@ const GameBoard: React.FC = () => {
           </>
         )}
 
-        <Tableau player={seated} />
+        <Tableau key={seated.id} player={seated} isLively={!isPaused && !duel && !gameState.isFirstGame} />
       </section>
 
       <ProgressEffects banner={banner} notes={notes} held={isHeld && talk.last ? { line: talk.last.line, onNext: talk.skip } : undefined} />
