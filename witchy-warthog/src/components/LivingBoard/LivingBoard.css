@@ -71,7 +71,7 @@
 @keyframes ww-blink { 0%, 15% { opacity: 0; } 60%, to { opacity: 1; } }
 
 /* An open window covers the board, so nothing has to move behind it. */
-body:has(.ww-dialog-overlay) .ww-air * { animation-play-state: paused; }
+body:has(.ww-dialog-overlay:not(.ww-aside)) .ww-air * { animation-play-state: paused; }
 
 @media (max-width: 760px) {
   .ww-firefly:nth-of-type(n + 9) { display: none; }

@@ -34,6 +34,8 @@ const inWindow = ({ picks, confirmLine, line }: Lesson): Spot | null => {
 };
 
 const nextSpot = (state: GameState): Spot | null => {
+  // Nothing to press while the player looks at the board.
+  if (document.querySelector('.ww-tucked')) return null;
   if (isInDungeon(state)) {
     const { dungeonDrawnThisExpedition: drawn, dungeonHits: hits } = state.players[state.currentPlayerIndex];
     const element = find(hits > 0 ? '.ww-dialog-dungeon .ww-secondary' : '.ww-dialog-dungeon .ww-confirm');

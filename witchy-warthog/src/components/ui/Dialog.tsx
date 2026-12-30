@@ -2,6 +2,9 @@ import React from 'react';
 import ReactModal from 'react-modal';
 import { kingdomWindow } from '../Kingdom/kingdom';
 import WindowMagic from '../Progress/WindowMagic';
+import Icon from './Icon';
+import { useMovableWindow } from './useMovableWindow';
+import './MovableWindow.css';
 
 ReactModal.setAppElement('#root');
 
@@ -19,38 +22,50 @@ interface DialogProps {
   kingdom?: string;
   // Leave out when the player has to finish before they can leave.
   onClose?: () => void;
+  // When this changes to something new, the player has to see it, so the window comes back if it was moved out of view.
+  recall?: string | boolean;
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
 const Dialog: React.FC<DialogProps> = ({
-  title, icon, hint, size = 'large', tone = 'parchment', kingdom, onClose, footer, children,
-}) => (
-  <ReactModal
-    isOpen
-    onRequestClose={onClose}
-    shouldCloseOnOverlayClick={Boolean(onClose)}
-    shouldCloseOnEsc={Boolean(onClose)}
-    contentLabel={title}
-    className={`ww-dialog ww-dialog-${size} ww-dialog-${tone} ${tone === 'parchment' ? '' : 'ww-dialog-scene'}`}
-    overlayClassName="ww-dialog-overlay"
-    bodyOpenClassName={null}
-    {...kingdomWindow(kingdom)}
-  >
-    <WindowMagic />
-    <header className="ww-dialog-header">
-      {icon && <img className="ww-dialog-icon" src={icon} alt="" />}
-      <div>
-        <h2>{title}</h2>
-        {hint && <p>{hint}</p>}
-      </div>
-      {onClose && (
-        <button type="button" className="ww-dialog-close" onClick={onClose} aria-label="Close">✕</button>
-      )}
-    </header>
-    <div className="ww-dialog-body">{children}</div>
-    {footer && <footer className="ww-dialog-footer">{footer}</footer>}
-  </ReactModal>
-);
+  title, icon, hint, size = 'large', tone = 'parchment', kingdom, onClose, recall, footer, children,
+}) => {
+  const { setDialog, isTucked, placeClass, toggleTucked, handle } = useMovableWindow(title, recall);
+  const eyeLabel = isTucked ? 'Bring the window back' : 'Look at the board';
+  return (
+    <ReactModal
+      isOpen
+      onRequestClose={onClose}
+      shouldCloseOnOverlayClick={Boolean(onClose)}
+      shouldCloseOnEsc={Boolean(onClose)}
+      contentLabel={title}
+      className={`ww-dialog ww-dialog-${size} ww-dialog-${tone} ${tone === 'parchment' ? '' : 'ww-dialog-scene'}`}
+      overlayClassName={`ww-dialog-overlay ${placeClass}`}
+      contentRef={setDialog}
+      bodyOpenClassName={null}
+      {...kingdomWindow(kingdom)}
+    >
+      <WindowMagic />
+      <header className="ww-dialog-header" {...handle}>
+        {icon && <img className="ww-dialog-icon" src={icon} alt="" />}
+        <div>
+          <h2>{title}</h2>
+          {hint && <p>{hint}</p>}
+        </div>
+        {size !== 'small' && (
+          <button type="button" className="ww-dialog-close ww-dialog-eye" onClick={toggleTucked} aria-pressed={isTucked} aria-label={eyeLabel} title={eyeLabel}>
+            <Icon name="eye" />
+          </button>
+        )}
+        {onClose && (
+          <button type="button" className="ww-dialog-close" onClick={onClose} aria-label="Close">✕</button>
+        )}
+      </header>
+      <div className="ww-dialog-body">{children}</div>
+      {footer && <footer className="ww-dialog-footer">{footer}</footer>}
+    </ReactModal>
+  );
+};
 
 export default Dialog;

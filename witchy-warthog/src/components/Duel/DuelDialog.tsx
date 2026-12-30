@@ -64,6 +64,7 @@ const DuelDialog: React.FC<{ duel: Duel; secondsLeft: number | null; bidLine?: B
       tone="forest"
       kingdom={starter?.name}
       onClose={onClose}
+      recall={isMyBid && bidder.id}
     >
       <div className="ww-split">
         <div className="ww-duel">
