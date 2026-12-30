@@ -95,7 +95,7 @@ export const planCast = (state: View, player: Player, spell: Spell, turnsLeft: n
 };
 
 // How many of each reagent the player's uncast spells still ask for.
-const neededReagents = (player: Player): ResourceOptions => {
+export const neededReagents = (player: Player): ResourceOptions => {
   const needed = noReagents();
   player.spells.filter(spell => !spell.isCast).forEach(spell => {
     REAGENTS.forEach(reagent => { needed[reagent] = Math.max(needed[reagent], spell.cost[reagent]); });

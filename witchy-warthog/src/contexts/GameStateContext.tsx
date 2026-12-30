@@ -5,7 +5,7 @@ import { withSeed } from '../random';
 import { dealTowers } from '../cardLists/towers';
 import { dealWizards } from '../cardLists/wizards';
 import { allFamiliars } from '../cardLists/familiars';
-import { allSpells, SPELL_RESEARCH_COST } from '../cardLists/spells';
+import { allSpells, isStarred, SPELL_RESEARCH_COST } from '../cardLists/spells';
 import { REAGENTS, REAGENT_LABELS, TRACK_MAX, noReagents, reagentBundle, type Reagent, type ReagentBundle } from '../cardLists/reagents';
 import { resourceDeck } from '../cardLists/resources';
 import { shuffleArray } from '../cardLists/shuffle';
@@ -24,7 +24,7 @@ import {
   towerPrice, wizardReagents,
 } from '../rules';
 import {
-  FAMILIAR_POWERS, answerPrompt, applyFamiliarPower, castSpell, divineDungeon, familiarPowerIsOpen, isInDungeon,
+  FAMILIAR_POWERS, answerPrompt, applyFamiliarPower, askForStart, castSpell, divineDungeon, familiarPowerIsOpen, isInDungeon,
   keepTreasures, leaveDungeon, replaceGatherCard, settlePrompts, type FamiliarPowerId, type Prompt,
 } from '../spellEffects';
 
@@ -199,6 +199,8 @@ export interface GameState {
   houseRules?: HouseRuleId[];
   // Tells games apart when they are counted toward player stats. Games started before this existed do not have it.
   startedAt?: number;
+  // Played without the harmful spells.
+  friendly?: boolean;
   pendingResearch?: PendingResearch | null;
   // Choices that the active player still has to make. The last one comes first.
   prompts?: Prompt[];
@@ -226,7 +228,10 @@ interface InitializePlayer {
   aiDifficulty?: AiDifficulty;
 }
 
+// What the players choose about the rules before a game.
 export interface GameOptions {
+  // Leaves the harmful spells out of the deck.
+  friendly?: boolean;
   houseRules?: HouseRuleId[];
 }
 
@@ -348,14 +353,14 @@ const keepPerSchool = (wizards: Wizard[], perSchool: number) => {
 
 const dealOffer = <T,>(deck: T[], size: number) => ({ deck: deck.slice(0, -size), offer: deck.slice(-size).reverse() });
 
-export const buildInitialGameState = (players: InitializePlayer[], { houseRules = [] }: GameOptions = {}): GameState => {
+export const buildInitialGameState = (players: InitializePlayer[], { friendly, houseRules = [] }: GameOptions = {}): GameState => {
   const seats = markSharedNames(players.length > 0 ? players : DEFAULT_PLAYERS);
   const gatherCards = shuffleArray(resourceDeck);
   const { wizardsPerSchool, towerCosts, familiarCosts } = deckRules(seats.length);
   const towers = dealOffer(stackByCost(dealTowers(), towerCosts), 1);
   const wizards = dealOffer(shuffleArray(keepPerSchool(shuffleArray(dealWizards()), wizardsPerSchool)), 2);
   const familiars = dealOffer(stackByCost(allFamiliars, familiarCosts), 2);
-  const spells = dealOffer(shuffleArray(allSpells), 4);
+  const spells = dealOffer(shuffleArray(friendly ? allSpells.filter(spell => !isStarred(spell)) : allSpells), 4);
   const state = cloneState({
     players: seats.map((seat, index) => createPlayer(seat, gatherCards.slice(index * HAND_SIZE, (index + 1) * HAND_SIZE))),
     resourceDeck: gatherCards.slice(seats.length * HAND_SIZE),
@@ -377,6 +382,7 @@ export const buildInitialGameState = (players: InitializePlayer[], { houseRules 
     gameEnded: false,
     startedAt: Date.now(),
     // Firestore rejects undefined values.
+    ...(friendly ? { friendly } : {}),
     ...(houseRules.length > 0 ? { houseRules } : {}),
     pendingResearch: null,
     prompts: [],
@@ -393,11 +399,13 @@ export const buildInitialGameState = (players: InitializePlayer[], { houseRules 
 };
 
 // The human takes a random seat, because the rulebook picks the start player at random (page 8).
-export const buildSoloGameState = (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions): GameState => ({
-  ...buildInitialGameState(shuffleArray([
+export const buildSoloGameState = (
+  kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions,
+): GameState => ({
+  ...askForStart(buildInitialGameState(shuffleArray([
     { uid: SOLO_PLAYER_ID, name: kingdom, displayName },
     ...opponents.map(({ name, difficulty }, index) => ({ uid: `ai-${index + 1}`, name, aiDifficulty: difficulty })),
-  ]), options),
+  ]), options)),
   aiMoves: [],
 });
 
@@ -439,7 +447,6 @@ export const loadSoloGame = () => loadLocalGame('solo');
 export const loadDailyGame = () => loadLocalGame('daily');
 const loadLastLocalGame = () => loadLocalGame(localStorage.getItem(LOCAL_KIND_KEY) === 'daily' ? 'daily' : 'solo');
 
-
 const loadFirstGame = (): GameState | null => {
   try {
     const saved = JSON.parse(sessionStorage.getItem(FIRST_GAME_KEY) ?? 'null');
@@ -464,7 +471,7 @@ const saveLocalGame = (state: GameState) => {
   localStorage.setItem(LOCAL_KIND_KEY, kind);
 };
 
-const defaultState = buildInitialGameState(DEFAULT_PLAYERS);
+const defaultState = askForStart(buildInitialGameState(DEFAULT_PLAYERS));
 
 // Passes the bidding on. When nobody is left to outbid the leader, they pay and take the wizard. Mutates the given state.
 const continueDuel = (state: GameState, current: Duel) => {
@@ -594,8 +601,21 @@ export const applyPlayerAction = (state: GameState, playerId: string, action: st
       break;
     }
     // Payload: resource, quantity, second (another resource and quantity, for Adept Conversion)
-    // and transform (from, to and how many to make, for Transform).
+    // and transform (from, to and how many to make, for Transform). Or mix: any reagents, for 1 mana each.
     case 'convertResourcesToMana': {
+      if (payload.mix) {
+        // Page 11: this doesn't change the values.
+        const mix: ResourceOptions = { ...noReagents(), ...payload.mix };
+        const total = reagentTotal(mix);
+        if (total === 0 || REAGENTS.some(reagent => !Number.isInteger(mix[reagent]) || mix[reagent] < 0)) return refuse('Choose the reagents to convert.');
+        if (!canPay(player.resources, mix)) return refuse('You don\'t have those reagents.');
+        payReagents(player.resources, mix);
+        player.resources.mana += total;
+        player.reagentsConverted += total;
+        noteTrade(player, total, REAGENTS.filter(reagent => mix[reagent] > 0).map(resource => ({ resource, quantity: mix[resource] })));
+        result = { ok: true, message: `Converted ${formatBundle(mix)} into ${total} mana.` };
+        break;
+      }
       const { transform } = payload;
       if (transform) {
         const { from, to, count } = transform as { from: Reagent; to: Reagent; count: number };
@@ -849,7 +869,7 @@ const GameStateContext = createContext<{
   endTurn: () => Promise<void>;
   // Makes a move in an online game for a player who isn't there. The server refuses it if they are.
   playForOther: (update: (state: GameState) => GameState) => Promise<void>;
-  initializeGame: (players: InitializePlayer[]) => GameState;
+  initializeGame: (players: InitializePlayer[], options?: GameOptions) => GameState;
   startSoloGame: (kingdom: string, opponents: { name: string; difficulty: AiDifficulty }[], displayName?: string, options?: GameOptions) => void;
   // Starts a game against AI players that was set up elsewhere.
   startLocalGame: (state: GameState) => void;
@@ -990,8 +1010,8 @@ export const GameStateProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem(ACTIVE_UID_KEY);
   }, []);
 
-  const initializeGame = (players: InitializePlayer[]) => {
-    const state = buildInitialGameState(players);
+  const initializeGame = (players: InitializePlayer[], options?: GameOptions) => {
+    const state = askForStart(buildInitialGameState(players, options));
     setGameState(state);
     return state;
   };

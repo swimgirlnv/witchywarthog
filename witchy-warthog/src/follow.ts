@@ -61,6 +61,7 @@ export const sightOf = (state: GameState, glance: Glance): Sight => {
   }
   const prompt = state.prompts?.[state.prompts.length - 1];
   if (!state.pendingResearch && prompt) {
+    if (prompt.kind === 'start') return { text: 'is picking 2 starting reagents' };
     if (prompt.kind === 'cast') return { text: 'is deciding whether to cast a spell' };
     if (prompt.kind === 'storage') return { text: 'gathered too much and is putting some back' };
     if (prompt.kind === 'spell') return { text: `cast ${prompt.name} and is choosing what it does` };
