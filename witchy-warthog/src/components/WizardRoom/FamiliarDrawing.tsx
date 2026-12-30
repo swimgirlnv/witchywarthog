@@ -1,67 +1,68 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { CompanionId } from '../../profile/familiars';
 import { Painted, type Box } from '../ui/painted';
+import { POSES, type Pose } from './poses';
 import './WizardRoom.css';
 
-interface EyesProps {
-  y: number;
-  // Distance of each eye from the middle.
-  gap: number;
-  size: number;
-  // The iris, and the line of a closed eye.
-  color: string;
-  lid: string;
-}
-
-const EYES: Record<CompanionId, EyesProps> = {
-  cat: { y: 46, gap: 14, size: 8, color: '#a6f06a', lid: '#d9c8ff' },
-  fox: { y: 47, gap: 15, size: 7, color: '#5fdcff', lid: '#1c0f30' },
-  owl: { y: 50, gap: 15, size: 9.5, color: '#62d4ff', lid: '#1c0f30' },
-  serpent: { y: 43, gap: 15, size: 8, color: '#ffd23e', lid: '#0f3018' },
-  deer: { y: 48, gap: 14.5, size: 8, color: '#ff9be0', lid: '#30103c' },
-  wolf: { y: 47, gap: 15, size: 7, color: '#5ff0b0', lid: '#1c0f30' },
-  phoenix: { y: 47, gap: 14, size: 8, color: '#7fe0ff', lid: '#3c1008' },
-  raven: { y: 45, gap: 14, size: 8.5, color: '#c47aff', lid: '#c9b8f0' },
+// These stay out of the painting, because the pupils follow the cursor through --look-x and --look-y, which Companion.tsx sets.
+const Eyes: React.FC<Pose['eyes']> = ({ places, iris, lid, isSlit }) => {
+  const id = useId();
+  return (
+    <>
+      <g className="familiar-eyes" style={{ '--iris': iris } as React.CSSProperties}>
+        {places.map(({ at: [x, y], size: [rx, ry], tilt = 0 }, index) => {
+          const upper = `M${-rx} ${ry * 0.15}C${-rx * 0.65} ${-ry * 1.3} ${rx * 0.6} ${-ry * 1.3} ${rx} ${ry * 0.3}`;
+          const shape = `${upper}C${rx * 0.5} ${ry * 1.25} ${-rx * 0.6} ${ry * 1.25} ${-rx} ${ry * 0.15}Z`;
+          return (
+            <g key={x} transform={`translate(${x} ${y}) rotate(${tilt})`}>
+              <clipPath id={`${id}${index}`}><path d={shape} /></clipPath>
+              <ellipse className="familiar-eye-glow" rx={rx * 1.35} ry={ry * 1.45} />
+              <g clipPath={`url(#${id}${index})`}>
+                <path className="familiar-iris-edge" d={shape} />
+                <ellipse className="familiar-iris" cy={ry * 0.2} rx={rx * 0.9} ry={ry * 0.88} />
+                <ellipse className="familiar-iris-light" cy={ry * 0.55} rx={rx * 0.62} ry={ry * 0.42} />
+                <g className="familiar-pupil">
+                  <ellipse rx={rx * (isSlit ? 0.17 : 0.42)} ry={ry * (isSlit ? 0.86 : 0.62)} />
+                  <ellipse className="familiar-shine" cx={rx * -0.3} cy={ry * -0.42} rx={Math.min(rx, ry) * 0.24} ry={Math.min(rx, ry) * 0.2} />
+                </g>
+                <path className="familiar-lid-shade" d={`${upper}Q0 ${-ry * 0.75} ${-rx} ${ry * 0.15}Z`} />
+              </g>
+              <path className="familiar-eye-line" strokeWidth={ry * 0.18} d={shape} />
+              <path className="familiar-eye-line" strokeWidth={ry * 0.36} d={upper} />
+            </g>
+          );
+        })}
+      </g>
+      <g className="familiar-lids" stroke={lid}>
+        {places.map(({ at: [x, y], size: [rx, ry], tilt = 0 }) => (
+          <path key={x} strokeWidth={ry * 0.36} transform={`translate(${x} ${y}) rotate(${tilt})`} d={`M${-rx} 0Q0 ${ry * 1.5} ${rx} ${ry * 0.2}`} />
+        ))}
+      </g>
+    </>
+  );
 };
 
-// These stay out of the painting, because the pupils follow the cursor through --look-x and --look-y, which Companion.tsx sets.
-const Eyes: React.FC<EyesProps> = ({ y, gap, size, color, lid }) => (
-  <>
-    <g className="familiar-eyes" style={{ '--iris': color } as React.CSSProperties}>
-      {[60 - gap, 60 + gap].map(x => (
-        <g key={x}>
-          <ellipse className="familiar-socket" cx={x} cy={y} rx={size + 1.6} ry={size * 1.05 + 1.6} />
-          <ellipse className="familiar-iris-edge" cx={x} cy={y} rx={size} ry={size * 1.05} />
-          <ellipse className="familiar-iris" cx={x} cy={y + size * 0.12} rx={size * 0.86} ry={size * 0.86} />
-          <ellipse className="familiar-iris-light" cx={x} cy={y + size * 0.42} rx={size * 0.6} ry={size * 0.46} />
-          <g className="familiar-pupil">
-            <ellipse cx={x} cy={y} rx={size * 0.42} ry={size * 0.72} fill="#140a20" />
-            <circle cx={x + size * 0.32} cy={y - size * 0.4} r={size * 0.27} fill="#fffdf0" />
-            <circle cx={x - size * 0.34} cy={y + size * 0.4} r={size * 0.12} fill="#fffdf0" />
-          </g>
-          <path className="familiar-lid-shade" d={`M${x - size} ${y}Q${x - size} ${y - size * 1.05} ${x} ${y - size * 1.05}T${x + size} ${y}Q${x} ${y - size * 0.75} ${x - size} ${y}`} />
-          <path className="familiar-brow" strokeWidth={size * 0.32} d={`M${x - size - 1} ${y - size * 0.35}Q${x} ${y - size * 1.75} ${x + size + 1} ${y - size * 0.35}`} />
-        </g>
-      ))}
-    </g>
-    <path className="familiar-lids" stroke={lid} d={[60 - gap, 60 + gap].map(x => `M${x - size} ${y}q${size} ${size} ${size * 2} 0`).join('')} />
-  </>
-);
+// The viewBox of the drawings in art/painted.
+const BOX: Box = [-6, -10, 140, 140];
 
-const BOX: Box = [-4, -8, 128, 128];
-
-// A tail that sways, a body that breathes and a head that turns.
-const FamiliarDrawing: React.FC<{ id: CompanionId }> = ({ id }) => (
-  <svg className="familiar-drawing" viewBox={BOX.join(' ')} aria-hidden="true">
-    <ellipse className="familiar-shadow" cx="60" cy="113" rx="44" ry="7" />
-    <Painted className="familiar-tail" name={`${id}-tail`} box={BOX} />
-    <Painted className="familiar-body" name={`${id}-body`} box={BOX} />
-    <g className="familiar-head">
-      {id === 'phoenix' && <Painted className="flame" name="phoenix-flame" box={BOX} />}
-      <Painted name={`${id}-head`} box={BOX} />
-      <Eyes {...EYES[id]} />
-    </g>
-  </svg>
-);
+// A tail or wings that sway, a body that breathes and a head that turns.
+const FamiliarDrawing: React.FC<{ id: CompanionId }> = ({ id }) => {
+  const { limbs, neck, eyes } = POSES[id];
+  const paintLimbs = (isInFront: boolean) => limbs.filter(limb => !!limb.isInFront === isInFront).map(({ part, around, swing }) => (
+    <Painted key={part} className="familiar-limb" name={`${id}-${part}`} box={BOX} style={{ transformOrigin: around, '--swing': swing } as React.CSSProperties} />
+  ));
+  return (
+    <svg className="familiar-drawing" viewBox={BOX.join(' ')} aria-hidden="true">
+      <ellipse className="familiar-shadow" cx="64" cy="119" rx="44" ry="6" />
+      {paintLimbs(false)}
+      <Painted className="familiar-body" name={`${id}-body`} box={BOX} />
+      {paintLimbs(true)}
+      <g className="familiar-head" style={{ transformOrigin: neck }}>
+        <Painted name={`${id}-head`} box={BOX} />
+        <Eyes {...eyes} />
+      </g>
+    </svg>
+  );
+};
 
 export default FamiliarDrawing;

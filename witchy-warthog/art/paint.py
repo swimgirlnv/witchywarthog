@@ -25,6 +25,9 @@ import resvg_py
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
+sys.path.insert(0, str(Path(__file__).parent))
+from fur import Fur
+
 HERE = Path(__file__).parent
 OUT = HERE.parent / 'src/assets/painted'
 INK = np.array([22, 12, 34]) / 255
@@ -73,10 +76,13 @@ class Painter:
         self.h = round(self.box[3] * self.s)
         # Line widths and strokes are measured against the size the drawing is shown at.
         self.u = self.w / float(root.get('unit', 128))
+        self.cool = root.get('cool')
         self.layers = [node for node in root if node.tag == 'g']
 
+    color = staticmethod(rgb)
+
     def raster(self, node):
-        plain = ET.Element(node.tag, {k: v for k, v in node.attrib.items() if k not in ('t', 'a', 'from', 'round', 'size', 'ink', 'rim')})
+        plain = ET.Element(node.tag, {k: v for k, v in node.attrib.items() if k not in ('t', 'a', 'from', 'round', 'size', 'ink', 'rim', 'to', 'n', 'bend', 'wild', 'order', 'tone', 'flow', 'strand', 'hook', 'plump', 'blunt', 'quill')})
         plain.extend(list(node))
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str, self.box))}" width="{self.w}" height="{self.h}">'
                f'{ET.tostring(plain, encoding="unicode")}</svg>')
@@ -188,6 +194,8 @@ class Painter:
 
     def paint(self, canvas, node, rng):
         kind = node.get('t', 'smooth')
+        if kind in ('locks', 'form', 'stroke'):
+            return getattr(self.fur, kind)(canvas, node, rng)
         pixels = self.raster(node)
         mask = pixels[..., 3]
         if not mask.any():
@@ -301,13 +309,21 @@ class Painter:
         self.over(canvas, color, mask * opacity)
         self.over(canvas, np.broadcast_to(INK, color.shape), line)
 
+    def seed(self, layer, at=''):
+        # The same picture every time, whatever else is painted.
+        return np.random.default_rng(zlib.crc32(f'{self.name}-{layer.get("id")}{at}'.encode()))
+
     def run(self):
+        # Each row of locks has its own seed, so that changing one leaves the others as they were.
+        furry = [(node, self.seed(layer, f'-{at}')) for layer in self.layers for at, node in enumerate(layer) if node.get('t') in ('locks', 'form', 'stroke')]
+        if furry:
+            self.fur = Fur(self)
+            self.fur.light(furry)
         for layer in self.layers:
-            # The same picture every time, whatever else is painted.
-            rng = np.random.default_rng(zlib.crc32(f'{self.name}-{layer.get("id")}'.encode()))
+            rng = self.seed(layer)
             canvas = np.zeros((self.h, self.w, 4))
-            for node in layer:
-                self.paint(canvas, node, rng)
+            for at, node in enumerate(layer):
+                self.paint(canvas, node, self.seed(layer, f'-{at}') if node.get('t') in ('locks', 'form', 'stroke') else rng)
             alpha = canvas[..., 3:]
             straight = np.where(alpha > 0, canvas[..., :3] / np.maximum(alpha, 1e-6), 0)
             picture = Image.fromarray((np.clip(np.dstack([straight, alpha]), 0, 1) * 255).round().astype('uint8'))

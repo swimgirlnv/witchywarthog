@@ -1,37 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -8 128 128" width="384">
-  <g id="tail">
-    <path t="coat" round="14" ink="1.1" fill="#9a6cf0" d="M72 112Q116 116 115 78Q113 54 94 42Q101 62 88 75Q72 88 72 112Z" />
-    <path t="coat" round="9" ink="1.1" fill="#9a6cf0" d="M80 112Q109 110 109 80Q108 66 101 58Q102 77 92 86Q80 96 80 112Z" />
-    <path t="coat" round="6" ink="1.1" fill="#9a6cf0" d="M88 111Q102 105 102 86Q94 92 91 98Q88 104 88 111Z" />
-    <path t="coat" round="7" ink="0.9" fill="#fbdcb8" d="M94 42Q115 54 115 80Q110 74 108 67Q105 74 100 76Q103 58 94 42Z" />
-    <path t="glow" fill="#5fd0f0" ink=".8" d="M91 84a6.500 6.500 0 1 0 .1 0zM91 87.500a3 3 0 1 1-.1 0z" fill-rule="evenodd" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 140 140" width="480">
   <g id="body">
-    <path t="coat" round="22" ink="1.1" fill="#9a6cf0" d="M44 66Q26 86 32 114L88 114Q94 86 76 66Z" />
-    <path t="coat" round="8" ink="1.1" fill="#9a6cf0" d="M42 70Q26 78 27 98Q30 94 33 93Q29 104 34 113Q48 100 46 74Z" />
-    <path t="coat" round="8" ink="1.1" fill="#9a6cf0" d="M78 70Q94 78 93 98Q90 94 87 93Q91 104 86 113Q72 100 74 74Z" />
-    <path t="coat" round="8" ink="1.1" fill="#fbdcb8" d="M50 88Q46 106 60 115Q74 106 70 88Z" />
-    <path t="coat" round="8" ink="1.1" fill="#fbdcb8" d="M44 78Q38 98 53 107Q61 94 57 78Z" />
-    <path t="coat" round="8" ink="1.1" fill="#fbdcb8" d="M76 78Q82 98 67 107Q59 94 63 78Z" />
-    <path t="coat" round="12" ink="1.1" fill="#fbdcb8" d="M42 70Q42 88 60 98Q78 88 78 70Z" />
-    <path t="coat" round="7" ink="1.1" fill="#6a44c4" d="M37 115Q35 100 47 100Q59 100 57 115Z" />
-    <path t="coat" round="7" ink="1.1" fill="#6a44c4" d="M83 115Q85 100 73 100Q61 100 63 115Z" />
-    <path t="flat" fill="none" stroke="#160c22" stroke-width="1.2" stroke-linecap="round" d="M44 110v4M50 110v4M70 110v4M76 110v4" />
-    <path t="metal" round="3" fill="#e0a83c" ink=".9" d="M60 84l7 8-7 10-7-10z" /><path t="glow" fill="#a86af5" ink=".5" d="M60 87.500l4 4.500-4 6-4-6z" />
+    <path t="form" fill="#6440b8" ink="0" strand="6" tone="-0.5" flow="50,60,110 40,90,95 70,90,90" d="M62 36Q52 54 44 62Q34 76 32 92Q28 108 34 116L92 116Q90 100 90 84Q92 70 90 56Q90 42 86 34Z" />
+    <path t="locks" fill="#6440b8" n="9" size="8" bend="-0.2" wild="0.45" order="back" d="M62 36Q50 56 46 66Q38 80 36 104" to="M48 52Q40 60 33 74Q27 90 26 116" />
+    <path t="locks" fill="#8558da" n="8" size="8" bend="-0.18" wild="0.45" order="back" d="M66 44Q58 60 52 68Q44 80 42 102" to="M52 64Q43 72 39 86Q31 98 32 118" />
+    <path t="form" fill="#6440b8" strand="9" round="7" tone="-0.1" flow="84,70,95 86,100,92" d="M82 66Q90 72 89 84Q88 98 86 107L80 109Q78 90 78 74Z" />
+    <path t="form" fill="#6440b8" strand="3" round="5" ink="0.8" d="M80 112Q79 105 85 104Q92 104 94 109Q94 113 90 114L82 114Z" />
+    <path t="form" fill="#8558da" strand="10" round="8" tone="0.06" flow="70,76,80 74,100,84" d="M63 74Q64 88 70 98Q73 104 73 110L82 109Q80 92 79 80Q78 70 72 66Z" />
+    <path t="form" fill="#6440b8" strand="3" round="6" ink="0.9" d="M71 113Q70 107 75 106Q81 104 85 108Q87 113 82 115L74 115Z" />
+    <path t="stroke" fill="#140b20" size="1"  d="M76 106.5Q74.5 111 76 114.8" />
+    <path t="stroke" fill="#140b20" size="1"  d="M80.5 106Q79.5 111 81 114.8" />
+    <path t="stroke" fill="#140b20" size="1"  d="M86 104.5Q85.5 109 87 113" />
+    <path t="stroke" fill="#140b20" size="1"  d="M90 104.5Q90 109 91 113" />
+    <path t="form" fill="#8558da" strand="11" round="19" tone="0.08" flow="40,82,-60 48,75,0 60,86,70 58,100,115 44,104,170 36,96,-90" d="M37 78Q46 70 56 76Q64 84 64 96Q63 106 54 113L36 113Q31 104 32 92Q33 84 37 78Z" />
+    <path t="locks" fill="#9d74ec" n="5" size="8" bend="0.2" wild="0.4" d="M44 72Q54 72 60 84" to="M58 77Q66 88 63 106" />
+    <path t="form" fill="#6440b8" strand="3" round="6" ink="0.9" d="M50 114Q50 107 57 106Q64 105 66 110Q66 114 62 115L52 115Z" />
+    <path t="stroke" fill="#140b20" size="1"  d="M57.5 106Q56 111 57.5 114.8" />
+    <path t="stroke" fill="#140b20" size="1"  d="M62 105.5Q61 111 62 114.8" />
+    <path t="stroke" fill="#d9c4ff" size="1.8" round="1.4" d="M48 97Q40 94 41 87Q43 80 50 81Q57 83 56 90Q54 96 48 94Q45 91 47.500 88" />
+    <path t="locks" fill="#c9a08e" n="7" size="10" bend="-0.18" wild="0.4" d="M60 50Q74 58 90 50" to="M56 74Q74 98 92 74" />
+    <path t="locks" fill="#e2bd9f" n="7" size="10" bend="0.2" wild="0.4" d="M62 44Q74 52 89 44" to="M58 64Q76 92 98 64" />
+    <path t="locks" fill="#f3d6b4" n="6" size="10" bend="0.22" wild="0.4" d="M64 40Q74 46 88 40" to="M61 56Q76 82 97 54" />
+  </g>
+  <g id="tail">
+    <path t="form" fill="#6440b8" strand="13" round="9" tone="-0.05" flow="34,108,60 50,118,8 76,118,-4 96,110,-70" d="M31 100Q27 110 34 118Q48 126 70 125Q92 125 101 114Q104 100 93 99Q96 107 88 110Q70 114 54 111Q40 108 36 98Z" />
+    <path t="locks" fill="#6440b8" n="7" size="8" bend="-0.12" wild="0.25" d="M36 88Q30 104 42 118" to="M26 108Q29 123 62 127.5" />
+    <path t="locks" fill="#c9a08e" n="5" size="8" bend="-0.1" wild="0.25" d="M46 118Q60 124 78 121" to="M68 127.5Q88 127.5 104 114" />
+    <path t="locks" fill="#8558da" n="6" size="9" bend="-0.1" wild="0.25" d="M36 98Q42 112 62 117" to="M50 121Q70 126 92 121" />
+    <path t="locks" fill="#9d74ec" n="5" size="9" bend="0.1" wild="0.25" d="M38 102Q48 112 66 113" to="M62 115Q80 121 97 114" />
+    <path t="locks" fill="#f0cfae" n="5" size="8.5" bend="-0.24" wild="0.25" d="M68 118Q82 118 88 111" to="M90 98Q100 99 106 112" />
   </g>
   <g id="head">
-    <path t="coat" round="7" ink="1.1" fill="#9a6cf0" d="M30 40Q19 22 24 1Q42 9 51 28Q42 32 36 42Z" />
-    <path t="coat" round="7" ink="1.1" fill="#9a6cf0" d="M90 40Q101 22 96 1Q78 9 69 28Q78 32 84 42Z" />
-    <path t="coat" round="4" ink="0.7" fill="#e8a08c" d="M33 31Q27 20 29 10Q38 16 43 27Q37 28 33 31Z" />
-    <path t="coat" round="4" ink="0.7" fill="#e8a08c" d="M87 31Q93 20 91 10Q82 16 77 27Q83 28 87 31Z" />
-    <path t="coat" round="7" ink="1.1" fill="#9a6cf0" d="M34 42Q22 46 14 58Q22 57 26 56Q21 63 21 72Q28 67 33 66Q34 72 40 78Q52 68 52 50Z" />
-    <path t="coat" round="7" ink="1.1" fill="#9a6cf0" d="M86 42Q98 46 106 58Q98 57 94 56Q99 63 99 72Q92 67 87 66Q86 72 80 78Q68 68 68 50Z" />
-    <path t="coat" round="24" ink="1.1" fill="#9a6cf0" d="M60 21Q34 22 29 42Q32 58 60 80Q88 58 91 42Q86 22 60 21Z" />
-    <path t="coat" round="8" ink="0.8" fill="#fbdcb8" d="M29 50Q46 48 58 64Q61 74 60 82Q48 78 42 70Q34 70 28 66Q34 62 34 58Q30 55 29 50Z" />
-    <path t="coat" round="8" ink="0.8" fill="#fbdcb8" d="M91 50Q74 48 62 64Q59 74 60 82Q72 78 78 70Q86 70 92 66Q86 62 86 58Q90 55 91 50Z" />
-    <path t="coat" round="9" ink="0" fill="#fbdcb8" rim="none" d="M46 66Q52 57 60 57Q68 57 74 66Q70 80 60 83Q50 80 46 66Z" />
-    <path fill="#38204e" ink=".8" round="3" d="M55 68q5-2 10 0-1 4-5 6-4-2-5-6z" />
-    <path t="glow" fill="#ffd36a" ink=".8" d="M60 20l2.600 7.400 7.400 2.600-7.400 2.600L60 40l-2.600-7.400L50 30l7.400-2.600z" />
-    <path t="glow" fill="#5fd0f0" ink=".6" d="M41 34l2 3-2 3-2-3zM79 34l2 3-2 3-2-3z" />
+    <path t="form" fill="#6440b8" round="6" strand="6" flow="88,12,-75" d="M83 15Q87 5 92 -1Q95 9 92 21Z" />
+    <path t="form" fill="#c8785c" round="4" strand="4" ink="0.4" rim="0" flow="88,12,-75" d="M88 16Q90 8 92 3Q93.500 10 91.500 19Z" />
+    <path t="form" fill="#8558da" round="8" strand="7" flow="66,14,-95 72,12,-120" d="M61 26Q56 10 61 -1Q73 5 79 16Q72 24 65 28Z" />
+    <path t="form" fill="#c8785c" round="5" strand="5" ink="0.6" rim="0" flow="66,14,-95 70,16,-120" d="M64.500 20Q60.500 11 62.500 4Q70 9 74 17Q70 21 67 22Z" />
+    <path t="locks" fill="#e2bd9f" n="4" size="4" bend="0.2" wild="0.35" ink="0.35" d="M66 23Q69 23 74 20" to="M63 11Q66 11 70 14" />
+    <path t="locks" fill="#6440b8" n="6" size="8" bend="-0.2" wild="0.4" order="back" d="M64 18Q60 30 66 40" to="M52 28Q50 38 54 52" />
+    <path t="form" fill="#9d74ec" round="14" strand="7" tone="0.06" flow="70,22,170 66,32,155 78,18,-150 100,36,180 90,24,-130 78,38,170" d="M60 28Q61 17 72 13Q82 11 89 18Q92.500 22 93.500 27Q100 31 107 34.500Q108 38 103 40Q97 43 89 43Q76 45 68 41Q61 36 60 28Z" />
+    <path t="locks" fill="#8558da" n="5" size="7" bend="-0.18" wild="0.4" order="back" ink="0.45" d="M69 24Q64 34 74 41" to="M58 33Q55 42 66 51" />
+    <path t="form" fill="#f0d2b2" round="7" strand="6" ink="0.5" tone="0.12" flow="70,40,175 100,38,178" d="M65 37Q73 33 82 36.500Q94 39.500 106.500 36.500Q106 40 100 42Q92 45 80 45.500Q70 45 65 37Z" />
+    <path t="locks" fill="#f0d2b2" n="3" size="6" bend="-0.15" wild="0.3" ink="0.4" d="M78 37Q76 40 78 43" to="M66 34Q62 40 66 47" />
+    <path t="stroke" fill="#140b20" size="0.9" round="1" d="M88 40.500Q96 41.500 104.500 38.500" />
+    <path t="form" fill="#38204e" round="3" strand="0" ink="0.7" tone="0.05" d="M101.500 33Q105 31.500 108 33.500Q109 36.500 105.500 38Q102 37 101.500 33Z" />
+    <path t="locks" fill="#b592f6" n="4" size="5.5" bend="0.2" wild="0.4" ink="0.35" d="M71 25Q75 19 79 17" to="M62 22Q66 14 73 14" />
+    <path t="glow" fill="#fff0d8" ink="0.35" rim="none" d="M82.500 15.500A3 3 0 1 0 85.500 19.500A2.400 2.400 0 1 1 82.500 15.500Z" />
   </g>
 </svg>
