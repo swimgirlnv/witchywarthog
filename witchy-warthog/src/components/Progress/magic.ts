@@ -2,6 +2,7 @@ import { WILD } from '../../cardLists/schools';
 import type { Moment } from '../../progress';
 import { PLAIN_FLAIR, type Flair } from '../../profile/flair';
 import type { Reaction, TableReaction } from '../../reactions';
+import { playSound } from '../../sound/sound';
 import type { Flairs } from '../Flair/FlairContext';
 import { circleSvg } from '../Flair/circle';
 import { kingdomTint } from '../Kingdom/kingdom';
@@ -23,6 +24,8 @@ const TOSSED_BITS = 5;
 const MOST_FLOATERS = 14;
 const FLOATER_ROOM = 60;
 const FLOAT_MS = 2400;
+// Below the sounds of the game itself.
+const REACTION_VOLUME = 0.7;
 const STARS = 10;
 const GOLD = '#f0c040';
 const CARD = { width: 92, height: 128 };
@@ -292,6 +295,7 @@ export const playReaction = ({ reaction, fromId, toId, fromName, text, delay }: 
   }
 
   showBubble({ reaction, fromName, text }, end, landsAt);
+  playSound(reaction.kind, REACTION_VOLUME, landsAt);
 };
 
 // Rises in front of the whole page, for everyone at once, and says who sent it.
@@ -313,6 +317,7 @@ export const playTableReaction = ({ reaction, fromId, fromName, text, delay }: O
   // The final scores have no place for each player.
   const from = middleOfPlayer(fromId) ?? { x: window.innerWidth / 2, y: window.innerHeight / 3 };
   showBubble({ reaction, fromName, text }, keepOnScreen(from), delay);
+  playSound(reaction.kind, REACTION_VOLUME, delay);
 };
 
 // Returns how long it takes until the last one is well under way.

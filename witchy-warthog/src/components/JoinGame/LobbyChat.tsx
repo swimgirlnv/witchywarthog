@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { callName, markSharedNames } from '../../names';
 import type { RoomPlayer } from '../../services/gameRooms';
+import { MuteButton } from '../../sound/SoundButtons';
 import { useReactionEffects } from '../Reactions/useReactionEffects';
 import ChatBox, { useRoomChat } from '../Chat/ChatBox';
 
@@ -25,7 +26,10 @@ const LobbyChat: React.FC<LobbyChatProps> = ({ roomCode, uid, players }) => {
 
   return (
     <section className="lobby-chat" aria-labelledby="lobby-chat-heading">
-      <h2 id="lobby-chat-heading">Chat</h2>
+      <header>
+        <h2 id="lobby-chat-heading">Chat</h2>
+        <MuteButton />
+      </header>
       <ChatBox chat={chat} uid={uid} names={names.current} />
     </section>
   );

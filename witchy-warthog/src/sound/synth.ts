@@ -8,7 +8,9 @@ export type SoundName =
   | 'dungeon' | 'torch' | 'growl' | 'treasure' | 'hit' | 'defeat'
   | 'owl' | 'letter'
   | 'gameOver' | 'victory'
-  | 'page';
+  | 'page'
+  // One for each kind of reaction in reactions.ts.
+  | 'sparkle' | 'hex' | 'cackle' | 'cheer' | 'gasp' | 'sparkles' | 'goodgame';
 
 interface Tone {
   at: number;
@@ -266,6 +268,54 @@ export const SOUNDS: Record<SoundName, (kit: Kit, at: number) => void> = {
     drum(at, 0.8, 110);
     [7, 6, 5, 0].forEach((steps, index) =>
       tone({ at: at + 0.2 + index * 0.28, pitch: note(steps - 12), length: index === 3 ? 1.4 : 0.4, volume: 0.24, type: 'triangle', attack: 0.03, vibrato: 3 }));
+  },
+
+  sparkle: ({ bell }, at) => {
+    [36, 43, 40, 48].forEach((steps, index) => bell(at + index * 0.07, note(steps), 0.09, 0.9));
+  },
+  // A puff of magic, then a toad: each croak is a row of quick, low pulses.
+  hex: ({ tone, wind }, at) => {
+    wind({ at, length: 0.35, volume: 0.3, from: 2400, to: 300, attack: 0.03 });
+    [0.22, 0.62].forEach(wait => {
+      for (let pulse = 0; pulse < 9; pulse += 1) {
+        const pitch = 150 + pulse * (pulse < 5 ? 6 : 16);
+        tone({ at: at + wait + pulse * 0.026, pitch, length: 0.04, volume: 0.42, type: 'sawtooth', attack: 0.004, soften: 1100 });
+      }
+    });
+  },
+  // Hee hee hee: a cracked voice that jumps up and tumbles down.
+  cackle: ({ tone, wind }, at) => {
+    [15, 19, 17, 15, 12, 10].forEach((steps, index) => {
+      const start = at + index * 0.14;
+      const pitch = note(steps + 7);
+      tone({ at: start, pitch: pitch * 1.18, to: pitch * 0.86, length: 0.13, volume: 0.36, type: 'sawtooth', attack: 0.012, soften: 2300, vibrato: 22 });
+      wind({ at: start, length: 0.07, volume: 0.16, from: 2600, to: 1700, attack: 0.01, focus: 2 });
+    });
+  },
+  // Mugs knock together and the whole table shouts.
+  cheer: ({ tone, wind, bell, drum }, at) => {
+    drum(at, 0.35, 240);
+    bell(at, 1180, 0.12, 0.4);
+    bell(at + 0.05, 1420, 0.1, 0.4);
+    [0, 4, 7, 12].forEach((steps, voice) => tone({
+      at: at + 0.16 + voice * 0.015, pitch: note(steps), to: note(steps + 3), length: 0.75, volume: 0.15, type: 'sawtooth', attack: 0.07, soften: 1300, vibrato: 5,
+    }));
+    wind({ at: at + 0.16, length: 0.9, volume: 0.3, from: 750, to: 1300, attack: 0.12, focus: 1.5 });
+  },
+  // A sharp breath in, then an owl that can't believe it.
+  gasp: ({ tone, wind }, at) => {
+    wind({ at, length: 0.36, volume: 0.45, from: 600, to: 2800, attack: 0.28, focus: 1.6 });
+    tone({ at: at + 0.42, pitch: 330, to: 620, length: 0.6, volume: 0.34, attack: 0.08, vibrato: 6 });
+  },
+  sparkles: ({ wind, bell }, at) => {
+    wind({ at, length: 0.9, volume: 0.1, from: 3000, to: 6500 });
+    [24, 28, 31, 36, 40, 43, 48, 43, 52].forEach((steps, index) => bell(at + index * 0.075, note(steps), 0.08, 1.1));
+  },
+  // A tip of the hat: a short, warm close.
+  goodgame: ({ harp, bell }, at) => {
+    [[0, 5], [0.14, 9], [0.28, 12]].forEach(([wait, steps]) => harp(at + wait, note(steps), 0.2, 1));
+    [0, 7, 12, 16].forEach(steps => harp(at + 0.5, note(steps), 0.08, 1.8));
+    bell(at + 0.5, note(28), 0.08, 1.6);
   },
 
   // Plays while the scores are being counted.
