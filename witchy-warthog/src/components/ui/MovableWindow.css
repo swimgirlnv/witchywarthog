@@ -1,0 +1,33 @@
+/* Windows that can be dragged by their heading, or tucked away, to see the board. The classes are on the overlay. */
+
+.ww-dialog-header { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ww-dragging .ww-dialog-header { cursor: grabbing; }
+.ww-dialog-header::before { content: ''; position: absolute; top: 5px; left: 50%; width: 46px; height: 4px; margin-left: -23px; border-radius: 4px; background: currentColor; opacity: 0.45; }
+
+.ww-dialog { transition: translate 0.28s cubic-bezier(0.3, 0.9, 0.4, 1); }
+.ww-dragging .ww-dialog { transition: none; }
+.ww-dialog-overlay { transition: background-color 0.25s; }
+
+/* The board shows in full and can be scrolled and hovered over. */
+body .ww-dialog-overlay.ww-aside { background: transparent; pointer-events: none; }
+.ww-aside .ww-dialog { pointer-events: auto; }
+.ww-dialog-body { overscroll-behavior: contain; }
+body:has(.ww-aside) .ww-board :is(.ww-market, .ww-mat) button { cursor: default; }
+
+/* Only the heading is left, and the keyboard skips what is below the screen. */
+.ww-tucked .ww-dialog { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.ww-tucked :is(.ww-dialog-body, .ww-dialog-footer) { visibility: hidden; transition: visibility 0s 0.28s; }
+body:has(.ww-tucked) .ww-board { padding-bottom: 110px; }
+
+.ww-dialog-eye { display: grid; place-items: center; }
+.ww-dialog-eye .ww-icon { width: 26px; height: 26px; }
+.ww-dialog-eye[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ww-gold); }
+
+@media (max-width: 760px) {
+  .ww-dialog-header { gap: 8px; }
+  .ww-dialog-icon { width: 42px; height: 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-dialog, .ww-dialog-overlay, .ww-tucked :is(.ww-dialog-body, .ww-dialog-footer) { transition: none; }
+}

@@ -378,7 +378,7 @@ button.ww-card { cursor: pointer; }
 .ww-tooltip .ww-details-more { margin-top: 6px; color: var(--ww-text-soft); }
 
 /* ── Dialogs ── */
-body:has(.ww-dialog-overlay) { overflow: hidden; }
+body:has(.ww-dialog-overlay:not(.ww-aside)) { overflow: hidden; }
 .ww-dialog-overlay {
   position: fixed;
   inset: 0;

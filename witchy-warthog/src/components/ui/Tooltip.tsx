@@ -36,11 +36,16 @@ const Tooltip: React.FC<TooltipProps> = ({ content, children }) => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') hide();
     };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' && !anchor.contains(event.target as Node)) hide();
+    };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('scroll', hide, true);
+    window.addEventListener('pointerdown', onPointerDown, true);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', hide, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
     };
   }, [anchor]);
 
@@ -66,6 +71,11 @@ const Tooltip: React.FC<TooltipProps> = ({ content, children }) => {
     },
     onPointerLeave: (event: React.PointerEvent<HTMLElement>) => {
       if (event.pointerType !== 'touch') hide();
+    },
+    // Beside a window that was moved, the board is only there to look at, so a tap on a card tells about it.
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      const isBehindWindow = !event.currentTarget.closest('.ww-dialog') && document.querySelector('.ww-aside');
+      if (event.pointerType === 'touch' && isBehindWindow) show(event.currentTarget);
     },
     onFocus: (event: React.FocusEvent<HTMLElement>) => {
       const tapped = touchedRef.current && event.currentTarget.tagName !== 'BUTTON';

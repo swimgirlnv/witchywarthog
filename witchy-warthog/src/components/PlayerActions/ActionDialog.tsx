@@ -430,7 +430,7 @@ const ActionDialog: React.FC<ActionDialogProps> = ({ action, onClose, onDone, on
   };
 
   return (
-    <Dialog title={HEADINGS[action.type]} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} tone={TONES[action.type]} onClose={onClose}>
+    <Dialog title={HEADINGS[action.type]} icon={ACTIONS.find(({ type }) => type === action.type)?.icon} tone={TONES[action.type]} onClose={onClose} recall={!isPlan}>
       <ActionWindow.Provider value={actionWindow}>
       {startedAsPlan && !isPlan && <p className="ww-plan-note" role="status">It&rsquo;s your turn!</p>}
       {action.type === 'gatherResources' && <GatherBody resolve={resolve} />}
