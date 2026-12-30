@@ -18,6 +18,7 @@ import { checkBid, nextBidder, openDuel, passBid, placeBid, wonOwnDuel, type Due
 import { noteDecision, noteState } from '../replay/recorder';
 import { claimAchievements } from '../scoring';
 import { DUEL_PRIZE_GOLD, FAMILIAR_GIFT_GOLD, MANY_MEDALS, QUICK_START_MANA, SHORT_GAME_ROUNDS, hasRule, isQuick, quickRounds, strikeMarket, type HouseRuleId } from '../houseRules';
+import { dealSecretQuests } from '../secretQuests';
 import { noteBid, noteDefeat, noteRun, noteTrade, noteTurnEnd, type Feats } from '../recap';
 import {
   bestTake, canDelve, canPay, dungeonGold, dungeonIsOpen, familiarPrice, gainGold, gatherLimit, hasCast, hitsToDefeat, isFinalRound,
@@ -140,6 +141,8 @@ export interface Player {
   obscured?: boolean;
   // Records for the recap at the end. Games started before these existed fill them in from then on.
   feats?: Feats;
+  // The id of a goal in secretQuests.ts, in games with that house rule. Never show it to anyone else before the game is over.
+  secretQuest?: string;
   // How many hits end a trip into the dungeon, when it isn't the usual 2.
   hitsAllowed?: number;
   // Only set on computer players.
@@ -435,6 +438,7 @@ export const buildInitialGameState = (
     state.players.forEach(player => REAGENTS.forEach(reagent => { player.resources[reagent] += 1; }));
   }
   if (isQuick(houseRules)) state.players.forEach(player => { player.resources.mana += QUICK_START_MANA; });
+  if (hasRule(state, 'secretQuests')) dealSecretQuests(state);
   strikeMarket(state);
   return state;
 };

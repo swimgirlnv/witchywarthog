@@ -16,6 +16,7 @@ import { useFlairs } from '../Flair/FlairContext';
 import { lastWord } from '../../ai/remarks';
 import { kingdomBeside, kingdomOf, kingdomTint } from '../Kingdom/kingdom';
 import ReplayLink from '../Replay/ReplayLink';
+import SecretQuestReveal from '../SecretQuest/SecretQuestReveal';
 import SoundButtons from '../../sound/SoundButtons';
 import { useOpeningSound } from '../../sound/sound';
 import { playerPicture } from '../Kingdom/portrait';
@@ -37,6 +38,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
   const flairs = useFlairs();
   const navigate = useNavigate();
   const scores = calculateFinalScores(gameState);
+  const columns: typeof SCORE_LABELS = scores.some(({ player }) => player.secretQuest) ? [...SCORE_LABELS, ['secretQuest', 'Secret quest']] : SCORE_LABELS;
   const winners = scores.filter(({ rank }) => rank === 1).map(({ player }) => callName(player));
   // What comes next is only for whoever played.
   const chapter = watcherUid ? undefined : chapterOf(gameState);
@@ -72,7 +74,7 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
             <thead>
               <tr>
                 <th scope="col">Player</th>
-                {SCORE_LABELS.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
+                {columns.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
                 <th scope="col">Total</th>
               </tr>
             </thead>
@@ -80,13 +82,14 @@ const GameOver: React.FC<{ isReveal: boolean }> = ({ isReveal: justEnded }) => {
               {scores.map(({ player, score, rank }, index) => (
                 <tr key={player.id} className={`ww-revealed ${rank === 1 && !endedEarly ? 'winner' : ''}`} data-kingdom={kingdomOf(player.name)?.id} style={{ ...kingdomTint(player.name).style, ...wait(CURTAIN_MS + (scores.length - 1 - index) * ROW_MS) }}>
                   <th scope="row">{rank === 1 && !endedEarly ? <Icon name="trophy" /> : `${rank}.`} {playerPicture(player) && <img className={playerPicture(player)!.className} src={playerPicture(player)!.src} alt="" />}{ownName(player)}{player.id === viewerPlayerId && ' (you)'}{kingdomBeside(player) && <span className="ww-scores-kingdom"><i> · </i>{kingdomBeside(player)}</span>}{flairs[player.id] && <span className="player-title">{flairs[player.id].title}</span>}</th>
-                  {SCORE_LABELS.map(([key]) => <td key={key}>{score[key]}</td>)}
+                  {columns.map(([key]) => <td key={key}>{score[key]}</td>)}
                   <td><strong>{score.total} VP</strong></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <SecretQuestReveal scores={scores} className="ww-revealed" style={wait(winnerWait)} />
         <ReplayLink />
         {!endedEarly && <GameRecap waitMs={isReveal ? winnerWait + ROW_MS : 0} />}
         {gameState.daily && !watcherUid && <DailyResult />}

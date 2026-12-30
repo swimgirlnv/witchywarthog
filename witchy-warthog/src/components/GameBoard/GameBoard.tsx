@@ -54,6 +54,7 @@ import SoundButtons from '../../sound/SoundButtons';
 import { useForestMusic } from '../../sound/sound';
 import Watchers from '../Watch/Watchers';
 import Guide from '../../firstGame/Guide';
+import SecretQuestCard from '../SecretQuest/SecretQuestCard';
 import GameOver from './GameOver';
 import RoomLoading from './RoomLoading';
 import './GameBoard.css';
@@ -204,6 +205,8 @@ const GameBoard: React.FC = () => {
           <h2>{kingdomOf(seated.name) && <img className="ww-mat-emblem" src={kingdomOf(seated.name)!.emblem} alt="" />}{fullName(seated)}{title && <span className="player-title">{title}</span>}{isMyTurn && viewerPlayerId && <span className="ww-mat-turn">Your turn</span>}</h2>
           <PlayerStats key={seated.id} player={seated} />
         </div>
+        {/* On a shared screen everyone would see it. */}
+        {seated.id === viewerPlayerId && <SecretQuestCard player={seated} />}
 
         {missedTurn && (
           <p className="ww-waiting" role="status"><strong>Welcome back!</strong> While you were away, your last turn was played for you. {missedTurn}</p>

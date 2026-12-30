@@ -1,6 +1,7 @@
 import { turnIsDone, type GameState, type Player } from '../contexts/GameStateContext';
 import { REAGENTS, REAGENT_LABELS } from '../cardLists/reagents';
 import { scorePlayer, type ScoreBreakdown } from '../scoring';
+import { secretQuestProgress } from '../secretQuests';
 import { isInDungeon, promptFor, type FamiliarPowerId } from '../spellEffects';
 import {
   estimateTurnsLeft, hideDecks, listLegalActions, lookAhead, rankAnswers, rankMoves, startNextTurn, tryMove, weighBid, weighMoves, winWizard,
@@ -115,7 +116,8 @@ export type Reason =
   | { kind: 'mana' | 'reagents'; vp: number; amount: number }
   // A wizard or tower that waits for its other half.
   | { kind: 'pair'; vp: number }
-  | { kind: 'harvest'; vp: number };
+  | { kind: 'harvest'; vp: number }
+  | { kind: 'quest'; vp: number; isMet: boolean };
 
 const seatOf = (view: View): Player => view.players[view.currentPlayerIndex];
 const cardsToPair = ({ wizards, towers }: Player) => wizards.length + towers.length;
@@ -148,6 +150,7 @@ export const reasonsFor = (better: View, worse: View, turnsLeft: number): Reason
     // A pair that is already complete isn't something to set up.
     { kind: 'pair', vp: cardsToPair(mine) > cardsToPair(other) ? good.pairs - bad.pairs : 0 },
     { kind: 'harvest', vp: good.harvest - bad.harvest },
+    { kind: 'quest', vp: good.quest - bad.quest, isMet: secretQuestProgress(mine) >= 1 },
     ...spells, ...tiles,
   ];
   return reasons.filter(({ vp }) => vp >= NOTABLE_VP).sort((a, b) => b.vp - a.vp);
@@ -190,6 +193,7 @@ const SOURCES: Record<keyof Omit<ScoreBreakdown, 'total'>, string> = {
   spellEffects: 'Spells that score at the end',
   items: 'More dungeon items than the others',
   achievements: 'An achievement tile',
+  secretQuest: 'Your secret quest',
 };
 
 // A reason as a short sentence.
@@ -206,6 +210,7 @@ export const reasonText = (reason: Reason): string => {
     case 'mana': return reason.amount > 0 ? `Leaves ${signed(reason.amount, 'mana')} for the next turns.` : 'Saves mana for the next turns.';
     case 'reagents': return reason.amount > 0 ? `Leaves ${signed(reason.amount, reason.amount === 1 ? 'reagent' : 'reagents')} for the next turns.` : 'Leaves more valuable reagents.';
     case 'pair': return 'Sets up a wizard and tower pair.';
+    case 'quest': return reason.isMet ? 'Completes your secret quest.' : 'Closer to your secret quest.';
     case 'harvest': return 'Another wizard means an extra reagent every time you gather.';
   }
 };
