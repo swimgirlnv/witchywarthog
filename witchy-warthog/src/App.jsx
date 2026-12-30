@@ -4,6 +4,7 @@ import GameBoard from './components/GameBoard/GameBoard';
 import { FlairProvider } from './components/Flair/FlairContext';
 import GameChat from './components/Chat/GameChat';
 import JoinGame from './components/JoinGame/JoinGame';
+import DailyPage from './components/Daily/DailyPage';
 import SoloSetup from './components/SoloSetup/SoloSetup';
 import Backdrop from './components/Backdrop/Backdrop';
 import LiveNotices from './components/LiveNotices';
@@ -26,6 +27,7 @@ const App = () => {
             <Route path="/game" element={<FlairProvider><GameBoard /><GameChat /><SpellbookKeeper /></FlairProvider>} />
             <Route path="/join/:code?" element={<JoinGame />} />
             <Route path="/solo" element={<SoloSetup />} />
+            <Route path="/daily" element={<DailyPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/:uid" element={<ProfilePage />} />
             <Route path="/spellbook" element={<SpellbookPage />} />
