@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { painted } from '../components/ui/painted';
+import { POSES } from '../components/WizardRoom/poses';
 import { RELIC_GLOWS } from '../components/WizardRoom/Relic';
 import { COMPANIONS, companionOf } from './familiars';
 import { BADGES, RANKS } from './rewards';
@@ -50,6 +51,6 @@ describe('painted parts', () => {
   });
 
   it('has every part of every familiar', () => {
-    COMPANIONS.forEach(({ id }) => ['tail', 'body', 'head'].forEach(part => expect(painted(`${id}-${part}`), `${id}-${part}`).toBeTruthy()));
+    COMPANIONS.forEach(({ id }) => ['body', 'head', ...POSES[id].limbs.map(limb => limb.part)].forEach(part => expect(painted(`${id}-${part}`), `${id}-${part}`).toBeTruthy()));
   });
 });

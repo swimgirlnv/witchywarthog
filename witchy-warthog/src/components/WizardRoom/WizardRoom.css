@@ -79,32 +79,34 @@
 
 /* ── Familiar ── */
 .familiar-drawing { display: block; width: 100%; overflow: visible; }
-.familiar-drawing path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.familiar-socket { fill: #160c22; }
-.familiar-iris-edge { fill: color-mix(in srgb, var(--iris) 45%, #1c0f3c); }
+.familiar-drawing path { stroke-linejoin: round; stroke-linecap: round; }
+.familiar-eye-glow { fill: var(--iris); opacity: 0.16; }
+.familiar-iris-edge { fill: color-mix(in srgb, var(--iris) 55%, #14202c); }
 .familiar-iris { fill: var(--iris); }
-.familiar-iris-light { fill: color-mix(in srgb, var(--iris) 45%, #fffbe0); opacity: 0.85; }
+.familiar-iris-light { fill: color-mix(in srgb, var(--iris) 45%, #fffbe0); opacity: 0.8; }
+.familiar-pupil { fill: #0e0716; }
+.familiar-shine { fill: #fffdf0; }
 /* The shadow of the lid, over the top of the eye. */
-.familiar-drawing .familiar-lid-shade { fill: #160c22; opacity: 0.45; }
-.familiar-brow { stroke: #160c22; }
+.familiar-lid-shade { fill: #140b20; opacity: 0.4; }
+.familiar-eye-line { fill: none; stroke: #140b20; }
 .familiar-shadow { fill: #1b0a2c; opacity: 0.3; }
-.familiar-lids { fill: none; stroke-width: 3; opacity: 0; }
+.familiar-lids { fill: none; opacity: 0; }
 .flair-option .familiar-drawing { width: 84px; }
 /* Light enough for the black ones. */
 .flair-option:has(.familiar-drawing), .flair-option:has(.familiar-drawing):hover { background: radial-gradient(circle at 50% 38%, #8f74cf, #3a1f6e 75%); }
 
 .companion { position: relative; flex: 0 0 auto; width: var(--companion-size, 158px); padding: 0 0 20px; border: 0; background: none; color: var(--ww-ink); font-size: 1rem; --look-x: 0; --look-y: 0; }
-.companion-familiar { position: relative; z-index: 1; display: block; width: 86%; margin: 0 auto; transform-origin: 50% 100%; }
+.companion-familiar { position: relative; z-index: 1; display: block; width: 104%; margin: 0 -2%; transform-origin: 50% 100%; }
 .companion-cushion { position: absolute; right: -4px; bottom: -4px; left: -4px; aspect-ratio: 170 / 54; background: url('../../assets/painted/cushion-velvet.webp') center / 100% 100%; filter: drop-shadow(0 4px 4px rgba(60, 30, 10, 0.4)); }
-.companion .familiar-body { transform-origin: 60px 112px; animation: familiar-breathe 3.6s ease-in-out infinite; }
-.companion .familiar-tail { transform-origin: 74px 100px; animation: familiar-sway 4.4s ease-in-out infinite; }
-.companion .familiar-head { transform: translate(calc(var(--look-x) * 3px), calc(var(--look-y) * 2px)) rotate(calc(var(--look-x) * 4deg)); transform-origin: 60px 76px; transition: transform 0.25s ease-out; }
-.companion .familiar-pupil { transform: translate(calc(var(--look-x) * 3px), calc(var(--look-y) * 3px)); transition: transform 0.12s ease-out; }
+.companion .familiar-body { transform-origin: 64px 118px; animation: familiar-breathe 3.6s ease-in-out infinite; }
+.companion .familiar-limb { animation: familiar-sway 4.4s ease-in-out infinite; }
+.companion .familiar-head { transform: translate(calc(var(--look-x) * 1.5px), calc(var(--look-y) * 1.5px)) rotate(calc(var(--look-x) * 3deg)); transition: transform 0.25s ease-out; }
+.companion .familiar-pupil { transform: translate(calc(var(--look-x) * 1.6px), calc(var(--look-y) * 1.1px)); transition: transform 0.12s ease-out; }
 .companion .familiar-eyes { transform-box: fill-box; transform-origin: center; animation: familiar-blink 5.3s linear infinite; }
 
 .companion.napping .familiar-eyes { opacity: 0; }
 .companion.napping .familiar-lids { opacity: 1; }
-.companion.napping .familiar-head { transform: translate(-2px, 9px) rotate(-7deg); transition-duration: 1s; }
+.companion.napping .familiar-head { transform: translate(1px, 4px) rotate(5deg); transition-duration: 1s; }
 .companion.napping .familiar-body { animation-duration: 5.5s; }
 
 .companion-snore { position: absolute; top: 6px; right: 14px; z-index: 2; font-family: var(--ww-serif); font-weight: 700; opacity: 0; }
@@ -126,7 +128,7 @@
 .companion-empty .companion-cushion { position: static; width: 150px; }
 
 @keyframes familiar-breathe { 50% { transform: scale(1.025, 0.975); } }
-@keyframes familiar-sway { 50% { transform: rotate(7deg); } }
+@keyframes familiar-sway { 50% { transform: rotate(var(--swing)); } }
 @keyframes familiar-blink { 0%, 46%, 49%, 90%, 93%, 96%, 100% { transform: scaleY(1); } 47.5%, 91.5%, 94.5% { transform: scaleY(0.06); } }
 @keyframes familiar-snore { 0% { opacity: 0; transform: translate(-16px, 14px) scale(0.6); } 30% { opacity: 0.85; } 100% { opacity: 0; transform: translate(12px, -26px); } }
 @keyframes familiar-heart { 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -52px) scale(1.2); } }

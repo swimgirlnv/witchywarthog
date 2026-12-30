@@ -1,23 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -8 128 128" width="384">
-  <g id="tail">
-    <path t="scale" a="-60" size="4.500" fill="#2f9a48" d="M82 105q28 3 30-15 1-10-9-14 4 13-6 15t-18 3z" />
-    <path t="metal" round="3" fill="#f07a32" ink="1" d="M103 77q-2-9 4-13 5 6 3 16z" />
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 140 140" width="480">
   <g id="body">
-    <path t="scale" a="0" size="5.500" fill="#2f9a48" d="M21 98q0-17 39-17t39 17-39 17-39-17z" />
-    <path t="scale" a="0" size="5.500" fill="#46b858" d="M31 84q0-14 29-14t29 14-29 14-29-14z" />
-    <path t="scale" a="90" size="5" fill="#46b858" d="M46 79q5-15 1-28h26q-4 13 1 28-14 9-28 0z" />
-    <path t="smooth" round="6" fill="#d6ee92" ink=".8" d="M53 81q3-15 0-28h14q-3 13 0 28-7 4-14 0z" />
-    <path t="flat" fill="none" stroke="#2c5a24" stroke-width="1.100" d="M54 60q6 3 12 0M55 66q5 3 10 0M54 72q6 3 12 0M53 78q7 4 14 0" />
-    <path t="metal" round="4" fill="#e0a83c" ink="1" d="M60 86a8 8 0 1 0 .1 0z" /><path t="glow" fill="#b9ff5a" ink=".6" d="M60 89a5 5 0 1 0 .1 0z" />
-</g>
+    <path t="form" fill="#236b34" round="14" strand="0" tone="-0.1" d="M18 100Q18 80 64 80Q110 80 110 100Q110 120 64 120Q18 120 18 100Z" />
+    <path t="locks" fill="#236b34" n="17" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M23.0 100.0L27.6 100.0L36.8 100.0L49.5 100.0L64.0 100.0L78.5 100.0L91.2 100.0L100.4 100.0L105.0 100.0" to="M22.2 101.2L27.9 103.2L38.3 104.8L51.8 105.8L67.0 106.0L81.7 105.5L94.3 104.2L102.9 102.5L106.7 100.4" />
+    <path t="locks" fill="#3a9440" n="16" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M22.9 100.9L28.6 102.2L38.5 103.2L51.4 103.8L65.8 104.0L80.0 103.7L92.3 103.0L101.2 101.9L105.7 100.6" to="M22.3 102.9L29.1 106.0L40.1 108.4L53.9 109.7L68.9 109.9L83.4 109.0L95.5 106.9L103.9 104.0L107.5 100.7" />
+    <path t="locks" fill="#5cb848" n="17" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M21.5 101.1L26.3 103.8L35.9 106.0L49.0 107.5L64.0 108.0L79.0 107.5L92.1 106.0L101.7 103.8L106.5 101.1" to="M20.5 102.9L26.5 107.5L37.3 111.2L51.4 113.4L67.1 114.0L82.4 112.7L95.4 109.9L104.4 105.8L108.3 101.0" />
+    <path t="locks" fill="#3a9440" n="16" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M21.5 102.7L27.4 106.5L37.6 109.6L51.0 111.5L65.9 112.0L80.6 111.1L93.3 108.9L102.5 105.6L107.2 101.7" to="M20.7 105.3L27.8 110.8L39.2 115.1L53.5 117.5L69.1 117.9L84.1 116.1L96.7 112.4L105.4 107.3L109.2 101.3" />
+    <path t="locks" fill="#236b34" n="17" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M20.1 102.2L25.0 107.6L34.9 112.1L48.5 115.0L64.0 116.0L79.5 115.0L93.1 112.1L103.0 107.6L107.9 102.2" to="M18.9 104.6L25.1 111.8L36.3 117.6L50.9 121.1L67.2 121.9L83.1 120.0L96.6 115.6L105.9 109.1L110.0 101.5" />
+    <path t="form" fill="#236b34" round="12" strand="0" tone="-0.1" d="M29 85Q29 70 64 70Q99 70 99 85Q99 100 64 100Q29 100 29 85Z" />
+    <path t="locks" fill="#236b34" n="14" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M32.8 85.0L36.3 85.0L43.3 85.0L53.0 85.0L64.0 85.0L75.0 85.0L84.7 85.0L91.7 85.0L95.2 85.0" to="M32.2 85.9L36.5 87.4L44.4 88.6L54.8 89.3L66.3 89.5L77.5 89.1L87.0 88.2L93.6 86.9L96.5 85.3" />
+    <path t="locks" fill="#3a9440" n="13" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M32.8 85.7L37.1 86.6L44.6 87.4L54.4 87.9L65.4 88.0L76.2 87.8L85.6 87.2L92.3 86.4L95.7 85.4" to="M32.3 87.2L37.5 89.5L45.8 91.3L56.3 92.3L67.8 92.5L78.7 91.7L88.0 90.2L94.3 88.0L97.1 85.5" />
+    <path t="locks" fill="#5cb848" n="14" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M31.7 85.8L35.3 87.9L42.6 89.5L52.6 90.6L64.0 91.0L75.4 90.6L85.4 89.5L92.7 87.9L96.3 85.8" to="M30.9 87.2L35.5 90.6L43.7 93.4L54.4 95.1L66.4 95.5L78.0 94.6L87.9 92.4L94.8 89.4L97.7 85.7" />
+    <path t="locks" fill="#3a9440" n="13" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M31.7 87.0L36.1 89.9L43.9 92.2L54.1 93.6L65.4 94.0L76.6 93.3L86.3 91.7L93.3 89.2L96.9 86.3" to="M31.1 88.9L36.4 93.1L45.1 96.3L56.0 98.1L67.9 98.4L79.3 97.1L88.9 94.3L95.5 90.5L98.4 85.9" />
+    <path t="locks" fill="#236b34" n="14" size="8.5" bend="0.05" wild="0.1" plump="1.1" blunt="2" order="back" d="M30.6 86.7L34.3 90.7L41.9 94.1L52.2 96.2L64.0 97.0L75.8 96.2L86.1 94.1L93.7 90.7L97.4 86.7" to="M29.7 88.4L34.4 93.9L42.9 98.2L54.0 100.8L66.4 101.5L78.5 100.0L88.8 96.7L95.9 91.8L99.0 86.2" />
+    <path t="form" fill="#236b34" round="9" strand="0" tone="-0.05" d="M44 78Q44 66 58 62Q68 58 64 48Q62 40 66 34L84 38Q88 56 80 68Q74 78 78 86Q64 94 50 88Z" />
+    <path t="locks" fill="#3a9440" n="12" size="8" bend="-0.08" wild="0.12" plump="0.85" blunt="1.7" order="back" d="M52 86Q48 74 62 66Q72 58 67 44" to="M58 90Q58 80 70 72Q78 62 74 50" />
+    <path t="locks" fill="#5cb848" n="12" size="7" bend="-0.08" wild="0.12" plump="0.85" blunt="1.7" order="back" d="M46 84Q44 70 58 63Q68 56 64 40" to="M50 90Q50 78 62 71Q73 62 69 48" />
+    <path t="form" fill="#e2b04e" strand="0" round="4" ink="0.6" tone="0.08" d="M74 42Q82 40 86 44Q86 49 84 50Q78 48 74 50Z" />
+    <path t="form" fill="#e2b04e" strand="0" round="4" ink="0.6" tone="0.08" d="M74 51Q80 49 85 52Q85 57 82 58Q77 56 73 58Z" />
+    <path t="form" fill="#e2b04e" strand="0" round="4" ink="0.6" tone="0.08" d="M72 59Q78 57 82 60Q81 65 78 66Q73 64 70 65Z" />
+    <path t="form" fill="#e2b04e" strand="0" round="4" ink="0.6" tone="0.08" d="M69 67Q75 65 78 68Q76 73 74 74Q70 72 66 73Z" />
+    <path t="form" fill="#e2b04e" strand="0" round="4" ink="0.6" tone="0.08" d="M65 75Q71 73 74 76Q73 81 72 82Q68 81 64 82Z" />
+    <path t="stroke" fill="#f0c050" size="1.8" round="1.4" ink="0.2" d="M34 107Q28 104 30 98Q34 93 39 96Q42 100 38 103Q34 103 35 99.500" />
+  </g>
+  <g id="tail">
+    <path t="form" fill="#236b34" round="6" strand="0" d="M98 104Q112 100 112 86Q112 74 104 70Q112 68 118 76Q124 90 116 102Q108 114 96 114Z" />
+    <path t="locks" fill="#5cb848" n="9" size="7" bend="0.06" wild="0.12" plump="0.85" blunt="1.7" d="M100 110Q114 104 115 88Q115 78 110 74" to="M108 106Q119 98 118 84Q116 74 108 70" />
+    <path t="locks" fill="#d98a3a" n="4" size="7" bend="0.15" wild="0.2" quill="1" blunt="1.3" d="M106 74Q109 72 112 73" to="M96 66Q102 58 112 58" />
+  </g>
   <g id="head">
-    <path t="smooth" round="5" fill="#ee7630" d="M36 46Q12 42 10 14q9 1 13 7 4-3 9 4 6 1 7 9zM84 46q24-4 26-32-9 1-13 7-4-3-9 4-6 1-7 9z" />
-    <path t="flat" fill="none" stroke="#6a2410" stroke-width="1.300" stroke-linecap="round" d="M34 42Q20 34 14 19M36 38Q27 30 24 23M86 42q14-8 20-23M84 38q9-8 12-15" />
-    <path t="metal" round="4" fill="#eab444" d="M42 24q-7-10-5-20 11 5 15 16zM78 24q7-10 5-20-11 5-15 16z" />
-    <path t="scale" from="60,64" size="5" fill="#46b858" d="M31 42q0-26 29-26t29 26q2 14-10 22-8 7-19 7t-19-7q-12-8-10-22z" />
-    <path t="smooth" round="7" fill="#9be07c" ink=".9" d="M44 59q16-9 32 0-4 12-16 12T44 59z" />
-    <path t="glow" fill="#d9ff6a" ink=".8" d="M60 19l5 8-5 9-5-9z" />
-    <path t="flat" fill="none" stroke="#143a1c" stroke-width="1.700" stroke-linecap="round" d="M55 60l1.500 1M65 60l-1.500 1M50 65q10 5 20 0" />
-</g>
+    <path t="locks" fill="#c8702c" n="5" size="9" bend="0.08" wild="0.15" quill="1" plump="0.4" order="back" d="M60 24Q56 28 60 34" to="M38 14Q34 26 42 40" />
+    <path t="locks" fill="#3a9440" n="3" size="8" bend="-0.12" wild="0.15" quill="1" plump="0.4" order="back" d="M62 18Q58 22 60 26" to="M46 0Q38 6 40 16" />
+    <path t="locks" fill="#c8702c" n="5" size="9" bend="-0.08" wild="0.15" quill="1" plump="0.4" d="M88 24Q90 28 88 33" to="M108 16Q112 26 104 38" />
+    <path t="locks" fill="#3a9440" n="3" size="8" bend="0.12" wild="0.15" quill="1" plump="0.4" d="M86 17Q90 20 90 24" to="M100 2Q108 8 108 16" />
+    <path t="form" fill="#5cb848" round="14" strand="0" tone="0.05" d="M75 9Q60 10 57 24Q57 36 66 43Q74 50 84 50Q94 49 95 41Q95 34 92 26Q90 10 75 9Z" />
+    <path t="locks" fill="#3a9440" n="7" size="8" bend="0.04" wild="0.1" plump="0.85" blunt="1.7" d="M62 12Q75 6 88 13" to="M60 22Q75 18 90 23" />
+    <path t="locks" fill="#5cb848" n="5" size="8" bend="0.04" wild="0.1" plump="0.85" blunt="1.7" d="M66 18Q76 14 87 19" to="M66 27Q77 25 88 28" />
+    <path t="locks" fill="#8fd458" n="3" size="8" bend="0.04" wild="0.1" plump="0.85" blunt="1.7" d="M71 25Q78 23 85 26" to="M73 34Q79 33 86 34" />
+    <path t="locks" fill="#8fd458" n="5" size="6" bend="0.1" wild="0.1" plump="0.8" blunt="1.6" d="M60 34Q64 42 72 47" to="M66 40Q72 46 80 49" />
+    <path t="locks" fill="#e6c070" n="1" size="6" bend="-0.2" wild="0" plump="0.4" d="M66 14Q64 13 63 15" to="M52 -1Q50 0 50 2" />
+    <path t="locks" fill="#e6c070" n="1" size="6" bend="0.2" wild="0" plump="0.4" d="M85 13Q86 12 87 14" to="M98 -1Q99 0 100 2" />
+    <path t="stroke" fill="#140b20" size="0.9" round="1" d="M70 45Q82 49 93.500 41.500" />
+    <path t="stroke" fill="#140b20" size="1.1"  d="M83.500 38Q85 38 85.500 39.500" />
+    <path t="stroke" fill="#140b20" size="1.1"  d="M90.500 37.500Q91.500 37.500 92 39" />
+    <path t="glow" fill="#ffd860" ink="0.5" d="M78 12L80.500 17L78 22L75.500 17Z" />
+  </g>
 </svg>
