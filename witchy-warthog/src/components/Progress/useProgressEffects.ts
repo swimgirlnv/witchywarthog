@@ -8,6 +8,7 @@ import type { GameState, Player } from '../../contexts/GameStateContext';
 import { playMomentSounds, playTurnSound } from '../../sound/progressSounds';
 import type { Flairs } from '../Flair/FlairContext';
 import { BETWEEN_MOMENTS_MS, findAnchor, passSpark, playMoments } from './magic';
+import { loadSchoolEffects } from './schoolEffects';
 import { useBoardInView } from './useBoardInView';
 
 export interface Banner {
@@ -49,7 +50,9 @@ const DECK_CARD = { towers: 'tower', wizards: 'wizard', familiars: 'familiar', s
 
 // On small screens the rivals don't all fit, so bring the one who is playing into view.
 const showRival = (playerId: string) => {
-  const rival = findAnchor(`player-${playerId}`);
+  const tile = findAnchor(`player-${playerId}`);
+  // With their familiar, if they have one.
+  const rival = tile?.closest('.ww-rival-seat') ?? tile;
   const row = rival?.closest('.ww-rivals');
   if (rival && row) row.scrollLeft += rival.getBoundingClientRect().left - row.getBoundingClientRect().left;
 };
@@ -181,6 +184,8 @@ export const useProgressEffects = (flairs: Flairs) => {
       text: 'Taking the last one starts the final round.',
     }, DECK_NOTE_MS));
   }, [activeRoomCode, gameState, isLoading, viewerPlayerId, whenBoardInView]);
+
+  useEffect(loadSchoolEffects, []);
 
   useEffect(() => {
     const pending = timers.current;

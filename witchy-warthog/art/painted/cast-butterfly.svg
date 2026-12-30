@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 88" width="210" unit="95">
+  <g id="pink">
+    <path t="smooth" round="7" fill="#d8489e" rim="#8fe8ff" d="M 51 40 C 58 12 82 2 96 8 C 100 26 88 46 53 48 z" />
+    <path t="smooth" round="6" fill="#a24be0" rim="#8fe8ff" d="M 52 47 C 72 44 90 54 86 70 C 78 84 60 74 51 54 z" />
+    <path t="glow" ink=".5" fill="#ffc4ec" d="M 58 38 C 64 22 78 14 88 15 C 88 28 78 38 58 41 z" />
+    <path t="glow" ink=".5" fill="#ffd9a0" d="M 60 53 C 70 52 80 58 77 66 C 71 72 63 64 58 56 z" />
+    <path t="flat" fill="none" stroke="#3a1040" stroke-width="1.100" stroke-linecap="round" d="M 53 43 C 64 32 76 22 92 12 M 54 45 C 68 40 80 34 92 24" />
+    <path t="smooth" round="7" fill="#d8489e" rim="#8fe8ff" d="M 49 40 C 42 12 18 2 4 8 C 0 26 12 46 47 48 z" />
+    <path t="smooth" round="6" fill="#a24be0" rim="#8fe8ff" d="M 48 47 C 28 44 10 54 14 70 C 22 84 40 74 49 54 z" />
+    <path t="glow" ink=".5" fill="#ffc4ec" d="M 42 38 C 36 22 22 14 12 15 C 12 28 22 38 42 41 z" />
+    <path t="glow" ink=".5" fill="#ffd9a0" d="M 40 53 C 30 52 20 58 23 66 C 29 72 37 64 42 56 z" />
+    <path t="flat" fill="none" stroke="#3a1040" stroke-width="1.100" stroke-linecap="round" d="M 47 43 C 36 32 24 22 8 12 M 46 45 C 32 40 20 34 8 24" />
+    <path t="flat" fill="none" stroke="#1c0c26" stroke-width="1.600" stroke-linecap="round" d="M49 32Q46 18 38 14M51 32Q54 18 62 14" />
+    <path t="smooth" round="3" fill="#5a2a86" d="M50 28q5 2 4 10 2 14-4 28-6-14-4-28-1-8 4-10z" />
+  </g>
+</svg>
