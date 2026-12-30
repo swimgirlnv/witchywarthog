@@ -206,6 +206,12 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('firestore rules for profi
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { familiar: 'x'.repeat(41) }));
     await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { familiar: 'cat' }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { circle: 7 }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.hat': 'pointy' }));
+    await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.neck': 'scarf', 'outfit.hat': '' }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.hat': 'x'.repeat(41) }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { 'outfit.shoes': 'boots' }));
+    await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { outfit: 'pointy' }));
+    await assertFails(updateDoc(doc(as('bob'), 'players/ann'), { 'outfit.hat': 'pointy' }));
     await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { secrets: arrayUnion('secret-cat') }));
     await assertSucceeds(updateDoc(doc(as('ann'), 'players/ann'), { secrets: arrayUnion('secret-snow') }));
     await assertFails(updateDoc(doc(as('ann'), 'players/ann'), { secrets: arrayUnion('secret-gold') }));

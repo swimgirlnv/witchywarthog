@@ -89,6 +89,8 @@
 .familiar-core { fill: #fffff4; }
 .familiar-shadow { fill: #1b0a2c; opacity: 0.3; }
 .familiar-lids { fill: none; opacity: 0; }
+.familiar-bar { fill: none; }
+.familiar-bar.ink { stroke: #140b20; }
 .flair-option .familiar-drawing { width: 84px; }
 /* Light enough for the black ones. */
 .flair-option:has(.familiar-drawing), .flair-option:has(.familiar-drawing):hover { background: radial-gradient(circle at 50% 38%, #8f74cf, #3a1f6e 75%); }
@@ -137,6 +139,15 @@
 button.familiar-trick { cursor: pointer; }
 button.familiar-trick:hover { background: #6338ab; }
 .familiar-trick.locked { border-color: rgba(60, 30, 10, 0.3); border-style: dashed; background: none; color: inherit; font-weight: 400; opacity: 0.75; }
+
+.wardrobe-door { display: block; margin-bottom: 18px; }
+.wardrobe { margin-bottom: 18px; }
+.wardrobe-slots { display: flex; flex-wrap: wrap; gap: 8px; }
+.wardrobe-slots .familiar-trick:not([aria-pressed='true']) { background: none; color: inherit; }
+.wardrobe-slots .familiar-trick:not([aria-pressed='true']):hover { background: rgba(122, 75, 196, 0.18); }
+.wearable-picture { display: block; width: 78px; height: 78px; overflow: visible; }
+.flair-option .wearable-picture { filter: drop-shadow(0 0 5px rgba(190, 160, 255, 0.55)); }
+.flair-option:disabled .wearable-picture { opacity: 0.55; }
 
 /* On the game over screen. */
 .grown-familiar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin: 40px 0 20px; }

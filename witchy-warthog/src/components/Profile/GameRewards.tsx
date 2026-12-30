@@ -7,6 +7,7 @@ import { companionOf } from '../../profile/familiars';
 import { BADGES } from '../../profile/rewards';
 import { resultForPlayer } from '../../profile/stats';
 import { recordGame, type GameReward } from '../../services/profiles';
+import { useMyFlair } from '../Flair/FlairContext';
 import NewPages from '../Spellbook/NewPages';
 import Icon from '../ui/Icon';
 import GrownFamiliar from '../WizardRoom/GrownFamiliar';
@@ -17,6 +18,7 @@ import './Profile.css';
 const GameRewards: React.FC = () => {
   const { gameState, activeRoomCode, viewerPlayerId, hasUnsavedMoves } = useGameState();
   const user = useAuthUser();
+  const { outfit } = useMyFlair();
   const [reward, setReward] = useState<GameReward | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -63,7 +65,7 @@ const GameRewards: React.FC = () => {
           ))}
         </ul>
       )}
-      {familiar && reward.familiar!.to > reward.familiar!.from && <GrownFamiliar companion={familiar} from={reward.familiar!.from} to={reward.familiar!.to} />}
+      {familiar && reward.familiar!.to > reward.familiar!.from && <GrownFamiliar companion={familiar} from={reward.familiar!.from} to={reward.familiar!.to} outfit={outfit} />}
       <NewPages uid={user.uid} since={gameState.startedAt} />
       <Link to="/profile">See your profile</Link>
     </section>

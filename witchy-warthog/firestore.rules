@@ -400,10 +400,14 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isPieceId(id) {
+      return id is string && id.size() <= 40;
+    }
+
     function isValidProfile(profile) {
       return profile.keys().hasOnly([
           'displayName', 'avatar', 'title', 'bio', 'favoriteKingdom', 'friendCode', 'createdAt', 'updatedAt',
-          'cardBack', 'circle', 'familiar', 'secrets', 'curios'
+          'cardBack', 'circle', 'familiar', 'secrets', 'outfit', 'curios'
         ]) &&
         profile.displayName is string &&
         profile.displayName.size() >= 1 &&
@@ -420,6 +424,12 @@ service cloud.firestore {
         // The hidden trophies in src/profile/secrets.ts.
         profile.get('secrets', []) is list && profile.get('secrets', []).size() <= 20 &&
         profile.get('secrets', []).hasOnly(['secret-cat', 'secret-firefly', 'secret-snow', 'secret-pumpkin', 'secret-blossom']) &&
+        // What the familiar wears, from src/profile/outfit.ts.
+        profile.get('outfit', {}) is map &&
+        profile.get('outfit', {}).keys().hasOnly(['hat', 'specs', 'neck']) &&
+        isPieceId(profile.get('outfit', {}).get('hat', '')) &&
+        isPieceId(profile.get('outfit', {}).get('specs', '')) &&
+        isPieceId(profile.get('outfit', {}).get('neck', '')) &&
         // The merchant's gifts in src/merchant.ts, each with the day it was given.
         profile.get('curios', {}) is map &&
         profile.get('curios', {}).keys().hasOnly([
