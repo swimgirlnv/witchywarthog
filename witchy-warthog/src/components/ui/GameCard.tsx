@@ -5,7 +5,7 @@ import { SCHOOL_REAGENTS } from '../../cardLists/schools';
 import { variableCost } from '../../cardLists/spells';
 import { Familiar, Player, ResourceOptions, Spell, Tower, Wizard, useGameState } from '../../contexts/GameStateContext';
 import { familiarPrice, researchCost, towerPrice } from '../../rules';
-import { GOLD_ICON, MANA_ICON, SCHOOLS, reagentEntries, reagentTotal, schoolColor } from './gameInfo';
+import { GOLD_ICON, MANA_ICON, REAGENT_INFO, SCHOOLS, reagentTotal, schoolColor } from './gameInfo';
 import { kingdomTint } from '../Kingdom/kingdom';
 import { playerPicture } from '../Kingdom/portrait';
 import { art } from './art';
@@ -63,6 +63,14 @@ const Price: React.FC<AnyCard> = item => {
       );
     }
   }
+};
+
+// The reagents to cast a spell, without their names.
+export const ShortCastCost: React.FC<{ spell: Spell }> = ({ spell }) => {
+  const anyNumberOf = variableCost(spell);
+  if (!anyNumberOf) return <Reagents bundle={spell.cost} />;
+  const { icon, label } = REAGENT_INFO[anyNumberOf];
+  return <span className="ww-reagents"><span className="ww-reagent"><span>Any</span><img src={icon} alt={label} /></span></span>;
 };
 
 const CastCost: React.FC<{ spell: Spell }> = ({ spell }) => {
@@ -167,8 +175,8 @@ const GameCard: React.FC<GameCardProps> = ({
       )}
       <span className="ww-card-name">{card.name}</span>
       {!owned && <span className="ww-card-price"><Price {...item} /></span>}
-      {owned && size !== 'market' && kind === 'spell' && !item.card.isCast && reagentEntries(item.card.cost).length > 0 && (
-        <span className="ww-card-price"><Reagents bundle={item.card.cost} /></span>
+      {owned && size !== 'market' && kind === 'spell' && !item.card.isCast && (
+        <span className="ww-card-price"><ShortCastCost spell={item.card} /></span>
       )}
     </>
   );

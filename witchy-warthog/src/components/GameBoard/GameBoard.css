@@ -574,6 +574,8 @@ body:has(.ww-dialog-overlay:not(.ww-aside)) { overflow: hidden; }
 .ww-game-over { align-items: center; justify-content: center; }
 .ww-game-over .ww-mat { flex: 0 1 auto; align-items: center; max-width: 100%; padding: 28px; }
 .ww-game-over h1 { font-family: var(--ww-serif); font-size: 2.2rem; }
+/* Clear of the sound buttons in the corner. */
+@media (min-width: 761px) { .ww-game-over h1 { padding: 0 80px; } }
 .ww-score-scroll { max-width: 100%; overflow-x: auto; }
 .ww-scores { border-collapse: collapse; font-size: 0.95rem; }
 .ww-scores th, .ww-scores td { padding: 9px 14px; text-align: right; }
@@ -587,6 +589,11 @@ body:has(.ww-dialog-overlay:not(.ww-aside)) { overflow: hidden; }
 @media (max-width: 760px) {
   .ww-scores-kingdom { display: block; margin-left: 56px; font-size: 0.8rem; font-weight: 500; }
   .ww-scores-kingdom i { display: none; }
+  /* The total stays in view while the columns before it scroll. */
+  .ww-scores tr > :last-child:not(:first-child) { position: sticky; right: 0; padding-left: 10px; box-shadow: -8px 0 10px -8px rgba(40, 24, 8, 0.5); white-space: nowrap; }
+  .ww-scores thead tr > :last-child { background: color-mix(in srgb, var(--kingdom, #b8903a) 18%, #efe3c8); }
+  .ww-scores tbody tr > :last-child:not(:first-child) { background: color-mix(in srgb, var(--kingdom, #b8903a) 28%, #f6ecd4); }
+  .ww-scores tbody .winner > :last-child:not(:first-child) { background: #f3d684; }
 }
 
 /* One or two cards have room to be bigger. */
@@ -664,6 +671,8 @@ body:has(.ww-dialog-overlay:not(.ww-aside)) { overflow: hidden; }
   .ww-duel { gap: 12px; padding: 0; }
   .ww-duel .ww-card-large { --card-w: min(110px, 30vw); }
   .ww-duel-players li { padding: 6px 10px; }
+  /* With many players, the bid has to stay in reach. The stripe already shows the kingdom. */
+  .ww-duel-kingdom { display: none; }
   .ww-gather-card { width: 100%; }
   .ww-gather-card .ww-reagents { flex-flow: row wrap; gap: 4px 12px; }
   .ww-convert-row { grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 8px; padding: 8px 10px; font-size: 0.875rem; }

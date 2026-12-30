@@ -34,8 +34,25 @@ const wake = () => {
   wakeAll();
 };
 
+const RELOADED_AT_KEY = 'witchyWarthog.reloadedAt';
+const MIN_RELOAD_GAP_MS = 60 * 1000;
+const isFirestoreCrash = (error: unknown) => /FIRESTORE .*INTERNAL ASSERTION FAILED/.test(String((error as Error)?.message ?? error));
+
+// Firestore can break for good: from then on it answers nothing, and only loading the page again helps.
+// The game is saved after every move, so the player comes back to where they were.
+const reloadAfterCrash = (error: unknown) => {
+  if (!isFirestoreCrash(error)) return;
+  const reloadedAt = Number(sessionStorage.getItem(RELOADED_AT_KEY) ?? 0);
+  if (Date.now() - reloadedAt < MIN_RELOAD_GAP_MS) return;
+  sessionStorage.setItem(RELOADED_AT_KEY, String(Date.now()));
+  window.location.reload();
+};
+
 // Called once, when the app starts.
 export const watchConnection = () => {
+  window.addEventListener('error', event => reloadAfterCrash(event.error ?? event.message));
+  window.addEventListener('unhandledrejection', event => reloadAfterCrash(event.reason));
+
   let hiddenAt: number | null = document.visibilityState === 'hidden' ? Date.now() : null;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
